@@ -408,33 +408,45 @@
 
   // ------------------------------------------------------------ il suono dell'avviamento: il motore vero del gioco (dsp.js + sim.js), reso una volta sola
   // motorino che gira, il motore che prende, un colpo di gas e il minimo (3,4 s); l'auto è quella della partita scelta, di serie
+  const MOT = { durata: 3.6, motorinoMax: 2.4, gas: [[0.5, 0.98, 3400], [1.45, 1.62, 2300]], filo: 1250, motorinoVol: 0.42 };   // colpi di gas: [da, a, giri da raggiungere] in s dopo che ha preso
+  const motoreGas = (tg, rpm) => { if (tg < 0) return 0; for (const [a, b, g] of MOT.gas) if (tg >= a && tg < b) return Math.max(0.022, Math.min(1, (g - rpm) / 700)); return rpm > MOT.filo ? 0.022 : 0; };
+  const motoreAuto = () => { const G = window.nightRun && window.nightRun.game; return (G && typeof CARS !== 'undefined' && CARS[G.car] && G.car) || 'v40'; };
   let SUONO = null, rendendo = false;
   function rendiMotore() {
+    if (SUONO && SUONO.car !== motoreAuto()) SUONO = null;        // partita cambiata (salvataggi): si rifà con l'auto giusta
     if (SUONO || rendendo || typeof EngineDSP === 'undefined' || typeof SupraSim === 'undefined' || typeof CARS === 'undefined') return;
     rendendo = true;
     try {
-      const G = window.nightRun && window.nightRun.game, id = (G && CARS[G.car] && G.car) || 'v40', C = CARS[id], tp = C.params(C.presets[0].sel);
+      const id = motoreAuto(), C = CARS[id], tp = C.params(C.presets[0].sel);
       const sim = new SupraSim(); sim.setCar(id === 'supra' ? null : Object.assign({}, C.P)); sim.setTune(tp.sim);
-      const SR = 48000, DT = 1 / 60, FR = Math.round(3.4 / DT), per = Math.round(SR * DT), Bk = 128, dsp = new EngineDSP(SR);
+      if (C.mass) sim.P.mass = C.mass; if (C.fwd !== undefined) sim.P.fwd = C.fwd; if (C.driveW) sim.P.rearW = C.driveW;
+      const SR = 48000, DT = 1 / 60, FR = Math.round(MOT.durata / DT), per = Math.round(SR * DT), Bk = 128, dsp = new EngineDSP(SR);
       dsp.msg({ cfg: { tune: tp.dsp, view: 1, vol: 0.9, pops: 0, fx: {} } }); dsp.msg({ env: 0 });
       const L = new Float32Array(FR * per), Rr = new Float32Array(FR * per), bl = new Float32Array(Bk), br = new Float32Array(Bk);
       sim.setIgnition(true); sim.setStarter(true);
-      let f = 0;
+      let f = 0, preso = -1;
       const fetta = () => {
         const t1 = performance.now() + 14;                       // a fette da pochi millisecondi: la schermata non si ferma
         while (f < FR && performance.now() < t1) {
           const t = f * DT;
-          if (t > 0.95) sim.setStarter(false);                    // il motorino si stacca quando il motore ha preso
-          sim.in.thr = t > 1.7 && t < 2.05 ? 0.7 : 0; sim.in.brake = 0; sim.in.clutch = 0; sim.update(DT);
+          // v0.194: il motorino resta finché il motore non gira da solo (lo stacca sim.js sopra i 500 giri). Prima si staccava
+          // sempre a 0,95 s, ma il motore prende a caso tra 0,45 e 0,95 s: quando prendeva tardi si spegneva e si sentiva solo il motorino
+          if (preso < 0 && sim.running && sim.rpm > 500) preso = t;
+          if (t > MOT.motorinoMax && !sim.running) sim.setStarter(false);
+          const tg = preso < 0 ? -1 : t - preso;                  // il colpo di gas viene dopo che ha preso, non a un tempo fisso
+          sim.in.thr = motoreGas(tg, sim.rpm); sim.in.brake = 0; sim.in.clutch = 0; sim.update(DT);
           dsp.msg({ p: sim.audioParams(), ev: sim.events.splice(0) });
           for (let i = 0; i < per; i += Bk) { const n = Math.min(Bk, per - i); dsp.render(bl, br, Bk); L.set(bl.subarray(0, n), f * per + i); Rr.set(br.subarray(0, n), f * per + i); }
           f++;
         }
         if (f < FR) { setTimeout(fetta, 0); return; }
+        // il motorino più basso del motore (prima suonava più forte del minimo): fino a quando prende, poi sale in 0,12 s
+        const fino = Math.round((preso < 0 ? MOT.durata : preso) * SR), salita = Math.round(0.12 * SR);
+        for (let i = 0; i < Math.min(L.length, fino + salita); i++) { const k = i < fino ? MOT.motorinoVol : MOT.motorinoVol + (1 - MOT.motorinoVol) * (i - fino) / salita; L[i] *= k; Rr[i] *= k; }
         let pk = 0; for (let i = 0; i < L.length; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(Rr[i]));
         const gn = pk > 0 ? Math.min(1.6, 0.8 / pk) : 1; for (let i = 0; i < L.length; i++) { L[i] *= gn; Rr[i] *= gn; }
         for (let i = 0; i < 2400; i++) { const k = i / 2400; L[L.length - 1 - i] *= k; Rr[Rr.length - 1 - i] *= k; }   // coda morbida
-        SUONO = { L, R: Rr, sr: SR }; rendendo = false;
+        SUONO = { L, R: Rr, sr: SR, car: id }; rendendo = false;
       };
       fetta();
     } catch (e) { rendendo = false; SUONO = null; }
@@ -451,7 +463,7 @@
       b.copyToChannel(SUONO.L, 0); b.copyToChannel(SUONO.R, 1);
       const src = ctx.createBufferSource(); src.buffer = b; src.connect(uscita); src.start();
       fine = src;
-    } else fine = semplice(ctx, uscita);
+    } else { fine = semplice(ctx, uscita); rendiMotore(); }
     fine.onended = () => uscita.disconnect();
     return () => {
       const ora = ctx.currentTime;
@@ -475,13 +487,13 @@
   }
 
   function avvia() {
-    cruscotto(); pannello(); setTimeout(rendiMotore, 1800);
+    cruscotto(); pannello(); setTimeout(rendiMotore, 900);
     prepara().then(() => { quadro(); strati(); present(); gate.classList.add('nt-on'); window.addEventListener('resize', () => { if (!gate.hidden) ridisegna(); }); }).catch(() => {});
   }
   if (document.readyState === 'complete') setTimeout(avvia, 0); else window.addEventListener('load', avvia);
 
   // per le prove: ridisegna il quadro subito
-  window.NightTitolo = { foto: () => { quadro(); present(); }, pannello, meteo, avviamento, motorino, accendi: () => {
+  window.NightTitolo = { get suonoPronto() { return !!SUONO; }, foto: () => { quadro(); present(); }, pannello, meteo, avviamento, motorino, accendi: () => {
     if (window.titleIgnition) window.titleIgnition.start();
     else if (goBtn) goBtn.click();
   } };

@@ -481,6 +481,8 @@ const vgKm = (game) => (game.s.dist || 0) / 1000;
       if (st && st.mirror) v.mirror = 1;
       // chi non scende: sparisce a metà strada
       if (st && st.vanish && km > p.from + 3 && !p.gone) { p.gone = true; }
+      // v0.194: se la fermata è saltata (entrato in un locale, «Vai a», traino...) scende comunque, invece di restare a bordo per sempre
+      if (p.leaving && !this.ap && km > p.to + 0.5) { this.vgDrop(p); continue; }
       if (km >= p.to - 0.05 && !p.leaving && !this.ap) {
         p.leaving = true;
         const stopX = Math.max(this.s.dist + 40, p.to * 1000);

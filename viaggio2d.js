@@ -185,7 +185,7 @@
   };
 
   // ---------------------------------------------------------------- specchietto retrovisore (in alto al centro)
-  // Dietro la lunetta si vedono il guidatore e chi è salito a bordo, come sagome controluce: un posto davanti e due dietro
+  // Dietro la lunetta si vede chi è salito a bordo (il guidatore no, v0.194), come sagome controluce: un posto davanti e due dietro
   // (una coppia siede dietro). Chi sparisce a metà strada sfuma piano e non torna. Con v.mirror (la coppia di «non guardare
   // nello specchietto») i passeggeri dietro hanno gli occhi accesi.
   S.drawMirror = function (g, game, v, t) {
@@ -228,7 +228,8 @@
     head(cx + 10, y + 7, 6, m.a[1], slots[1] && slots[1].eyes);                  // dietro a destra
     head(cx - 10, y + 7, 6, m.a[2], slots[2] && slots[2].eyes);                  // dietro a sinistra
     for (const px of [cx - 28, cx + 28]) { g.fillStyle = '#0c0f1b'; g.fillRect(px - 7, y + 9, 14, 10); }   // poggiatesta anteriori
-    head(cx - 28, y + 8, 8, 1, false, true);                                           // il guidatore c'è sempre
+    // v0.194: niente più il guidatore (la sagoma col cappellino): nello specchietto si guarda indietro, lui non si vede, e
+    // sembrava che a bordo ci fosse qualcuno anche viaggiando da soli
     head(cx + 28, y + 8, 8, m.a[0], slots[0] && slots[0].eyes);                  // davanti, a destra
     g.fillStyle = 'rgba(190,205,255,.05)'; g.fillRect(x, y, MW, 2);              // riflesso del vetro
     g.restore();
