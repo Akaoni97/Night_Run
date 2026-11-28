@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.189**
+**Versione attuale: v0.190**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -213,3 +213,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.187 · 28/11/2026 · cognato · Marchio originale Duo Maniacs Studio in alta definizione e nuova rivelazione luminosa nella sigla.
 - v0.188 · 28/11/2026 · proprietario · entrata nei locali più viva: freccia, stop e retromarcia, motore che si spegne e riparte, portiera e chiusura centralizzata, porta illuminata, interno in dissolvenza; zoom da fermi più dolce e ruote senza salti
 - v0.189 · 28/11/2026 · proprietario · in officina (Nico e Luca) si entra con l'auto dal portone; parcheggio a mano dentro le strisce (guida gialla e verde, U salta la manovra, lodi di chi ti serve, traguardo «Dentro le righe»)
+- v0.190 · 28/11/2026 · proprietario · disegni nuovi della Renault Twingo 1.2 e della Fiat Panda 1000 Fire (`panda141`), finestrino del pilota rimisurato
