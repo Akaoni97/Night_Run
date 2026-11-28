@@ -135,7 +135,14 @@ const telThreads = (km) => {
   const ic = (k) => `<span class="ic" style="background:${COL[k]}"><svg viewBox="0 0 24 24">${IC[k]}</svg></span>`;
   const ST = { on: false, view: 'lock', stack: [], tab: 0, call: null, cd: 3.2, atto: null, dl: null };
   const atto = () => (ST.atto !== null ? ST.atto : telAtto(km()));
-  const clock = () => { if (atto() >= 2) return '03:07'; const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  // l'ora del gioco (game.hour, la stessa del quadro), non quella del computer: prima il telefono diceva 20:58 col gioco alle 22:03 (v0.197)
+  const clock = () => {
+    if (atto() >= 2) return '03:07';
+    const G = window.nightRun && window.nightRun.game, h = G && Number.isFinite(G.hour) ? G.hour : null;
+    if (h === null) { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    const hh = Math.floor(h) % 24, mm = Math.floor((h - Math.floor(h)) * 60);
+    return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  };
   const unreadOf = (t) => { const r = T().read[t.n] || 0; return t.m.filter((x) => x.dir !== 'o').length - r > 0 ? t.m.filter((x) => x.dir !== 'o').length - r : 0; };
   let MSG = null;                                     // chat.js: conversazioni con risposte, barre di confidenza, rubrica a schede
   const unread = () => telThreads(km()).reduce((s, t) => s + unreadOf(t), 0) + (MSG ? MSG.unread() : 0);

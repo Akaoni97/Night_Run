@@ -205,6 +205,7 @@
     let el = null;
     if (h.go && h.go !== 'top') el = [...body.querySelectorAll('h4, h2, .hint')].find((n) => n.textContent.trim().startsWith(h.go));
     const target = el ? (el.closest('.vg-group') || el) : body.firstElementChild;
+    if (target && target.classList && target.classList.contains('chiuso')) { const h4 = target.querySelector('h4'); if (h4) h4.click(); }   // gruppo chiuso (v0.197): si apre
     if (target) { target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); target.animate && target.animate([{ boxShadow: '0 0 0 3px #ffb347' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 900 }); }
   }
   // inquadratura: la scena copre la parte di schermo che il pannello del locale lascia libera (a sinistra sul computer,

@@ -13,12 +13,14 @@
     const id = 'nr-ignition-help-' + (++instanceCount);
     const widget = document.createElement('div');
     widget.className = 'night-run-ignition';
+    widget.style.setProperty('--tempo-avvio', TEMPO_AVVIO + 'ms');
     widget.innerHTML = `
       <button class="nr-switch" type="button" aria-label="Tieni premuta la chiave per avviare" aria-describedby="${id}">
         <span class="nr-plate" aria-hidden="true">DETENT / 2 POS</span>
         <span class="nr-led" aria-hidden="true"></span>
         <span class="nr-crown" aria-hidden="true"></span>
       </button>
+      <span class="nr-progress" aria-hidden="true"><i></i></span>
       <span id="${id}" class="nr-instructions">Tieni premuta la chiave. Da tastiera premi Invio o Spazio.</span>
       <span class="nr-state" aria-live="polite">OFF</span>
     `;

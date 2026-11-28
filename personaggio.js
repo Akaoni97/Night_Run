@@ -165,15 +165,29 @@ function pgDriver(x, P) {
 // ombre dietro, la luce davanti e un contorno scuro calcolato da solo; poi si ingrandisce senza sfumare.
 // Pose: 'idle' (respira, sposta il peso, sbatte gli occhi, ogni tanto si guarda indietro), 'walk' (8 fotogrammi),
 // 'wave' (saluta), 'phone' (guarda il telefono), 'pockets' (mani in tasca). I disegni finiti restano in cache.
-const PG_SW = 44, PG_SH = 86, PG_FOOT = 84;
+const PG_SW = 44, PG_SH = 86, PG_FOOT = 84, PG_HD = 1.2;   // v0.198: alta definizione appena un pixel del disegno supera 1,2 pixel veri (prima 3: solo negli interni)
+// gli aspetti di chi si vede anche fuori dai locali (v0.198: Nico e Luca davanti ai negozi; gli stessi di LOOK in interni_hd.js)
+const PG_GENTE = {
+  nico: { pelle: 2, capelli: 'corti', capCol: 0, testa: 'cappellino', testaCol: 2, sopra: 'felpa', sopraCol: 1, barba: 'corta', occhiali: 'sole', x: { canotta: true, tatuaggi: true, catena: true } },
+  luca: { pelle: 2, capelli: 'corti', capCol: 0, testa: 'rovescio', testaCol: 5, sopra: 'felpa', sopraCol: 1, barba: 'corta', occhiali: 'no' },
+};
 const PG_CACHE = new Map();
-function pgSprite(look, pose, f, blink, light) {
-  const L = pgNorm(look), key = JSON.stringify(L) + pose + '|' + f + '|' + (blink ? 1 : 0) + '|' + Math.round((light || 0) * 10);
+// v0.197: `q` = 2 disegna lo stesso personaggio a doppia risoluzione (88×172): forme a mezzo pixel, arti più lisci, viso,
+// barba e sopracciglia fini, contorno sottile la metà. pgStanding la usa quando il personaggio è grande sullo schermo
+// (interni, editor): prima nei locali ogni pixel diventava un quadrato di ~12 pixel veri, molto più grosso del resto.
+function pgSprite(look, pose, f, blink, light, q = 1) {
+  const L = pgNorm(look);
+  // fermo, i 32 fotogrammi danno solo 8 disegni diversi (respiro, peso, occhi giù; 16 col pazzo): uno per disegno in cache,
+  // così l'alta definizione non costa più disegni di prima (v0.198)
+  const fk = pose === 'idle' || !pose ? (f % 4 < 2 ? 0 : 1) + (f % 32 < 16 ? 0 : 2) + (f % 24 > 20 ? 4 : 0) + (L.x && L.x.pazzo ? (Math.floor(f / 6) % 2) * 8 : 0) : f;
+  const key = JSON.stringify(L) + pose + '|' + fk + '|' + (blink ? 1 : 0) + '|' + Math.round((light || 0) * 10) + '|' + q;
   if (PG_CACHE.has(key)) return PG_CACHE.get(key);
   if (typeof document === 'undefined') return null;
   if (PG_CACHE.size > 400) PG_CACHE.clear();
-  const c = document.createElement('canvas'); c.width = PG_SW; c.height = PG_SH; const g = c.getContext('2d', { willReadFrequently: true });
-  pgPaint(g, L, pose, f, blink);
+  const c = document.createElement('canvas'); c.width = PG_SW * q; c.height = PG_SH * q; const g = c.getContext('2d', { willReadFrequently: true });
+  if (q !== 1) g.scale(q, q);
+  pgPaint(g, L, pose, f, blink, q);
+  if (q !== 1) g.setTransform(1, 0, 0, 1, 0, 0);
   pgOutline(g, '#0c0a12');
   if (light > 0.02) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = Math.min(0.5, light); g.fillStyle = '#ffd39a'; g.fillRect(0, 0, PG_SW, PG_SH); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   PG_CACHE.set(key, c); return c;
@@ -189,11 +203,13 @@ function pgOutline(g, col) {
   }
   g.putImageData(im, 0, 0);
 }
-function pgPaint(g, L, pose, f, blink) {
-  const C = pgColors(L), px = (x, y, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), 1, 1); };
-  const rect = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+function pgPaint(g, L, pose, f, blink, q = 1) {
+  const R = (v) => Math.round(v * q) / q, hd = q > 1, u = 1 / q;   // u = il pixel più piccolo (mezzo, ad alta definizione)
+  const C = pgColors(L), px = (x, y, col) => { g.fillStyle = col; g.fillRect(R(x), R(y), 1, 1); };
+  const pt = (x, y, col) => { g.fillStyle = col; g.fillRect(R(x), R(y), u, u); };              // un punto fine (pixel intero a densità normale)
+  const rect = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(R(x), R(y), R(w), R(h)); };
   // un arto: quadratini lungo il segmento (pixel netti)
-  const limb = (x0, y0, x1, y1, w, col) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1; for (let i = 0; i <= n; i++) { const k = i / n; rect(x0 + (x1 - x0) * k - w / 2, y0 + (y1 - y0) * k - w / 2, w, w, col); } };
+  const limb = (x0, y0, x1, y1, w, col) => { const n = (Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2) + 1) * q; for (let i = 0; i <= n; i++) { const k = i / n; rect(x0 + (x1 - x0) * k - w / 2, y0 + (y1 - y0) * k - w / 2, w, w, col); } };
   const ab = !!(L.x && L.x.abito);                            // abito (il notaio del prologo): pantaloni scuri e scarpe di cuoio
   const jeans = ab ? '#23232e' : '#2a3556', jeansSh = ab ? '#15151c' : '#1c2440', jeansHi = ab ? '#34344a' : '#3d4c78', shoe = ab ? '#120c0a' : '#16141c', sole = ab ? '#2a1c16' : '#c8c0b0';
   // posa: angoli di gambe e braccia (0 = giù dritto, positivo = in avanti), respiro, testa
@@ -283,19 +299,24 @@ function pgPaint(g, L, pose, f, blink) {
   });
   if (P.head >= 0) {
     const ey = hy + 8 + P.eyeDown;
-    rect(hx + 3, hy + 7, 4, 1, C.hair);                                                              // sopracciglio
+    if (hd) { rect(hx + 3, hy + 7, 4, u, C.hair); rect(hx + 3.5, hy + 6.5, 3, u, C.hair); } else rect(hx + 3, hy + 7, 4, 1, C.hair);   // sopracciglio (fine e arcuato in alta definizione)
     if (Xs.pazzo) { rect(hx + 3, hy + 5, 4, 1, C.hair); px(hx + 7, hy + 4, C.hair); rect(hx + 3, ey - 1, 4, 3, '#f4efe6'); px(hx + 4 + (Math.floor(f / 6) % 2), ey, '#1a1414'); }   // occhi sbarrati, sopracciglio per aria
-    else if (blink) rect(hx + 4, ey, 2, 1, C.skinSh); else { rect(hx + 4, ey, 2, 1, '#f4efe6'); px(hx + 5, ey, '#1a1414'); }
-    px(hx + 9, hy + 11, C.skinSh); px(hx + 8, hy + 12, C.skinSh);                                    // narice
+    else if (blink) rect(hx + 4, ey + (hd ? 0.5 : 0), 2, hd ? u : 1, C.skinSh);
+    else if (hd) { rect(hx + 4, ey, 2, 1, '#f4efe6'); rect(hx + 5, ey, 1, 1, '#3a2a22'); pt(hx + 5.5, ey, '#100c0c'); pt(hx + 5, ey, '#fff'); rect(hx + 3.5, ey - u, 2.5, u, pgShade(C.skinSh, -0.2)); }   // iride, pupilla, luce, palpebra
+    else { rect(hx + 4, ey, 2, 1, '#f4efe6'); px(hx + 5, ey, '#1a1414'); }
+    if (hd) { pt(hx + 9, hy + 11, C.skinSh); pt(hx + 8.5, hy + 12, C.skinSh); pt(hx + 8, hy + 12, pgShade(C.skinSh, -0.2)); } else { px(hx + 9, hy + 11, C.skinSh); px(hx + 8, hy + 12, C.skinSh); }   // narice
     if (Xs.pazzo) { rect(hx + 4, hy + 13, 5, 2, '#5a2226'); rect(hx + 5, hy + 13, 3, 1, '#e8e0c8'); }   // sorriso storto coi denti
-    else if (P.mouth) rect(hx + 5, hy + 13, 3, 2, '#5a2226'); else rect(hx + 5, hy + 13, 3, 1, pgShade(C.skin, -0.3));
+    else if (P.mouth) rect(hx + 5, hy + 13, 3, 2, '#5a2226'); else if (hd) { rect(hx + 5, hy + 13, 3, u, pgShade(C.skin, -0.35)); rect(hx + 5.5, hy + 13.5, 2, u, pgShade(C.skin, 0.12)); } else rect(hx + 5, hy + 13, 3, 1, pgShade(C.skin, -0.3));
     rect(hx - 1, hy + 7, 3, 4, C.skinSh); px(hx, hy + 8, pgShade(C.skinSh, -0.25));                 // orecchio
-    rect(hx + 1, hy + 15, 6, 1, pgShade(C.skin, -0.12));                                             // mascella
+    rect(hx + 1, hy + 15, 6, hd ? u : 1, pgShade(C.skin, -0.12));                                    // mascella
     if (L.barba !== 'no') {
-      for (let y = hy + 11; y <= hy + 16; y++) for (let x = hx - 1; x <= hx + 8; x++) {
-        const inHead = head[y - hy] && x >= hx + head[y - hy][0] + 2 && x <= hx + head[y - hy][1];
-        if (!inHead || (y === hy + 13 && x >= hx + 5 && x <= hx + 7)) continue;
-        if (L.barba === 'piena' || (x + y) % 2 === 0) px(x, y, L.barba === 'piena' ? C.hair : pgShade(C.hair, 0.15));
+      for (let y = hy + 11; y <= hy + 16.5; y += u) for (let x = hx - 1; x <= hx + 8.5; x += u) {
+        const r = head[Math.floor(y - hy)], inHead = r && x >= hx + r[0] + 2 && x <= hx + r[1] + (hd ? 0.5 : 0);
+        if (!inHead || (Math.floor(y) === hy + 13 && x >= hx + 5 && x <= hx + 7.5)) continue;
+        const sx = Math.round(x * q), sy = Math.round(y * q);                                       // in alta definizione la barba corta è un puntinato fine
+        const h = hd ? (((sx * 73856093) ^ (sy * 19349663)) >>> 0) % 100 : 0;                      // caso fisso per punto: puntini sparsi, non righe
+        if (L.barba === 'piena') pt(x, y, hd && h < 14 ? pgShade(C.hair, 0.2) : C.hair);
+        else if (hd ? h < 42 : (sx + sy) % 2 === 0) pt(x, y, pgShade(C.hair, hd && h < 12 ? 0.05 : 0.15));
       }
       if (L.barba === 'piena') rect(hx + 5, hy + 12, 4, 1, C.hair);
       if (Xs.barbone) for (let y = hy + 16; y <= hy + 21; y++) for (let x = hx; x <= hx + 7 - (y - hy - 16); x++) if ((x * 3 + y) % 4) px(x, y, (x + y) % 3 ? C.hair : pgShade(C.hair, 0.2));   // barbone: barba lunga e incolta
@@ -329,14 +350,17 @@ function pgPaint(g, L, pose, f, blink) {
   }
   if (Xs.pazzo) for (const [a, b] of [[-10, 1], [-11, 6], [-10, 11], [-8, -3], [-5, -5], [-1, -6], [3, -5], [6, -3], [8, 0]]) { rect(hx + a, hy + b, 3, 2, C.hair); px(hx + a + 1, hy + b, C.hairHi); }   // capelli sparati in aria
 }
-function pgStanding(g, x, y, s, ph, walking, look, light = 0, t = 0, pose) {
+// hd: undefined = da sé (grande sullo schermo → alta definizione), false = mai (il protagonista resta com'è, v0.198), true = sempre
+function pgStanding(g, x, y, s, ph, walking, look, light = 0, t = 0, pose, hd) {
   const P = pose || (walking ? 'walk' : 'idle');
   const stepped = walking || P === 'tyreWork' || P === 'tyreCarry';
   const f = stepped ? Math.floor(((ph % 1) + 1) % 1 * 8) : Math.floor(t * 4) % 32;
   const blink = !walking && P !== 'phone' && (t % 3.7) < 0.14;
-  const spr = pgSprite(look, P, f, blink, light); if (!spr) return;
+  // grande sullo schermo (un pixel del disegno ≥ PG_HD pixel veri): il disegno ad alta definizione
+  let sc = s * 1.1; try { const m = g.getTransform(); sc *= Math.hypot(m.a, m.b); } catch (e) { /* niente */ }
+  const spr = pgSprite(look, P, f, blink, light, hd === false ? 1 : hd === true || sc >= PG_HD ? 2 : 1); if (!spr) return;
   const k = s * 1.1;
-  g.save(); g.imageSmoothingEnabled = false;
+  g.save(); g.imageSmoothingEnabled = sc < 1; if (sc < 1) g.imageSmoothingQuality = 'high';   // rimpicciolito (autostoppisti): sfumato, non a scalini
   g.drawImage(spr, Math.round(x - 20 * k), Math.round(y - PG_FOOT * k), Math.round(PG_SW * k), Math.round(PG_SH * k));
   g.restore();
 }
@@ -422,7 +446,7 @@ function pgBack(g, x, y, t, look) {
     const lg = g.createRadialGradient(573, 70, 0, 560, 200, 190); lg.addColorStop(0, 'rgba(255,200,120,.32)'); lg.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = lg; g.fillRect(420, 40, 220, 270);
     // in piedi, grande (ogni pixel del disegno = 3×3): passa da solo tra le animazioni
     const q = t % 17, pose = q < 4 ? 'idle' : q < 8 ? 'walk' : q < 10.5 ? 'wave' : q < 14 ? 'phone' : 'pockets';
-    pgStanding(g, 505, 304, 3 / 1.1, t * 1.25, pose === 'walk', L, 0.06, t * (pose === 'wave' ? 1.6 : 1), pose);
+    pgStanding(g, 505, 304, 3 / 1.1, t * 1.25, pose === 'walk', L, 0.06, t * (pose === 'wave' ? 1.6 : 1), pose, false);   // è il protagonista: come nel gioco (v0.198)
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(510, 305, 30, 4, 0, 0, Math.PI * 2); g.fill();
   }
 

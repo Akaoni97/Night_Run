@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const dir = new URL('../', import.meta.url);
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'cars.js', 'samples.js', 'game.js', 'viaggio.js', 'strada.js', 'missioni.js']
   .map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const { SupraSim, StreetGame, VG, GAME_LANE_Z, GAME_POSTI } = new Function(src + ';return { SupraSim, StreetGame, VG, GAME_LANE_Z, GAME_POSTI };')();
+const { SupraSim, StreetGame, VG, GAME_LANE_Z, GAME_POSTI, GAME_ENT } = new Function(src + ';return { SupraSim, StreetGame, VG, GAME_LANE_Z, GAME_POSTI, GAME_ENT };')();
 
 const vera = () => {
   const sim = new SupraSim(), game = new StreetGame(sim, () => 0.5); game.startTrip();
@@ -30,7 +30,8 @@ test('entrata: arrivando a 40 km/h ci si ferma qualche metro prima della porta, 
   const park = GAME_POSTI[T.id].park;
   assert.ok(c - park > -7 && c - park < -3, `fermo ${(park - c).toFixed(1)} m prima del posto auto`);
   assert.equal(game.inside.park, park, 'parcheggia nel posto del locale');
-  assert.ok(game.inside.walk > 0.5 && game.inside.dur > game.inside.walk + 2, 'poi scende e va a piedi alla porta');
+  if (GAME_POSTI[T.id].garage) assert.ok(game.inside.garage && game.inside.walk === 0 && game.inside.dur > game.inside.drive + 1, 'in officina entra con l\'auto dal portone (v0.189)');
+  else assert.ok(game.inside.walk > 0.5 && game.inside.dur > game.inside.walk + 2, 'poi scende e va a piedi alla porta');
   assert.equal(game.laneZ, GAME_LANE_Z[3]);
   step(game.inside.dur - 0.3); assert.equal(game.inside.phase, 'in', 'cammina ancora');
   step(0.4); assert.equal(game.inside.phase, 'shop');
@@ -65,4 +66,18 @@ test('entrata: U durante la camminata salta al buio', () => {
   const { sim, game, step } = vera(); const T = VG.stop(4);
   game.s.dist = T.x - 2; sim.v = 0; game.enterPlace(game.nearPlace()); step(2.2);
   assert.equal(game.inside.phase, 'in'); game.entSkip(); step(0.6); assert.equal(game.inside.phase, 'shop');
+});
+
+test('parcheggio a mano: fermi dentro le strisce, U salta la manovra lunga e si conta; fuori dalle strisce no', () => {
+  const { sim, game, step } = vera(); const T = VG.stop(5), park = GAME_POSTI[T.id].park;
+  game.lane = 3; game.laneZ = GAME_LANE_Z[3]; game.manualT = 1e9; game.s.dist = T.x + park + 0.3; sim.v = 0; sim.wo = sim.ww = 0; step(0.1);
+  const p = game.nearPlace(); assert.ok(p && p.ok);
+  assert.ok(game.parkPreciso(p), 'dentro le strisce');
+  game.enterPlace(p); assert.ok(game.inside && game.inside.preciso, 'entra subito');
+  assert.ok(game.inside.drive < GAME_ENT.drive, 'manovra corta');
+  assert.equal(game.s.vg.parcheggi, 1);
+  step(game.inside.dur + 0.2); assert.equal(game.inside.phase, 'shop');
+  const g2 = vera(); g2.game.lane = 3; g2.game.laneZ = GAME_LANE_Z[3]; g2.game.manualT = 1e9; g2.game.s.dist = T.x + park + 1.5; g2.sim.v = 0; g2.step(0.1);
+  const p2 = g2.game.nearPlace(); assert.equal(g2.game.parkPreciso(p2), false, 'a 1,5 m dal centro non vale');
+  g2.game.lane = 2; g2.game.s.dist = T.x + park; assert.equal(g2.game.parkPreciso(g2.game.nearPlace()), false, 'non dalla corsia sbagliata');
 });

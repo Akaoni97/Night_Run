@@ -423,7 +423,9 @@ function genParamsBase(c) {
         intake: inn.dsp, scream: 0, lope: (vo.lope || 0) + (cm ? cm.dsp.lope : 0), rattle: volanoRattle(g('flywheel'), cl), spark: ecu.sim.spark ? 1 : 0, cabin: wt.sim.cabin,
         voice: vo,
       },
-      look: { low: su.low, susp: su.susp.pitch, exhaust: (ex.look || {}).tip || 0, scarico: ex.id, badge: (tb.look || {}).badge || '' },
+      // come la V40: intercooler frontale dietro il paraurti (non quello di serie) e scritta TURBO coi due turbo più grossi (estetica2d.js)
+      look: { low: su.low, susp: su.susp.pitch, exhaust: (ex.look || {}).tip || 0, scarico: ex.id, badge: (tb.look || {}).badge || '',
+        fmic: hasT && ic.id !== c.tuning.intercooler.items[0].id, turbo2: hasT && c.tuning.turbo.items.indexOf(tb) >= Math.max(2, c.tuning.turbo.items.length - 2) },
     };
   };
 }
@@ -714,12 +716,32 @@ const CARS = {
 };
 CARS.supra.tuning = TUNING_SUPRA; CARS.supra.presets = SUPRA_PRESETS; CARS.supra.params = supraParams;
 for (const c of GEN_CARS) CARS[c.id] = genCar(c);
+// estetica come la V40 per tutte le auto da disegno (v0.176): cerchi in lega, kit leggero (labbro, minigonne, diffusore) e spoiler,
+// disegnati sulla sagoma di ogni auto da estetica2d.js. Il kit completo del disegno tuning resta dov'era.
+const GEN_ESTETICA_NO_SPOILER = ['bus', 'ambulanza'];
+for (const c of GEN_CARS) {
+  const C = CARS[c.id], tuning = C.body.kit && C.body.kit.items.find((it) => it.id === 'tuning');
+  C.body = Object.assign({}, C.body, {
+    wheels: { label: 'Cerchi', items: [
+      { id: 'none', name: 'Cerchi di serie', price: 0 },
+      { id: 'a5', name: 'Lega 5 razze', price: 550 },
+      { id: 'mesh', name: 'Lega a raggi', price: 900 } ] },
+    kit: { label: 'Kit carrozzeria', items: [
+      { id: 'none', name: 'Di serie', price: 0 },
+      { id: 'kit', name: 'Labbro, minigonne e diffusore', price: 1200 } ].concat(tuning ? [tuning] : []) },
+  });
+  if (!GEN_ESTETICA_NO_SPOILER.includes(c.id)) C.body.spoiler = { label: 'Spoiler', items: [
+    { id: 'none', name: 'Nessuno', price: 0 },
+    { id: 'roof', name: 'Spoiler posteriore', price: 350 } ] };
+}
 const CAR_IDS = Object.keys(CARS);
 // i mezzi pesanti del traffico (camion e carro attrezzi), dai disegni del proprietario: strumenti/camion_hd.py li compone
 // (motrice + rimorchio) e fa le due misure come le auto (_hd). Non si guidano: servono a street2d.js (trafficSprite) e a GAME_TRAFFIC.
 const CAMION = {
   tir: { short: 'Autoarticolato', mass: 32000, sprite: {"w": 695, "h": 204, "wy": 179.7, "wr": 23.3, "ax": [93.2, 145.9, 198.0, 446.7, 502.6, 631.5], "head": [692, 158], "tail": [1, 147, 5, 5], "ex": [3, 185], "hx": 590, "hy": 0, "refL": 128, "slots": {}, "ws": 25, "fixed": 1, "hd": 2} },
   carro: { short: 'Carro attrezzi', mass: 11000, sprite: {"w": 473, "h": 155, "wy": 130.8, "wr": 23.3, "ax": [157.1, 400.6], "head": [470, 109], "tail": [1, 98, 5, 5], "ex": [3, 137], "hx": 402, "hy": 0, "refL": 128, "slots": {}, "ws": 25, "fixed": 1, "hd": 2} },
+  // il carro attrezzi senza pianale (strumenti/carro_pianale.py): solo per il traino di soccorso.js, che disegna il pianale a parte (img/carro_pianale*.png)
+  carro_telaio: { short: 'Carro attrezzi', mass: 11000, sprite: {"w": 473, "h": 155, "wy": 130.8, "wr": 23.3, "ax": [157.1, 400.6], "head": [470, 109], "tail": [1, 98, 5, 5], "ex": [3, 137], "hx": 402, "hy": 0, "refL": 128, "slots": {}, "ws": 25, "fixed": 1, "hd": 2} },
   tir_furgone: { short: 'Autoarticolato', mass: 32000, sprite: {"w": 700, "h": 176, "wy": 151.9, "wr": 23.3, "ax": [87.7, 135.6, 183.6, 435.2, 492.7, 624.8], "head": [697, 130], "tail": [1, 119, 5, 5], "ex": [3, 158], "hx": 595, "hy": 0, "refL": 128, "slots": {}, "ws": 25, "fixed": 1, "hd": 2} },
   tir_cisterna: { short: 'Autocisterna', mass: 32000, sprite: {"w": 625, "h": 162, "wy": 138.6, "wr": 23.3, "ax": [52.5, 104.1, 155.5, 360.1, 417.6, 549.6], "head": [622, 117], "tail": [1, 105, 5, 5], "ex": [3, 144], "hx": 531, "hy": 0, "refL": 128, "slots": {}, "ws": 25, "fixed": 1, "hd": 2} },
   tir_bisarca: { short: 'Bisarca', mass: 32000, sprite: {"w": 820, "h": 203, "wy": 179.3, "wr": 23.3, "ax": [95.8, 146.9, 198.0, 555.0, 612.4, 744.5], "head": [817, 158], "tail": [1, 146, 5, 5], "ex": [3, 185], "hx": 697, "hy": 0, "refL": 128, "slots": {}, "ws": 25, "fixed": 1, "hd": 2} },

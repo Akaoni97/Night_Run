@@ -792,6 +792,7 @@ class Street2D {
         }
         x.putImageData(d, 0, 0);
       }
+      if (Street2D.passaruota) try { Street2D.passaruota(base, m, D); } catch (e) { /* senza vano ruota */ }   // il vano dentro il passaruota (estetica2d.js)
       return (this.spr[bk] = base);
     };
     const base = mkBase(1);
@@ -1701,7 +1702,7 @@ class Street2D {
       g.fillStyle = C.ink; g.fillRect(x + p + 16, 196, 4, 2); g.fillRect(x + p + 18, 198, 2, 12); g.fillRect(x + p + 14, 208, 6, 3);
     }
     g.fillStyle = C.ink; g.fillRect(x - 170, 108, 44, 62); g.fillStyle = '#0b0f16'; g.fillRect(x - 168, 110, 40, 58);
-    this.text(g, 'BENZ', x - 164, 114, '#2ee6ff', 2); this.text(g, '1,95', x - 164, 132, '#b8ff3a', 2); this.text(g, 'GPL', x - 164, 150, '#ffb000', 2);
+    this.text(g, 'BENZ', x - 164, 114, '#2ee6ff', 2); this.text(g, (typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95).toFixed(2).replace('.', ','), x - 164, 132, '#b8ff3a', 2); this.text(g, 'GPL', x - 164, 150, '#ffb000', 2);
     this.light(g, x - 148, 139, 30, 36, '#2ee6ff', 0.04, 2);
     g.fillStyle = C.ink; g.fillRect(x - 151, 170, 6, 46);
   }
@@ -1712,7 +1713,7 @@ class Street2D {
     const C = this.C, I = game && game.inside, mine = I && Math.abs(I.x - e.x) < 1;
     const near = Math.abs(e.x - dist) < 45;
     st.doors = st.doors || {}; const key = e.id + Math.round(e.x);
-    const want = mine || (near && game && game.nearPlace() && Math.abs(game.sim.v) < 9) ? 1 : 0;
+    const want = mine ? (I.chiudi ? 0 : 1) : near && game && game.nearPlace() && Math.abs(game.sim.v) < 9 ? 1 : 0;   // chiudi: il portone si richiude dietro l'auto entrata in officina (entrata2d.js)
     st.doors[key] = (st.doors[key] || 0) + (want - (st.doors[key] || 0)) * 0.08;
     const open = st.doors[key];
     if (this.drawTripPlace && this.drawTripPlace(g, e, x, st, near, open)) return;   // locali del viaggio (viaggio2d.js)
@@ -1848,6 +1849,14 @@ class Street2D {
   }
 
   person(g, x, gy, who, t) {
+    // v0.198: Nico e Luca col disegno vero dei personaggi (personaggio.js, alta definizione), alti come prima; Luca guarda il tablet
+    if (typeof pgStanding === 'function' && typeof PG_GENTE !== 'undefined' && PG_GENTE[who === 'niko' ? 'nico' : 'luca']) {
+      this.shadow(g, x + 12, gy, 18, 3);
+      const luca = who !== 'niko';
+      pgStanding(g, x + 12, gy, 0.87, 0, false, PG_GENTE[luca ? 'luca' : 'nico'], 0.1, t + (luca ? 1.7 : 0), luca ? 'phone' : 'idle');
+      if (luca) this.light(g, x + 20, gy - 52, 14, 12, '#2ee6ff', 0.1, 3);
+      return;
+    }
     const S2 = 2, ink = this.C.ink, skin = this.C.skin;
     const p = (col, a, b, w, h) => { g.fillStyle = col; g.fillRect(Math.round(x + a * S2), Math.round(gy - b * S2), Math.round(w * S2), Math.round(h * S2)); };
     const bob = Math.round(Math.sin(t * 2) * 0.5);
@@ -1939,7 +1948,7 @@ class Street2D {
       g.fillStyle = '#0b0f16'; g.fillRect(px + 4, 170, 32, 36);
       this.text(g, (F ? lt : 0).toFixed(1).replace('.', ','), px + 6, 174, '#b8ff3a'); this.text(g, 'LT', px + 26, 174, '#7ab82a');
       this.text(g, eu.toFixed(2).replace('.', ','), px + 6, 186, '#ffb000'); this.text(g, '€', px + 30, 186, '#ffb000');
-      this.text(g, '1,95', px + 6, 198, '#2ee6ff');
+      this.text(g, (typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95).toFixed(2).replace('.', ','), px + 6, 198, '#2ee6ff');
       // tubo della pistola fino al tappo (dietro, lato guida)
       g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(px, 220);
       const tx = cx - 100 * K + 30 * K, ty = gy - 58 * K + 22 * K;
@@ -2015,8 +2024,10 @@ class Street2D {
     if (this.camFx && game) {
       // inquadratura: da fermi vicina sull'auto, a 10-20 km/h si allarga, in velocità tutta la strada
       const kmh = Math.abs(s.v) * 3.6, spk = Math.min(1, Math.abs(s.v) / 45);
-      const tz = (kmh < 15 ? 1.3 - kmh / 15 * 0.16 : kmh < 60 ? 1.14 - (kmh - 15) / 45 * 0.12 : Math.max(1, 1.02 - (kmh - 60) / 100 * 0.02)) + 0.03 * st.launch;
-      st.fz = (st.fz ?? tz) + (tz - (st.fz ?? tz)) * Math.min(1, dt * (tz > (st.fz ?? tz) ? 0.9 : 1.6));
+      // v0.188: da fermi al massimo 1,12 (era 1,3): i disegni hanno 2 pixel per unità, avvicinandosi troppo l'auto si gonfiava e le
+      // ruote sembravano un'altra cosa; l'avvicinamento è più lento
+      const tz = (kmh < 15 ? 1.12 - kmh / 15 * 0.04 : kmh < 60 ? 1.08 - (kmh - 15) / 45 * 0.06 : Math.max(1, 1.02 - (kmh - 60) / 100 * 0.02)) + 0.03 * st.launch;
+      st.fz = (st.fz ?? tz) + (tz - (st.fz ?? tz)) * Math.min(1, dt * (tz > (st.fz ?? tz) ? 0.5 : 1.6));
       this.fxZoom = st.fz;
       if (this.carPos) { const fT = { x: this.carPos.x + 40 + spk * 30, y: this.carPos.y - 30 }; this.fxFocus = this.fxFocus ? { x: this.fxFocus.x + (fT.x - this.fxFocus.x) * Math.min(1, dt * 4), y: this.fxFocus.y + (fT.y - this.fxFocus.y) * Math.min(1, dt * 4) } : fT; }
     } else this.fxZoom = 1;
@@ -2299,7 +2310,8 @@ class Street2D {
     };
     const myZ = st.lz;
     const myY = this.laneY(myZ);
-    for (const e of items) if (e._y < myY - 0.01) drawEnt(e); else front.push(e);   // dietro di noi chi è più lontano, davanti chi è più vicino
+    for (const e of items) if (e._y < myY - 0.01 || e.dietro) drawEnt(e); else front.push(e);   // dietro di noi chi è più lontano, davanti chi è più vicino (e chi è `dietro`: il carro attrezzi che ci carica)
+    if (this.socDietro && game && game.soc) this.socDietro(g, game.soc, game, wx);   // il pianale del carro attrezzi, sotto la nostra auto (soccorso.js)
 
     // ---- la Supra
     const IN = game && game.inside && !game.rulliVista ? game.inside : null;   // sui rulli dal vivo (banco.js) l'auto si vede in strada, davanti al negozio
@@ -2309,13 +2321,18 @@ class Street2D {
     const entLift = EP ? EP.lift : IN ? (IN.id === 'fuel' ? 12 : 30) * entE : 0;
     const entA = EP ? EP.a : IN && IN.id !== 'fuel' ? 1 - Math.max(0, (entE - 0.5) / 0.5) : 1;
     const entDX = EP ? EP.dx : IN ? Math.round((wx(IN.x) - carX) * Math.min(1, entE * 1.6)) : 0;
-    const y0 = Math.round(this.laneY(myZ) - entLift), k = kq(y0), sc = k;
+    // sul pianale del carro attrezzi (soccorso.js, `towPose`: altezza in metri del piano sotto un punto della strada):
+    // la ruota dietro sale all'altezza del piano, quella davanti segue la rampa e la cassa si inclina
+    let towR = 0, towF = 0;
+    const towH = this.towPose && game ? this.towPose(game) : null;
+    if (towH) { const k0 = kq(this.laneY(myZ)), G0 = this.geo(), half = this.carSprite(k0).width / 2; towR = towH(dist + (G0.ax[0] * k0 - half) / 30) * 30; towF = towH(dist + (G0.ax[1] * k0 - half) / 30) * 30 - towR; }
+    const y0 = Math.round(this.laneY(myZ) - entLift - towR), k = kq(y0 + towR), sc = k;
     const spr0 = this.carSprite(k), spr = (s.damage || 0) > 0.01 ? this.damaged(spr0, s.damage, this.geo()) : spr0, SW = spr.width, left = Math.round(carX + entDX - SW / 2);
     if (cambio) this.cgCamera = { x: carX - 7 * k, y: y0 - 48 * k, z: Math.max(1, Math.min(1.68, W / (SW + 68))) };
     const hlK = (s.damage || 0) > 0.35 ? (Math.sin(st.t * 37) + Math.sin(st.t * 13.7) > 0.3 ? 0.45 : 0.12) : 1;   // faro rotto: debole e tremolante
     if (game && game.s && game.s.vg && game.s.vg.trailerOn && this.drawTrailer && !(typeof VG_CARGO !== 'undefined' && VG_CARGO[game.car])) this.drawTrailer(g, left, y0, k, s, st);
     g.globalAlpha = entA;
-    this.carPos = { x: left + SW / 2, y: y0 - 22 * k, k };
+    this.carPos = { x: left + SW / 2, y: y0 - 22 * k, k, w: SW, towF };
     const GE0 = this.geo();
     if (s.ign) this.light(g, left + SW + (s.high ? 110 : 60) * k, y0 - 2, s.high ? 150 : 80, s.high ? 9 : 7, '#fff2c4', s.high ? 0.1 : 0.08, 4);   // pozza dei fari (più lunga con gli abbaglianti)
     if (this.lightAdd) {
@@ -2367,8 +2384,9 @@ class Street2D {
     const asse = anteriore ? 1 : 0;
     const lift = cambio?.lift ? wr * 0.46 * cambio.lift : 0;
     const jackSlope = lift ? -lift / ((GE.ax[asse] - GE.ax[1 - asse]) * k) : 0;
-    const pendenza = skew + skW + jackSlope, altezza = 1 - squash;
-    const origineY = top - skew * SW / 2 - skW * whX0 - (spr.img ? k : 0) - jackSlope * GE.ax[1 - asse] * k;
+    const towSl = towF ? -towF / ((GE.ax[1] - GE.ax[0]) * k) : 0;               // muso su sulla rampa del carro attrezzi
+    const pendenza = skew + skW + jackSlope + towSl, altezza = 1 - squash;
+    const origineY = top - skew * SW / 2 - skW * whX0 - (spr.img ? k : 0) - jackSlope * GE.ax[1 - asse] * k - towSl * GE.ax[0] * k;
     const cgCar = cambio && { left, ground: y0, scale: k, radius: wr,
       rear: left + GE.ax[0] * k, front: left + GE.ax[1] * k, door: left + (GE.hx ?? 108) * k,
       wheel: left + GE.ax[asse] * k,
@@ -2414,13 +2432,15 @@ class Street2D {
     }
     if (this.carId === 'supra' && !spr.hd) for (let n = 0; n < 6; n++) P('rgba(111,216,255,.55)', 121 + n, 14 + n, 1, 1);
     if (s.brake > 0.05) { if (spr.img) { P('#ff2a2a', GE.tail[0], GE.tail[1], GE.tail[2], GE.tail[3]); P('#ffd0c8', GE.tail[0] + 1, GE.tail[1] + 1, 2, 2); } else { P('#ff2a2a', 1, 31, 5, 7); P('#ffd0c8', 2, 32, 2, 2); } }
-    const blinkOn = (s.signal || cambio) && Math.floor(st.t * 3) % 2 === 0;
+    if (s.rev && spr.img) { P('#e8eeff', GE.tail[0], GE.tail[1] + GE.tail[3] - 2, Math.max(2, GE.tail[2] - 1), 2); }   // luce della retromarcia (manovra nel piazzale, entrata2d.js)
+    const blinkOn = (s.signal || cambio) && (s.blinkNow ?? Math.floor(st.t * 3) % 2 === 0);   // blinkNow: lampeggio comandato (chiusura centralizzata, entrata2d.js)
     if (blinkOn) { P('#ffa020', GE.blinkF[0], GE.blinkF[1], GE.blinkF[2], GE.blinkF[3]); P('#ffe0a0', GE.blinkF[0] + 2, GE.blinkF[1], 3, 1); if (spr.img) P('#ffa020', GE.blinkR[0], GE.blinkR[1], GE.blinkR[2], GE.blinkR[3]); else P('#ffa020', 2, 39, 4, 3); }
     // i danni sono nello sprite stesso (dettagli2d.js: damaged)
     g.restore();
     if (s.brake > 0.05) this.light(g, left + 2, top + 34 * k, 12, 9, '#ff2a2a', 0.2, 3);
     if (s.ign && s.lamps !== false) this.light(g, left + GE.head[0] * k, top + GE.head[1] * k + whY(GE.head[0] * k), s.high ? 9 : 6, s.high ? 5 : 4, '#fff2c4', s.high ? 0.22 : 0.15, 3);
-    if (s.signal && Math.floor(st.t * 3) % 2 === 0) { this.light(g, left + 178 * k, top + 38 * k, 10, 6, '#ffa020', 0.25, 3); this.light(g, left + 4, top + 40 * k, 8, 6, '#ffa020', 0.25, 3); }
+    if (s.rev) this.light(g, left + 2, top + 36 * k, 16, 10, '#e8eeff', 0.18, 3);
+    if (s.signal && (s.blinkNow ?? Math.floor(st.t * 3) % 2 === 0)) { this.light(g, left + 178 * k, top + 38 * k, 10, 6, '#ffa020', 0.25, 3); this.light(g, left + 4, top + 40 * k, 8, 6, '#ffa020', 0.25, 3); }
     if (spr.img) {
       // dischi roventi: la temperatura vera dei freni (sim.brakeT). Il ferro comincia a vedersi rosso cupo verso i 420 °C,
       // ciliegia a 550, arancio oltre i 650; di notte si vede molto di più. Senza il dato, la vecchia stima dalle frenate.
@@ -2432,7 +2452,7 @@ class Street2D {
       const fwd = !!s.fwd, spinV = Math.abs(s.ww * 0.322), rollV = Math.abs(s.v);
       for (let q = 0; q < 2; q++) {
         const motrice = fwd ? q === 1 : q === 0;
-        const x = left + GE.ax[q] * k, y = y0 - wr - Math.max(0, (q === 1 ? bF : bR) * 0.4) - (q === 1 ? whF : 0) - (q === asse ? lift : 0);
+        const x = left + GE.ax[q] * k, y = y0 - wr - Math.max(0, (q === 1 ? bF : bR) * 0.4) - (q === 1 ? whF + towF : 0) - (q === asse ? lift : 0);
         if (q === asse && cambio?.lato === 'vicino' && cambio.smontata) this.brake(g, x, y, k * 0.86, 0, q === 0);
         else wfn(g, x, y, k, motrice ? st.spin : st.front, motrice ? spinV : rollV, q === 0);
       }

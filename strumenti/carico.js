@@ -30,7 +30,7 @@ const PARTI = [
   ['Fisica (motore, gomme, turbo)', ['sim.update']],
   ['Città, palazzi, cielo', ['drawCity', 'building', 'tileHD', 'districtAt', 'districtInfo', 'districtMix', 'skyHD', 'drawSky', 'drawTrain', 'span', 'drawScenery', 'walkHD', 'curbHD', 'lampHD', 'landmark', 'kindExtra', 'drawNearSide']],
   ['Passanti', ['districtPeople', 'pedSprite', 'cityProps']],
-  ['Fumo, gomme, fiamme, marmitta', ['puffSprite', 'fxParts', 'fxCar', 'fxFlame', 'fxFlameV', 'fxTorch', 'fxBang', 'fxMarmitta', 'fxShadow', 'tireFx', 'wheelDraw', 'v40Wheel', 'genWheel', 'supraWheel', 'body', 'bodyHD']],
+  ['Fumo, gomme, fiamme, marmitta', ['puffSprite', 'fxParts', 'fxCar', 'fxFlame', 'fxFlameV', 'fxTorch', 'fxBang', 'fxMarmitta', 'fxShadow', 'tireFx', 'wheelDraw', 'v40Wheel', 'genWheel', 'supraWheel', 'body', 'bodyHD', 'scenaTick', 'scenaNuova', '_scenaCorpo', '_scenaSpara', '_fireBlob']],
   ['Vita (stormi, foglie, falene)', ['vitaSky', 'vitaRoad', 'vitaFront']],
   ['Scritte, radar, specchietto', ['text', 'drawLaneRadar', 'drawMirror', 'paintMirror', 'drawComics', 'comic', 'comicEv', 'reaDraw', 'districtBanner']],
 ];
@@ -86,4 +86,4 @@ console.log('| Parte | Carico sul fotogramma (PC medio) | Stima | Misurato qui |
 console.log('|---|---|---|---|');
 for (const r of righe) console.log(`| ${r.nome} | ${barra(r.pc / BUDGET * 100)} | ~${pct(r.pc / BUDGET * 100)} | ${r.ms.toFixed(2).replace('.', ',')} ms |`);
 console.log(`| **Totale** | ${barra(tot / BUDGET * 100)} | **~${pct(tot / BUDGET * 100)}** | ${righe.reduce((s, r) => s + r.ms, 0).toFixed(1).replace('.', ',')} ms |`);
-if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ data: oggi, pioggia: PIOGGIA, media, righe, tot, budget: BUDGET, conv: CONV, heap: D.heap, ls: D.ls }, null, 1));
+if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ data: oggi, pioggia: PIOGGIA, media, righe, tot, budget: BUDGET, conv: CONV, heap: D.heap, ls: D.ls, funzioni: Object.fromEntries(Object.keys(D.self).map((k) => [k, +perFr(k).toFixed(3)]).sort((a, b) => b[1] - a[1])) }, null, 1));

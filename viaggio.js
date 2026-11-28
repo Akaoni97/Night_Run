@@ -12,7 +12,7 @@ const VG_STOP0 = 1800, VG_STEP = 3200;                     // prima tappa al km 
 // l'auto ereditata dallo zio (scelta nel prologo) nei testi della storia: {Auto} e {auto} diventano «La Panda» / «la Panda»,
 // {tipo} «un'utilitaria» / «una station wagon». Si ricorda in game.s.vg.eredita (senza: la Volvo).
 const VG_AUTO_NOME = { v40: ['la', 'Volvo', 'una station wagon'], a80: ["l'", 'Audi', 'una station wagon'], panda: ['la', 'Panda', "un'utilitaria"],
-  punto: ['la', 'Punto', "un'utilitaria"], corsa: ['la', 'Corsa', "un'utilitaria"], polo: ['la', 'Polo', "un'utilitaria"], panda141: ['la', 'Panda', "un'utilitaria"], ax: ["l'", 'AX', "un'utilitaria"], twingo: ['la', 'Twingo', "un'utilitaria"], sandero: ['la', 'Sandero', "un'utilitaria"], aygo: ["l'", 'Aygo', "un'utilitaria"] };
+  punto: ['la', 'Punto', "un'utilitaria"], punto1: ['la', 'Punto', "un'utilitaria"], corsa: ['la', 'Corsa', "un'utilitaria"], polo: ['la', 'Polo', "un'utilitaria"], panda141: ['la', 'Panda', "un'utilitaria"], ax: ["l'", 'AX', "un'utilitaria"], twingo: ['la', 'Twingo', "un'utilitaria"], sandero: ['la', 'Sandero', "un'utilitaria"], aygo: ["l'", 'Aygo', "un'utilitaria"] };
 function vgTesto(game, text) {
   if (typeof text !== 'string' || text.indexOf('{') < 0) return text;
   const id = (game && game.s && game.s.vg && game.s.vg.eredita) || 'v40', c = typeof CARS !== 'undefined' && CARS[id];
@@ -275,7 +275,8 @@ const vgKm = (game) => (game.s.dist || 0) / 1000;
     for (let i = 0; i < 4; i++) if (T.leak[i] > 0) T.p[i] = Math.max(0.1, T.p[i] - T.leak[i] * dt * (Math.abs(sim.v) > 1 ? 1 : 0.4));
     // forature: le decide forature.js (lenta ogni 15-20 km, scoppio ogni 42-45 ± 5 km), non più a caso qui
     // effetto sulla guida: meno aderenza e più attrito di rotolamento; a terra in velocità si rovina il cerchio
-    const f = (q) => Math.max(0.3, Math.min(1, (q - 0.3) / 1.6));
+    // troppo gonfia (oltre 2,6 bar, v0.181: il compressore di interazioni.js) l'impronta si stringe e tiene un po' meno
+    const f = (q) => Math.max(0.3, Math.min(1, (q - 0.3) / 1.6)) * (q > 2.6 ? Math.max(0.82, 1 - (q - 2.6) * 0.2) : 1);
     const drive = sim.P.fwd ? [0, 1] : [2, 3];
     sim.tyreK = Math.pow(Math.min(f(T.p[drive[0]]), f(T.p[drive[1]])), 0.7) * Math.pow(Math.min(...T.p.map(f)), 0.25);
     sim.crrK = 1 + T.p.reduce((a, q) => a + Math.max(0, 2.1 - q), 0) * 0.6;
@@ -480,6 +481,8 @@ const vgKm = (game) => (game.s.dist || 0) / 1000;
       if (st && st.mirror) v.mirror = 1;
       // chi non scende: sparisce a metà strada
       if (st && st.vanish && km > p.from + 3 && !p.gone) { p.gone = true; }
+      // v0.194: se la fermata è saltata (entrato in un locale, «Vai a», traino...) scende comunque, invece di restare a bordo per sempre
+      if (p.leaving && !this.ap && km > p.to + 0.5) { this.vgDrop(p); continue; }
       if (km >= p.to - 0.05 && !p.leaving && !this.ap) {
         p.leaving = true;
         const stopX = Math.max(this.s.dist + 40, p.to * 1000);

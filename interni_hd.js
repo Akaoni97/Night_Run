@@ -399,7 +399,7 @@
         R(x, 60, 70, 4, 100, '#9aa0ae'); R(x, 240, 70, 4, 100, '#9aa0ae'); pump(x, 70, 112, 48); pump(x, 216, 112, 48);
       });
       NI.kit.frame(g, 10, 20, 290, 150, '#5a5e6e', 3, 1);
-      const p1 = (1.839 + 0.01 * (Math.floor(t / 7) % 3)).toFixed(3).replace('.', ',');
+      const p1 = (typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95).toFixed(3).replace('.', ',');   // lo stesso prezzo della pompa
       t5(g, p1, 420, 12, '#ff4a2a', 1.2); t5(g, '1,679', 420, 31, '#ff4a2a', 1.2); glow(g, 450, 28, 56, '255,74,42', 0.16, 0.5);
       pg(g, 412, 334, 1.95, LOOK.benz, t, { pose: Math.floor(t / 9) % 3 === 2 ? 'idle' : 'phone', left: true, seed: 3 });
       g.drawImage(S.front, 0, 0, W, H);

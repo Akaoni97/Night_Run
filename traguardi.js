@@ -11,6 +11,7 @@ const TRG_LIST = [
   { id: 'corriere', name: 'Corriere', text: 'Fai 10 consegne.', prize: { soldi: 1500 }, check: (g) => [g.s.vg ? g.s.vg.jobs || 0 : 0, 10] },
   { id: 'fiducia', name: 'Uomo di fiducia', text: 'Completa 3 lavori della catena.', prize: { cassa: 'argento' }, check: (g) => [g.s.vg ? g.s.vg.misDone || 0 : 0, 3] },
   { id: 'maino', name: 'Quello che non dice di no', text: 'Completa 6 lavori della catena.', prize: { cassa: 'oro' }, check: (g) => [g.s.vg ? g.s.vg.misDone || 0 : 0, 6] },
+  { id: 'righe', name: 'Dentro le righe', text: 'Parcheggia a mano dentro le strisce di un locale 10 volte.', prize: { cassa: 'argento' }, check: (g) => [g.s.vg ? g.s.vg.parcheggi || 0 : 0, 10] },
   { id: 'km10', name: 'Fuori città', text: 'Percorri 10 km di viaggio.', prize: { soldi: 300 }, check: (g) => [Math.floor((g.s.dist || 0) / 1000), 10] },
   { id: 'km50', name: 'Mezza notte di strada', text: 'Percorri 50 km di viaggio.', prize: { cassa: 'bronzo' }, check: (g) => [Math.floor((g.s.dist || 0) / 1000), 50] },
   { id: 'km100', name: 'Cento', text: 'Percorri 100 km di viaggio.', prize: { cassa: 'argento' }, check: (g) => [Math.floor((g.s.dist || 0) / 1000), 100] },

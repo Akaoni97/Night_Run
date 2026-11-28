@@ -12,6 +12,7 @@
   if (typeof document === 'undefined' || typeof window === 'undefined' || typeof Street2D === 'undefined') return;
   const gate = document.getElementById('gate'), cam = gate && gate.querySelector('.nt-cam');
   if (!gate || !cam || /[?&]titolo=fermo\b/.test(location.search)) return;
+  const movimentoRidotto = window.matchMedia('(prefers-reduced-motion: reduce)');
   const TV = {
     luogo: 'roma', km: [49.2, 53.4],   // via del Corso, con la cupola; arrivati in fondo si riparte dall'inizio
     v: 8.5,                            // m/s dell'auto (~30 km/h: si guarda la città)
@@ -27,7 +28,7 @@
   cam.insertBefore(cv, cam.firstChild);
   gate.classList.add('nt-vivo');
 
-  let v = null, st = null, last = 0, raf = 0, attivo = true;
+  let v = null, st = null, last = 0, raf = 0, attivo = true, misura;
   // la copia del gioco: eredita metodi e dati, ma km, luogo, corsia, entità ed effetti sono suoi
   function prepara() {
     const NR = window.nightRun, G = NR && NR.game;
@@ -38,7 +39,13 @@
     st.ents = []; st.fx = []; st.out = []; st.inside = null; st.ap = null; st.prompt = null;
     st.laneZ = GAME_LANE_Z[TV.corsia]; st.lane = TV.corsia;
     v = new Street2D(cv);
-    v.camFx = true; v.comicsOn = false; v.reaOn = false;
+    v.camFx = false; v.comicsOn = false; v.reaOn = false;
+    v.camHold = () => 0.52;
+    v.st.lz = st.laneZ;
+    if (typeof ResizeObserver !== 'undefined') {
+      misura = new ResizeObserver(() => v.resize());
+      misura.observe(cv);
+    }
     try { v.quality = document.getElementById('q3d').value || 'alta'; } catch (e) { v.quality = 'alta'; }
     v.paintMirror = () => {}; v.drawLaneRadar = () => {};     // niente specchietto né radar delle corsie: è uno sfondo
     // l'auto: come il quadro di prima (titolo.js), la E36 blu a partita nuova, altrimenti quella che guidi col suo aspetto
@@ -62,17 +69,20 @@
     raf = 0;
     if (!attivo) return;
     if (gate.hidden) { ferma(); return; }
+    if (movimentoRidotto.matches && now - last < 180) { raf = requestAnimationFrame(frame); return; }
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60); last = now;
     if (!v && !prepara()) { raf = requestAnimationFrame(frame); return; }
-    st.s.dist += TV.v * dt;
+    const passo = movimentoRidotto.matches ? 0 : dt, vel = passo ? TV.v : 0;
+    st.s.dist += TV.v * passo;
     if (st.s.dist > TV.km[1] * 1000) { st.s.dist = TV.km[0] * 1000; st.ents = []; }
-    traffico(dt);
-    try { v.update(dt, { v: TV.v, acc: 0, pz: 0, rpm: 1700, thr: 0.12, gear: 2, running: true }, st); }
+    if (passo) traffico(passo);
+    try { v.update(passo, { v: vel, ww: vel / 0.322, acc: 0, pz: 0, rpm: 1700, thr: 0.12, gear: 2, running: true, ign: true }, st); }
     catch (e) { console.warn('Titolo vivo: torno al quadro fermo', e); ferma(true); return; }
     raf = requestAnimationFrame(frame);
   }
   function ferma(torna) {
     attivo = false; if (raf) cancelAnimationFrame(raf); raf = 0;
+    if (misura) misura.disconnect();
     if (torna) gate.classList.remove('nt-vivo');   // se qualcosa va storto si rivede il quadro di prima
   }
   raf = requestAnimationFrame(frame);

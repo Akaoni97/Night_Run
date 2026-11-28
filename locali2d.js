@@ -317,7 +317,7 @@
     g.fillStyle = ink; g.fillRect(tx - 2, ty, 30, 74); g.fillStyle = '#f4f6fb'; g.fillRect(tx - 1, ty + 1, 28, 14);
     g.fillStyle = '#163a8c'; g.fillRect(tx - 1, ty + 1, 28, 3); g.fillStyle = '#ffd23f'; g.fillRect(tx + 9, ty + 6, 8, 6);
     g.fillStyle = '#0b0f16'; g.fillRect(tx - 1, ty + 16, 28, 57);
-    const rows = [['B', '1,95', '#b8ff3a'], ['D', '1,84', '#ffd23f'], ['G', '0,79', '#2ee6ff']];
+    const rows = [['B', (typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95).toFixed(2).replace('.', ','), '#b8ff3a'], ['D', '1,84', '#ffd23f'], ['G', '0,79', '#2ee6ff']];
     rows.forEach(([a, p, c], i) => { this.text(g, a, tx + 1, ty + 20 + i * 18, '#e8e6df'); this.lcNeon(g, p, tx + 8, ty + 20 + i * 18, c, 1, t, s + 20 + i); g.fillStyle = '#2a2e3a'; g.fillRect(tx, ty + 28 + i * 18, 26, 1); });
     this.placeTag(g, X - 5, cT + 26, 'BENZINA', '#2ee6ff', near);
   };
