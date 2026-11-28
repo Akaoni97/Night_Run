@@ -940,6 +940,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <!-- estetica premium di layout, banner e icone (tutto sotto :root:not(.classico); Impostazioni → Grafica → Premium o Classico) -->
 <link rel="stylesheet" href="premium.css">
 <link rel="stylesheet" href="img/nottolino/nottolino.css">
+<link rel="stylesheet" href="titolo_regia.css">
 <script src="leggero.js"></script>   <!-- niente scritture inutili sulla pagina (prestazioni) -->
 <script src="sigla.js"></script>     <!-- sigla di Duo Maniacs Studio prima della schermata iniziale (v0.168, marchio v0.172) -->
 <script src="premium.js"></script>
@@ -1227,18 +1228,14 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 </div>
 
 <div class="gate intro title menu" id="gate">
-  <div class="intro-title" aria-hidden="true">
-    <span class="t1">Night <em>Run</em></span>
+  <div class="intro-title">
+    <span class="nt-studio"><img src="img/dms/logo.png" alt="" width="58" height="34"> Duo Maniacs Studio</span>
+    <h1 class="t1">Night <em>Run</em></h1>
     <span class="t2">The Last Highway</span>
-    <span class="t3">Stanotte si corre</span>
   </div>
+  <p class="nt-luogo" aria-hidden="true"><span></span> Roma <b>Via del Corso</b></p>
   <div class="card intro-menu" id="introMenu">
     <h2>Il <em>Viaggio</em></h2>
-    <ul>
-      <li><i aria-hidden="true">🏠</i><span>Si parte dal km 0 con la Volvo di tuo zio e € 450 in tasca. L'autostrada va solo avanti.</span></li>
-      <li><i aria-hidden="true">📦</i><span>Al bar del km 1,8 ti aspetta il primo lavoro: un pacco da portare al benzinaio. Paga € 3.000.</span></li>
-      <li><i aria-hidden="true">🌙</i><span>Mangia, bevi, dormi al Motel 4Ever. E tieni d'occhio il telefono (tasto 0).</span></li>
-    </ul>
     <div class="keys"><span><kbd>I</kbd> quadro</span><span><kbd>Invio</kbd> tenuto: avvia</span><span><kbd>E</kbd> marcia</span><span><kbd>W</kbd> gas</span><span><kbd>A</kbd><kbd>D</kbd> corsie</span><span><kbd>U</kbd> entra</span><span><kbd>Tab</kbd> menu</span></div>
     <div id="titleIgnition"></div>
     <button class="go" id="goBtn" type="button">Accendi e parti</button>
@@ -1653,6 +1650,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     const gt = $('gate');
     if (gt && !gt.hidden) {                    // alla schermata iniziale Invio o Spazio iniziano, gli altri tasti non fanno niente
       if (e.key === 'Enter' || e.key === ' ') {
+        if (gt.contains(e.target) && e.target.closest('a, button, [role="button"]')) return;
         e.preventDefault();
         if (!e.repeat) {
           if (window.titleIgnition) window.titleIgnition.start();

@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.184**
+**Versione attuale: v0.185**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -208,3 +208,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.182 · 28/11/2026 · proprietario · il prezzo della benzina sui cartelli (market, totem, insegne) è quello della pompa
 - v0.183 · 28/11/2026 · proprietario · avvio pulito: pagina nascosta finché carica, sigla subito, poi la schermata principale in dissolvenza
 - v0.184 · 28/11/2026 · proprietario · test del borbottio al rilascio col caso fisso (non cade più a caso)
+- v0.185 · 28/11/2026 · cognato · **Schermata iniziale cinematografica**: Roma in movimento, titoli e pannello accensione rinnovati. Il nottolino Racing si illumina e mostra l’avanzamento dell’avvio.

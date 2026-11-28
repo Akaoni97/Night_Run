@@ -15,8 +15,8 @@
 //  scheda video (nessun ridisegno: lo scatto della v0.103 non torna). Sopra il quadro fermo c'è uno strato (`.nt-scena`, grande come la
 //  scena e in scala con lei, 1 unità = `--u` px) con: auto del traffico che passano (fanali rossi e fari bianchi con la scia), le quattro
 //  frecce che lampeggiano, il lampione spento che ogni tanto sfarfalla, il telefono che pulsa, le stelle che brillano e il tempo
-//  (sereno o nebbia, a caso a ogni avvio; dalla v0.167 la pioggia solo a mano con `?meteo=pioggia` o `NightTitolo.meteo('nebbia')` per provarli). Il logo ha scintille
-//  e sotto una frase che cambia (`NT_FRASI`). «Accendi e parti» gira la chiave: pannello giù, frecce spente, spinta in avanti sul
+//  (sereno o nebbia, a caso a ogni avvio; dalla v0.167 la pioggia solo a mano con `?meteo=pioggia` o `NightTitolo.meteo('nebbia')` per provarli).
+//  «Accendi e parti» gira la chiave: pannello giù, frecce spente, spinta in avanti sul
 //  muso e un avviamento sintetizzato (`chiave`), poi parte il gioco di sempre. Solo se il clic o il tasto sono veri (le prove
 //  automatiche partono subito). Le partite sono schede con auto, dove sei arrivato, soldi e ultima volta (`salvataggi.js`).
 // ============================================================================
@@ -215,7 +215,6 @@
 
   // ------------------------------------------------------------ il pannello: logo, salvataggi, pulsante giusto
   const CSS = `
-.gate.intro.nt{background:#05040c}
 .gate.intro.nt::before,.gate.intro.nt::after{display:none!important}
 .gate.nt .nt-push{position:absolute;inset:0;z-index:0;overflow:hidden;transform-origin:28% 80%;transition:transform 1.8s cubic-bezier(.45,0,.75,.35)}
 .gate.nt.nt-avvio .nt-push{transform:scale(1.32)}
@@ -298,96 +297,17 @@
 .gate.nt.nt-m-pioggia .nt-rain,.gate.nt.nt-m-pioggia .nt-rain2,.gate.nt.nt-m-pioggia .nt-wet{opacity:1}
 .gate.nt.nt-m-nebbia .nt-fog{opacity:1}
 .gate.nt.nt-m-pioggia .nt-st{opacity:0;animation:none}
-/* il logo: scintille e la frase che cambia */
-.gate.nt .intro-title{position:absolute}
-.nt-spk{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;pointer-events:none;opacity:0;animation:ntSpk 7s ease-in-out var(--dl) infinite}
-.nt-spk::before,.nt-spk::after{content:"";position:absolute;left:50%;top:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,220,160,.9)}
-.nt-spk::before{width:100%;height:2px;margin:-1px 0 0 -50%}
-.nt-spk::after{width:2px;height:100%;margin:-50% 0 0 -1px}
-@keyframes ntSpk{0%,86%,100%{opacity:0;transform:scale(.2) rotate(0)}91%{opacity:1;transform:scale(1) rotate(25deg)}96%{opacity:0;transform:scale(.4) rotate(45deg)}}
-.gate.nt .intro-title .t3{transition:opacity .6s}
-.gate.nt .intro-title .t3.nt-cambia{opacity:0}
-
-/* il cruscotto: al posto del pannello, le partite sono i portachiavi e «Accendi e parti» è il blocchetto d'accensione */
-.gate.nt .intro-menu{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;gap:0;width:auto}
-@media (min-width:900px){.gate.nt .intro-menu{right:max(30px,3.4vw);bottom:max(22px,4vh);width:min(470px,36vw)}}
-.gate.nt .intro-menu h2,.gate.nt .intro-menu ul,.gate.nt.nt-nuova .intro-menu ul{display:none!important}
-.nt-cr{display:grid;gap:10px;justify-items:center}
-.gate.nt .nt-cr .nr-slots{margin:0;width:100%;gap:10px;position:relative;padding-top:12px}
-.gate.nt .nt-cr .nr-slots::before{content:"";position:absolute;left:4%;right:4%;top:6px;height:5px;border-radius:3px;background:linear-gradient(#6a6e7c,#2a2c36);box-shadow:0 2px 6px rgba(0,0,0,.6)}
-.gate.nt .nr-slots-h{display:none}
-.gate.nt .nr-slot{background:linear-gradient(160deg,#1c1d27,#0d0e14)!important;border-radius:6px 6px 14px 14px;padding:16px 11px 10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 6px 14px rgba(0,0,0,.55);position:relative;transition:transform .25s,box-shadow .25s}
-.gate.nt .nr-slot::before{content:"";position:absolute;left:50%;top:-9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:3px solid #9aa0ae;background:#05060a;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.7)}
-.gate.nt .nr-slot:hover,.gate.nt .nr-slot:focus-visible{transform:translateY(-3px) rotate(-1.5deg)}
-.gate.nt .nr-slot.on{background:linear-gradient(160deg,#3a2810,#18100a)!important;box-shadow:inset 0 0 0 2px #ffb347,0 0 22px rgba(255,170,60,.35),0 6px 14px rgba(0,0,0,.55)}
-.gate.nt .nr-slot .ed{top:8px}
-.nt-pie{display:flex;gap:14px;align-items:center;justify-content:center;font:500 12px/1 "Barlow Semi Condensed",system-ui,sans-serif;color:#9a927e}
-.gate.nt .nt-pie small{font-size:0;color:inherit;display:inline}
-.gate.nt .nt-pie small a{font-size:12px;color:#b9ae94}
-.nt-aiuto{all:unset;cursor:pointer;font:500 13px/1 "Barlow Semi Condensed",system-ui,sans-serif;color:#ece2c8;border-bottom:1px dotted #a89a7c}
-/* v0.166: le scritte sotto il blocchetto stanno sulla strada (righe bianche, fari): un fondo scuro le tiene leggibili */
-.gate.nt .night-run-ignition .nr-instructions,.gate.nt .night-run-ignition .nr-state{width:fit-content;max-width:100%;box-sizing:border-box;margin:.35rem auto;padding:3px 10px;border-radius:6px;background:rgba(8,9,16,.8);text-shadow:0 1px 2px #000}
-.gate.nt .nt-pie{width:fit-content;margin:0 auto;padding:6px 12px;border-radius:8px;background:rgba(8,9,16,.8)}
-.nt-aiuto:hover,.nt-aiuto:focus-visible{color:#ffb347}
-.nt-pop{position:absolute;right:0;bottom:calc(100% + 10px);width:min(440px,90vw);padding:14px 16px;border-radius:12px;background:rgba(10,10,18,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 12px 34px rgba(0,0,0,.6);display:none;z-index:5}
-.nt-pop.on{display:block}
-.nt-pop h3{margin:0 0 8px;font:400 15px/1 "Saira Stencil One",Impact,sans-serif;letter-spacing:.08em;color:#ffb347}
-.nt-pop p{margin:0 0 10px;font:500 13px/1.45 "Barlow Semi Condensed",system-ui,sans-serif;color:#e0d8c8}
-.gate.nt .nt-pop .keys{display:flex!important;flex-wrap:wrap;gap:6px 12px;margin:0}
-.gate.nt.nt-avvio .nt-cr .nr-slots,.gate.nt.nt-avvio .nt-pie{opacity:0;transition:opacity .5s}
-@media (max-width:900px){.gate.nt .intro-menu{left:auto;right:50%;transform:translateX(50%);bottom:10px;width:min(96vw,440px)}}
-/* girare la chiave: il pannello scende e sparisce, il logo si accende */
-.gate.nt .intro-menu{transition:opacity .45s,transform .45s}
-.gate.nt.nt-avvio .intro-menu{pointer-events:none}
-.gate.nt.nt-avvio .intro-title .t1{text-shadow:0 0 46px rgba(255,170,60,.7),0 0 18px rgba(255,95,168,.6),0 6px 0 rgba(0,0,0,.5);transition:text-shadow .8s}
-@media (prefers-reduced-motion:reduce){.nt-nu,.nt-luna,.nt-faro,.nt-fbase,.nt-dir,.nt-ruota,.nt-cad,.nt-uc,.nt-aereo,.nt-bea,.nt-fin,.nt-lamd,.nt-hz,.nt-lamp,.nt-tel,.nt-st,.nt-rain,.nt-rain2,.nt-fog,.nt-spk{animation:none!important}.gate.nt .nt-push{transition:none}}
-.gate.nt .intro-title{z-index:1;left:max(28px,4vw);top:max(26px,6vh);transform:none!important;justify-items:start;text-align:left;opacity:1}
-.gate.nt .intro-title .t1{font-size:clamp(46px,7.4vw,112px);text-shadow:0 0 30px rgba(255,95,168,.35),0 6px 0 rgba(0,0,0,.5)}
-.gate.nt .intro-title .t2{font-size:clamp(15px,1.9vw,28px);padding-left:.2em;letter-spacing:.32em}
-.gate.nt .intro-title .t3{font-size:clamp(11px,1.1vw,14px);letter-spacing:.6em;color:#ff8fb8;opacity:.85}
-.gate.nt .intro-title::after{content:"";display:block;width:min(46vw,560px);height:2px;margin-top:14px;background:linear-gradient(90deg,#ffb347,#ff5fa8 60%,transparent)}
-.gate.nt .intro-menu{z-index:2}
-@media (min-width:900px){.gate.nt .intro-menu{right:max(28px,3vw);bottom:max(28px,6vh);width:380px}}
-.gate.nt .intro-menu ul{display:none}
-.gate.nt.nt-nuova .intro-menu ul{display:grid}
-.gate.nt .nt-cont{display:none;margin:0;font:500 14px/1.45 "Barlow Semi Condensed",system-ui,sans-serif;color:#e8e0d2}
-.gate.nt:not(.nt-nuova) .nt-cont{display:block}
-.gate.nt .nt-cont b{color:#ffb347;font-weight:600}
-@media (max-height:600px){.gate.nt .intro-title{top:14px}.gate.nt .intro-title .t1{font-size:clamp(34px,9vh,64px)}.gate.nt .intro-title .t3,.gate.nt .intro-title::after{display:none}}
-@media (max-height:520px){.gate.nt .intro-menu{bottom:8px;top:auto;max-height:calc(100% - 16px);overflow:auto;padding:12px 14px;gap:8px}.gate.nt .intro-menu ul,.gate.nt.nt-nuova .intro-menu ul,.gate.nt .intro-menu .keys{display:none!important}.gate.nt .intro-menu h2{font-size:18px}.gate.nt .nr-slots{margin:4px 0 0}}
-/* telefono in orizzontale e finestre basse (sospeso 26, v0.138): il cruscotto sta a destra, più piccolo, e non esce dallo schermo;
-   il titolo resta a sinistra, piccolo. Vince su .intro .intro-menu di index.html (left 50% e spostamento) e sulla regola dei 900 px */
-@media (max-height:520px){
-.gate.intro.nt .intro-menu,.gate.intro.nt.menu .intro-menu{left:auto!important;right:max(10px,env(safe-area-inset-right))!important;top:auto!important;bottom:6px!important;transform:none!important;width:min(250px,40vw)!important;max-height:calc(100% - 12px);overflow:visible!important}
-.gate.nt .nt-cr{gap:5px}
-.gate.nt .nt-cr .nr-slots{gap:6px;padding-top:9px}
-.gate.nt .nr-slot{padding:10px 6px 5px!important;font-size:10px}
-.gate.nt .nr-slot b{font-size:10.5px;letter-spacing:.02em;white-space:nowrap}
-.gate.nt .nr-slot .ed{display:none}
-.gate.nt .nt-pie{gap:10px}
-.gate.nt .intro-title{display:grid!important;left:max(14px,env(safe-area-inset-left));top:10px}
-.gate.nt .intro-title .t1{font-size:clamp(26px,9vh,46px)}
-.gate.nt .intro-title .t2{font-size:clamp(10px,2.6vh,15px)}
-.gate.nt .intro-title .t3,.gate.nt .intro-title::after{display:none}}
-@media (prefers-reduced-motion:reduce){.gate.nt .nt-bg{transition:none}.gate.nt.nt-on .nt-cam{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.nt-nu,.nt-luna,.nt-faro,.nt-fbase,.nt-dir,.nt-ruota,.nt-cad,.nt-uc,.nt-aereo,.nt-bea,.nt-fin,.nt-lamd,.nt-hz,.nt-lamp,.nt-tel,.nt-st,.nt-rain,.nt-rain2,.nt-fog{animation:none!important}.gate.nt .nt-push,.gate.nt .nt-bg{transition:none}.gate.nt.nt-on .nt-cam{animation:none}}`;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   gate.classList.add('nt');
-  const cont = document.createElement('p'); cont.className = 'nt-cont'; const ul = menu.querySelector('ul'); if (ul) ul.after(cont);
-  // il testo del pannello e del pulsante secondo la partita scelta (nuova o già cominciata)
   function pannello() {
-    const G = window.nightRun && window.nightRun.game, s = G && G.s, vg = s && s.vg, iniziata = !!(vg && vg.prologo);
-    gate.classList.toggle('nt-nuova', !iniziata);
-    if (iniziata) {
-      const C = typeof CARS !== 'undefined' && CARS[G.car], km = Math.max(0, (s.dist || 0) / 1000);
-      cont.innerHTML = `Riparti da dove eri: <b>${C ? C.name : G.car}</b>, km <b>${km.toLocaleString('it-IT', { maximumFractionDigits: 1 })}</b>, in tasca <b>€ ${Math.round(s.money || 0).toLocaleString('it-IT')}</b>.`;
-    }
-    if (window.NightSalvataggi && NightSalvataggi.aggiorna) NightSalvataggi.aggiorna();                 // le schede delle partite col luogo (capitali.js arriva dopo salvataggi.js)
-    const h = menu.querySelector('h2'); if (h) h.innerHTML = iniziata ? 'Il <em>Viaggio</em> continua' : 'Il <em>Viaggio</em>';
+    const iniziata = !!window.nightRun?.game?.s?.vg?.prologo;
+    if (window.NightSalvataggi) NightSalvataggi.aggiorna();
+    const h = menu.querySelector('h2');
+    if (h) h.textContent = iniziata ? 'Continua il Viaggio' : 'Inizia il Viaggio';
   }
 
-
   // ------------------------------------------------------------ gli strati animati (CSS, sulla scheda video)
-  const NT_FRASI = ['Stanotte si corre', 'Dodici capitali da attraversare', 'Ogni motore ha la sua voce', 'Pioggia, nebbia, neve e vento', 'L’autostrada va solo avanti', 'Pezzi veri, suoni veri', 'Tre partite, un solo viaggio'];
   const pct = (v, m) => (v / m * 100).toFixed(3) + '%';
   const el = (cls, st, html) => { const e = document.createElement('div'); e.className = cls; if (st) e.style.cssText = st; if (html) e.innerHTML = html; scena.appendChild(e); return e; };
   let fatto = false;
@@ -461,30 +381,29 @@
     for (const q of METEO) gate.classList.toggle('nt-m-' + q, q === m); return m;
   }
   try { const q = new URLSearchParams(location.search).get('meteo'); meteo(q); } catch (e) { meteo(); }
-  // la frase sotto il logo che cambia, e le scintille sul logo
-  function frasi() {
-    const t3 = gate.querySelector('.intro-title .t3'), tt = gate.querySelector('.intro-title'); if (!t3 || !tt) return;
-    let i = 0; t3.textContent = NT_FRASI[0];
-    setInterval(() => { if (gate.hidden) return; t3.classList.add('nt-cambia'); setTimeout(() => { i = (i + 1) % NT_FRASI.length; t3.textContent = NT_FRASI[i]; t3.classList.remove('nt-cambia'); }, 650); }, 5400);
-    [[14, 14, 0], [48, 8, -2.4], [78, 30, -4.5], [31, 62, -1.2]].forEach(([x, y, d]) => { const k = document.createElement('i'); k.className = 'nt-spk'; k.style.cssText = `left:${x}%;top:${y}%;--dl:${d}s`; tt.appendChild(k); });
-  }
-
-  // ------------------------------------------------------------ il cruscotto: il blocchetto d'accensione e i portachiavi
+  // ------------------------------------------------------------ il cruscotto: accensione, salvataggi e comandi
   const goBtn = document.getElementById('goBtn');
   function cruscotto() {
     if (!goBtn) return;
     const cr = document.createElement('div'); cr.className = 'nt-cr';
-    const slots = menu.querySelector('.nr-slots'); if (slots) cr.appendChild(slots);
+    const slots = menu.querySelector('.nr-slots')?.parentElement;
     cr.append(document.getElementById('titleIgnition'), goBtn);
+    if (slots) cr.appendChild(slots);
     const pie = document.createElement('div'); pie.className = 'nt-pie';
     const aiuto = document.createElement('button'); aiuto.type = 'button'; aiuto.className = 'nt-aiuto'; aiuto.textContent = 'Come si gioca';
-    const pop = document.createElement('div'); pop.className = 'nt-pop';
-    pop.innerHTML = '<h3>Come si gioca</h3><p>Si parte dal km 0 con la Volvo di tuo zio e € 450 in tasca. L’autostrada va solo avanti. Al bar del km 1,8 ti aspetta il primo lavoro. Mangia, bevi, dormi al Motel 4Ever e tieni d’occhio il telefono (tasto 0).</p>';
+    aiuto.setAttribute('aria-expanded', 'false');
+    aiuto.setAttribute('aria-controls', 'nt-comandi');
+    const pop = document.createElement('div'); pop.className = 'nt-pop'; pop.id = 'nt-comandi'; pop.hidden = true;
+    pop.innerHTML = '<h3>Come si gioca</h3><p>Scegli l’auto che erediti da zio Claudio e parti dal km 0. Il primo incarico ti aspetta al Bar Sport, al km 1,8.</p>';
     const keys = menu.querySelector('.keys'); if (keys) pop.appendChild(keys);
     pie.append(aiuto); const small = menu.querySelector('small'); if (small) pie.appendChild(small);
-    cr.appendChild(pie); menu.appendChild(cr); cr.style.position = 'relative'; cr.appendChild(pop);
-    aiuto.addEventListener('click', (e) => { e.stopPropagation(); pop.classList.toggle('on'); });
-    document.addEventListener('click', () => pop.classList.remove('on'));
+    cr.append(pie, pop); menu.appendChild(cr);
+    const mostra = (aperto) => { pop.hidden = !aperto; aiuto.setAttribute('aria-expanded', String(aperto)); };
+    aiuto.addEventListener('click', () => mostra(pop.hidden));
+    document.addEventListener('click', (e) => { if (!aiuto.contains(e.target) && !pop.contains(e.target)) mostra(false); });
+    menu.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); mostra(false); aiuto.focus(); }
+    });
   }
 
   // ------------------------------------------------------------ il suono dell'avviamento: il motore vero del gioco (dsp.js + sim.js), reso una volta sola
@@ -557,12 +476,12 @@
 
   function avvia() {
     cruscotto(); pannello(); setTimeout(rendiMotore, 1800);
-    prepara().then(() => { quadro(); strati(); frasi(); present(); gate.classList.add('nt-on'); window.addEventListener('resize', () => { if (!gate.hidden) ridisegna(); }); }).catch(() => {});
+    prepara().then(() => { quadro(); strati(); present(); gate.classList.add('nt-on'); window.addEventListener('resize', () => { if (!gate.hidden) ridisegna(); }); }).catch(() => {});
   }
   if (document.readyState === 'complete') setTimeout(avvia, 0); else window.addEventListener('load', avvia);
 
   // per le prove: ridisegna il quadro subito
-  window.NightTitolo = { foto: () => { quadro(); present(); }, pannello, meteo, NT_FRASI, avviamento, motorino, accendi: () => {
+  window.NightTitolo = { foto: () => { quadro(); present(); }, pannello, meteo, avviamento, motorino, accendi: () => {
     if (window.titleIgnition) window.titleIgnition.start();
     else if (goBtn) goBtn.click();
   } };
