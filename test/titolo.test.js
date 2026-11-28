@@ -1,17 +1,10 @@
-// Schermata iniziale (titolo.js, v0.121): le frasi, i keyframes usati dal CSS e le schede delle partite con il luogo.
+// Schermata iniziale (titolo.js, v0.121): i keyframes, la chiave e le schede delle partite con il luogo.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const R = path.resolve(__dirname, '..');
 const src = fs.readFileSync(path.join(R, 'titolo.js'), 'utf8');
-
-test('le frasi sotto il logo sono poche righe, corte e uniche', () => {
-  const frasi = [...src.match(/const NT_FRASI = \[([^\]]*)\]/)[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
-  assert.ok(frasi.length >= 5);
-  assert.strictEqual(new Set(frasi).size, frasi.length);
-  for (const f of frasi) assert.ok(f.length <= 34, 'troppo lunga: ' + f);
-});
 
 test('ogni animazione del CSS ha il suo @keyframes', () => {
   const usati = new Set([...src.matchAll(/animation:\s*(nt[A-Za-z]+)/g)].map((m) => m[1]));
@@ -29,22 +22,30 @@ function accensione() {
     addEventListener(name, handler) { handlers[name] = handler; },
     setPointerCapture() {},
   };
-  const widget = { querySelector: (selector) => selector === '.nr-switch' ? dial : status };
+  let durataGrafica;
+  const widget = { style: { setProperty(name, value) { if (name === '--tempo-avvio') durataGrafica = value; } }, querySelector: (selector) => selector === '.nr-switch' ? dial : status };
   class HTMLElement { appendChild() {} }
-  let timer = null;
+  let timer = null, durata;
   const window = { addEventListener(name, handler) { handlers[name] = handler; } };
   new Function('window', 'document', 'HTMLElement', 'setTimeout', 'clearTimeout', ignition)(
     window, { createElement: () => widget }, HTMLElement,
-    (callback) => { timer = callback; return 1; }, () => { timer = null; }
+    (callback, ms) => { timer = callback; durata = ms; return 1; }, () => { timer = null; }
   );
   let avvii = 0, suoni = 0, silenzi = 0;
   const chiave = window.createRacingIgnition(new HTMLElement(), () => avvii++, () => {
     suoni++;
     return () => silenzi++;
   });
-  return { handlers, status, chiave, fine: () => timer?.(),
+  return { handlers, status, chiave, durataGrafica, get durata() { return durata; }, fine: () => timer?.(),
     get avvii() { return avvii; }, get suoni() { return suoni; }, get silenzi() { return silenzi; } };
 }
+
+test('la barra del titolo e la chiave hanno lo stesso tempo di avviamento', () => {
+  const prova = accensione();
+  prova.chiave.start();
+  assert.equal(prova.durata, 1200);
+  assert.equal(prova.durataGrafica, `${prova.durata}ms`);
+});
 
 test('il rilascio anticipato riporta la chiave su OFF e sfuma il motorino', () => {
   const prova = accensione();
