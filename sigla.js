@@ -11,7 +11,10 @@
   const riduciMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SIG = {
     img: 'img/dms/duo-maniacs-studio.png',
-    attesa: 8, fine: riduciMovimento ? 1.8 : 4.3, sfuma: 0.9, entra: 0.6, tasto: 'PREMI UN TASTO'
+    attesa: 8, fine: riduciMovimento ? 1.8 : 4.3, sfuma: 0.9, entra: 0.6, tasto: 'PREMI UN TASTO',
+    // il suono (v0.196): «due note che si incontrano», versione calda, fatto a codice da strumenti/sigla_suono.py
+    // (le due note si agganciano a 1,6 s, quando la luce ha scoperto gli anelli); volume = quello generale del gioco × vol
+    audio: 'audio/sigla/duo_maniacs.mp3', vol: 0.9
   };
   let off = false, prova = false;
   try {
@@ -144,5 +147,13 @@ html.sigla-entra body{visibility:visible;opacity:1;transition:opacity ${SIG.entr
   img.onerror = () => chiudi(true);
   img.src = SIG.img;
   raf = requestAnimationFrame(frame);
-  window.NightSigla = { salta: () => chiudi(true), premi: () => salta(), get aperta() { return aperta; }, get aspetta() { return !premuto; }, get t() { return t; }, SIG, suono: null };
+  // il suono: si scarica subito (è piccolo) così parte senza ritardo al tasto; se salti la sigla sfuma in fretta
+  let snd = null;
+  try { snd = new Audio(SIG.audio); snd.preload = 'auto'; } catch (e) { snd = null; }
+  const volume = () => { try { const o = JSON.parse(localStorage.getItem('banco2jz') || '{}'); if (o.muted) return 0; const v = Number.isFinite(+o.vol) ? Math.max(0, Math.min(100, +o.vol)) : 80; return v / 100 * SIG.vol; } catch (e) { return 0.8 * SIG.vol; } };
+  const suona = () => { if (!snd) return; snd.volume = volume(); if (snd.volume <= 0) return; snd.currentTime = 0; const p = snd.play(); if (p && p.catch) p.catch(() => { /* il browser non vuole: in silenzio */ }); };
+  const zittisci = () => { if (!snd || snd.paused) return; const v0 = snd.volume, t1 = performance.now(); const giu = () => { const k = Math.min(1, (performance.now() - t1) / 300); snd.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(giu); else snd.pause(); }; giu(); };
+  const chiudiPrima = chiudi;
+  chiudi = function (subito) { if (subito && t0 && t < SIG.fine) zittisci(); return chiudiPrima(subito); };   // saltata a metà: il suono sfuma
+  window.NightSigla = { salta: () => chiudi(true), premi: () => salta(), get aperta() { return aperta; }, get aspetta() { return !premuto; }, get t() { return t; }, get suonaOra() { return !!(snd && !snd.paused); }, SIG, suono: suona };
 })();

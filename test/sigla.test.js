@@ -34,3 +34,10 @@ test('nel browser la sigla aspetta un tasto (per poter suonare), il secondo la s
   assert.match(src, /if \(!premuto\) \{ premuto = true;[^}]*return; \}\s*chiudi\(true\);/);
   assert.match(src, /NightSigla\.suono\(\)/);
 });
+
+test('la sigla ha il suo suono (versione calda), che parte col tasto', () => {
+  const src = fs.readFileSync(path.join(R, 'sigla.js'), 'utf8');
+  const m = /audio: '([^']+)'/.exec(src); assert.ok(m, 'manca SIG.audio');
+  assert.ok(fs.statSync(path.join(R, m[1])).size > 20000, 'manca il file ' + m[1]);
+  assert.match(src, /suono: suona/);
+});

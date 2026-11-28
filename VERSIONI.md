@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.195**
+**Versione attuale: v0.196**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -219,3 +219,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.193 · 28/11/2026 · proprietario · leggibilità da pilota: contachilometri digitale sotto l'auto col limite e i giri (si torna ai quadranti in Impostazioni), pulsanti compatti a icone, radio che si rimpicciolisce, barra in alto senza TASTI e RIAVVIA, radar con portata che segue la velocità e la tua auto nel suo colore, FPS che non coprono, velo dietro l'interfaccia
 - v0.194 · 28/11/2026 · proprietario · musica della schermata principale (Midnight Gear Shift, pulsante Musica); suono della chiave del nottolino sistemato (il motore prende sempre, motorino più basso, niente silenzio dopo il colpo di gas); specchietto senza il guidatore e passeggeri che scendono anche se la fermata salta
 - v0.195 · 28/11/2026 · proprietario · sigla: nel browser «PREMI UN TASTO» a gioco pronto (il primo tasto la fa partire, il secondo la salta; sblocca il suono); generatore del suono della sigla (strumenti/sigla_suono.py, tre versioni da scegliere)
+- v0.196 · 28/11/2026 · proprietario · suono della sigla di Duo Maniacs Studio: versione calda delle «due note che si incontrano» (audio/sigla/duo_maniacs.mp3), parte col tasto e sfuma se la salti
