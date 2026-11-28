@@ -1,3 +1,6 @@
+## 28/11/2026 · proprietario (Nico) · v0.182 (**prezzo della benzina coerente**)
+- Il tabellone dentro il market diceva 1,839-1,859 al litro e la pompa faceva pagare 1,95. Nico: deve essere quello della pompa. Ora il tabellone del market, il totem davanti al benzinaio e le insegne della strada leggono `GAME_FUEL_PRICE` (game.js): cambiando quel numero cambiano tutti insieme.
+
 ## 28/11/2026 · proprietario (Nico) · v0.181 (**lavaggio, gomme e bar fatti a mano**)
 - Dopo la pompa, Nico voleva altre cose interattive: lavaggio, gomme e bar (`interazioni.js`). Lavaggio da Nico: si paga, poi passi la lancia sull'auto infangata col mouse (o il dito) e il fango va via solo dove passi, poi il panno per lucidare; se lasci dei pezzi sporchi l'auto resta un po' sporca. Al benzinaio il compressore: quattro gomme col manometro, gonfi o sfiati tenendo premuto, giusta tra 2,2 e 2,4 bar (troppo gonfie tengono meno, una forata non tiene l'aria). Al bar il caffè si sorseggia tenendo premuto (appena fatto scotta e rende meno: giralo col cucchiaino), cornetto e panino a morsi, l'acqua a sorsi; quello che lasci non conta.
 - Provato nel browser: lavaggio fino a pulita, compressore (corretto lo Spazio che arrivava alla pompa dietro), caffè col cucchiaino, cornetto a morsi; test in `test/interazioni.test.js`.

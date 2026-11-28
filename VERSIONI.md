@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.181**
+**Versione attuale: v0.182**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -205,3 +205,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.179 · 28/11/2026 · cognato · **Le auto di zio Claudio**: Panda 1000 Fire, Citroën AX, Twingo e Punto 75 prima serie entrano nel garage dell'eredità con Audi 80 Avant e Volvo V40 SW.
 - v0.180 · 28/11/2026 · proprietario · **La pompa del benzinaio**: la pistola si tiene premuta (Spazio o pulsante), il grilletto si stringe e il flusso cresce, display con euro e litri, prepagato, CLAC a serbatoio pieno, si paga riagganciando, cifra tonda abbonata
 - v0.181 · 28/11/2026 · proprietario · lavaggio da Nico, compressore delle gomme al benzinaio e bar fatti a mano (`interazioni.js`)
+- v0.182 · 28/11/2026 · proprietario · il prezzo della benzina sui cartelli (market, totem, insegne) è quello della pompa

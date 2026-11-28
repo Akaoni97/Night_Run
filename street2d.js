@@ -1702,7 +1702,7 @@ class Street2D {
       g.fillStyle = C.ink; g.fillRect(x + p + 16, 196, 4, 2); g.fillRect(x + p + 18, 198, 2, 12); g.fillRect(x + p + 14, 208, 6, 3);
     }
     g.fillStyle = C.ink; g.fillRect(x - 170, 108, 44, 62); g.fillStyle = '#0b0f16'; g.fillRect(x - 168, 110, 40, 58);
-    this.text(g, 'BENZ', x - 164, 114, '#2ee6ff', 2); this.text(g, '1,95', x - 164, 132, '#b8ff3a', 2); this.text(g, 'GPL', x - 164, 150, '#ffb000', 2);
+    this.text(g, 'BENZ', x - 164, 114, '#2ee6ff', 2); this.text(g, (typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95).toFixed(2).replace('.', ','), x - 164, 132, '#b8ff3a', 2); this.text(g, 'GPL', x - 164, 150, '#ffb000', 2);
     this.light(g, x - 148, 139, 30, 36, '#2ee6ff', 0.04, 2);
     g.fillStyle = C.ink; g.fillRect(x - 151, 170, 6, 46);
   }
@@ -1940,7 +1940,7 @@ class Street2D {
       g.fillStyle = '#0b0f16'; g.fillRect(px + 4, 170, 32, 36);
       this.text(g, (F ? lt : 0).toFixed(1).replace('.', ','), px + 6, 174, '#b8ff3a'); this.text(g, 'LT', px + 26, 174, '#7ab82a');
       this.text(g, eu.toFixed(2).replace('.', ','), px + 6, 186, '#ffb000'); this.text(g, '€', px + 30, 186, '#ffb000');
-      this.text(g, '1,95', px + 6, 198, '#2ee6ff');
+      this.text(g, (typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95).toFixed(2).replace('.', ','), px + 6, 198, '#2ee6ff');
       // tubo della pistola fino al tappo (dietro, lato guida)
       g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(px, 220);
       const tx = cx - 100 * K + 30 * K, ty = gy - 58 * K + 22 * K;
