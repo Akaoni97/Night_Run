@@ -102,6 +102,27 @@ html.leg-radio:not(.tdash) .radio-chip.rv2.lg-quieta:not(:hover):not(.rvoff) .rv
 html.leg-radio:not(.tdash) .fsbtn{top:12px;right:calc(20px + var(--lg-rw,330px))}
 html.leg-radio:not(.tdash) .fsdock{top:12px;right:calc(62px + var(--lg-rw,330px))}
 
+/* ---- finestre strette (anche al tocco, v0.197): la barra in alto non allarga più la pagina oltre lo schermo
+   (a 932 px usciva di 17 px e tagliava radio, TELEFONO e GAS): via il sottotitolo, e la barra non spinge mai la colonna */
+html.game .wrap{grid-template-columns:minmax(0,1fr)}
+html.game header.top{min-width:0}
+@media (max-width:1100px){html.game header.top h1 small{display:none}}
+/* ---- gruppi dei pannelli dei locali che si chiudono (index.html, chiudibile) */
+.vg-group.vg-chiudibile h4{cursor:pointer;user-select:none}
+.vg-group.vg-chiudibile h4:hover{filter:brightness(1.25)}
+.vg-group.vg-chiudibile h4 .vg-conta{order:3;flex:none;opacity:.75;letter-spacing:.08em}
+.vg-group.chiuso .row{display:none!important}
+.vg-group.chiuso h4{margin-bottom:0!important}
+/* ---- scritte più grandi sul computer (v0.197): niente testo da leggere sotto i 12 px (le etichette maiuscole a 11) */
+html:not(.tdash) .chip b,html:not(.tdash) .hud-tag b{font-size:11px!important}
+html:not(.tdash) .hud-tag em,html:not(.tdash) #vgInfo{font-size:12.5px!important}
+html:not(.tdash) #gameMenu small,html:not(.tdash) #gmSummary small{font-size:12.5px!important}
+html:not(.tdash) #gmSummary h3,html:not(.tdash) #gameMenu .gm-main i{font-size:12px!important}
+html:not(.tdash) #placeBody small{font-size:12.5px!important}
+html:not(.tdash) #placeBody h4{font-size:12px!important}
+html:not(.tdash) #placeBody .hint,html:not(.tdash) #placeBody p{font-size:max(13px,1em)}
+html:not(.tdash) .radio-chip.rv2 .rv-sta{font-size:12px}
+html:not(.tdash) .lg-v small,html:not(.tdash) .lg-g small{font-size:calc(10px*var(--lg-k,1))}
 /* ---- barra in alto più pulita: TASTI e RIAVVIA sono nel menu */
 html.leg-barra:not(.tdash) #tastiBtn,html.leg-barra:not(.tdash) #riavviaBtn{display:none}
 

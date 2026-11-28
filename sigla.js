@@ -11,7 +11,7 @@
   const riduciMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SIG = {
     img: 'img/dms/duo-maniacs-studio.png',
-    attesa: 8, fine: riduciMovimento ? 1.8 : 4.3, sfuma: 0.9, entra: 0.6, tasto: 'PREMI UN TASTO',
+    attesa: 8, fine: riduciMovimento ? 1.8 : 4.3, sfuma: 0.9, entra: 0.6, tasto: matchMedia('(pointer: coarse)').matches ? 'TOCCA LO SCHERMO' : 'PREMI UN TASTO',
     // il suono (v0.196): «due note che si incontrano», versione calda, fatto a codice da strumenti/sigla_suono.py
     // (le due note si agganciano a 1,6 s, quando la luce ha scoperto gli anelli); volume = quello generale del gioco × vol
     audio: 'audio/sigla/duo_maniacs.mp3', vol: 0.9

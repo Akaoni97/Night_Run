@@ -1,3 +1,11 @@
+## 28/11/2026 · proprietario (Nico) · v0.197 (**sei miglioramenti dalla revisione: 1-6**)
+- 1 Nebbia (`meteo2d.js`): di giorno, fuori dall'horror, il velo mangia il fondo ma lascia vedere strada vicina e auto (prima la tua auto diventava bianca); di notte e nella nebbia horror fitta come prima.
+- 2 Personaggi (`personaggio.js`): `pgSprite(..., q)` con `q = 2` disegna lo stesso personaggio a doppia risoluzione (forme a mezzo pixel, arti lisci, occhio con iride e luce, sopracciglia, bocca e narice fini, barba a puntini sparsi, contorno sottile); `pgStanding` la usa quando un pixel del disegno è ≥ `PG_HD` (3) pixel veri: interni ed editor. I passanti della strada restano come prima.
+- 3 Scritte (`leggibilita.js`, solo computer): etichette maiuscole del quadro e della barra a 11 px, distanze, menu, prezzi e titoli dei locali a 12-12,5 px.
+- 4 Telefono con l'ora del gioco (`telefono.js`, era l'ora del computer); pannello del bar (`index.html`, `vgPlace`): Pipì e Cacca nella fila «Al bancone», «Alcolici» e «Da portare via» chiusi con un clic sul titolo (`chiudibile`, `nr_gruppi`; i punti toccabili della scena li aprono): a 1280×720 sta in una schermata.
+- 5 Finestre strette: a 932 px (anche al tocco) la barra in alto allargava la pagina di 17 px e tagliava radio, TELEFONO e GAS: colonna `minmax(0,1fr)` e via il sottotitolo sotto i 1.100 px. Al tocco la sigla dice «TOCCA LO SCHERMO».
+- 6 Il quadro coi quadranti nascosto dal contachilometri digitale non si ridisegna più (`drawHudPro`).
+
 ## 28/11/2026 · proprietario (Nico) · v0.196 (**suono della sigla**)
 - Nico ha scelto la versione **calda**: `audio/sigla/duo_maniacs.mp3` (126 KB, fatto da `python3 strumenti/sigla_suono.py`, poi ffmpeg a 192 kbps). `sigla.js` lo scarica subito e lo suona quando parte la luce sul marchio (`SIG.audio`, `SIG.vol` × volume generale del gioco, muto se il gioco è muto); saltando la sigla a metà sfuma in 0,3 s. Provato nel browser con le regole normali: suona al tasto, poi parte la musica del titolo.
 

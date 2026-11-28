@@ -2624,6 +2624,17 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     const row = (label, fn, cls = 'kbtn') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = label; b.addEventListener('click', () => { const r = fn(); if (r && !r.ok && r.why) flash(r.why, 2); else { renderPlaceCash(); renderTrunk(); } }); return b; };
     const group = (title) => { const d = document.createElement('div'); d.className = 'vg-group'; const h = document.createElement('h4'); h.textContent = title; d.appendChild(h); const r = document.createElement('div'); r.className = 'row'; d.appendChild(r); body.appendChild(d); return r; };
     const svc = (eur, what, fx) => () => { const r = game.vgPay(eur, what); if (r.ok) { const N = v.needs; for (const k in fx) N[k] = Math.min(1, N[k] + fx[k]); } return r; };
+    // v0.197: gruppi che si chiudono (un clic sul titolo; si ricorda in localStorage nr_gruppi): il pannello del bar era lunghissimo
+    const chiudibile = (row, chiave, aperto0) => {
+      const d = row.parentElement, h = d.querySelector('h4'); let st = {}; try { st = JSON.parse(localStorage.getItem('nr_gruppi') || '{}'); } catch (e) { st = {}; }
+      const conta = document.createElement('span'); conta.className = 'vg-conta'; h.appendChild(conta);
+      const metti = (ap) => { d.classList.toggle('chiuso', !ap); h.setAttribute('aria-expanded', String(ap)); conta.textContent = ap ? ' ▾' : ` · ${row.children.length} ▸`; };
+      h.tabIndex = 0; h.setAttribute('role', 'button'); d.classList.add('vg-chiudibile');
+      const cambia = () => { const ap = d.classList.contains('chiuso'); metti(ap); st[chiave] = ap; try { localStorage.setItem('nr_gruppi', JSON.stringify(st)); } catch (e) { /* niente */ } };
+      h.addEventListener('click', cambia); h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cambia(); } });
+      setTimeout(() => metti(st[chiave] ?? aperto0), 0);                                            // dopo che la fila è piena (il conto)
+    };
+    let banconeRow = null;
     if (I.id === 'bar') {
       note('Nabir, dietro al bancone: «Ciao amico, cosa ti preparo?»');
       note(VG_RUMORS[Math.floor(Math.random() * VG_RUMORS.length)]);
@@ -2635,9 +2646,10 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       r.appendChild(row(IC('panino') + 'Panino <small>€ 4,50</small>', banco('panino', 4.5, 'Panino', { food: 0.5 })));
       r.appendChild(row(IC('acqua') + 'Acqua <small>€ 1</small>', banco('acqua', 1, 'Acqua', { water: 0.5 })));
       r.appendChild(row(IC('sapone') + 'Lavarsi le mani <small>gratis</small>', svc(0, '', { wash: 0.1 })));
+      banconeRow = r;                                                                                // il bagno va qui (v0.197)
       // alcolici (polizia.js): un bar su cinque ha la volante fuori con l'etilometro, e lo si vede dalla vetrina
       if (typeof POL_ALCOLICI !== 'undefined' && game.polDrink) {
-        const ar = group('Alcolici');
+        const ar = group('Alcolici'); chiudibile(ar, 'alcolici', false);
         for (const a of POL_ALCOLICI) ar.appendChild(row(`${a.name} <small>€ ${fmt(a.price)}</small>`, () => { const q = game.polDrink(a.id); if (q.ok && q.alc >= POL.alcLimite) flash('Sopra 0,5 g/l: se ti fermano, multa', 1.8); return q; }));
         if (game.polBarCheck(n)) note('Dalla vetrina si vede una volante parcheggiata qui davanti. Ogni tanto un agente guarda dentro.');
       }
@@ -2686,13 +2698,13 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     }
     // il bagno (vgBagno): gratis nei locali con la gente; il numero dice quanto ti serve
     if (['bar', 'grill', 'fuel', 'motel'].includes(I.id)) {
-      const br = group('Bagno'), N = v.needs, pc = (k) => Math.round((1 - (N[k] ?? 1)) * 100);
+      const br = banconeRow || group('Bagno'), N = v.needs, pc = (k) => Math.round((1 - (N[k] ?? 1)) * 100);
       br.appendChild(row(IC('sapone') + `Pipì <small>gratis · ${pc('pee')} %</small>`, () => { const q = game.vgBagno('pee'); return q; }));
       br.appendChild(row(IC('sapone') + `Cacca <small>gratis · ${pc('poo')} %</small>`, () => { const q = game.vgBagno('poo'); return q; }));
     }
     // market (bar, autogrill): cose da tenere nel bagagliaio
     if (I.id === 'grill' || I.id === 'bar') {
-      const mr = group('Da portare via');
+      const mr = group('Da portare via'); chiudibile(mr, 'portavia', false);
       for (const k of VG_FOODS.concat(I.id === 'grill' && typeof TABACCHI !== 'undefined' ? TABACCHI : [])) mr.appendChild(row(`${IC(k)}${INV[k].name} <small>€ ${fmt(INV[k].price, INV[k].price % 1 ? 2 : 0)}</small>`, () => { const q = game.buyItem(k); renderTrunk(); return q; }));
     }
   }
@@ -3151,6 +3163,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   }
   function drawHudPro() {
     const c = $('hudP'); c.hidden = false;
+    if (c.offsetParent === null) return;   // v0.197: nascosto (contachilometri digitale di leggibilita.js): niente disegno
     // v0.127: la tela è grande quanto si vede (prima 560×240 per lo zoom dello schermo anche se il quadro occupa ~330×141:
     // quasi tre volte i pixel); il disegno resta in coordinate 560×240
     const dpr = Math.min(2.5, window.devicePixelRatio || 1), W = 560, H = 240, cw = c.clientWidth;

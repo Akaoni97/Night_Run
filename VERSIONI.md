@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.196**
+**Versione attuale: v0.197**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -220,3 +220,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.194 · 28/11/2026 · proprietario · musica della schermata principale (Midnight Gear Shift, pulsante Musica); suono della chiave del nottolino sistemato (il motore prende sempre, motorino più basso, niente silenzio dopo il colpo di gas); specchietto senza il guidatore e passeggeri che scendono anche se la fermata salta
 - v0.195 · 28/11/2026 · proprietario · sigla: nel browser «PREMI UN TASTO» a gioco pronto (il primo tasto la fa partire, il secondo la salta; sblocca il suono); generatore del suono della sigla (strumenti/sigla_suono.py, tre versioni da scegliere)
 - v0.196 · 28/11/2026 · proprietario · suono della sigla di Duo Maniacs Studio: versione calda delle «due note che si incontrano» (audio/sigla/duo_maniacs.mp3), parte col tasto e sfuma se la salti
+- v0.197 · 28/11/2026 · proprietario · nebbia di giorno che lascia vedere strada e auto; personaggi dei locali ad alta definizione (viso, barba, contorno fini); scritte del computer almeno a 12 px; telefono con l'ora del gioco; pannello del bar più corto (bagno al bancone, gruppi che si chiudono); pagina che non esce dallo schermo a 932 px; quadro nascosto non più disegnato
