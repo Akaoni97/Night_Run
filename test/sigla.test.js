@@ -26,3 +26,11 @@ test('la sigla e il titolo usano il logo originale a 2048×1152', () => {
   assert.match(src, /navigator\.webdriver/);
   assert.match(src, /sessionStorage/);
 });
+
+test('nel browser la sigla aspetta un tasto (per poter suonare), il secondo la salta; nel programma per Windows parte da sola', () => {
+  const src = fs.readFileSync(path.join(R, 'sigla.js'), 'utf8');
+  assert.match(src, /tasto: 'PREMI UN TASTO'/);
+  assert.match(src, /let premuto = !SIG\.tasto \|\| !!window\.nightUpdate;/);
+  assert.match(src, /if \(!premuto\) \{ premuto = true;[^}]*return; \}\s*chiudi\(true\);/);
+  assert.match(src, /NightSigla\.suono\(\)/);
+});

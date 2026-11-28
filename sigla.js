@@ -1,13 +1,17 @@
 'use strict';
 // Il fanale resta acceso durante il caricamento. Quando il gioco e il logo sono pronti,
 // la luce scopre l'immagine originale, poi la schermata del titolo entra in dissolvenza.
+// v0.195: nel browser, a gioco pronto, sotto il fanale compare «PREMI UN TASTO»: il primo tasto (o clic, o tocco)
+// fa partire la sigla, il secondo la salta. Serve perché il browser non lascia suonare niente prima di un gesto:
+// così la sigla può avere il suo suono (`NightSigla.suono`, chiamato quando la luce parte) e la musica del titolo
+// parte subito dopo. Nel programma per Windows (`window.nightUpdate`) il suono è libero: parte da sola come prima.
 // Va caricato subito dopo leggero.js, prima degli altri ascoltatori dei tasti.
 (function () {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const riduciMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SIG = {
     img: 'img/dms/duo-maniacs-studio.png',
-    attesa: 8, fine: riduciMovimento ? 1.8 : 4.3, sfuma: 0.9, entra: 0.6
+    attesa: 8, fine: riduciMovimento ? 1.8 : 4.3, sfuma: 0.9, entra: 0.6, tasto: 'PREMI UN TASTO'
   };
   let off = false, prova = false;
   try {
@@ -36,6 +40,10 @@ html.sigla-entra body{visibility:visible;opacity:1;transition:opacity ${SIG.entr
 #sigla.sigla-via .sigla-luce{animation:sigla-luce 1.45s .35s ease-in-out both}
 #sigla.sigla-via .sigla-fanale{animation:sigla-spegni .45s ease both}
 @keyframes sigla-fanale{from{opacity:.35}to{opacity:1}}
+.sigla-tasto{position:absolute;left:0;right:0;top:63%;text-align:center;pointer-events:none;opacity:0;transition:opacity .7s ease;
+  font:600 clamp(11px,1.15vw,17px)/1 "Share Tech Mono",ui-monospace,Menlo,monospace;letter-spacing:.55em;padding-left:.55em;color:#c8c8cc}
+#sigla.sigla-chiede .sigla-tasto{opacity:.8;animation:sigla-tasto 2.2s ease-in-out .7s infinite}
+@keyframes sigla-tasto{50%{opacity:.35}}
 @keyframes sigla-spegni{to{opacity:0}}
 @keyframes sigla-rivela{
   from{opacity:0;clip-path:inset(28% 49% 46% 49%)}
@@ -52,6 +60,7 @@ html.sigla-entra body{visibility:visible;opacity:1;transition:opacity ${SIG.entr
   .sigla-fanale{animation:none}
   #sigla.sigla-via .sigla-logo{animation:none;opacity:1}
   #sigla.sigla-via .sigla-fanale,#sigla.sigla-via .sigla-luce{animation:none;opacity:0}
+  #sigla.sigla-chiede .sigla-tasto{animation:none}
 }`;
   const scopri = () => {
     if (!velo.isConnected) return;
@@ -76,7 +85,13 @@ html.sigla-entra body{visibility:visible;opacity:1;transition:opacity ${SIG.entr
   let logoPronto = false;
   let pronto = document.readyState === 'complete';
   window.addEventListener('load', () => { pronto = true; }, { once: true });
-  const salta = (e) => { if (!aperta) return; if (e) { e.preventDefault(); e.stopImmediatePropagation(); } chiudi(true); };
+  // il primo gesto fa partire la sigla (se aspettava il tasto), il secondo la salta
+  let premuto = !SIG.tasto || !!window.nightUpdate;
+  const salta = (e) => {
+    if (!aperta) return; if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (!premuto) { premuto = true; ov.classList.remove('sigla-chiede'); return; }
+    chiudi(true);
+  };
   // i tasti si fermano qui finché la sigla è aperta (primo ascoltatore registrato, in cattura)
   window.addEventListener('keydown', (e) => { if (aperta) salta(e); }, true);
   window.addEventListener('keyup', (e) => { if (aperta) { e.stopImmediatePropagation(); } }, true);
@@ -93,7 +108,9 @@ html.sigla-entra body{visibility:visible;opacity:1;transition:opacity ${SIG.entr
   fanale.className = 'sigla-fanale';
   const luce = document.createElement('div');
   luce.className = 'sigla-luce';
-  quadro.append(img, fanale, luce);
+  const tasto = document.createElement('div');
+  tasto.className = 'sigla-tasto'; tasto.textContent = SIG.tasto || '';
+  quadro.append(img, fanale, luce, tasto);
   ov.appendChild(quadro);
   ov.addEventListener('pointerdown', salta);
   // Fuori dal body, perché la schermata del titolo è ancora nascosta.
@@ -104,9 +121,12 @@ html.sigla-entra body{visibility:visible;opacity:1;transition:opacity ${SIG.entr
     if (chiusa) return;
     if (!inizio) inizio = now;
     const trascorso = (now - inizio) / 1000;
-    if (!t0 && logoPronto && (pronto || trascorso >= SIG.attesa)) {
+    const caricata = logoPronto && (pronto || trascorso >= SIG.attesa);
+    if (caricata && !premuto && !ov.classList.contains('sigla-chiede')) ov.classList.add('sigla-chiede');   // a gioco pronto: PREMI UN TASTO
+    if (!t0 && caricata && premuto) {
       t0 = now;
-      ov.classList.add('sigla-via');
+      ov.classList.remove('sigla-chiede'); ov.classList.add('sigla-via');
+      try { if (window.NightSigla && typeof NightSigla.suono === 'function') NightSigla.suono(); } catch (e) { /* senza suono va avanti lo stesso */ }
     }
     if (!logoPronto && trascorso >= SIG.attesa) { chiudi(true); return; }
     t = t0 ? (now - t0) / 1000 : 0;
@@ -124,5 +144,5 @@ html.sigla-entra body{visibility:visible;opacity:1;transition:opacity ${SIG.entr
   img.onerror = () => chiudi(true);
   img.src = SIG.img;
   raf = requestAnimationFrame(frame);
-  window.NightSigla = { salta: () => chiudi(true), get aperta() { return aperta; }, get t() { return t; }, SIG };
+  window.NightSigla = { salta: () => chiudi(true), premi: () => salta(), get aperta() { return aperta; }, get aspetta() { return !premuto; }, get t() { return t; }, SIG, suono: null };
 })();
