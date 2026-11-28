@@ -2016,8 +2016,10 @@ class Street2D {
     if (this.camFx && game) {
       // inquadratura: da fermi vicina sull'auto, a 10-20 km/h si allarga, in velocità tutta la strada
       const kmh = Math.abs(s.v) * 3.6, spk = Math.min(1, Math.abs(s.v) / 45);
-      const tz = (kmh < 15 ? 1.3 - kmh / 15 * 0.16 : kmh < 60 ? 1.14 - (kmh - 15) / 45 * 0.12 : Math.max(1, 1.02 - (kmh - 60) / 100 * 0.02)) + 0.03 * st.launch;
-      st.fz = (st.fz ?? tz) + (tz - (st.fz ?? tz)) * Math.min(1, dt * (tz > (st.fz ?? tz) ? 0.9 : 1.6));
+      // v0.188: da fermi al massimo 1,12 (era 1,3): i disegni hanno 2 pixel per unità, avvicinandosi troppo l'auto si gonfiava e le
+      // ruote sembravano un'altra cosa; l'avvicinamento è più lento
+      const tz = (kmh < 15 ? 1.12 - kmh / 15 * 0.04 : kmh < 60 ? 1.08 - (kmh - 15) / 45 * 0.06 : Math.max(1, 1.02 - (kmh - 60) / 100 * 0.02)) + 0.03 * st.launch;
+      st.fz = (st.fz ?? tz) + (tz - (st.fz ?? tz)) * Math.min(1, dt * (tz > (st.fz ?? tz) ? 0.5 : 1.6));
       this.fxZoom = st.fz;
       if (this.carPos) { const fT = { x: this.carPos.x + 40 + spk * 30, y: this.carPos.y - 30 }; this.fxFocus = this.fxFocus ? { x: this.fxFocus.x + (fT.x - this.fxFocus.x) * Math.min(1, dt * 4), y: this.fxFocus.y + (fT.y - this.fxFocus.y) * Math.min(1, dt * 4) } : fT; }
     } else this.fxZoom = 1;
@@ -2422,13 +2424,15 @@ class Street2D {
     }
     if (this.carId === 'supra' && !spr.hd) for (let n = 0; n < 6; n++) P('rgba(111,216,255,.55)', 121 + n, 14 + n, 1, 1);
     if (s.brake > 0.05) { if (spr.img) { P('#ff2a2a', GE.tail[0], GE.tail[1], GE.tail[2], GE.tail[3]); P('#ffd0c8', GE.tail[0] + 1, GE.tail[1] + 1, 2, 2); } else { P('#ff2a2a', 1, 31, 5, 7); P('#ffd0c8', 2, 32, 2, 2); } }
-    const blinkOn = (s.signal || cambio) && Math.floor(st.t * 3) % 2 === 0;
+    if (s.rev && spr.img) { P('#e8eeff', GE.tail[0], GE.tail[1] + GE.tail[3] - 2, Math.max(2, GE.tail[2] - 1), 2); }   // luce della retromarcia (manovra nel piazzale, entrata2d.js)
+    const blinkOn = (s.signal || cambio) && (s.blinkNow ?? Math.floor(st.t * 3) % 2 === 0);   // blinkNow: lampeggio comandato (chiusura centralizzata, entrata2d.js)
     if (blinkOn) { P('#ffa020', GE.blinkF[0], GE.blinkF[1], GE.blinkF[2], GE.blinkF[3]); P('#ffe0a0', GE.blinkF[0] + 2, GE.blinkF[1], 3, 1); if (spr.img) P('#ffa020', GE.blinkR[0], GE.blinkR[1], GE.blinkR[2], GE.blinkR[3]); else P('#ffa020', 2, 39, 4, 3); }
     // i danni sono nello sprite stesso (dettagli2d.js: damaged)
     g.restore();
     if (s.brake > 0.05) this.light(g, left + 2, top + 34 * k, 12, 9, '#ff2a2a', 0.2, 3);
     if (s.ign && s.lamps !== false) this.light(g, left + GE.head[0] * k, top + GE.head[1] * k + whY(GE.head[0] * k), s.high ? 9 : 6, s.high ? 5 : 4, '#fff2c4', s.high ? 0.22 : 0.15, 3);
-    if (s.signal && Math.floor(st.t * 3) % 2 === 0) { this.light(g, left + 178 * k, top + 38 * k, 10, 6, '#ffa020', 0.25, 3); this.light(g, left + 4, top + 40 * k, 8, 6, '#ffa020', 0.25, 3); }
+    if (s.rev) this.light(g, left + 2, top + 36 * k, 16, 10, '#e8eeff', 0.18, 3);
+    if (s.signal && (s.blinkNow ?? Math.floor(st.t * 3) % 2 === 0)) { this.light(g, left + 178 * k, top + 38 * k, 10, 6, '#ffa020', 0.25, 3); this.light(g, left + 4, top + 40 * k, 8, 6, '#ffa020', 0.25, 3); }
     if (spr.img) {
       // dischi roventi: la temperatura vera dei freni (sim.brakeT). Il ferro comincia a vedersi rosso cupo verso i 420 °C,
       // ciliegia a 550, arancio oltre i 650; di notte si vede molto di più. Senza il dato, la vecchia stima dalle frenate.
