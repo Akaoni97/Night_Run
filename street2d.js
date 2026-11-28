@@ -1713,7 +1713,7 @@ class Street2D {
     const C = this.C, I = game && game.inside, mine = I && Math.abs(I.x - e.x) < 1;
     const near = Math.abs(e.x - dist) < 45;
     st.doors = st.doors || {}; const key = e.id + Math.round(e.x);
-    const want = mine || (near && game && game.nearPlace() && Math.abs(game.sim.v) < 9) ? 1 : 0;
+    const want = mine ? (I.chiudi ? 0 : 1) : near && game && game.nearPlace() && Math.abs(game.sim.v) < 9 ? 1 : 0;   // chiudi: il portone si richiude dietro l'auto entrata in officina (entrata2d.js)
     st.doors[key] = (st.doors[key] || 0) + (want - (st.doors[key] || 0)) * 0.08;
     const open = st.doors[key];
     if (this.drawTripPlace && this.drawTripPlace(g, e, x, st, near, open)) return;   // locali del viaggio (viaggio2d.js)

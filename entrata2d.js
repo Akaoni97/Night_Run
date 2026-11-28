@@ -18,6 +18,7 @@
   const Z3 = () => (typeof GAME_LANE_Z !== 'undefined' ? GAME_LANE_Z[3] : 0);
   const LIFT = (IN) => (IN.id === 'fuel' ? 10 : 14);       // pixel tra la corsia di destra e il posto auto
   const GY = 216;                                          // dove poggiano le facciate (locali2d.js): lì c'è la porta
+  const GAR = { su: 12, attesa: 0.3 };                     // officina: quanto sale l'auto entrando dal portone (pixel) e dopo quanto riesce (s)
   const ENT_BUIO = 0.38, ENT_FERMO = 0.7;                   // penombra del passaggio e secondi di strada ferma sotto l'interno che entra (v0.188)
 
   // i momenti dell'entrata e dell'uscita (secondi dall'inizio della fase)
@@ -35,19 +36,24 @@
       const u = ez(IN.t / (IN.drive || e.drive)), z3 = Z3();
       // da un'altra corsia: prima attraversa le corsie fino a quella di destra, poi sale nel posto
       const z0 = IN.z0 ?? z3, far = cl(Math.abs(z0 - z3) / 7), l0 = 0.12 + 0.3 * far;
-      return { x: x0 + (x1 - x0) * u, lift: L * ez((u - l0) / (1 - l0)), z: z0 + (z3 - z0) * ez(u / (0.25 + 0.4 * far)) };
+      const w = { x: x0 + (x1 - x0) * u, lift: L * ez((u - l0) / (1 - l0)), z: z0 + (z3 - z0) * ez(u / (0.25 + 0.4 * far)) };
+      // in officina (v0.189): dal posto davanti al portone l'auto sale verso il fondo (la prospettiva la rimpicciolisce) e sparisce dentro
+      if (IN.garage && IN.t > T.a) { const q = cl((IN.t - T.a) / Math.max(0.3, T.end - T.a - 0.35)); w.lift = L + GAR.su * ez(q); w.a = 1 - ez((q - 0.35) / 0.65); }
+      return w;
     }
     if (IN.phase === 'out') {
       const x0 = IN.outFrom ?? IN.x, x1 = IN.outTo ?? dist;
+      if (IN.garage && IN.t < T.d) { const q = ez(cl((IN.t - GAR.attesa) / Math.max(0.2, T.d - GAR.attesa))); return { x: x0, lift: L + GAR.su * (1 - q), a: ez(q / 0.6) }; }   // esce dal portone
       const u = ez((IN.t - T.d) / (T.end - T.d));
       return { x: x0 + (x1 - x0) * u, lift: L * (1 - ez(u / 0.8)) };     // scende presto e si raddrizza in corsia
     }
+    if (IN.garage && IN.phase === 'shop') return { x: IN.x + (IN.park ?? 0), lift: L + GAR.su, a: 0 };
     return { x: IN.x + (IN.park ?? 0), lift: L };
   };
 
   // il protagonista a piedi: posizione (metri), avanzamento verso la porta (0 accanto all'auto, 1 alla porta), trasparenza
   P.entMan = function (IN) {
-    if (!IN || !IN.dur || (IN.phase !== 'in' && IN.phase !== 'out')) return null;
+    if (!IN || !IN.dur || IN.garage || (IN.phase !== 'in' && IN.phase !== 'out')) return null;   // in officina resta in macchina
     const T = tl(IN), t = IN.t, car = IN.x + (IN.park ?? 0) + 0.3, door = IN.x + (IN.door ?? IN.park ?? 0), w = IN.walk || 0;
     const at = (f) => car + (door - car) * f;
     if (IN.phase === 'in') {
@@ -72,7 +78,7 @@
       const y0 = this.laneY(this.st.lz) - w.lift;
       this._entMan = Object.assign(m, { sx: wx(m.x), sy: y0 + 3 + (GY + 1 - (y0 + 3)) * m.f });
     } else this._entMan = null;
-    return { dx: Math.round(wx(w.x) - carX), lift: Math.round(w.lift), a: 1 };
+    return { dx: Math.round(wx(w.x) - carX), lift: Math.round(w.lift), a: w.a ?? 1 };
   };
 
   // il posto di guida resta vuoto mentre il protagonista è a piedi
@@ -84,11 +90,15 @@
     const Pp = typeof GAME_POSTI !== 'undefined' && GAME_POSTI[e.id];
     if (!Pp || e.id === 'fuel' || !this.laneY || e.twin) return;   // la piazzetta (piazzetta.js) disegna le strisce di ognuno dei suoi due negozi
     const yb = 231, yt = 214, n = 1 - (this.day || 0) * 0.4;                    // sul marciapiede lontano (y 216-232), sotto le ruote
-    g.fillStyle = `rgba(226,228,236,${0.5 * n})`;
+    // parcheggio a mano (v0.189): avvicinandosi piano nella corsia di destra le strisce diventano gialle, verdi quando l'auto è dentro
+    const G = this._parkGuida, mio = G && Math.abs(G.x - e.x) < 1, tol = typeof GAME_PARK !== 'undefined' ? GAME_PARK.tol : 0.6;
+    const col = mio && Math.abs(G.d) <= tol ? (G.fermo ? '120,255,150' : '160,255,170') : mio && Math.abs(G.d) <= 3 ? '255,206,90' : '226,228,236';
+    g.fillStyle = `rgba(${col},${(mio ? 0.85 : 0.5) * n})`;
     for (const s of [-1, 1]) { const x0 = Math.round(x + ((Pp.park ?? 0) + s * 2.55) * 30); for (let yy = yt; yy <= yb; yy++) g.fillRect(x0 + Math.round((yb - yy) * 0.6), yy, 2, 1); }
     const xl = Math.round(x + ((Pp.park ?? 0) - 2.55) * 30) + 10, xr = Math.round(x + ((Pp.park ?? 0) + 2.55) * 30) + 10;
     g.fillRect(xl, yt, xr - xl, 1);                                               // riga di fondo
-    if (this.text) this.text(g, 'P', Math.round(x + (Pp.park ?? 0) * 30) + 2, yb - 9, `rgba(226,228,236,${0.4 * n})`);
+    if (this.text) this.text(g, 'P', Math.round(x + (Pp.park ?? 0) * 30) + 2, yb - 9, `rgba(${col},${(mio ? 0.8 : 0.4) * n})`);
+    if (mio && Math.abs(G.d) <= tol && G.fermo && this.text) this.text(g, 'U', Math.round(x + (Pp.park ?? 0) * 30) + 2, yt - 8, `rgba(${col},${0.6 + 0.4 * Math.sin(performance.now() / 160)})`);
   };
 
   // ---- v0.188: la manovra viva. Suoni brevi fatti a codice (portiera, chiusura centralizzata, porta del locale) nel mix
@@ -132,7 +142,19 @@
     const indietro = this._entX !== undefined && w.x < this._entX - 1e-4, avanti = this._entX !== undefined && w.x > this._entX + 1e-4;
     let segnale = false, frenoL = 0, lampo = null;
     this._entDoor = null;
-    if (IN.phase === 'in') {
+    if (IN.garage) {
+      // in officina si entra con l'auto: niente portiere né chiusura; il portone si richiude dietro e il motore si spegne dentro (non da Luca)
+      if (IN.phase === 'in') {
+        const u = t / (IN.drive || e.drive); segnale = u < 0.85; if (u > 0.62 && u < 1.05) frenoL = 1;
+        if (una(IN, 'chiudi', t >= T.end - 0.3)) { IN.chiudi = true; suono('porta', IN); }
+        if (una(IN, 'spento', t >= T.end - 0.25) && sim && sim.running && IN.id !== 'shop' && NR && NR.engineTap) { IN._spento = true; NR.engineTap(); }
+      } else if (IN.phase === 'out') {
+        if (una(IN, 'apriP', true)) { IN.chiudi = false; suono('porta', IN); }
+        if (una(IN, 'avvia', true) && sim && !sim.running && (sim.fuel ?? 1) > 0 && IN.id !== 'shop') { IN._avvio = { t: 0, ok: 0 }; if (sim.gear !== 0) sim.shift(0); sim.setIgnition(true); sim.setStarter(true); }
+        const A = IN._avvio; if (A && !A.fine) { A.t += dt; A.ok = sim.running ? A.ok + dt : 0; if (A.ok > 0.3 || A.t > 2.5) { A.fine = true; sim.setStarter(false); } }
+        segnale = t > T.d - 0.2 && t < T.end - 0.3;
+      }
+    } else if (IN.phase === 'in') {
       const u = t / (IN.drive || e.drive);
       segnale = u < 0.85;                                                     // freccia mentre accosta
       if (u > 0.62 && u < 1.15) frenoL = 1;                                    // si ferma: stop accesi
@@ -180,7 +202,7 @@
       try { this.entScena(IN, T, w, s, game, dt); } catch (err) { /* la manovra resta muta */ }
       this._entX = w.x; this._entIN = IN;
       if (w.z !== undefined) { st.lz = w.z; st.lzV = 0; }                  // la corsia la tiene la manovra, non la molla del cambio corsia
-      this._entOut = !!IN.dur && (IN.phase === 'in' ? IN.t >= T.a + 0.15 : IN.t < T.d - 0.1);
+      this._entOut = !!IN.dur && !IN.garage && (IN.phase === 'in' ? IN.t >= T.a + 0.15 : IN.t < T.d - 0.1);
       // inquadratura sulla facciata, come quando sei fermo davanti (stessa regola di street2d.js)
       if (!this.camHold) {
         const prev = st.cam, W = this.LW;
@@ -191,6 +213,12 @@
       // v0.188: niente più nero pieno; si abbassa un poco la luce mentre la porta si chiude, l'interno arriva in dissolvenza
       this._entDark = IN.phase === 'in' ? ENT_BUIO * cl((IN.t - (T.end - dk)) / dk) : ENT_BUIO * (1 - cl(IN.t / 0.5));
     } else {
+      // guida del parcheggio a mano: quanto manca al centro del posto del locale vicino (corsia di destra, piano)
+      this._parkGuida = null;
+      if (!IN && game && game.parkScarto && game.lane === 3 && Math.abs(game.sim.v) < 6) {
+        const p = game.nearPlace && game.nearPlace();
+        if (p && p.ok) { const d = game.parkScarto(p); if (d != null) this._parkGuida = { x: p.x, d, fermo: Math.abs(game.sim.v) < 0.6 }; }
+      }
       this._entDark = 0; this._entDoor = null;
       this._entX = undefined; this._entOut = false;
       // appena dentro: la strada resta ferma com'era (ultimo fotogramma, già in penombra) e l'interno ci si posa sopra

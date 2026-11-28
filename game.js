@@ -80,9 +80,13 @@ const GAME_ENT = { drive: 1.9, getOut: 0.5, walkV: 1.5, door: 0.35, dark: 0.45, 
 // concessionario.js e sfascio.js): il posto è accanto alla porta, al benzinaio sulla pompa e la porta è quella del market
 const GAME_POSTI = {
   bar: { park: -3.3, door: 0 }, fuel: { park: 2.6, door: 6.1 }, grill: { park: -2.4, door: 1.2 }, motel: { park: -3, door: 0.3 },
-  niko: { park: -3.4, door: 0 }, shop: { park: -3.4, door: 0 }, style: { park: -1.6, door: 1.9 }, dealer: { park: -0.6, door: 2.9 },
+  niko: { park: 0, door: 0, garage: true }, shop: { park: 0, door: 0, garage: true }, style: { park: -1.6, door: 1.9 }, dealer: { park: -0.6, door: 2.9 },
   junk: { park: -1.2, door: 2.5 },
 };
+// parcheggio a mano (v0.189): fermo nella corsia di destra con l'auto dentro le strisce (entro `tol` metri dal centro del posto),
+// U salta la manovra lunga; chi ti serve lo nota (`lodi`) e si contano in `s.vg.parcheggi` (traguardo «Dentro le righe»)
+const GAME_PARK = { tol: 0.6, drive: 0.9, lodi: { bar: 'Nabir', fuel: 'Rossana', grill: 'Phill Grill', motel: 'Tito', niko: 'Nico', shop: 'Luca', style: 'Jeshka', dealer: 'Rocco', junk: 'Massimo' },
+  frasi: ['«Dentro le righe. Bravo.»', '«Bella manovra, eh.»', '«Precisa. Mi piace.»', '«Al centimetro.»', '«Te l\'hanno insegnato bene.»'] };
 const GAME_ENT_IN = GAME_ENT.drive + GAME_ENT.dark, GAME_ENT_OUT = GAME_ENT.back + 0.35;   // senza la camminata (minimi)
 const GAME_REV_MAX = 5;                  // velocità massima in retromarcia, m/s (18 km/h: una manovra, non una corsa)
 const GAME_PLACES = [
@@ -330,23 +334,39 @@ class StreetGame {
   // entra: accosta sul lato dei negozi, si ferma davanti all'ingresso e ci entra
   enterPlace(p) {
     if (!p || !p.ok) return false;
+    const preciso = this.parkPreciso(p);                         // parcheggio a mano: già fermo dentro le strisce
     this.prompt = null; this.lane = 3; this.manualT = 0; this.free = false;
     const go = () => {
       // dove parcheggia nel piazzale (metri dalla porta): chi è fermo prima della porta entra andando avanti,
       // chi l'ha appena passata entra in retro; sempre dentro la facciata (da −5 a +7 m)
-      const c = this.s.dist - p.x, P = GAME_POSTI[p.id];
+      const c = this.s.dist - p.x, P = GAME_POSTI[p.id], garage = !!(P && P.garage);
       const park = P ? P.park : c <= -1.5 ? Math.max(-4, Math.min(2.5, c + 6)) : Math.max(-4, Math.min(6, c - 5));
-      const door = P ? P.door : park, E = GAME_ENT, walk = Math.abs(door - (park + 0.3)) / E.walkV;   // scende dalla portiera, poco avanti al centro dell'auto
-      const drive = Math.max(E.drive * 0.85, Math.min(3.2, 1.2 + Math.abs(park - c) * 0.11));   // manovra più lunga se il posto è lontano
-      this.inside = { id: p.id, x: p.x, name: p.name, col: p.col, phase: 'in', t: 0, from: c, park, door, walk, drive, z0: this.laneZ,   // z0: la corsia da cui parte la manovra
-        dur: drive + E.getOut + walk + E.door + E.dark, durOut: 0.35 + walk + E.getIn + E.back };
+      const door = P ? P.door : park, E = GAME_ENT, walk = garage ? 0 : Math.abs(door - (park + 0.3)) / E.walkV;   // scende dalla portiera, poco avanti al centro dell'auto; in officina entra con l'auto
+      const drive = preciso ? GAME_PARK.drive : Math.max(E.drive * 0.85, Math.min(3.2, 1.2 + Math.abs(park - c) * 0.11));   // manovra più lunga se il posto è lontano
+      this.inside = { id: p.id, x: p.x, name: p.name, col: p.col, phase: 'in', t: 0, from: c, park, door, walk, drive, z0: this.laneZ, garage, preciso,   // z0: la corsia da cui parte la manovra
+        dur: drive + E.getOut + walk + E.door + E.dark + (garage ? 0.5 : 0), durOut: 0.35 + walk + E.getIn + E.back + (garage ? 0.5 : 0) };
       this.laneZ = GAME_LANE_Z[3];
     };
+    if (preciso) {
+      const v = this.s.vg; if (v) v.parcheggi = (v.parcheggi || 0) + 1;
+      const chi = GAME_PARK.lodi[p.id], fr = GAME_PARK.frasi[((v && v.parcheggi) || 0) % GAME_PARK.frasi.length];
+      this.say(chi ? `${chi}: ${fr}` : `Parcheggio perfetto ${fr}`, 'buy');
+      this.ap = { atX: null, onStop: null, stopped: true, t: 0, enter: true }; go(); return true;   // fermi già al posto: il controllo resta al gioco come dopo stopAt
+    }
     // vicino, o già fermi lì davanti (anche a motore spento): la manovra fino al posto la fa l'animazione
     if (p.rel < 9 || (Math.abs(this.sim.v) < 1 && p.rel < 20)) this.stopAt(null, go); else this.stopAt(p.x + (GAME_POSTI[p.id] ? GAME_POSTI[p.id].park : 0) - 5, go);   // si ferma qualche metro prima del posto e da lì svolta dentro
     if (this.ap) this.ap.enter = true;
     this.say(`Accosto: ${p.name}`, p.id === 'fuel' ? 'fuel' : 'buy');
     return true;
+  }
+  // parcheggio a mano: fermi (sotto 0,6 m/s) nella corsia di destra con l'auto entro GAME_PARK.tol metri dal centro del posto
+  parkScarto(p) {
+    const P = p && GAME_POSTI[p.id]; if (!P) return null;
+    return this.s.dist - p.x - P.park;
+  }
+  parkPreciso(p) {
+    const d = this.parkScarto(p);
+    return d != null && Math.abs(d) <= GAME_PARK.tol && Math.abs(this.sim.v) < 0.6 && this.lane === 3 && Math.abs(this.laneZ - GAME_LANE_Z[3]) < 0.3;
   }
   // U durante la camminata: si salta al buio (entrando) o all'auto che riparte (uscendo)
   entSkip() {
