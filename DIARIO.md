@@ -1,3 +1,6 @@
+## 28/11/2026 · cognato (Luca) · v0.187 (**sigla Duo Maniacs Studio in alta definizione**)
+- La sigla usa il PNG originale da 2048 × 1152. Una luce rivela il logo, poi la sigla sfuma nella schermata iniziale. Anche il marchio sopra il titolo usa gli anelli del PNG originale.
+
 ## 28/11/2026 · proprietario (Nico) · v0.186 (**pilota della Punto 75 al posto giusto**)
 - Nella Punto 75 prima serie il pilota stava troppo avanti, schiacciato contro il montante del parabrezza e lo specchietto: il riquadro del finestrino in `WIN` di `pilota2d.js` era misurato male ([76, 104, 17, 30]). Rimisurato sul disegno: [61, 100, 16, 33]. Ora sta davanti al poggiatesta con testa e cappellino interi. La Uno era già giusta.
 
