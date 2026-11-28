@@ -2,7 +2,7 @@
 //  Night Run · Niente scritte una sopra l'altra (l'ultimo script della pagina)
 //  Non cambia il lavoro degli altri file: guarda dove sono, cinque volte al secondo, le cose che si leggono
 //  (la finestra delle domande #promptBox, la striscia gialla #msg, gli avvisi a destra #toasts, l'avviso del telefono
-//  .tel-toast) e, solo se due si coprono, sposta in giù quella meno importante con la proprietà CSS `translate` (che non
+//  .tel-toast; il radar delle corsie #radarCv sta fermo e gli altri gli passano sotto) e, solo se due si coprono, sposta in giù quella meno importante con la proprietà CSS `translate` (che non
 //  tocca i `transform` già usati); se spostata finirebbe fuori schermo o sopra la domanda, la nasconde finché c'è posto.
 //  La domanda aperta sta sempre sopra a tutto (anche ai pulsanti STRUMENTI e DATI al tocco). Quando non c'è niente
 //  che si copre, tutto resta esattamente com'era.
@@ -31,6 +31,7 @@
     const order = [msg, tel, toasts].filter(Boolean);
     const pR = vis(prompt), H = window.innerHeight;
     const fixed = pR ? [pR] : [];
+    const rad = vis(document.getElementById('radarCv')); if (rad) fixed.push(rad);   // il radar delle corsie (radar.js, v0.192): gli avvisi gli passano sotto
     // Prima tutte le misure. La posizione di partenza si ricava dallo spostamento già applicato.
     const measures = order.map((el) => {
       const prev = shift.get(el), r = box(el, prev?.off), dy = prev?.dy || 0;
@@ -40,7 +41,7 @@
       if (!r) { set(el, 0, false); continue; }
       let dy = 0, off = false;
       for (let k = 0; k < 4; k++) {
-        const over = fixed.find((f) => hit({ left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy }, f));
+        const over = fixed.find((f) => (f !== rad || el !== msg) && hit({ left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy }, f));   // la striscia gialla non scende per il radar
         if (!over) break;
         if (over === pR) { off = true; break; }                              // sopra la domanda non si scrive: aspetta
         dy = over.bottom + 6 - r.top;

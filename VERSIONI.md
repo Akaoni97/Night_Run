@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.191**
+**Versione attuale: v0.192**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -215,3 +215,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.189 · 28/11/2026 · proprietario · in officina (Nico e Luca) si entra con l'auto dal portone; parcheggio a mano dentro le strisce (guida gialla e verde, U salta la manovra, lodi di chi ti serve, traguardo «Dentro le righe»)
 - v0.190 · 28/11/2026 · proprietario · disegni nuovi della Renault Twingo 1.2 e della Fiat Panda 1000 Fire (`panda141`), finestrino del pilota rimisurato
 - v0.191 · 28/11/2026 · proprietario · schermata principale: entrata cinematografica, riflesso sul titolo, neon di RUN, nebbia, fari, pulviscolo, grana, profondità col mouse; sotto il titolo il gioco non disegna più la strada (+50 % di fotogrammi)
+- v0.192 · 28/11/2026 · proprietario · radar delle corsie nuovo: nitido sotto la radio, 260 m con le tacche, colori per velocità, scie, frecce, stop, ostacoli, frecce del cambio corsia (angolo cieco), avviso FRENA, riga coi metri dall'auto davanti
