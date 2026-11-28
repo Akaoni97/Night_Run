@@ -406,13 +406,14 @@
     return (PED_LOOKS = L);
   };
   const PED = { spr: new Map(), t: -1, budget: 0 };
-  const pedSprite = (li, f, t) => {
-    const k = li * 8 + f; let c = PED.spr.get(k); if (c) return c;
+  // pose (v0.198): 'walk' (8 fotogrammi) o 'idle' per chi sta fermo (un fotogramma: respira col disegno di chi cammina)
+  const pedSprite = (li, f, t, pose = 'walk') => {
+    const k = (pose === 'idle' ? 10000 : 0) + li * 8 + f; let c = PED.spr.get(k); if (c) return c;
     if (PED.t !== t) { PED.t = t; PED.budget = 2; }
     if (PED.budget <= 0 || !pedLooks()[li] || typeof pgPaint !== 'function' || typeof document === 'undefined') return null;
     PED.budget--;
     c = document.createElement('canvas'); c.width = PG_SW; c.height = PG_SH;
-    const x = c.getContext('2d', { willReadFrequently: true }); pgPaint(x, pedLooks()[li], 'walk', f, false); pgOutline(x, '#0c0a12');
+    const x = c.getContext('2d', { willReadFrequently: true }); pgPaint(x, pedLooks()[li], pose, f, false); pgOutline(x, '#0c0a12');
     PED.spr.set(k, c); return c;
   };
   // che aspetto ha un passante: dal tipo (cappuccio, caschetto, giacca) e dal suo seme
@@ -428,7 +429,8 @@
       const Y = (v) => top + v * s;
       const lg = o.walk ? Math.floor(t * 7 + X * 0.1) % 2 : 0;
       px('rgba(4,5,12,.4)', X - 3, 229.5, 10 * s, 2);                                          // ombra
-      const spr = SS > 1 && !this.noPedHD && o.walk && !o.small && pedLooks().length ? pedSprite(pedLook(o), Math.floor(((t * 1.6 + (o.seed || 0) * 8) % 1) * 8), t) : null;
+      // v0.198: anche chi sta fermo e i bambini (più piccoli) col disegno vero, non più l'omino a blocchi
+      const spr = SS > 1 && !this.noPedHD && pedLooks().length ? (o.walk ? pedSprite(pedLook(o), Math.floor(((t * 1.6 + (o.seed || 0) * 8) % 1) * 8), t) : pedSprite(pedLook(o), 0, t, 'idle')) : null;
       if (spr) {
         const k = 0.3 * s, cx = X + 2.5, w = PG_SW * k, h = PG_SH * k;          // alto come l'omino di prima (circa 25 unità)
         g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';

@@ -201,7 +201,7 @@
       // lui, appoggiato dietro l'auto, che guarda il telefono acceso
       if (typeof pgStanding === 'function') {
         const px = x - 30, py = gnd + 4, look = window.NightPG ? NightPG.now() : null;
-        g.save(); pgStanding(g, px, py, 0.82, 0, false, look, 0.15, 1.3, 'phone'); g.restore();
+        g.save(); pgStanding(g, px, py, 0.82, 0, false, look, 0.15, 1.3, 'phone', false); g.restore();
         light(g, px + 6, py - 50, 12, 10, '#7fd8ff', 0.2);
         POS.phone = [px + 6, py - 50];
       }

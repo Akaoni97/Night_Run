@@ -1849,6 +1849,14 @@ class Street2D {
   }
 
   person(g, x, gy, who, t) {
+    // v0.198: Nico e Luca col disegno vero dei personaggi (personaggio.js, alta definizione), alti come prima; Luca guarda il tablet
+    if (typeof pgStanding === 'function' && typeof PG_GENTE !== 'undefined' && PG_GENTE[who === 'niko' ? 'nico' : 'luca']) {
+      this.shadow(g, x + 12, gy, 18, 3);
+      const luca = who !== 'niko';
+      pgStanding(g, x + 12, gy, 0.87, 0, false, PG_GENTE[luca ? 'luca' : 'nico'], 0.1, t + (luca ? 1.7 : 0), luca ? 'phone' : 'idle');
+      if (luca) this.light(g, x + 20, gy - 52, 14, 12, '#2ee6ff', 0.1, 3);
+      return;
+    }
     const S2 = 2, ink = this.C.ink, skin = this.C.skin;
     const p = (col, a, b, w, h) => { g.fillStyle = col; g.fillRect(Math.round(x + a * S2), Math.round(gy - b * S2), Math.round(w * S2), Math.round(h * S2)); };
     const bob = Math.round(Math.sin(t * 2) * 0.5);

@@ -167,7 +167,7 @@ function cgAudio(audio, nome, vol, muto) {
     g.save();
     if (m.dir < 0) { g.translate(px * 2, 0); g.scale(-1, 1); }
     const look = window.NightPG ? NightPG.now() : null;
-    pgStanding(g, px, py, scale * 0.48, ph, m.walk || m.ingresso != null, look, 0.23, this.st.t, pose);
+    pgStanding(g, px, py, scale * 0.48, ph, m.walk || m.ingresso != null, look, 0.23, this.st.t, pose, false);   // il protagonista resta com'è (v0.198)
     g.restore();
     if (m.carry) {
       const pick = m.k === 'baule' ? cgEase((m.u - 0.48) / 0.52) : m.k === 'posa' ? cgEase(1 - m.u / 0.55) : 1;

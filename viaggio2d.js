@@ -113,6 +113,14 @@
       // autostoppista sul bordo: zaino, pollice alzato
       const y = 228, X = Math.round(x), coat = ['#3a1f2e', '#1f3a2e', '#2a1f4f', '#4a2a1a'][e.id % 4], sign = Math.floor(t * 2) % 2;
       g.fillStyle = 'rgba(4,5,12,.45)'; g.fillRect(X - 6, y, 16, 2);
+      // v0.198: col disegno vero dei personaggi (personaggio.js): aspetto fisso per autostoppista, zaino sulle spalle, saluta
+      if (typeof pgStanding === 'function' && typeof pgRandom === 'function') {
+        if (!e._look) { let q = e.id * 7 + 3; e._look = pgRandom(() => Street2D.rnd(q++ * 1.37)); }
+        g.fillStyle = C.ink; g.fillRect(X - 6, y - 26, 7, 14); g.fillStyle = '#5a4a2a'; g.fillRect(X - 5, y - 25, 5, 12); g.fillStyle = '#7a6a3a'; g.fillRect(X - 5, y - 25, 5, 1);   // zaino
+        pgStanding(g, X + 2, y, 0.33, 0, false, e._look, 0.1, t + e.id, 'wave');
+        if (e.story) this.light(g, X + 2, y - 15, 14, 22, '#c8d0ff', 0.05 + 0.04 * Math.sin(t * 3), 2);
+        return true;
+      }
       g.fillStyle = C.ink; g.fillRect(X - 3, y - 30, 11, 30);
       g.fillStyle = '#5a4a2a'; g.fillRect(X - 6, y - 25, 5, 12);                // zaino
       g.fillStyle = coat; g.fillRect(X - 2, y - 23, 8, 12);

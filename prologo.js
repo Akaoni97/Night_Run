@@ -177,7 +177,7 @@ const PRO_NOTAIO_LOOK = { pelle: 1, capelli: 'corti', capCol: 5, testa: 'niente'
   function person(g, x, y, s, ph, walking, light = 0, pose, look, flip) {
     if (typeof pgStanding !== 'function') return;
     g.save(); if (flip) { g.translate(x * 2, 0); g.scale(-1, 1); }
-    pgStanding(g, x, y, s, ph, walking, look || myLook(), light, performance.now() / 1000, pose); g.restore();
+    pgStanding(g, x, y, s, ph, walking, look || myLook(), light, performance.now() / 1000, pose, look ? undefined : false);   // il protagonista resta com'è (v0.198) g.restore();
   }
 
   // ------------------------------------------------------------ audio: pochi suoni sintetizzati (pioggia, motore, portiere, passi)

@@ -36,3 +36,13 @@ test('personaggio: ogni combinazione si disegna in auto, in piedi e di spalle', 
     assert.ok(g.n > 40, 'ha disegnato qualcosa');
   }
 });
+
+test('v0.198: tutti i personaggi in alta definizione tranne il protagonista; fermi pochi disegni diversi in cache', () => {
+  const leggi = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const pg = leggi('personaggio.js');
+  assert.match(pg, /PG_HD = 1\.2/);
+  assert.match(pg, /function pgStanding\(g, x, y, s, ph, walking, look, light = 0, t = 0, pose, hd\)/);
+  for (const f of ['entrata2d.js', 'cambiogomma.js', 'titolo.js']) assert.match(leggi(f), /pgStanding\([^;]*false\)/, f + ': il protagonista resta com\'è');
+  assert.match(leggi('quartieri2d.js'), /pedSprite\(pedLook\(o\), 0, t, 'idle'\)/);
+  assert.match(leggi('viaggio2d.js'), /pgStanding\(g, X \+ 2, y, 0\.33/);
+});

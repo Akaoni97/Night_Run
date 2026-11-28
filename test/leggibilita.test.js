@@ -42,7 +42,7 @@ test('v0.197: telefono con l\'ora del gioco, personaggi ad alta definizione da v
   const tel = fs.readFileSync(path.join(R, 'telefono.js'), 'utf8');
   assert.match(tel, /G\.hour/, 'il telefono legge l\'ora del gioco');
   const pg = fs.readFileSync(path.join(R, 'personaggio.js'), 'utf8');
-  assert.match(pg, /PG_HD = 3/); assert.match(pg, /function pgSprite\(look, pose, f, blink, light, q = 1\)/);
+  assert.match(pg, /PG_HD = /); assert.match(pg, /function pgSprite\(look, pose, f, blink, light, q = 1\)/);
   const me = fs.readFileSync(path.join(R, 'meteo2d.js'), 'utf8');
   assert.match(me, /fitta = night > 0\.5 \|\| M\.horror/);
   const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');

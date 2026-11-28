@@ -248,7 +248,7 @@
       const look = window.NightPG ? NightPG.now() : null, sc = 0.47 * (1 - 0.15 * (m.inDoor || 0));
       g.save(); g.globalAlpha = m.a;
       if (m.dir < 0) { g.translate(Math.round(m.sx) * 2, 0); g.scale(-1, 1); }            // cammina verso sinistra: specchiato
-      pgStanding(g, Math.round(m.sx), Math.round(m.sy), sc, m.ph || 0, !!m.walk, look, 0.12, performance.now() / 1000);
+      pgStanding(g, Math.round(m.sx), Math.round(m.sy), sc, m.ph || 0, !!m.walk, look, 0.12, performance.now() / 1000, undefined, false);   // il protagonista resta com'è (v0.198)
       g.restore();
     }
     const r = pr.apply(this, a);

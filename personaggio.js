@@ -165,13 +165,22 @@ function pgDriver(x, P) {
 // ombre dietro, la luce davanti e un contorno scuro calcolato da solo; poi si ingrandisce senza sfumare.
 // Pose: 'idle' (respira, sposta il peso, sbatte gli occhi, ogni tanto si guarda indietro), 'walk' (8 fotogrammi),
 // 'wave' (saluta), 'phone' (guarda il telefono), 'pockets' (mani in tasca). I disegni finiti restano in cache.
-const PG_SW = 44, PG_SH = 86, PG_FOOT = 84, PG_HD = 3;
+const PG_SW = 44, PG_SH = 86, PG_FOOT = 84, PG_HD = 1.2;   // v0.198: alta definizione appena un pixel del disegno supera 1,2 pixel veri (prima 3: solo negli interni)
+// gli aspetti di chi si vede anche fuori dai locali (v0.198: Nico e Luca davanti ai negozi; gli stessi di LOOK in interni_hd.js)
+const PG_GENTE = {
+  nico: { pelle: 2, capelli: 'corti', capCol: 0, testa: 'cappellino', testaCol: 2, sopra: 'felpa', sopraCol: 1, barba: 'corta', occhiali: 'sole', x: { canotta: true, tatuaggi: true, catena: true } },
+  luca: { pelle: 2, capelli: 'corti', capCol: 0, testa: 'rovescio', testaCol: 5, sopra: 'felpa', sopraCol: 1, barba: 'corta', occhiali: 'no' },
+};
 const PG_CACHE = new Map();
 // v0.197: `q` = 2 disegna lo stesso personaggio a doppia risoluzione (88×172): forme a mezzo pixel, arti più lisci, viso,
 // barba e sopracciglia fini, contorno sottile la metà. pgStanding la usa quando il personaggio è grande sullo schermo
 // (interni, editor): prima nei locali ogni pixel diventava un quadrato di ~12 pixel veri, molto più grosso del resto.
 function pgSprite(look, pose, f, blink, light, q = 1) {
-  const L = pgNorm(look), key = JSON.stringify(L) + pose + '|' + f + '|' + (blink ? 1 : 0) + '|' + Math.round((light || 0) * 10) + '|' + q;
+  const L = pgNorm(look);
+  // fermo, i 32 fotogrammi danno solo 8 disegni diversi (respiro, peso, occhi giù; 16 col pazzo): uno per disegno in cache,
+  // così l'alta definizione non costa più disegni di prima (v0.198)
+  const fk = pose === 'idle' || !pose ? (f % 4 < 2 ? 0 : 1) + (f % 32 < 16 ? 0 : 2) + (f % 24 > 20 ? 4 : 0) + (L.x && L.x.pazzo ? (Math.floor(f / 6) % 2) * 8 : 0) : f;
+  const key = JSON.stringify(L) + pose + '|' + fk + '|' + (blink ? 1 : 0) + '|' + Math.round((light || 0) * 10) + '|' + q;
   if (PG_CACHE.has(key)) return PG_CACHE.get(key);
   if (typeof document === 'undefined') return null;
   if (PG_CACHE.size > 400) PG_CACHE.clear();
@@ -341,16 +350,17 @@ function pgPaint(g, L, pose, f, blink, q = 1) {
   }
   if (Xs.pazzo) for (const [a, b] of [[-10, 1], [-11, 6], [-10, 11], [-8, -3], [-5, -5], [-1, -6], [3, -5], [6, -3], [8, 0]]) { rect(hx + a, hy + b, 3, 2, C.hair); px(hx + a + 1, hy + b, C.hairHi); }   // capelli sparati in aria
 }
-function pgStanding(g, x, y, s, ph, walking, look, light = 0, t = 0, pose) {
+// hd: undefined = da sé (grande sullo schermo → alta definizione), false = mai (il protagonista resta com'è, v0.198), true = sempre
+function pgStanding(g, x, y, s, ph, walking, look, light = 0, t = 0, pose, hd) {
   const P = pose || (walking ? 'walk' : 'idle');
   const stepped = walking || P === 'tyreWork' || P === 'tyreCarry';
   const f = stepped ? Math.floor(((ph % 1) + 1) % 1 * 8) : Math.floor(t * 4) % 32;
   const blink = !walking && P !== 'phone' && (t % 3.7) < 0.14;
   // grande sullo schermo (un pixel del disegno ≥ PG_HD pixel veri): il disegno ad alta definizione
   let sc = s * 1.1; try { const m = g.getTransform(); sc *= Math.hypot(m.a, m.b); } catch (e) { /* niente */ }
-  const spr = pgSprite(look, P, f, blink, light, sc >= PG_HD ? 2 : 1); if (!spr) return;
+  const spr = pgSprite(look, P, f, blink, light, hd === false ? 1 : hd === true || sc >= PG_HD ? 2 : 1); if (!spr) return;
   const k = s * 1.1;
-  g.save(); g.imageSmoothingEnabled = false;
+  g.save(); g.imageSmoothingEnabled = sc < 1; if (sc < 1) g.imageSmoothingQuality = 'high';   // rimpicciolito (autostoppisti): sfumato, non a scalini
   g.drawImage(spr, Math.round(x - 20 * k), Math.round(y - PG_FOOT * k), Math.round(PG_SW * k), Math.round(PG_SH * k));
   g.restore();
 }
@@ -436,7 +446,7 @@ function pgBack(g, x, y, t, look) {
     const lg = g.createRadialGradient(573, 70, 0, 560, 200, 190); lg.addColorStop(0, 'rgba(255,200,120,.32)'); lg.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = lg; g.fillRect(420, 40, 220, 270);
     // in piedi, grande (ogni pixel del disegno = 3×3): passa da solo tra le animazioni
     const q = t % 17, pose = q < 4 ? 'idle' : q < 8 ? 'walk' : q < 10.5 ? 'wave' : q < 14 ? 'phone' : 'pockets';
-    pgStanding(g, 505, 304, 3 / 1.1, t * 1.25, pose === 'walk', L, 0.06, t * (pose === 'wave' ? 1.6 : 1), pose);
+    pgStanding(g, 505, 304, 3 / 1.1, t * 1.25, pose === 'walk', L, 0.06, t * (pose === 'wave' ? 1.6 : 1), pose, false);   // è il protagonista: come nel gioco (v0.198)
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(510, 305, 30, 4, 0, 0, Math.PI * 2); g.fill();
   }
 
