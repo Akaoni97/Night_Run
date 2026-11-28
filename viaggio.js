@@ -275,7 +275,8 @@ const vgKm = (game) => (game.s.dist || 0) / 1000;
     for (let i = 0; i < 4; i++) if (T.leak[i] > 0) T.p[i] = Math.max(0.1, T.p[i] - T.leak[i] * dt * (Math.abs(sim.v) > 1 ? 1 : 0.4));
     // forature: le decide forature.js (lenta ogni 15-20 km, scoppio ogni 42-45 ± 5 km), non più a caso qui
     // effetto sulla guida: meno aderenza e più attrito di rotolamento; a terra in velocità si rovina il cerchio
-    const f = (q) => Math.max(0.3, Math.min(1, (q - 0.3) / 1.6));
+    // troppo gonfia (oltre 2,6 bar, v0.181: il compressore di interazioni.js) l'impronta si stringe e tiene un po' meno
+    const f = (q) => Math.max(0.3, Math.min(1, (q - 0.3) / 1.6)) * (q > 2.6 ? Math.max(0.82, 1 - (q - 2.6) * 0.2) : 1);
     const drive = sim.P.fwd ? [0, 1] : [2, 3];
     sim.tyreK = Math.pow(Math.min(f(T.p[drive[0]]), f(T.p[drive[1]])), 0.7) * Math.pow(Math.min(...T.p.map(f)), 0.25);
     sim.crrK = 1 + T.p.reduce((a, q) => a + Math.max(0, 2.1 - q), 0) * 0.6;

@@ -173,8 +173,8 @@ const POMPA = {
     const lascia = () => { if (!tenuto) return; tenuto = false; const gg = G(); if (gg) gg.pompaStringi(false); };
     pist.addEventListener('pointerdown', (e) => { e.preventDefault(); try { pist.setPointerCapture(e.pointerId); } catch (er) { /* niente */ } premi(); });
     pist.addEventListener('pointerup', lascia); pist.addEventListener('pointercancel', lascia); pist.addEventListener('lostpointercapture', lascia);
-    const kd = (e) => { if (e.code !== 'Space' || !document.body.contains(box)) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) premi(); };
-    const ku = (e) => { if (e.code !== 'Space' || !document.body.contains(box)) return; e.preventDefault(); e.stopImmediatePropagation(); lascia(); };
+    const kd = (e) => { if (e.code !== 'Space' || !document.body.contains(box) || document.querySelector('.inter-ov')) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) premi(); };
+    const ku = (e) => { if (e.code !== 'Space' || !document.body.contains(box) || document.querySelector('.inter-ov')) return; e.preventDefault(); e.stopImmediatePropagation(); lascia(); };
     window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true);
     $('.riag').addEventListener('click', () => {
       const gg = G(); lascia(); const r = gg.pompaPaga();

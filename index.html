@@ -2259,6 +2259,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       d.querySelector('button').addEventListener('click', () => {
         if (!game.canMount()) { flash('Da Nico si va da fermi', 2); return; }
         if (game.needsNiko()) { flash('Questo lo fa Nico: la sua officina è sulla mappa (O)', 2.6); return; }
+        if (s.id === 'wash' && window.NightLavaggio) { NightLavaggio.apri({ flash, done: () => { applySettings(); renderServices(); saveGame(); renderPlaceCash(); } }); return; }   // lavaggio a mano (interazioni.js)
         const r = game.service(s.id); if (!r.ok) flash(r.why, 2.2); applySettings(); renderServices(); saveGame();
       });
       box.appendChild(d);
@@ -2628,10 +2629,12 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       note('Nabir, dietro al bancone: «Ciao amico, cosa ti preparo?»');
       note(VG_RUMORS[Math.floor(Math.random() * VG_RUMORS.length)]);
       const r = group('Al bancone');
-      r.appendChild(row(IC('tazzina') + 'Caffè <small>€ 1,20</small>', svc(1.2, 'Caffè', { sleep: 0.12, water: 0.05 })));
-      r.appendChild(row(IC('cornetto') + 'Cornetto <small>€ 1,50</small>', svc(1.5, 'Cornetto', { food: 0.2 })));
-      r.appendChild(row(IC('panino') + 'Panino <small>€ 4,50</small>', svc(4.5, 'Panino', { food: 0.5 })));
-      r.appendChild(row(IC('acqua') + 'Acqua <small>€ 1</small>', svc(1, 'Acqua', { water: 0.5 })));
+      // al bancone si consuma a mano (interazioni.js): il caffè si sorseggia, cornetto e panino a morsi, l'acqua a sorsi
+      const banco = (kind, eur, nome, fx) => (window.NightBar ? () => NightBar.servi(kind, eur, nome, fx, { done: () => { renderPlaceCash(); saveGame(); } }) : svc(eur, nome, fx));
+      r.appendChild(row(IC('tazzina') + 'Caffè <small>€ 1,20</small>', banco('caffe', 1.2, 'Caffè', { sleep: 0.12, water: 0.05 })));
+      r.appendChild(row(IC('cornetto') + 'Cornetto <small>€ 1,50</small>', banco('cornetto', 1.5, 'Cornetto', { food: 0.2 })));
+      r.appendChild(row(IC('panino') + 'Panino <small>€ 4,50</small>', banco('panino', 4.5, 'Panino', { food: 0.5 })));
+      r.appendChild(row(IC('acqua') + 'Acqua <small>€ 1</small>', banco('acqua', 1, 'Acqua', { water: 0.5 })));
       r.appendChild(row(IC('sapone') + 'Lavarsi le mani <small>gratis</small>', svc(0, '', { wash: 0.1 })));
       // alcolici (polizia.js): un bar su cinque ha la volante fuori con l'etilometro, e lo si vede dalla vetrina
       if (typeof POL_ALCOLICI !== 'undefined' && game.polDrink) {
@@ -2644,7 +2647,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       const r = group('Servizi');
       r.appendChild(row(IC('pasto') + 'Pasto completo <small>€ 12</small>', svc(12, 'Pasto completo', { food: 1, water: 0.6 })));
       r.appendChild(row(IC('doccia') + 'Doccia <small>€ 6</small>', () => game.vgShower(6)));
-      r.appendChild(row(IC('tazzina') + 'Caffè lungo <small>€ 1,80</small>', svc(1.8, 'Caffè lungo', { sleep: 0.14, water: 0.08 })));
+      r.appendChild(row(IC('tazzina') + 'Caffè lungo <small>€ 1,80</small>', window.NightBar ? () => NightBar.servi('caffelungo', 1.8, 'Caffè lungo', { sleep: 0.14, water: 0.08 }, { done: () => { renderPlaceCash(); saveGame(); } }) : svc(1.8, 'Caffè lungo', { sleep: 0.14, water: 0.08 })));
     } else if (I.id === 'motel') {
       note('Motel 4Ever. Tito alza gli occhi dal giornale: «La sua cassa è già in camera.» Qui si dorme, ci si lava, si lasciano le cose nella cassa e si cambia mezzo.');
       const r = group('La stanza 7');
@@ -2816,7 +2819,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
         const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'kbtn'; b2.textContent = 'Controllo pressione gomme'; b2.addEventListener('click', () => { const T = game.tyres(); for (let i = 0; i < 4; i++) { T.leak[i] = 0; T.p[i] = 2.3; } flash('Nico: «Valvole nuove e 2,3 bar. Vai tranquillo.»', 2.2); }); body.appendChild(b2); }
     } else if (I.id === 'fuel' && window.NightPompa) {               // la pompa in mano (pompa.js): tieni premuto per erogare
       NightPompa.panel(body, { flash, save: () => { renderPlaceCash(); saveGame(); } });
-      { const b = document.createElement('button'); b.type = 'button'; b.className = 'kbtn'; b.textContent = 'Gonfia le gomme (gratis)'; b.addEventListener('click', () => { game.inflate(); flash('Gomme a 2,3 bar', 1.6); }); body.appendChild(b); }
+      { const b = document.createElement('button'); b.type = 'button'; b.className = 'kbtn'; b.textContent = 'Compressore: gonfia le gomme (gratis)'; b.addEventListener('click', () => { if (window.NightGomme) NightGomme.apri({ done: () => saveGame() }); else { game.inflate(); flash('Gomme a 2,3 bar', 1.6); } }); body.appendChild(b); }
       move($('shop')); renderTrunk();
     } else if (I.id === 'fuel') {
       const f = document.createElement('div'); f.className = 'fuelbox'; f.id = 'fuelBox';
@@ -3856,6 +3859,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <script src="soccorso.js"></script>
 <script src="cambiogomma.js"></script>   <!-- il cambio gomma con la scorta: scendi e la cambi tu -->
 <script src="pompa.js"></script>   <!-- la pompa del benzinaio: tieni premuta la pistola -->
+<script src="interazioni.js"></script>   <!-- lavaggio, gomme e bar fatti a mano -->
 <script src="documenti.js"></script>
 <script src="polizia.js"></script>
 <script src="notte.js"></script>
