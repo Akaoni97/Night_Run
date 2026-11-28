@@ -1,3 +1,6 @@
+## 28/11/2026 · proprietario (Nico) · v0.185 (**pilota della Punto 75 al posto giusto**)
+- Nella Punto 75 prima serie il pilota stava troppo avanti, schiacciato contro il montante del parabrezza e lo specchietto: il riquadro del finestrino in `WIN` di `pilota2d.js` era misurato male ([76, 104, 17, 30]). Rimisurato sul disegno: [61, 100, 16, 33]. Ora sta davanti al poggiatesta con testa e cappellino interi. La Uno era già giusta.
+
 ## 28/11/2026 · proprietario (Nico) · v0.184 (**test del borbottio sistemato**)
 - Il test «al rilascio del gas il motore borbotta» (`test/test1.test.js`) falliva a caso circa una volta su quattro: fisica e motore audio scelgono gli schiocchi con `Math.random` e di serie ne uscivano da 6 a 19 (soglia 8). Ora il test usa un caso fisso (seme) e rimette `Math.random` alla fine: sempre 24 di serie e 33 col pop & bang. Il gioco non cambia.
 
