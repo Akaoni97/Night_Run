@@ -1,3 +1,7 @@
+## 28/11/2026 · proprietario (Nico) · v0.183 (**avvio pulito: prima la sigla, poi il titolo in dissolvenza**)
+- Aprendo il gioco si vedeva per ~2,5 s il titolo che si sistemava da solo (vecchio pannello, poi il blocchetto, poi la città) e solo dopo partiva la sigla: la sigla si montava a pagina letta. Ora (`sigla.js`) la pagina resta nera e nascosta dal primo istante, la sigla si monta subito (fanale che lampeggia mentre carica, poi il logo) e alla fine sfuma (0,9 s) mentre sotto entra la schermata principale già pronta. Senza sigla (pagina ricaricata) il titolo entra in dissolvenza quando la sua scena è pronta (`nt-on`, al massimo 3 s). Nelle prove automatiche niente velo.
+- Provato registrando l'avvio in video (con e senza sigla).
+
 ## 28/11/2026 · proprietario (Nico) · v0.182 (**prezzo della benzina coerente**)
 - Il tabellone dentro il market diceva 1,839-1,859 al litro e la pompa faceva pagare 1,95. Nico: deve essere quello della pompa. Ora il tabellone del market, il totem davanti al benzinaio e le insegne della strada leggono `GAME_FUEL_PRICE` (game.js): cambiando quel numero cambiano tutti insieme.
 
