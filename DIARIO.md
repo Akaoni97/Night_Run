@@ -1,3 +1,6 @@
+## 28/11/2026 · proprietario (Nico) · v0.184 (**test del borbottio sistemato**)
+- Il test «al rilascio del gas il motore borbotta» (`test/test1.test.js`) falliva a caso circa una volta su quattro: fisica e motore audio scelgono gli schiocchi con `Math.random` e di serie ne uscivano da 6 a 19 (soglia 8). Ora il test usa un caso fisso (seme) e rimette `Math.random` alla fine: sempre 24 di serie e 33 col pop & bang. Il gioco non cambia.
+
 ## 28/11/2026 · proprietario (Nico) · v0.183 (**avvio pulito: prima la sigla, poi il titolo in dissolvenza**)
 - Aprendo il gioco si vedeva per ~2,5 s il titolo che si sistemava da solo (vecchio pannello, poi il blocchetto, poi la città) e solo dopo partiva la sigla: la sigla si montava a pagina letta. Ora (`sigla.js`) la pagina resta nera e nascosta dal primo istante, la sigla si monta subito (fanale che lampeggia mentre carica, poi il logo) e alla fine sfuma (0,9 s) mentre sotto entra la schermata principale già pronta. Senza sigla (pagina ricaricata) il titolo entra in dissolvenza quando la sua scena è pronta (`nt-on`, al massimo 3 s). Nelle prove automatiche niente velo.
 - Provato registrando l'avvio in video (con e senza sigla).

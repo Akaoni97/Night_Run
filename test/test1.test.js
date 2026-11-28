@@ -491,7 +491,12 @@ test('viaggio: il tutorial del primo lavoro non lascia saltare il locale; poi un
 });
 
 test('suono: al rilascio del gas il motore borbotta anche di serie, e di più con la mappa pop & bang', () => {
+  // fisica e motore audio scelgono gli schiocchi con Math.random: con un caso fisso (seme) il conto è sempre lo stesso
+  // (senza, di serie andava da 6 a 19 e ogni tanto il test cadeva sotto la soglia)
+  const rnd0 = Math.random;
+  const seme = (n) => { let a = n >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const conta = (pops) => {
+    seme(1234);
     const c = CARS.e30, tp = c.params(c.presets[0].sel), sim = new SupraSim();
     sim.setCar(Object.assign({}, c.P)); sim.setTune(tp.sim); sim.P.mass = c.mass; sim.P.fwd = c.fwd; sim.P.rearW = c.driveW; sim.cfg.pops = pops;
     const dsp = new EngineDSP(48000); dsp.msg({ cfg: { tune: tp.dsp, view: 1, vol: 1, pops: pops ? 1 : 0, fx: {} } });
@@ -505,7 +510,8 @@ test('suono: al rilascio del gas il motore borbotta anche di serie, e di più co
     }
     return n;
   };
-  const base = conta(false), tuned = conta(true);
+  let base, tuned;
+  try { base = conta(false); tuned = conta(true); } finally { Math.random = rnd0; }
   assert.ok(base >= 8, `di serie deve borbottare un po' al rilascio (${base} schiocchi)`);
   assert.ok(tuned > base, `con pop & bang di più (${tuned} contro ${base})`);
 });
