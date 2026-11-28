@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../radar.js', import.meta.url), 'utf8');
-const { RAD, radCorsiaLibera, radTtc, radColore } = new Function(src + ';return { RAD, radCorsiaLibera, radTtc, radColore };')();
+const { RAD, radCorsiaLibera, radTtc, radColore, radPortata, radTacche } = new Function(src + ';return { RAD, radCorsiaLibera, radTtc, radColore, radPortata, radTacche };')();
 const Z = { 1: 3.5, 2: 0, 3: -3.5 }, zOf = (l) => Z[l] ?? 0;
 const auto = (rel, lane, v, extra) => Object.assign({ kind: 'traffic', x: 1000 + rel, lane, v, len: 4.4 }, extra);
 
@@ -26,4 +26,16 @@ test('radar: tempo all\'urto con chi sta davanti nella tua corsia, avviso solo s
   assert.equal(radTtc([auto(40, 1, 35)], 1000, 30, Z[1], zOf).ttc, Infinity, 'davanti più veloce: nessun urto');
   assert.equal(radTtc([auto(-10, 1, 0)], 1000, 30, Z[1], zOf), null, 'dietro non conta');
   assert.equal(radColore(50, 15, 30), 'lento'); assert.equal(radColore(-30, 40, 30), 'veloce'); assert.equal(radColore(20, 31, 30), 'pari');
+});
+
+test('radar (v0.193): la portata segue la velocità, le tacche seguono la portata', () => {
+  const lento = radPortata(10), medio = radPortata(130 / 3.6), forte = radPortata(220 / 3.6);
+  assert.equal(lento.a, RAD.portata.aMin); assert.equal(forte.a, RAD.portata.aMax);
+  assert.ok(medio.a > lento.a && medio.a < forte.a, `a 130 km/h ${medio.a} m davanti`);
+  assert.ok(lento.da <= -60 && forte.da >= -RAD.portata.dMax && forte.da < lento.da, 'dietro vede di più quando si va forte');
+  assert.deepEqual(radTacche(-60, 120), [-50, 50, 100]);
+  assert.deepEqual(radTacche(-115, 320), [-100, -50, 100, 200, 300]);
+  // il tempo all'urto vede anche oltre i 200 m di prima
+  const T = radTtc([auto(260, 2, 10)], 1000, 60, 0, zOf);
+  assert.ok(T && T.gap > 250);
 });
