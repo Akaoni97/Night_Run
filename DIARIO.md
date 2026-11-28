@@ -1,3 +1,8 @@
+## 28/11/2026 · proprietario (Nico) · v0.187 (**entrata nei locali più viva**)
+- Manovra (`entrata2d.js`, `entScena`): freccia mentre accosta, stop quando si ferma, luce della retromarcia quando entra in retro (`s.rev`, disegnata in `street2d.js`); parcheggiato il motore si spegne davvero (fari spenti; non da Luca, dove serve per i rulli), portiera che si apre e si chiude, «bip-bip» della chiusura con due lampi delle frecce (`s.blinkNow`). La porta del locale si apre: luce calda nel vano e sul marciapiede, suono della porta (din-don al benzinaio, autogrill e Autosalone, campanello al bar e al motel, portone nelle officine). Niente più nero pieno: un po' di penombra, la strada resta ferma e l'interno ci entra sopra in dissolvenza. Uscendo il contrario: porta, «bip» e lampo, sale, avviamento vero (in folle, poi la leva rimette la marcia), freccia per rientrare.
+- Zoom da fermi al massimo 1,12 (era 1,3) e più lento: i disegni hanno 2 pixel per unità, avvicinandosi l'auto si gonfiava. Sfocatura delle ruote in velocità da 40 a 94 km/h (prima da 22 a 79): entrando non cambiano più di colpo.
+- Provato nel browser (bar, cambio automatico e manuale: il motore riparte e si guida), test e prova di fumo.
+
 ## 28/11/2026 · proprietario (Nico) · v0.186 (**pilota della Punto 75 al posto giusto**)
 - Nella Punto 75 prima serie il pilota stava troppo avanti, schiacciato contro il montante del parabrezza e lo specchietto: il riquadro del finestrino in `WIN` di `pilota2d.js` era misurato male ([76, 104, 17, 30]). Rimisurato sul disegno: [61, 100, 16, 33]. Ora sta davanti al poggiatesta con testa e cappellino interi. La Uno era già giusta.
 
