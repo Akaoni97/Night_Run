@@ -1,5 +1,4 @@
-// Sigla di Duo Maniacs Studio (sigla.js, v0.168; marchio nuovo v0.172): caricata subito dopo leggero.js (il suo ascoltatore dei tasti
-// deve venire prima degli altri), il disegno c'è, e nelle prove automatiche non parte.
+// La sigla deve intercettare i tasti prima degli altri script e usare il marchio originale.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -13,12 +12,17 @@ test('la sigla si carica subito dopo leggero.js, prima di ogni altro script', ()
   assert.strictEqual(script[1], 'sigla.js');
 });
 
-test('il disegno del logo è un PNG piccolo, e la sigla si spegne nelle prove automatiche', () => {
-  const png = fs.readFileSync(path.join(R, 'img/dms/logo.png'));
+test('la sigla e il titolo usano il logo originale a 2048×1152', () => {
+  const logo = 'img/dms/duo-maniacs-studio.png';
+  const png = fs.readFileSync(path.join(R, logo));
   assert.strictEqual(png.toString('hex', 1, 4), '504e47');
   const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
-  assert.ok(w <= 320 && h <= 180, `troppo grande: ${w}×${h}`);
+  assert.deepStrictEqual([w, h], [2048, 1152]);
+  const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
+  assert.ok(html.includes(`src="${logo}"`));
   const src = fs.readFileSync(path.join(R, 'sigla.js'), 'utf8');
+  assert.ok(src.includes(`img: '${logo}'`));
+  assert.doesNotMatch(src, /image-rendering:\s*pixelated/);
   assert.match(src, /navigator\.webdriver/);
   assert.match(src, /sessionStorage/);
 });
