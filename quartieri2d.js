@@ -298,7 +298,7 @@
   };
   // ---------------------------------------------------------------- asfalto dei quartieri
   // Disegnato sopra la carreggiata di base, a passi di 9 m (ogni passo ha il suo seme: le cose restano dove sono).
-  // Corsie: bordo alto 238, linee tratteggiate 262 e 300, bordo basso 335.
+  // Corsie: bordo alto 238, linee tratteggiate Street2D.RIGHE (268 e 302 dalla v0.201), bordo basso 335.
   S.districtRoad = function (g, wx, from, to, TUN) {
     if (!this.districtAt) return;
     const C = this.C, u = 1 / (this.SS || 1), night = 1 - (this.day || 0), STEP = 9;
@@ -310,7 +310,7 @@
       const D = this.districtAt(m), k = Math.round(m / STEP), r = (o) => rnd(k * 7.13 + o * 3.71), x0 = wx(m), x1 = wx(m + STEP);
       if (D.id === 'bassi') {
         // strisce consumate: pezzi di tratteggio mangiati dal traffico
-        for (const ly of [262, 300]) if (r(ly) < 0.55) { g.fillStyle = 'rgba(18,20,34,.82)'; const a = x0 + r(ly + 1) * ppm * STEP; g.fillRect(Math.round(a), ly, Math.round(ppm * (0.6 + r(ly + 2) * 2.2)), 2); }
+        for (const ly of Street2D.RIGHE) if (r(ly) < 0.55) { g.fillStyle = 'rgba(18,20,34,.82)'; const a = x0 + r(ly + 1) * ppm * STEP; g.fillRect(Math.round(a), ly, Math.round(ppm * (0.6 + r(ly + 2) * 2.2)), 2); }
         // rattoppo storto, più scuro del resto
         if (r(3) < 0.3) {
           const x = x0 + r(4) * (x1 - x0), y = 244 + Math.floor(r(5) * 80), w = 16 + Math.floor(r(6) * 30), h = 5 + Math.floor(r(7) * 7);
@@ -345,7 +345,7 @@
         px('#e8e4d4', x0, 336, Math.ceil(x1 - x0) + 1, 1);
         for (let q = 0; q < 2; q++) {
           const x = wx(m + q * 4.5);
-          for (const ly of [262, 300]) {
+          for (const ly of Street2D.RIGHE) {
             const tw = 0.6 + 0.4 * Math.sin(m * 0.7 + ly + (this._t || 0) * 3);
             px('#4a4436', x - 1, ly - 1, 5, 4); px(`rgba(255,${210 + 35 * tw | 0},140,${0.7 + 0.3 * tw})`, x, ly, 3, 2);
             if (night > 0.3) { this.light(g, x + 1.5, ly + 1, 9, 3, '#ffe2a0', 0.07 * night * tw, 2); if (this.lightAdd) this.lightAdd(x + 1.5, ly + 1, 8, 3, '255,236,190', 0.7 * night * tw); }

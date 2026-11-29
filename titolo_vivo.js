@@ -18,7 +18,7 @@
     luogo: 'roma', km: [49.2, 53.4],   // via del Corso, con la cupola; arrivati in fondo si riparte dall'inizio
     v: 6,                              // m/s della ripresa (~22 km/h: si guarda la città)
     corsia: 1, traffico: [1, 2, 3],    // la ripresa segue la corsia di destra; il traffico in tutte e tre
-    maxAuto: 7, ritmo: 1.4,             // auto nuove al secondo (circa)
+    maxAuto: 8, ritmo: 2.2,             // auto nuove al secondo (circa)
   };
   const css = document.createElement('style');
   css.textContent = '.gate.nt.nt-vivo .nt-bg,.gate.nt.nt-vivo .nt-scena{display:none!important}'
@@ -64,14 +64,22 @@
   // il traffico: nasce davanti se va più piano di noi, dietro se va più forte; sparisce lontano dallo schermo
   function traffico(dt) {
     const d = st.s.dist;
+    // chi raggiunge quello davanti nella sua corsia rallenta alla sua velocità, a distanza (niente auto che si attraversano)
+    for (const e of st.ents) {
+      let capo = null;
+      for (const q of st.ents) if (q !== e && q.lane === e.lane && q.x > e.x && (!capo || q.x < capo.x)) capo = q;
+      if (capo) { const gap = capo.x - e.x - ((capo.len || 4.4) + (e.len || 4.4)) / 2; if (gap < 9) e.v = Math.min(e.v, gap < 4 ? capo.v * 0.9 : capo.v); }
+    }
     for (const e of st.ents) e.x += (e.v || 0) * dt;
-    st.ents = st.ents.filter((e) => e.x > d - 45 && e.x < d + 60);   // lo schermo mostra ~21 m di strada
+    st.ents = st.ents.filter((e) => e.x > d - 32 && e.x < d + 40);   // lo schermo mostra ~21 m di strada: si nasce appena fuori
     if (st.ents.length < TV.maxAuto && Math.random() < dt * TV.ritmo) {
       // corsia libera vicino all'ingresso (niente auto una sopra l'altra); più veloci a sinistra, come in autostrada
-      const lane = TV.traffico[Math.floor(Math.random() * TV.traffico.length)], davanti = Math.random() < 0.2;
-      const x0 = d + (davanti ? 30 + Math.random() * 14 : -28 - Math.random() * 10);
-      if (!st.ents.some((q) => q.lane === lane && Math.abs(q.x - x0) < 14)) {
+      let lane = TV.traffico[Math.floor(Math.random() * TV.traffico.length)];
+      const davanti = Math.random() < 0.2, x0 = d + (davanti ? 16 + Math.random() * 8 : -17 - Math.random() * 8);
+      if (!st.ents.some((q) => q.lane === lane && Math.abs(q.x - x0) < 22)) {
         const e = st.spawnTraffic(x0, lane);
+        // camion e autobus (oltre 8 m) solo nella corsia di destra, come nel gioco (strada.js: i pesanti non vanno in terza)
+        if (e && (e.len || 0) > 8 && lane !== 1) { if (st.ents.some((q) => q !== e && q.lane === 1 && Math.abs(q.x - x0) < 24)) { st.ents = st.ents.filter((q) => q !== e); return; } e.lane = 1; e._z = undefined; }
         if (e) { const k = lane === 3 ? 2.6 : lane === 2 ? 2.2 : 1.8; e.v = e.vT = e.vBase = davanti ? TV.v * (0.4 + Math.random() * 0.3) : TV.v * (k + Math.random() * 0.8); e.acc = 0; }
       }
     }

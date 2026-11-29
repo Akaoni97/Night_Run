@@ -1,3 +1,8 @@
+## 29/11/2026 · proprietario (Nico) · v0.201 (**corsie e traffico del titolo**)
+- `street2d.js`: le tre corsie disegnate erano larghe 24, 38 e 35 unità (righe a 238, 262, 300, 335) e la terza aveva le ruote a 240, sulla riga del bordo: auto, camion e autobus sembravano sul marciapiede. Ora i tratteggi sono a 268 e 302 (`STRADA_RIGHE`, `Street2D.RIGHE`, usati anche da `paesaggi2d.js` e `quartieri2d.js`) e le ruote a 320, 287 e 256 (`laneY`): corsie quasi uguali, ruote dentro la propria. Vale per tutto il gioco, anche la tua auto.
+- Proporzioni misurate: tutti i mezzi del traffico sono disegnati a ~44 pixel per metro, ruote di misure vere; il tir (`tir`) risulta alto 4,6 m (vero: 4 m), il resto torna. Non toccati.
+- `titolo_vivo.js`: camion e autobus solo nella corsia di destra (come `strada.js`), chi raggiunge quello davanti rallenta (niente auto una dentro l'altra), i mezzi nascono appena fuori dall'inquadratura (prima quasi tutti fuori quadro), `TV.ritmo` 2,2.
+
 ## 29/11/2026 · cognato (Luca) · v0.200 (**lunghezza delle fiamme**)
 - Da Luca Tuning, scheda Fiamme: Corta, Standard o Lunga, gratis e per auto. Il disegno usa una scala orizzontale centrata sulla bocca dello scarico, in strada, dentro l'officina e nelle anteprime dei kit.
 
