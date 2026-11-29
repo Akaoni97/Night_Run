@@ -177,7 +177,7 @@ body.inplace.pb-sotto .trg-pop { top: 8px; bottom: auto; }   /* telefono: il pan
 .stage { position: relative; }
 #g2d { display: block; width: 100%; aspect-ratio: 16 / 7.4; max-width: 100%; touch-action: none; }
 #g2d { image-rendering: pixelated; }
-.hud { position: absolute; inset: 0; pointer-events: none; padding: 12px; overflow: hidden; }
+.hud { position: absolute; inset: 0; pointer-events: none; padding: 12px; overflow: hidden; overflow: clip; }   /* v0.212: clip = non si può scorrere (prima la colonna dei comandi finiva sotto la barra) */
 .hud > * { pointer-events: auto; }
 .hud-l { position: absolute; left: 12px; top: 12px; display: grid; gap: 6px; }
 .hud-tag { background: rgba(10,9,7,.72); border-left: 3px solid var(--amber); padding: 5px 10px; font: 400 13px/1.25 var(--f-data); letter-spacing: .04em; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
@@ -663,7 +663,7 @@ html.game .career { flex-wrap: nowrap; gap: 6px; margin-left: auto; overflow: hi
 html.game .chip { padding: 4px 12px 4px 10px; }
 html.game .chip span { font-size: 16px; }
 html.game .audio-state { padding: 6px 10px; }
-html.game .road { display: grid; min-height: 0; clip-path: none; border-radius: 6px; overflow: hidden; }
+html.game .road { display: grid; min-height: 0; clip-path: none; border-radius: 6px; overflow: hidden; overflow: clip; }
 html.game .road .stage { min-height: 0; height: 100%; }
 html.game #g2d { width: 100%; height: 100%; aspect-ratio: auto; }
 html.game #roadStage > .msg { position: absolute; top: 56px; z-index: 6; }

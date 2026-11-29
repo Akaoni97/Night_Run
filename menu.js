@@ -324,7 +324,12 @@
   // la carreggiata comincia a y 236 di 360 nella scena (il marciapiede lontano poco sopra): la colonna non scende oltre il marciapiede;
   // col quadro grande (scelto dal giocatore) può arrivare più in basso, sulla corsia lontana
   const STRADA = 0.6, STRADA_GRANDE = 0.82;
+  // v0.212: nel programma per Windows la colonna era scivolata in su (riquadro del viaggio sparito, pulsanti tagliati sotto la
+  // barra): un contenitore della strada era stato «scorso». Lì non si scorre mai: se succede, si rimette a zero.
+  const fermi = () => { for (let e = col.parentElement; e && e !== document.body; e = e.parentElement) if (e.scrollTop || e.scrollLeft) { e.scrollTop = 0; e.scrollLeft = 0; } };
+  document.addEventListener('scroll', (ev) => { if (ev.target && ev.target.nodeType === 1 && ev.target.contains(col)) fermi(); }, true);
   function adatta() {
+    fermi();
     col.style.transform = '';
     const h = col.offsetHeight, H = hud.clientHeight; if (!h || !H) return;
     const lim = col.classList.contains('qgrande') ? STRADA_GRANDE : STRADA;
