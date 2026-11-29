@@ -125,6 +125,11 @@
 <h3>Progetto impennata · in prova</h3>
 <p class="hint">Fisica del muso che si alza in partenza (docs/fisica/IMPENNATA.md). Acceso, le auto a trazione posteriore hanno in officina (Ruote e telaio) le barre di reazione / il 4-link e la wheelie bar. Si alza solo se gomme, peso e motore lo permettono davvero: su strada quasi nessuna ce la fa. Cambiarlo ricarica la pagina.</p>
 <label class="dvck"><input type="checkbox" id="devImp"><span>Progetto impennata</span></label>
+<h3>Fiamme · eventi di after-fire</h3>
+<p class="hint">Rilascio del pedale, limitatore e cambiate fanno uno o più EVENTI con ID e orario (afterfire.js): il botto lo chiede il gioco in quell'istante e la fiamma si disegna dallo stesso evento. Spento torna il vecchio innesco (dal taglio carburante, con conto dei botti e caso a ogni fotogramma). Ricarica la pagina.</p>
+<label class="dvck"><input type="checkbox" id="devFE"><span>Fiamme a eventi (nuovo innesco)</span></label>
+<pre class="res" id="devFEtel" style="white-space:pre-wrap;margin:6px 0;font:12px/1.5 ui-monospace,monospace"></pre>
+<div class="dv"><button type="button" id="devFECsv">Copia il registro (CSV)</button></div>
 <p class="res" id="devRes" aria-live="polite"></p>`;
     const $ = (id) => box.querySelector('#' + id), say = (t) => { $('devRes').textContent = t; };
     const upd = () => { const g = G(); if (g && $('devCash')) $('devCash').textContent = '€ ' + fmt(g.s.money || 0); };
@@ -155,7 +160,26 @@
       say(e.target.checked ? 'Progetto impennata acceso: ricarico…' : 'Progetto impennata spento: ricarico…');
       save(); setTimeout(() => location.reload(), 400);
     });
-    setInterval(() => { if (box.offsetParent) upd(); }, 500); upd();
+    $('devFE').checked = (() => { try { return localStorage.getItem('nr_fiamme_ev') !== '0'; } catch (er) { return true; } })();
+    $('devFE').addEventListener('change', (e) => {
+      try { localStorage.setItem('nr_fiamme_ev', e.target.checked ? '1' : '0'); } catch (er) { /* niente localStorage */ }
+      say(e.target.checked ? 'Fiamme a eventi: ricarico…' : 'Vecchio innesco delle fiamme: ricarico…');
+      save(); setTimeout(() => location.reload(), 400);
+    });
+    const tel = () => {                                                       // telemetria delle fiamme: ultimo evento, motivo, conteggi, ritardi
+      const n = window.nightRun && nightRun.feTel ? nightRun.feTel() : null, o = $('devFEtel'); if (!o) return;
+      if (!n || !n.attivo) { o.textContent = n ? 'Fiamme a eventi spente (vecchio innesco).' : 'In attesa della partita.'; return; }
+      const u = n.ultimo;
+      o.textContent = `Eventi ${n.eventi} · visibili ${n.visibili} · botti chiesti ${n.suoni} · disegnati ${n.disegnati} · persi ${n.persi} · fusi ${n.fusi}\n`
+        + `Ultimo: ${u ? `#${u.id} ${u.kind} (${u.cause}) a ${Math.round(u.rpm)} giri, forza ${u.strength.toFixed(2)}, ${u.visible ? 'fiamma' : 'solo botto'}` : 'nessuno'}\n`
+        + `Ultimo no: ${n.motivo || '-'} · calore scarico ${n.calore} · fiamma dopo botto ${n.deltaMs === null ? '-' : n.deltaMs + ' ms'} · latenza audio stimata ${n.audioMs} ms · audio ${n.audioVivo ? 'acceso' : 'spento o sospeso dal browser (le fiamme escono lo stesso)'}`;
+    };
+    $('devFECsv').addEventListener('click', () => {
+      const n = window.nightRun && nightRun.feTel ? nightRun.feTel() : null, csv = n && n.csv ? n.csv() : '';
+      if (!csv) { say('Niente da copiare: nessun evento.'); return; }
+      (navigator.clipboard ? navigator.clipboard.writeText(csv) : Promise.reject()).then(() => say('Registro copiato (CSV, una riga per evento o per rilascio senza fiamma).'), () => say('Copia non riuscita: apri la console e scrivi nightRun.feTel().csv()'));
+    });
+    setInterval(() => { if (box.offsetParent) { upd(); tel(); } }, 500); upd(); tel();
     return box;
   }
   window.NightDev = { panel, setMoney, addMoney, unlock, unlockAll, polizia, vaiKm, vaiTappa, riempi, ripara, flag, appTutte, luca, dev };

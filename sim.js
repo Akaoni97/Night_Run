@@ -223,6 +223,8 @@ class SupraSim {
     if (this.cfg.autoClutch) {
       const down = target > 0 && this.gear > 0 && target < this.gear;
       this.shiftSeq = { t: 0, target, down, done: false, fast: !!this.fastShift && !down, quick: !!this.quickShift };
+      this.shiftN = (this.shiftN | 0) + 1;                                           // contatore delle cambiate (v0.208): un id per cambiata, per gli eventi di after-fire
+      this.shiftDownLast = down; this.shiftFlatLast = false;                         // com'era l'ultima cambiata (scalata? flat-shift?): la flat si decide al primo passo
       this.fastShift = false;
       return true;
     }
@@ -295,6 +297,7 @@ class SupraSim {
         const s = this.shiftSeq; s.t += h;
         // 3-step (flat shift): in salita col gas a fondo non si alza il piede, la centralina taglia l'accensione
         if (s.flat === undefined) s.flat = !!tn.flatShift && !s.down && I.thr > 0.8 && this.running;
+        this.shiftFlatLast = !!s.flat;
         const f = (s.fast ? 0.55 : s.quick ? 0.75 : 1) * (s.flat ? 0.7 : 1) * (P.shiftK || 1) * 0.8;   // cambiata perfetta: frizione aperta per meno tempo
         if (s.t < 0.07 * f) { this.clutch = Math.min(1, this.clutch + h / (0.045 * f)); if (!s.down && !s.flat) thrCmd = 0; }
         else {
@@ -403,6 +406,11 @@ class SupraSim {
       if (this.thr < 0.02 && rpm > 1700 && !this.shiftSeq) this.dfco = true;
       if (this.thr > 0.03 || rpm < 1250) this.dfco = false;
     } else { this.cutLim = this.cutLaunch = this.dfco = false; }
+    // contatore dei tagli (v0.208): +1 a ogni taglio d'accensione/benzina del limitatore o del launch, per fronte di salita. Serve agli eventi di after-fire
+    // (afterfire.js): uno per taglio, anche con 20 fotogrammi al secondo; non cambia la fisica
+    const tagliNow = this.running && (this.cutLim || this.cutLaunch);
+    if (tagliNow && !this._tagliWas) this.cutN = (this.cutN | 0) + 1;
+    this._tagliWas = tagliNow;
     this.cut = !this.running ? 0 : this.cutLaunch || this.flatCut ? 3 : this.cutLim ? 2 : this.dfco ? 1 : 0;
     this.ovr = this.cut === 1 ? this.ovr + h : 0;
     if (this.running && this.fuel <= 0) { this.running = false; this.stalled = true; this.dry = true; }
