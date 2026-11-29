@@ -1,3 +1,8 @@
+## 29/11/2026 · proprietario (Nico) · v0.207 (**tutte le auto più nitide**)
+- Nico: «fai così con tutte le auto». `strumenti/nitidezza.py` ripassa con una maschera di nitidezza leggera i disegni rimpiccioliti di auto, versioni tuning, camion e carro (carrozzeria e ruote, misura normale e densità doppia: 282 file; la Datsun era già fatta). Prima del filtro i pixel trasparenti prendono il colore del bordo, così niente aloni attorno alla sagoma; alfa e maschere della vernice uguali (ruote, scarichi, vetri, danni, kit si misurano come prima).
+- Una volta sola per file: registro `img/nitidezza.json`; rilanciarlo non ritocca niente. Per le auto nuove va lanciato dopo `disegni_hd.py` (scritto in `PASSAGGIO.md`).
+- Provato: 492 test, prova di fumo, E36 e Golf a 1080p in qualità alta senza errori. Supra (disegnata a codice) non toccata; la V40 sì (disegno del proprietario).
+
 ## 29/11/2026 · proprietario (Nico) · v0.206 (**Datsun di Babbo Natale più nitida**)
 - Nico la vedeva con pochi dettagli: le foto mandate erano a 1280×720 e il browser di prova aveva abbassato da solo la densità (auto a mezza risoluzione). A 1080p con qualità alta il gioco usa già il disegno a densità doppia (350 px di larghezza, il massimo della scena a 720 righe: più di così servirebbe una scena più fitta per tutto il gioco).
 - Il disegno originale ha dettaglio fino al singolo pixel su 1.774 px: rimpicciolito di 4,6 volte si impastava. `img/slitta*.png` (carrozzeria e ruota, due misure) ripassati con una maschera di nitidezza leggera (raggio 1, 90 % sull'HD): lucine, fiocco, maniglie, tondo di Babbo Natale e righe più netti, senza aloni. Maschera della vernice invariata.

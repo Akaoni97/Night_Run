@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.206**
+**Versione attuale: v0.207**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -230,3 +230,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.204 · 29/11/2026 · proprietario · **Slitta di Babbo Natale**: auto nuova dal disegno del proprietario, solo nelle valigette (leggendario, ~1 valigetta d'oro su 330), mai in salone, usato, sfascio o traffico.
 - v0.205 · 29/11/2026 · proprietario · L'auto di Babbo Natale delle valigette diventa la **Datsun 510 Station natalizia** (nuovo disegno del proprietario, dati veri del L16 1.6, 4 marce); stessa rarità, stesso posto nel gioco.
 - v0.206 · 29/11/2026 · proprietario · Datsun 510 Station di Babbo Natale più nitida: carrozzeria e ruote rifatte con una passata di nitidezza dopo il rimpicciolimento.
+- v0.207 · 29/11/2026 · proprietario · Tutte le auto più nitide: carrozzerie e ruote di auto, versioni tuning e camion ripassate una volta con `strumenti/nitidezza.py`.

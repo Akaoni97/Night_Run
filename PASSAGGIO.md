@@ -309,7 +309,7 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
 raggio fino a terra; guarda i cerchi ingranditi, per autobus e auto difficili mettili a mano), poi
 `python3 -I strumenti/disegni_hd.py img <anteprime> ruote.json <uscita> <cartella ruote> elenco.json`
 (`elenco.json = { id: [disegno, ruota disegnata a parte, passo in metri, suffisso, [y0, y1] fascia dei finestrini, id normale per le tuning] }`):
-crea le due misure e `meta.json` da copiare in `GEN_DATA` (`sprite`, o `spriteT` per la tuning). Finestrino del guidatore a mano in `WIN`
+crea le due misure e `meta.json` da copiare in `GEN_DATA` (`sprite`, o `spriteT` per la tuning). Poi `python3 -I strumenti/nitidezza.py` (v0.207): ripassa una volta sola i disegni nuovi (registro in `img/nitidezza.json`), così sono nitidi come gli altri. Finestrino del guidatore a mano in `WIN`
 di `pilota2d.js`. Camion: `strumenti/camion_hd.py` (motrice + rimorchio, assi trovati sul disegno). Togli dai disegni marchi e stemmi.
 
 Gli strumenti sono in `strumenti/` (Python con Pillow e NumPy):
