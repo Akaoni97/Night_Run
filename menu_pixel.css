@@ -1,0 +1,363 @@
+/* ============================================================================
+   Night Run · Menu «Racing pixel» (v0.213): le pagine del menu (Tab) rifatte nello stile del gioco
+   Si carica dopo pixel.css e vale solo con html.pixel (Impostazioni → Grafica → Interfaccia: Racing pixel, di serie);
+   con Street Racing o Classico il menu resta com'era. Ogni regola comincia con :root.pixel:not(.classico) .gamemenu.
+   Le icone (<mp-i class="mpi">) le mette menu_pixel.js; qui fuori dal tema sono nascoste.
+   Leggibilità prima di tutto: un carattere solo per i testi (Pixelify Sans, 15-17 px), numeri da display (VT323),
+   etichette in maiuscolo ma grandi abbastanza, contrasto alto, ogni impostazione su una riga uguale alle altre
+   (icona, nome, controllo), controlli grandi e a pixel (tendine, cursori a tacche, interruttori ON/OFF, tasti in rilievo).
+   ============================================================================ */
+
+/* fuori dal tema le icone non ci sono */
+.mpi { display: none; }
+
+:root.pixel:not(.classico) .gamemenu {
+  --mp-card: #1d1940;      /* riquadro in rilievo */
+  --mp-card2: #262150;     /* riquadro sotto il mouse */
+  --mp-well: #0a0818;      /* pozzetto incavato (tendine, piste, caselle vuote) */
+  --mp-txt: #f6f3ff;
+  --mp-dim: #b9b1e0;       /* testi secondari: chiari abbastanza da leggersi bene */
+  --mp-lab: 700 13px/1.15 var(--px-f-title);
+  --mp-raise: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3b3478, inset 0 -3px 0 0 #0c0a20;
+  --mp-sink: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #03020a, inset 0 -2px 0 0 #2a2458;
+  --mp-acc-ink: #0b0814;
+  font-family: var(--px-f-title);
+  background: radial-gradient(ellipse at 50% 0%, rgba(80, 60, 170, .25), transparent 60%), rgba(5, 4, 12, .9);
+}
+:root.pixel:not(.classico) .gamemenu .mpi {
+  display: inline-block; flex: none; width: 20px; height: 20px; background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; image-rendering: pixelated;
+}
+
+/* ---------------------------------------------------------------- testi */
+:root.pixel:not(.classico) .gamemenu .gm-body { font: 400 15px/1.45 var(--px-f-title); color: var(--mp-txt); scrollbar-width: auto; scrollbar-color: var(--acc) var(--mp-well); }
+:root.pixel:not(.classico) .gamemenu .gm-body::-webkit-scrollbar { width: 14px; }
+:root.pixel:not(.classico) .gamemenu .gm-body::-webkit-scrollbar-track { background: var(--mp-well); box-shadow: inset 2px 0 0 var(--px-ink); }
+:root.pixel:not(.classico) .gamemenu .gm-body::-webkit-scrollbar-thumb { background: var(--acc); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 rgba(255, 255, 255, .45), inset 0 -3px 0 0 rgba(0, 0, 0, .35); }
+:root.pixel:not(.classico) .gamemenu .hint,
+:root.pixel:not(.classico) .gamemenu .gm-page p { font: 400 15px/1.45 var(--px-f-title); color: var(--mp-dim); letter-spacing: .01em; }
+:root.pixel:not(.classico) .gamemenu .hint b, :root.pixel:not(.classico) .gamemenu .hint strong { color: var(--px-yel); font-weight: 700; }
+:root.pixel:not(.classico) .gamemenu .gm-page > p.hint {
+  padding: 10px 12px 10px 40px; position: relative; clip-path: var(--px-cut); background: var(--px-dither), #15122e; box-shadow: inset 0 0 0 2px var(--px-ink), inset 4px 0 0 0 var(--acc);
+}
+:root.pixel:not(.classico) .gamemenu .gm-page > p.hint::before {
+  content: ""; position: absolute; left: 13px; top: 12px; width: 18px; height: 18px; background: var(--acc);
+  -webkit-mask: var(--pi-info) center / contain no-repeat; mask: var(--pi-info) center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- intestazione della pagina: titolo grande con le strisce da corsa */
+:root.pixel:not(.classico) .gamemenu .gm-head { padding-right: 120px; }
+:root.pixel:not(.classico) .gamemenu .gm-head h2 { font-size: clamp(36px, 4.4vw, 56px); color: #fff; text-shadow: 3px 3px 0 var(--px-ink), 6px 6px 0 color-mix(in srgb, var(--acc) 35%, transparent); }
+:root.pixel:not(.classico) .gamemenu .gm-head p { font: 400 17px/1.2 var(--px-f-title); color: var(--mp-dim); margin-top: 10px; }
+:root.pixel:not(.classico) .gamemenu .gm-head::before {
+  content: ""; position: absolute; right: 96px; top: 16px; bottom: 30px; width: 150px; pointer-events: none;
+  background: repeating-linear-gradient(-60deg, color-mix(in srgb, var(--acc) 55%, transparent) 0 8px, transparent 8px 20px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000); mask: linear-gradient(90deg, transparent, #000); opacity: .55;
+}
+:root.pixel:not(.classico) .gamemenu .gm-mark { width: 64px; height: 64px; right: 22px; color: var(--mp-acc-ink); background: var(--acc); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 rgba(255, 255, 255, .45), inset 0 -4px 0 0 rgba(0, 0, 0, .35); }
+:root.pixel:not(.classico) .gamemenu .gm-mark::before { width: 40px; height: 40px; background: var(--mp-acc-ink); }
+
+/* ---------------------------------------------------------------- riquadri: titolo a striscione con l'icona e la bandiera a scacchi */
+:root.pixel:not(.classico) .gamemenu .gm-page .panel { padding: 16px; gap: 12px; }
+:root.pixel:not(.classico) .gamemenu .gm-page .panel:has(> h2) { padding-top: 0; }
+:root.pixel:not(.classico) .gamemenu .gm-page .panel > h2 {
+  margin: 0 -16px 2px; padding: 11px 16px 11px 14px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 48px;
+  font: 700 20px/1.1 var(--px-f-title); letter-spacing: .04em; color: #fff; text-shadow: 2px 2px 0 var(--px-ink);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 30%, #1d1940) 0, #1d1940 55%, #17143a 100%);
+  box-shadow: inset 0 -3px 0 0 var(--acc), inset 0 -5px 0 0 var(--px-ink), inset 0 2px 0 0 rgba(255, 255, 255, .08);
+  position: relative;
+}
+:root.pixel:not(.classico) .gamemenu .gm-page .panel > h2::before { content: none; }
+:root.pixel:not(.classico) .gamemenu .gm-page .panel > h2::after {
+  content: ""; position: absolute; right: 0; top: 0; bottom: 5px; width: 48px; pointer-events: none; opacity: .7;
+  background: var(--px-check) 0 0 / 8px 8px; -webkit-mask: linear-gradient(90deg, transparent, #000 70%); mask: linear-gradient(90deg, transparent, #000 70%);
+}
+:root.pixel:not(.classico) .gamemenu .gm-page .panel > h2 > .mpi.mp-h {
+  width: 30px; height: 30px; padding: 5px; box-sizing: border-box; color: var(--mp-acc-ink); background: var(--acc);
+  -webkit-mask: none; mask: none; clip-path: var(--px-cut); box-shadow: inset 0 0 0 2px var(--px-ink);
+  position: relative;
+}
+:root.pixel:not(.classico) .gamemenu .gm-page .panel > h2 > .mpi.mp-h::after {
+  content: ""; position: absolute; inset: 5px; background: var(--mp-acc-ink); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+}
+:root.pixel:not(.classico) .gamemenu .gm-page .panel > h2 em {
+  margin-left: auto; margin-right: 44px; position: relative; z-index: 1; padding: 4px 8px 2px; font: 400 20px/1 var(--px-f-num); letter-spacing: .02em;
+  color: var(--px-lcd); background: #06110a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 3px #1f3a22; text-shadow: 0 0 6px rgba(184, 255, 58, .35);
+}
+
+/* ---------------------------------------------------------------- sottoschede (Impostazioni): linguette con l'icona */
+:root.pixel:not(.classico) .gamemenu .gm-subs { top: -16px; margin-top: -16px !important; gap: 6px; padding: 24px 0 0; box-shadow: inset 0 -3px 0 0 var(--acc), 0 6px 0 0 #0f0c20; background: var(--px-dither), #0f0c20; border: 0; margin-bottom: 14px; z-index: 3; }
+:root.pixel:not(.classico) .gamemenu .gm-subs button {
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px 12px; border: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% 100%, 0 100%);
+  font: 700 17px/1 var(--px-f-title); letter-spacing: .05em; text-transform: uppercase; color: var(--mp-dim);
+  background: #191538; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #2f2966;
+}
+:root.pixel:not(.classico) .gamemenu .gm-subs button:hover { color: #fff; background: #241f4c; }
+:root.pixel:not(.classico) .gamemenu .gm-subs button[aria-selected="true"] { color: var(--mp-acc-ink); background: var(--acc); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 rgba(255, 255, 255, .45); }
+
+/* ---------------------------------------------------------------- impostazioni: una riga per voce (icona, nome, controllo), tutte uguali */
+:root.pixel:not(.classico) .gamemenu .panel.gm-row,
+:root.pixel:not(.classico) .gamemenu .prestazioni .gm-row,
+:root.pixel:not(.classico) .gamemenu .gm-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 8px; align-items: stretch; }
+:root.pixel:not(.classico) .gamemenu .gm-row > h2, :root.pixel:not(.classico) .gamemenu .gm-row > .hint, :root.pixel:not(.classico) .gamemenu .gm-row > p { grid-column: 1 / -1; }
+:root.pixel:not(.classico) .gamemenu label.qsel {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(150px, 52%); align-items: center; gap: 10px;
+  min-height: 52px; padding: 7px 8px 7px 12px; margin: 0; border: 0; clip-path: var(--px-cut); cursor: default;
+  font: 700 16px/1.15 var(--px-f-title); letter-spacing: .02em; text-transform: none; color: var(--mp-txt); text-align: left;
+  background: var(--mp-card); box-shadow: var(--mp-raise);
+}
+:root.pixel:not(.classico) .gamemenu label.qsel:hover { background: var(--mp-card2); }
+:root.pixel:not(.classico) .gamemenu label.qsel:focus-within { box-shadow: var(--mp-raise), inset 4px 0 0 0 var(--acc); }
+:root.pixel:not(.classico) .gamemenu label.qsel > .mpi { color: var(--acc); }
+:root.pixel:not(.classico) .gamemenu label.qsel select { width: 100%; }
+
+/* tendine: pozzetto incavato con la freccia a pixel */
+:root.pixel:not(.classico) .gamemenu select {
+  -webkit-appearance: none; appearance: none; min-height: 38px; padding: 6px 34px 6px 10px; border: 0; border-radius: 0; cursor: pointer;
+  font: 400 16px/1.2 var(--px-f-title); letter-spacing: .01em; text-transform: none; color: var(--mp-txt);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffd23f' d='M0 0h10v2H8v2H6v2H4V4H2V2H0z'/%3E%3C/svg%3E") right 11px center / 12px 8px no-repeat, var(--mp-well);
+  box-shadow: var(--mp-sink); text-overflow: ellipsis;
+}
+:root.pixel:not(.classico) .gamemenu select:hover { box-shadow: var(--mp-sink), inset 0 0 0 2px color-mix(in srgb, var(--acc) 70%, transparent); }
+:root.pixel:not(.classico) .gamemenu select:focus-visible { outline: 2px solid var(--px-yel); outline-offset: 1px; }
+:root.pixel:not(.classico) .gamemenu select option { font: 400 15px var(--px-f-title); color: var(--mp-txt); background: #120f26; }
+/* la tendina dell'auto: in evidenza, nel colore della scheda */
+:root.pixel:not(.classico) .gamemenu .carsel { padding: 4px 4px 4px 12px; gap: 10px; border: 0; clip-path: var(--px-cut); background: var(--mp-card); box-shadow: var(--mp-raise); }
+:root.pixel:not(.classico) .gamemenu .carsel b { font: var(--mp-lab); letter-spacing: .08em; text-transform: uppercase; color: var(--mp-dim); }
+:root.pixel:not(.classico) .gamemenu .carsel select {
+  min-width: 260px; font: 700 17px/1.2 var(--px-f-title); text-transform: uppercase; color: var(--mp-acc-ink);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0814' d='M0 0h10v2H8v2H6v2H4V4H2V2H0z'/%3E%3C/svg%3E") right 11px center / 12px 8px no-repeat, var(--acc);
+  box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 rgba(255, 255, 255, .45), inset 0 -3px 0 0 rgba(0, 0, 0, .3);
+}
+
+/* cursori: pista a tacche, parte riempita nel colore della scheda (--mpv da menu_pixel.js), manopola quadrata */
+:root.pixel:not(.classico) .gamemenu input[type=range] {
+  -webkit-appearance: none; appearance: none; height: 26px; margin: 0; background: transparent; cursor: pointer; accent-color: var(--acc);
+}
+:root.pixel:not(.classico) .gamemenu input[type=range]::-webkit-slider-runnable-track {
+  height: 12px; border: 0;
+  background: linear-gradient(90deg, var(--acc) 0 var(--mpv, 50%), transparent var(--mpv, 50%)) 2px 2px / calc(100% - 4px) 8px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 6px, rgba(0, 0, 0, .55) 6px 8px) 2px 2px / calc(100% - 4px) 8px no-repeat, var(--mp-well);
+  box-shadow: inset 0 0 0 2px var(--px-ink);
+}
+:root.pixel:not(.classico) .gamemenu input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 26px; margin-top: -7px; border: 0; border-radius: 0;
+  background: #f3efff; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 #fff, inset 0 -4px 0 0 #8f86c2;
+}
+:root.pixel:not(.classico) .gamemenu input[type=range]:hover::-webkit-slider-thumb { background: var(--px-yel); }
+:root.pixel:not(.classico) .gamemenu input[type=range]::-moz-range-track { height: 8px; background: var(--mp-well); border: 2px solid var(--px-ink); }
+:root.pixel:not(.classico) .gamemenu input[type=range]::-moz-range-progress { height: 8px; background: var(--acc); }
+:root.pixel:not(.classico) .gamemenu input[type=range]::-moz-range-thumb { width: 14px; height: 24px; border: 2px solid var(--px-ink); border-radius: 0; background: #f3efff; }
+:root.pixel:not(.classico) .gamemenu output, :root.pixel:not(.classico) .gamemenu .vol output {
+  min-width: 5ch; padding: 3px 6px 1px; text-align: right; font: 400 21px/1 var(--px-f-num); color: var(--px-lcd);
+  background: #06110a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 3px #1f3a22;
+}
+:root.pixel:not(.classico) .gamemenu .field { gap: 8px; }
+:root.pixel:not(.classico) .gamemenu .field > span { font: var(--mp-lab); letter-spacing: .08em; text-transform: uppercase; color: var(--mp-dim); }
+
+/* interruttori: scatola nera con la scritta OFF / ON e il blocco che si sposta */
+:root.pixel:not(.classico) .gamemenu .tg { gap: 12px; font: 400 16px/1.25 var(--px-f-title); color: var(--mp-txt); padding: 5px 0; }
+:root.pixel:not(.classico) .gamemenu .tg input {
+  width: 58px; height: 26px; transform: none; border-radius: 0; flex: none;
+  background: var(--mp-well); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 3px #2a2458;
+}
+:root.pixel:not(.classico) .gamemenu .tg input::before {
+  content: "OFF"; position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font: 400 16px/1 var(--px-f-num); color: #7d76a6;
+}
+:root.pixel:not(.classico) .gamemenu .tg input::after {
+  top: 4px; left: 4px; width: 18px; height: 18px; border-radius: 0; background: #8f86c2; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #c9c2f0; transition: transform .12s steps(3);
+}
+:root.pixel:not(.classico) .gamemenu .tg input:checked { background: var(--acc); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 rgba(255, 255, 255, .4); }
+:root.pixel:not(.classico) .gamemenu .tg input:checked::before { content: "ON"; right: auto; left: 8px; color: var(--mp-acc-ink); }
+:root.pixel:not(.classico) .gamemenu .tg input:checked::after { transform: translateX(32px); background: #fff; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 -3px 0 0 #b9b1e0; }
+:root.pixel:not(.classico) .gamemenu .toggles { gap: 6px 18px; }
+
+/* tasti: in rilievo, si abbassano quando li premi */
+:root.pixel:not(.classico) .gamemenu .gm-page .kbtn:not(.qsel), :root.pixel:not(.classico) .gamemenu .gm-page .big {
+  border: 0; border-radius: 0; clip-path: var(--px-cut); padding: 10px 16px; transform: none;
+  font: 700 16px/1.1 var(--px-f-title); letter-spacing: .05em; text-transform: uppercase; color: #fff;
+  background: #2b2560; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 #4c44a0, inset 0 -4px 0 0 #120e30;
+}
+:root.pixel:not(.classico) .gamemenu .gm-page .kbtn:not(.qsel):hover, :root.pixel:not(.classico) .gamemenu .gm-page .big:hover { background: #3a3280; }
+:root.pixel:not(.classico) .gamemenu .gm-page .kbtn:not(.qsel):active, :root.pixel:not(.classico) .gamemenu .gm-page .big:active { box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 #120e30; translate: 0 1px; }
+:root.pixel:not(.classico) .gamemenu .gm-page .kbtn small { font: 400 17px/1.1 var(--px-f-num); letter-spacing: .02em; text-transform: none; color: #cfc8f5; margin-top: 4px; }
+:root.pixel:not(.classico) .gamemenu .gm-page .kbtn.on, :root.pixel:not(.classico) .gamemenu .gm-page .kbtn.lit,
+:root.pixel:not(.classico) .gamemenu .gm-page .kbtn[aria-pressed="true"] { color: var(--mp-acc-ink); background: var(--acc); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 rgba(255, 255, 255, .45), inset 0 -4px 0 0 rgba(0, 0, 0, .3); }
+:root.pixel:not(.classico) .gamemenu .gm-page .kbtn.on small, :root.pixel:not(.classico) .gamemenu .gm-page .kbtn.lit small,
+:root.pixel:not(.classico) .gamemenu .gm-page .kbtn[aria-pressed="true"] small { color: #20182e; }
+:root.pixel:not(.classico) .gamemenu .gm-page .kbtn.start { color: #fff; background: #8c1a2e; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 #d2405a, inset 0 -4px 0 0 #4a0a16; }
+:root.pixel:not(.classico) .gamemenu .gm-page .kbtn:disabled { opacity: .45; cursor: not-allowed; }
+:root.pixel:not(.classico) .gamemenu .linkbtn { font: 700 15px/1.2 var(--px-f-title); color: var(--px-yel); text-decoration: underline 2px; text-underline-offset: 4px; }
+:root.pixel:not(.classico) .gamemenu .keyrow { gap: 8px; }
+
+/* scelte a più tasti */
+:root.pixel:not(.classico) .gamemenu .seg, :root.pixel:not(.classico) .gamemenu .modesw { gap: 4px; padding: 4px; border: 0; border-radius: 0; clip-path: var(--px-cut); background: var(--mp-well); box-shadow: var(--mp-sink); }
+:root.pixel:not(.classico) .gamemenu .seg button, :root.pixel:not(.classico) .gamemenu .modesw button {
+  border-radius: 0; padding: 9px 14px; font: 700 16px/1.1 var(--px-f-title); letter-spacing: .04em; color: var(--mp-dim); background: transparent;
+}
+:root.pixel:not(.classico) .gamemenu .seg button:hover, :root.pixel:not(.classico) .gamemenu .modesw button:hover { color: #fff; background: #1d1940; }
+:root.pixel:not(.classico) .gamemenu .seg button[aria-pressed="true"], :root.pixel:not(.classico) .gamemenu .modesw button[aria-pressed="true"] {
+  color: var(--mp-acc-ink); background: var(--acc); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 rgba(255, 255, 255, .45);
+}
+:root.pixel:not(.classico) .gamemenu .modesw .mode-main { box-shadow: inset 0 0 0 2px #ff5fa8; color: #fff; }
+:root.pixel:not(.classico) .gamemenu .modesw .mode-main[aria-pressed="true"] { background: #ff5fa8; color: #170610; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #ffb0d4; }
+:root.pixel:not(.classico) .gamemenu .modesw .mode-sep { font: var(--mp-lab); letter-spacing: .06em; color: #8d85b8; }
+:root.pixel:not(.classico) .gamemenu .audio-state { font: 400 19px/1 var(--px-f-num); letter-spacing: .03em; border-radius: 0; clip-path: var(--px-cut); background: #06110a; color: var(--px-lcd); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 3px #1f3a22; }
+:root.pixel:not(.classico) .gamemenu .audio-state i { border-radius: 0; }
+:root.pixel:not(.classico) .gamemenu .swatches button { width: 32px; height: 32px; transform: none; border: 0; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 rgba(255, 255, 255, .3), inset 0 -4px 0 0 rgba(0, 0, 0, .3); }
+:root.pixel:not(.classico) .gamemenu .swatches button[aria-pressed="true"] { outline: 3px solid var(--px-yel); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- partita: statistiche su display con l'icona */
+:root.pixel:not(.classico) .gamemenu .gs-stat { grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 10px 12px; }
+:root.pixel:not(.classico) .gamemenu .gs-stat > .mpi { grid-row: 1 / span 2; width: 26px; height: 26px; color: #6fd34a; }
+:root.pixel:not(.classico) .gamemenu .gs-stat small { grid-column: 2; font: var(--mp-lab); letter-spacing: .05em; text-transform: uppercase; color: #8fca83; }
+:root.pixel:not(.classico) .gamemenu .gs-stat b { grid-column: 2; }
+:root.pixel:not(.classico) .gamemenu .gs-nums { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+:root.pixel:not(.classico) .gamemenu .gs-nums h3 {
+  display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; font: 700 20px/1.1 var(--px-f-title); letter-spacing: .05em; color: #fff; text-shadow: 2px 2px 0 var(--px-ink);
+}
+:root.pixel:not(.classico) .gamemenu .gs-nums h3::after { content: ""; flex: 1; height: 8px; background: var(--px-check) 0 0 / 8px 8px; opacity: .35; }
+:root.pixel:not(.classico) .gamemenu .gs-nums .gs-stat b { font-size: 30px; }
+:root.pixel:not(.classico) .gamemenu .gs-car small { font: var(--mp-lab); letter-spacing: .12em; }
+:root.pixel:not(.classico) .gamemenu .gs-car span { font: 400 17px/1.2 var(--px-f-title); color: #e4dfff; }
+:root.pixel:not(.classico) .gamemenu .gs-goal small { font: var(--mp-lab); letter-spacing: .08em; }
+:root.pixel:not(.classico) .gamemenu .gs-goal b { font: 700 18px/1.2 var(--px-f-title); }
+:root.pixel:not(.classico) .gamemenu .gs-goal span { font: 400 16px/1.3 var(--px-f-title); color: var(--mp-dim); }
+
+/* salvataggi: tre cartucce */
+:root.pixel:not(.classico) .gamemenu .nr-slots { gap: 10px; }
+:root.pixel:not(.classico) .gamemenu .nr-slot {
+  padding: 12px 14px 12px; gap: 4px; border-radius: 0; clip-path: var(--px-cut); font: 400 15px/1.3 var(--px-f-title); color: var(--mp-dim);
+  background: var(--px-dither), var(--mp-card); box-shadow: var(--mp-raise);
+}
+:root.pixel:not(.classico) .gamemenu .nr-slot b { font: 700 18px/1.1 var(--px-f-title); letter-spacing: .04em; color: #fff; }
+:root.pixel:not(.classico) .gamemenu .nr-slot:hover, :root.pixel:not(.classico) .gamemenu .nr-slot:focus-visible { background: var(--px-dither), var(--mp-card2); box-shadow: var(--mp-raise), inset 0 0 0 3px var(--px-yel); }
+:root.pixel:not(.classico) .gamemenu .nr-slot.on { background: var(--px-dither), color-mix(in srgb, var(--acc) 20%, #1d1940); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 4px var(--acc), inset 0 -6px 0 0 #0c0a20; }
+:root.pixel:not(.classico) .gamemenu .nr-slot.on b { color: var(--acc); }
+:root.pixel:not(.classico) .gamemenu .nr-slot .ed { font-size: 16px; color: var(--mp-dim); }
+
+/* come si gioca */
+:root.pixel:not(.classico) .gamemenu .gm-page ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+:root.pixel:not(.classico) .gamemenu .gm-page ul li { position: relative; padding-left: 22px; font: 400 16px/1.45 var(--px-f-title); color: #e4dfff; }
+:root.pixel:not(.classico) .gamemenu .gm-page ul li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 8px; height: 8px; background: var(--acc); box-shadow: 2px 2px 0 var(--px-ink); }
+
+/* ---------------------------------------------------------------- officina: dati, servizi, rapporti, chilometri */
+:root.pixel:not(.classico) .gamemenu .stats { gap: 10px; }
+:root.pixel:not(.classico) .gamemenu .st { padding: 10px 12px; clip-path: var(--px-cut); background: var(--mp-card); box-shadow: var(--mp-raise); }
+:root.pixel:not(.classico) .gamemenu .st b { font: var(--mp-lab); letter-spacing: .06em; color: var(--mp-dim); align-items: baseline; }
+:root.pixel:not(.classico) .gamemenu .st b span { font: 400 24px/1 var(--px-f-num); color: #fff; }
+/* barre a tacche: anche quelle dei servizi e dei chilometri */
+:root.pixel:not(.classico) .gamemenu .st .sb, :root.pixel:not(.classico) .gamemenu .svc .bar, :root.pixel:not(.classico) .gamemenu .km-bar {
+  height: 12px; transform: none; border-radius: 0; background: var(--mp-well); box-shadow: inset 0 0 0 2px var(--px-ink); padding: 2px; box-sizing: border-box; overflow: hidden;
+}
+:root.pixel:not(.classico) .gamemenu .st .sb i, :root.pixel:not(.classico) .gamemenu .svc .bar i, :root.pixel:not(.classico) .gamemenu .km-bar i {
+  height: 100%; box-shadow: none;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+}
+:root.pixel:not(.classico) .gamemenu .services { gap: 10px; }
+:root.pixel:not(.classico) .gamemenu .svc {
+  grid-template-columns: 30px minmax(0, 1fr) auto; gap: 5px 12px; padding: 12px 12px 12px 14px; border: 0; border-radius: 0; clip-path: var(--px-cut);
+  background: var(--px-dither), var(--mp-card); box-shadow: var(--mp-raise);
+}
+:root.pixel:not(.classico) .gamemenu .svc > .mpi { grid-column: 1; grid-row: 1 / span 3; width: 28px; height: 28px; color: var(--acc); align-self: center; }
+:root.pixel:not(.classico) .gamemenu .svc b { grid-column: 2; font: var(--mp-lab); letter-spacing: .07em; color: var(--mp-dim); }
+:root.pixel:not(.classico) .gamemenu .svc span { grid-column: 2; font: 400 17px/1.3 var(--px-f-title); color: #fff; }
+:root.pixel:not(.classico) .gamemenu .svc .bar { grid-column: 2; }
+:root.pixel:not(.classico) .gamemenu .svc .kbtn { grid-column: 3; grid-row: 1 / span 3; min-width: 120px; padding: 10px 14px; }
+:root.pixel:not(.classico) .gamemenu .gearbox, :root.pixel:not(.classico) .gamemenu .kmbox {
+  border: 0; border-radius: 0; clip-path: var(--px-cut); padding: 14px; background: var(--px-dither), #0f0c22; box-shadow: var(--mp-sink);
+}
+:root.pixel:not(.classico) .gamemenu .gearbox h4, :root.pixel:not(.classico) .gamemenu .km-head b { font: 700 19px/1.1 var(--px-f-title); letter-spacing: .05em; color: var(--acc); text-shadow: 2px 2px 0 var(--px-ink); }
+:root.pixel:not(.classico) .gamemenu .gearbox, :root.pixel:not(.classico) .gamemenu .gr, :root.pixel:not(.classico) .gamemenu .km-head { font-family: var(--px-f-num); font-size: 20px; }
+:root.pixel:not(.classico) .gamemenu .gr i, :root.pixel:not(.classico) .gamemenu .gr > span > i { border-radius: 0; }
+:root.pixel:not(.classico) .gamemenu .km-perks span { padding: 5px 10px 3px; font: 400 19px/1 var(--px-f-num); clip-path: var(--px-cut); color: var(--mp-dim); background: var(--mp-card); box-shadow: inset 0 0 0 2px var(--px-ink); }
+:root.pixel:not(.classico) .gamemenu .km-perks span.on { color: #0e1a02; background: var(--px-lime); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #dcff9c; }
+
+/* ---------------------------------------------------------------- bagagliaio: caselle da inventario */
+:root.pixel:not(.classico) .gamemenu .trunk-grid { gap: 10px; }
+:root.pixel:not(.classico) .gamemenu .slot {
+  min-height: 116px; padding: 12px 8px 10px; gap: 6px; border: 0; border-radius: 0; clip-path: var(--px-cut);
+  background: repeating-conic-gradient(rgba(255, 255, 255, .025) 0 25%, transparent 0 50%) 0 0 / 8px 8px, var(--mp-well); box-shadow: var(--mp-sink);
+}
+:root.pixel:not(.classico) .gamemenu .slot.full { background: var(--px-dither), radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 55%), var(--mp-card); box-shadow: var(--mp-raise); }
+:root.pixel:not(.classico) .gamemenu .slot.full:hover { background: var(--px-dither), radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--acc) 34%, transparent), transparent 58%), var(--mp-card2); }
+:root.pixel:not(.classico) .gamemenu .slot.sel { box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 5px var(--px-yel), inset 0 -8px 0 0 #0c0a20; }
+:root.pixel:not(.classico) .gamemenu .slot canvas { width: 56px; height: 56px; filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .6)); }
+:root.pixel:not(.classico) .gamemenu .slot b { font: 700 16px/1.15 var(--px-f-title); color: #fff; }
+:root.pixel:not(.classico) .gamemenu .slot small { font: 400 18px/1 var(--px-f-num); color: var(--mp-dim); }
+:root.pixel:not(.classico) .gamemenu .shop { gap: 8px; align-items: center; }
+:root.pixel:not(.classico) .gamemenu .shop .kbtn { padding: 9px 14px; }
+:root.pixel:not(.classico) .gamemenu .shop .kbtn small { font-size: 16px; }
+
+/* ---------------------------------------------------------------- quadro e dati: telemetria su display */
+:root.pixel:not(.classico) .gamemenu .gm-page .tele .t, :root.pixel:not(.classico) .gamemenu .pods .pod {
+  position: relative; border: 0; border-radius: 0; clip-path: var(--px-cut); padding: 12px 12px 12px 48px; background: #06110a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 3px #1f3a22;
+  font-family: var(--px-f-num); color: var(--px-lcd);
+}
+:root.pixel:not(.classico) .gamemenu .tele .t > .mpi, :root.pixel:not(.classico) .gamemenu .pods .pod > .mpi { position: absolute; left: 14px; top: 14px; width: 24px; height: 24px; color: #6fd34a; }
+:root.pixel:not(.classico) .gamemenu .tele .t b, :root.pixel:not(.classico) .gamemenu .tele .t small, :root.pixel:not(.classico) .gamemenu .pods .pod small { font: var(--mp-lab); letter-spacing: .05em; color: #8fca83; }
+
+/* ---------------------------------------------------------------- interfaccia, quadro, campioni, tasti, sviluppatori */
+:root.pixel:not(.classico) .gamemenu .uithemes h3 { font: var(--mp-lab); letter-spacing: .1em; color: var(--mp-dim); }
+:root.pixel:not(.classico) .gamemenu .uith { border: 0; clip-path: var(--px-cut); padding: 12px 14px; background: var(--px-dither), var(--mp-card); box-shadow: var(--mp-raise); }
+:root.pixel:not(.classico) .gamemenu .uith:hover { background: var(--px-dither), var(--mp-card2); }
+:root.pixel:not(.classico) .gamemenu .uith[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 4px var(--acc), inset 0 -6px 0 0 #0c0a20; }
+:root.pixel:not(.classico) .gamemenu .uith small { font: 400 15px/1.3 var(--px-f-title); color: var(--mp-dim); }
+:root.pixel:not(.classico) .gamemenu .keys { font: 400 16px/1.4 var(--px-f-title); color: #e4dfff; gap: 9px 14px; }
+:root.pixel:not(.classico) .gamemenu kbd { font-size: 18px; padding: 2px 6px 1px; }
+:root.pixel:not(.classico) .gamemenu .smp-list input, :root.pixel:not(.classico) .gamemenu .smp-list select,
+:root.pixel:not(.classico) .gamemenu input[type=text], :root.pixel:not(.classico) .gamemenu input[type=number] {
+  border: 0; border-radius: 0; padding: 6px 8px; font: 400 18px/1.1 var(--px-f-num); color: var(--mp-txt); background: var(--mp-well); box-shadow: var(--mp-sink);
+}
+:root.pixel:not(.classico) .gamemenu .drop { border-radius: 0; border: 2px dashed var(--acc); background: var(--mp-well); }
+:root.pixel:not(.classico) .gamemenu .dvck, :root.pixel:not(.classico) .gamemenu .dv label { font: 400 16px/1.3 var(--px-f-title); }
+:root.pixel:not(.classico) .gamemenu .cash b, :root.pixel:not(.classico) .gamemenu pre.res, :root.pixel:not(.classico) .gamemenu p.res { font-family: var(--px-f-num); font-size: 19px; }
+
+:root.pixel:not(.classico) .gamemenu .dev h3 {
+  display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; font: 700 17px/1.1 var(--px-f-title); letter-spacing: .05em; color: var(--acc); text-shadow: 2px 2px 0 var(--px-ink);
+}
+:root.pixel:not(.classico) .gamemenu .dev h3::after { content: ""; flex: 1; height: 6px; background: var(--px-check) 0 0 / 6px 6px; opacity: .25; }
+:root.pixel:not(.classico) .gamemenu .dev .cash { font: 400 40px/1 var(--px-f-num); color: var(--px-lcd); text-shadow: 0 0 8px rgba(184, 255, 58, .35); }
+:root.pixel:not(.classico) .gamemenu .dev .dv input { width: 170px; border: 0; border-radius: 0; padding: 7px 10px; font: 400 21px/1 var(--px-f-num); color: var(--mp-txt); background: var(--mp-well); box-shadow: var(--mp-sink); }
+:root.pixel:not(.classico) .gamemenu .dev .dv button:not(.big) {
+  border: 0; border-radius: 0; clip-path: var(--px-cut); padding: 8px 12px; font: 700 15px/1 var(--px-f-title); letter-spacing: .02em; color: #fff;
+  background: #241f4c; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a;
+}
+:root.pixel:not(.classico) .gamemenu .dev .dv button:not(.big):hover { color: var(--mp-acc-ink); background: var(--acc); }
+:root.pixel:not(.classico) .gamemenu .gm-page .big { color: var(--mp-acc-ink); background: var(--acc); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 rgba(255, 255, 255, .45), inset 0 -4px 0 0 rgba(0, 0, 0, .3); }
+:root.pixel:not(.classico) .gamemenu .gm-page .big:hover { background: var(--px-yel); }
+:root.pixel:not(.classico) .gamemenu .dev .dvck { font: 400 16px/1.3 var(--px-f-title); }
+/* caselle di spunta a pixel (quelle che non sono interruttori) */
+:root.pixel:not(.classico) .gamemenu .gm-page input[type=checkbox]:not(.tg input) {
+  -webkit-appearance: none; appearance: none; flex: none; width: 24px; height: 24px; margin: 0; cursor: pointer; position: relative;
+  background: var(--mp-well); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 3px #2a2458;
+}
+:root.pixel:not(.classico) .gamemenu .gm-page input[type=checkbox]:not(.tg input):checked { background: var(--acc); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 rgba(255, 255, 255, .45); }
+:root.pixel:not(.classico) .gamemenu .gm-page input[type=checkbox]:not(.tg input):checked::after {
+  content: ""; position: absolute; inset: 5px; background: var(--mp-acc-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 6' shape-rendering='crispEdges'%3E%3Cpath d='M5 0h2v2H6v1H5v1H4v1H3v1H2V5H1V4H0V2h2v1h1V2h1V1h1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 6' shape-rendering='crispEdges'%3E%3Cpath d='M5 0h2v2H6v1H5v1H4v1H3v1H2V5H1V4H0V2h2v1h1V2h1V1h1z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- colonna delle schede: voci più leggibili */
+:root.pixel:not(.classico) .gamemenu .gm-tabs { gap: 6px; }
+:root.pixel:not(.classico) .gamemenu .gm-tabs button { min-height: 58px; }
+:root.pixel:not(.classico) .gamemenu .gm-tabs button b { font-size: 18px; }
+:root.pixel:not(.classico) .gamemenu .gm-tabs button small { font: 400 14px/1.2 var(--px-f-title); color: #a9a1d4; }
+:root.pixel:not(.classico) .gamemenu .gm-tabs button[aria-selected="true"] b { color: #fff; }
+:root.pixel:not(.classico) .gamemenu .gm-tabs button[aria-selected="true"] small { color: #e4dfff; }
+
+/* ---------------------------------------------------------------- finestre strette e telefono */
+@media (max-width: 900px) {
+  :root.pixel:not(.classico) .gamemenu label.qsel { grid-template-columns: 20px minmax(0, 1fr) minmax(130px, 50%); min-height: 46px; font-size: 15px; }
+  :root.pixel:not(.classico) .gamemenu .gm-head::before { display: none; }
+  :root.pixel:not(.classico) .gamemenu .gm-head { padding-right: 90px; }
+  :root.pixel:not(.classico) .gamemenu .gm-mark { width: 48px; height: 48px; }
+  :root.pixel:not(.classico) .gamemenu .gm-mark::before { width: 30px; height: 30px; }
+  :root.pixel:not(.classico) .gamemenu .svc { grid-template-columns: 26px minmax(0, 1fr); }
+  :root.pixel:not(.classico) .gamemenu .svc .kbtn { grid-column: 1 / -1; grid-row: auto; }
+  :root.pixel:not(.classico) .gamemenu .carsel select { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root.pixel:not(.classico) .gamemenu .tg input::after { transition: none; }
+}

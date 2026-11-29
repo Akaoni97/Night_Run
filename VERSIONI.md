@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.212**
+**Versione attuale: v0.213**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -236,3 +236,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.210 · 29/11/2026 · proprietario · Controllo della barra in alto sopra i comandi (non riprodotto, serve uno screenshot); `strumenti/prova.js` accetta `--mob --vista` per il telefono in orizzontale.
 - v0.211 · 29/11/2026 · proprietario · **Interfaccia Racing pixel** (di serie): barra con la bandiera a scacchi, display LCD, pannelli e tasti a pixel, avvisi con le strisce di pericolo, banner a scacchi, menu e officina rifatti (`pixel.css`, caratteri Pixelify Sans, Silkscreen, VT323); Street Racing e Classico restano sceglibili.
 - v0.212 · 29/11/2026 · proprietario · **Colonna dei comandi sotto la barra (dalle foto di Nico)**: la zona dei comandi e la strada non si possono più scorrere (`overflow: clip` su `.hud` e `.road`, e `menu.js` rimette a zero lo scorrimento se succede).
+- v0.213 · 29/11/2026 · proprietario · **Menu rifatto in Racing pixel**: tutte le pagine del menu (Partita, Officina, Bagagliaio, Guida, Quadro e dati, Impostazioni, Sviluppatori) con titoli a striscione, icone a pixel, impostazioni su righe uguali, tendine, cursori a tacche, interruttori ON/OFF, statistiche su display (`menu_pixel.css`, `menu_pixel.js`); Street Racing e Classico restano sceglibili.

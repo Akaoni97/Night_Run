@@ -1,3 +1,20 @@
+## 29/11/2026 · proprietario (Nico) · v0.213 (**menu rifatto in Racing pixel**)
+- Nico ha mandato le foto delle pagine del menu dal programma per Windows (Impostazioni, Partita, Officina, Bagagliaio, Guida) e ha chiesto: «rifai completamente queste pagine, leggibili, premium, nello stile del gioco, icone, banner; sempre la possibilità di tornare indietro col tema». Le sue foto erano in Street Racing, una versione prima della v0.211.
+- Nuovi `menu_pixel.css` (dopo `pixel.css`, regole solo sotto `:root.pixel:not(.classico) .gamemenu`) e `menu_pixel.js` (dopo `menu.js`). Cosa cambia:
+  - un carattere solo per i testi (Pixelify Sans 15-17 px) e numeri su display (VT323);
+  - intestazione con le strisce da corsa e lo stemma grande nel colore della scheda;
+  - ogni riquadro ha un titolo a striscione con icona, bandiera a scacchi e dato in LCD;
+  - sottoschede a linguetta con icona, che restano ferme in alto;
+  - **ogni impostazione su una riga uguale** (icona, nome, tendina a pixel con la freccia gialla);
+  - cursori a tacche col riempimento nel colore della scheda, interruttori ON/OFF, tasti in rilievo, caselle di spunta a pixel;
+  - statistiche della Partita su display verdi con l'icona;
+  - servizi dell'Officina con icona e barre a tacche;
+  - caselle del bagagliaio da inventario, telemetria del Quadro su display;
+  - salvataggi come cartucce, pagina Sviluppatori sistemata, barra di scorrimento a pixel.
+- 30 icone nuove a pixel (10×10, come quelle di `premium.js`). Le icone sono `<mp-i>` e non `<i>`, perché `renderMaint` prende il primo `<i>` del riquadro per la barra.
+- Il tema si cambia sempre da Impostazioni → Grafica → Interfaccia: con Street Racing e Classico il menu è identico a prima (foto di controllo).
+- Provato: 525 test (2 nuovi in `test/menu_pixel.test.js`), prova di fumo, foto a 1920×1080, 1366×768 e telefono in orizzontale di tutte le schede e sottoschede. **Da vedere sul PC di Nico**: il programma per Windows prende queste novità con il prossimo aggiornamento.
+
 ## 29/11/2026 · proprietario (Nico) · v0.212 (**colonna dei comandi sotto la barra: corretta**)
 - Nico ha mandato due foto (programma per Windows, 1920×1080, Windows al 125 %). La barra non copriva niente: la colonna in alto a sinistra era **scivolata in su**. Il riquadro del viaggio era sparito sopra e la prima fila di pulsanti era tagliata dal bordo della strada. In pratica un contenitore della strada (`.hud` o `.road`, `overflow: hidden`) era stato «scorso»: con `overflow: hidden` il browser lo può ancora scorrere, da codice o mettendo a fuoco un elemento.
 - Corretto: `overflow: clip` su `.hud` e `html.game .road` (non si possono scorrere in nessun modo) e, come riserva, `menu.js` (`fermi()` in `cruscottoInAlto`) rimette a zero lo scorrimento di ogni contenitore della colonna appena succede e ogni 0,7 s.
