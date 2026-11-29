@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: fiamme: il livello dell'auto va da leggero a spinto secondo pezzi e pressione
+ok 1 - fiamme: il livello dell'auto va da leggero a spinto secondo pezzi e pressione
+  ---
+  duration_ms: 1.356065
+  type: 'test'
+  ...
+# Subtest: fiamme: la mappa del turbo sposta il livello (ECO abbassa, FORTE alza)
+ok 2 - fiamme: la mappa del turbo sposta il livello (ECO abbassa, FORTE alza)
+  ---
+  duration_ms: 0.322472
+  type: 'test'
+  ...
+# Subtest: fiamme: leggero = botti, medio = fiamme libere, spinto = ossidrica
+ok 3 - fiamme: leggero = botti, medio = fiamme libere, spinto = ossidrica
+  ---
+  duration_ms: 5.637787
+  type: 'test'
+  ...
+# Subtest: fiamme: rilascio sotto i 5.000 giri = fiamme di livello medio, sopra = una bella fiammata grossa
+ok 4 - fiamme: rilascio sotto i 5.000 giri = fiamme di livello medio, sopra = una bella fiammata grossa
+  ---
+  duration_ms: 7.922017
+  type: 'test'
+  ...
+# Subtest: fiamme: ogni famiglia di fiammata esiste e le quote fanno 1
+ok 5 - fiamme: ogni famiglia di fiammata esiste e le quote fanno 1
+  ---
+  duration_ms: 7.299909
+  type: 'test'
+  ...
+# Subtest: fiamme: la fiamma libera ha quattro versioni e i colori seguono il livello
+ok 6 - fiamme: la fiamma libera ha quattro versioni e i colori seguono il livello
+  ---
+  duration_ms: 0.498538
+  type: 'test'
+  ...
+# Subtest: marmitta: di serie rossa da 13 s a 21 s, media da 9,5 a 15, spinta da 3 a 7
+ok 7 - marmitta: di serie rossa da 13 s a 21 s, media da 9,5 a 15, spinta da 3 a 7
+  ---
+  duration_ms: 2.265872
+  type: 'test'
+  ...
+# Subtest: marmitta: sotto gli ultimi 1.500 giri, senza gas o a motore spento non si scalda; poi si raffredda piano
+ok 8 - marmitta: sotto gli ultimi 1.500 giri, senza gas o a motore spento non si scalda; poi si raffredda piano
+  ---
+  duration_ms: 1.702412
+  type: 'test'
+  ...
+# Subtest: fiamme: i tipi di fiammata (botto, media, grossa, spinta...) hanno nome, prezzo, testo e misura; i colori sono a parte
+ok 9 - fiamme: i tipi di fiammata (botto, media, grossa, spinta...) hanno nome, prezzo, testo e misura; i colori sono a parte
+  ---
+  duration_ms: 0.788255
+  type: 'test'
+  ...
+# Subtest: fiamme: si compra una volta, si monta auto per auto, «come viene» toglie il tipo
+ok 10 - fiamme: si compra una volta, si monta auto per auto, «come viene» toglie il tipo
+  ---
+  duration_ms: 35.856962
+  type: 'test'
+  ...
+# Subtest: fiamme: il colore è una scelta a parte e vale per qualunque tipo
+ok 11 - fiamme: il colore è una scelta a parte e vale per qualunque tipo
+  ---
+  duration_ms: 0.429295
+  type: 'test'
+  ...
+# Subtest: fiamme: i salvataggi con i vecchi kit colorati diventano Fiammata media col loro colore
+ok 12 - fiamme: i salvataggi con i vecchi kit colorati diventano Fiammata media col loro colore
+  ---
+  duration_ms: 0.463774
+  type: 'test'
+  ...
+# Subtest: fiamme: la lunghezza è per auto, gratuita e separata dal kit
+ok 13 - fiamme: la lunghezza è per auto, gratuita e separata dal kit
+  ---
+  duration_ms: 0.343565
+  type: 'test'
+  ...
+# Subtest: fiamme: ogni tipo ha il suo carattere
+ok 14 - fiamme: ogni tipo ha il suo carattere
+  ---
+  duration_ms: 5.007774
+  type: 'test'
+  ...
+# Subtest: fiamme: ogni carattere ha una scena con più spari ordinati nel tempo, diversa a ogni seme
+ok 15 - fiamme: ogni carattere ha una scena con più spari ordinati nel tempo, diversa a ogni seme
+  ---
+  duration_ms: 11.497397
+  type: 'test'
+  ...
+# Subtest: fiamme: i caratteri hanno forme davvero diverse (lunghezza, spessore, raffica)
+ok 16 - fiamme: i caratteri hanno forme davvero diverse (lunghezza, spessore, raffica)
+  ---
+  duration_ms: 29.46992
+  type: 'test'
+  ...
+# Subtest: fiamme: il carattere segue livello, momento e turbo
+ok 17 - fiamme: il carattere segue livello, momento e turbo
+  ---
+  duration_ms: 23.002869
+  type: 'test'
+  ...
+# Subtest: fiamme: i kit di Luca scelgono il loro carattere e il loro colore
+ok 18 - fiamme: i kit di Luca scelgono il loro carattere e il loro colore
+  ---
+  duration_ms: 6.691992
+  type: 'test'
+  ...
+# Subtest: fiamme: ogni carattere ha più varianti e la stessa preparazione non rifà sempre la stessa fiammata
+ok 19 - fiamme: ogni carattere ha più varianti e la stessa preparazione non rifà sempre la stessa fiammata
+  ---
+  duration_ms: 18.778965
+  type: 'test'
+  ...
+# Subtest: fiamme: la misura del tipo scelto cambia davvero la fiamma (grossa > media > botto)
+ok 20 - fiamme: la misura del tipo scelto cambia davvero la fiamma (grossa > media > botto)
+  ---
+  duration_ms: 6.420964
+  type: 'test'
+  ...
+# Subtest: fiamme: un diesel non ha niente che accenda: funziona solo il Lanciafiamme
+ok 21 - fiamme: un diesel non ha niente che accenda: funziona solo il Lanciafiamme
+  ---
+  duration_ms: 0.89694
+  type: 'test'
+  ...
+# Subtest: fiamme: l'anti-lag da rally vuole il turbo; senza, gli altri tipi spostano i pesi verso il botto secco
+ok 22 - fiamme: l'anti-lag da rally vuole il turbo; senza, gli altri tipi spostano i pesi verso il botto secco
+  ---
+  duration_ms: 12.694434
+  type: 'test'
+  ...
+# Subtest: fiamme: ogni tipo sta in uno stile e ogni stile ne ha almeno due, con le sue miscele per momento
+ok 23 - fiamme: ogni tipo sta in uno stile e ogni stile ne ha almeno due, con le sue miscele per momento
+  ---
+  duration_ms: 0.881364
+  type: 'test'
+  ...
+# Subtest: fiamme: ogni momento ha la sua miscela: la supercar sputa allo scalare, la flat-shift alla cambiata, il drift al limitatore
+ok 24 - fiamme: ogni momento ha la sua miscela: la supercar sputa allo scalare, la flat-shift alla cambiata, il drift al limitatore
+  ---
+  duration_ms: 7.93427
+  type: 'test'
+  ...
+# Subtest: fiamme: i cinque caratteri nuovi hanno scene proprie, ordinate e ripetibili, con più varianti
+ok 25 - fiamme: i cinque caratteri nuovi hanno scene proprie, ordinate e ripetibili, con più varianti
+  ---
+  duration_ms: 76.537031
+  type: 'test'
+  ...
+# Subtest: fiamme: le forme: il nitro sale, la supercar ha due tubi, il V8 è grasso, il drift pulsa, la flat-shift è un colpo corto
+ok 26 - fiamme: le forme: il nitro sale, la supercar ha due tubi, il V8 è grasso, il drift pulsa, la flat-shift è un colpo corto
+  ---
+  duration_ms: 13.063372
+  type: 'test'
+  ...
+# Subtest: fiamme: i tipi preferiti restringono le varianti (Gruppo B spara cannonate, il compressore ruggisce)
+ok 27 - fiamme: i tipi preferiti restringono le varianti (Gruppo B spara cannonate, il compressore ruggisce)
+  ---
+  duration_ms: 16.634165
+  type: 'test'
+  ...
+# Subtest: fiamme: «Quando escono»: tre momenti, tutti accesi di serie, si spengono per auto e si ricordano
+ok 28 - fiamme: «Quando escono»: tre momenti, tutti accesi di serie, si spengono per auto e si ricordano
+  ---
+  duration_ms: 0.678956
+  type: 'test'
+  ...
+# Subtest: fiamme: il muscle e il compressore vogliono 6 cilindri o più (anche con lo swap), il Big turbo e il Gruppo B il turbo
+ok 29 - fiamme: il muscle e il compressore vogliono 6 cilindri o più (anche con lo swap), il Big turbo e il Gruppo B il turbo
+  ---
+  duration_ms: 1.195577
+  type: 'test'
+  ...
+# Subtest: fiamme: i colori dei caratteri nuovi (giallo JDM, miscela grassa del V8 e del drift) e il colore Rosso fuoco
+ok 30 - fiamme: i colori dei caratteri nuovi (giallo JDM, miscela grassa del V8 e del drift) e il colore Rosso fuoco
+  ---
+  duration_ms: 1.704679
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 532.356693

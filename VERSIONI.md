@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.209**
+**Versione attuale: v0.210**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -233,3 +233,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.207 · 29/11/2026 · proprietario · Tutte le auto più nitide: carrozzerie e ruote di auto, versioni tuning e camion ripassate una volta con `strumenti/nitidezza.py`.
 - v0.208 · 29/11/2026 · proprietario · **Freni** da Luca Tuning per tutte le auto: pastiglie sportive, kit sportivo 4 pistoncini, impianto da gara 6 pistoncini, carboceramici; la fisica cambia forza del pedale, ABS, calore e fading.
 - v0.209 · 29/11/2026 · cognato · **Fiamme a eventi (dal pacchetto di ricerca di Luca)**: il rilascio del gas si riconosce dal pedale e non dal taglio carburante (DFCO), e ogni fiamma ha una causa (mappa pop & bang, rimappatura, anti-lag di un tipo rally, taglio d'accensione, flat-shift, tipo di Luca); suono, lampo e scena nascono dallo stesso evento (ID e orario), a 20 come a 60 fotogrammi; di serie niente fuoco (anche la Supra), catalizzatore e scarico tolgono il fuoco ma non il botto; i 21 tipi, i colori, le lunghezze, «Quando escono» e i salvataggi restano come sono; telemetria e interruttore in Sviluppatori
+- v0.210 · 29/11/2026 · cognato · **Fascicolo delle fiamme** in `docs/fiamme/`: indice e regole, mappa dei file e del flusso, cronologia con le decisioni, aperti e idee, come si prova, più il pacchetto di ricerca di Luca; `AGENTS.md` rimanda lì (solo documenti, il gioco non cambia).

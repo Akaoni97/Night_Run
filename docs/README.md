@@ -7,3 +7,4 @@
 - `../test/` · i test (`node --test test/*.test.js`).
 - Alla radice restano i file del gioco (HTML e JavaScript caricati da `index.html`), `README.md`, `AGENTS.md` e `PASSAGGIO.md`.
 - `fisica/IMPENNATA.md` · proposta del progetto impennata (fisica vera, pezzi, grafica, interruttore, piano).
+- `fiamme/` · **il fascicolo delle fiamme**: indice e regole (`README.md`), mappa dei file e del flusso (`MAPPA.md`), cronologia e decisioni (`STORIA.md`), aperti e idee (`APERTI.md`, da tenere aggiornato), come si prova (`PROVE.md`) e il pacchetto di ricerca di Luca del 29/11 (`ricerca_v0207/`).

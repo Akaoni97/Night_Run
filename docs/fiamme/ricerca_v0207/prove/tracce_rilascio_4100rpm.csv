@@ -1,0 +1,8 @@
+scenario,id,tempo_s,tipo,stile,intensita,visibile,audio,causa
+205_scarico_mappa_crackle,1,0.600,lift,tuner,0.554,1,1,overrun_fuel
+205_scarico_mappa_crackle,2,0.790,lift,tuner,0.430,1,1,overrun_fuel
+205_scarico_mappa_crackle,3,0.980,lift,tuner,0.287,1,1,overrun_fuel
+supra_als,1,0.600,lift,rally,0.711,1,1,anti_lag
+supra_als,2,0.740,lift,rally,0.598,1,1,anti_lag
+supra_als,3,0.880,lift,rally,0.468,1,1,anti_lag
+supra_als,4,1.020,lift,rally,0.239,1,1,anti_lag
