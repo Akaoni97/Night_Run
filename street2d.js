@@ -2319,7 +2319,8 @@ class Street2D {
     let entE = 0, EP = IN && this.entPose ? this.entPose(IN, wx, carX, dist) : null;
     if (IN && !EP) { const ez = (t) => t * t * (3 - 2 * Math.min(1, Math.max(0, t))); entE = IN.phase === 'in' ? ez(Math.min(1, IN.t / 1.3)) : IN.phase === 'out' ? 1 - ez(Math.min(1, IN.t / 1.1)) : 1; }
     const entLift = EP ? EP.lift : IN ? (IN.id === 'fuel' ? 12 : 30) * entE : 0;
-    const entA = EP ? EP.a : IN && IN.id !== 'fuel' ? 1 - Math.max(0, (entE - 0.5) / 0.5) : 1;
+    // senzaAuto (v0.199): l'auto del giocatore non si disegna (lo sfondo vivo della schermata iniziale: solo città e traffico)
+    const entA = this.senzaAuto ? 0 : EP ? EP.a : IN && IN.id !== 'fuel' ? 1 - Math.max(0, (entE - 0.5) / 0.5) : 1;
     const entDX = EP ? EP.dx : IN ? Math.round((wx(IN.x) - carX) * Math.min(1, entE * 1.6)) : 0;
     // sul pianale del carro attrezzi (soccorso.js, `towPose`: altezza in metri del piano sotto un punto della strada):
     // la ruota dietro sale all'altezza del piano, quella davanti segue la rampa e la cassa si inclina
@@ -2335,14 +2336,14 @@ class Street2D {
     this.carPos = { x: left + SW / 2, y: y0 - 22 * k, k, w: SW, towF };
     const GE0 = this.geo();
     if (s.ign) this.light(g, left + SW + (s.high ? 110 : 60) * k, y0 - 2, s.high ? 150 : 80, s.high ? 9 : 7, '#fff2c4', s.high ? 0.1 : 0.08, 4);   // pozza dei fari (più lunga con gli abbaglianti)
-    if (this.lightAdd) {
+    if (this.lightAdd && !this.senzaAuto) {
       if (s.ign && s.lamps !== false) { this.lightAdd(left + SW + (s.high ? 160 : 100) * k, y0 - 6, (s.high ? 230 : 150) * k, 24, '255,244,214', 0.85 * (typeof hlK === 'number' ? hlK : 1)); }
       this.lightAdd(left + SW / 2, y0 - 24 * k, SW * 0.75, 44 * k, '225,225,255', 0.38);          // luce di riempimento: il protagonista resta leggibile
       this.lightAdd(left, y0 - 18 * k, 50, 22, '255,40,40', s.brake > 0.05 ? 0.7 : s.ign ? 0.25 : 0);
     }
     if (s.brake > 0.05) this.light(g, left - 30 * k, y0 - 1, 40, 5, '#ff2a2a', 0.1, 3);             // pozza degli stop
-    this.fxShadow(g, spr, left, y0, (GE0.wy + GE0.wr) * k + 1, carX + entDX, lampX);
-    g.fillStyle = 'rgba(2,3,8,.7)'; this.geo().ax.forEach((wxs, q) => { if (q !== 1 || !(s.wheelie > 0.01)) this.span(g, left + wxs * k, y0, 14 * k, 2); });   // contatto delle gomme (la davanti in impennata no)
+    if (!this.senzaAuto) this.fxShadow(g, spr, left, y0, (GE0.wy + GE0.wr) * k + 1, carX + entDX, lampX);
+    g.fillStyle = 'rgba(2,3,8,.7)'; if (!this.senzaAuto) this.geo().ax.forEach((wxs, q) => { if (q !== 1 || !(s.wheelie > 0.01)) this.span(g, left + wxs * k, y0, 14 * k, 2); });   // contatto delle gomme (la davanti in impennata no)
     if (game && game.rulli) {                                                // sui rulli del banco (banco.js): pedana e due rulli sotto ogni ruota, girano sotto le motrici
       const GR = this.geo(), nA = GR.ax.length, fw = !!s.fwd, wrr = GR.wr * k, an = st.spin || 0;
       GR.ax.forEach((ax, q) => {
@@ -2424,7 +2425,7 @@ class Street2D {
     }
     if (spr.img) g.translate(0, k);
     const P = (col, xx, yy, w, h) => { g.fillStyle = col; g.fillRect(Math.round(xx * k) + 1, Math.round(yy * k) + 1, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); };
-    if (!cambio && (!spr.hd || !this.drawDriver || this.quality === 'bassa')) {
+    if (!cambio && !this.senzaAuto && (!spr.hd || !this.drawDriver || this.quality === 'bassa')) {
       // qualità bassa: il pilota è solo un'ombra controluce
       const hx = (spr.img ? GE.hx : 108) + st.head * 0.8, hy = GE.hy, hx0 = hx - st.head * 0.8, sh = 'rgba(4,5,12,.82)', sh2 = 'rgba(4,5,12,.55)';
       P(sh2, hx0 - 6, 13 + hy, 4, 10); P(sh, hx - 1, 13 + hy, 8, 9); P(sh, hx, 12 + hy, 6, 1); P(sh, hx + 7, 16 + hy, 1, 3);

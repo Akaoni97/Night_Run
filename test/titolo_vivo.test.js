@@ -14,3 +14,13 @@ test('titolo_vivo.js viene subito dopo titolo.js e usa una copia del gioco', () 
   assert.match(src, /st\.s = Object\.assign\(\{\}, G\.s/);   // km suoi
   assert.match(src, /titolo=fermo/);                        // il quadro di prima resta per le prove
 });
+
+test('v0.199: lo sfondo vivo del titolo è solo città e traffico, senza auto del giocatore né protagonista', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'titolo_vivo.js'), 'utf8');
+  assert.match(src, /v\.senzaAuto = true/);
+  assert.doesNotMatch(src, /setCar\('e36'/, 'niente più la E36 blu');
+  assert.match(src, /traffico: \[1, 2, 3\]/);
+  const s2d = fs.readFileSync(path.join(__dirname, '..', 'street2d.js'), 'utf8');
+  assert.match(s2d, /const entA = this\.senzaAuto \? 0/);
+});

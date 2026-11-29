@@ -1,9 +1,10 @@
 'use strict';
 // ============================================================================
 // La schermata iniziale viva (v0.174, scelta da Nico tra cinque sfondi): dietro il nottolino, al posto del quadro fermo di
-// titolo.js, il motore del gioco disegna Roma di notte, in via del Corso, in tempo reale. L'auto della partita (la E36 blu
-// del prologo se la partita è nuova, quella che guidi se è cominciata) va piano nella corsia di destra; nelle altre due
-// passano auto del traffico vere (`spawnTraffic` del gioco), luci, insegne, passanti e la cupola sullo sfondo.
+// titolo.js, il motore del gioco disegna Roma di notte, in via del Corso, in tempo reale. v0.199 (Nico): niente auto del
+// giocatore né protagonista, solo la città e il traffico. La ripresa scorre piano (`TV.v`) e nelle tre corsie passano auto del
+// traffico vere (`spawnTraffic` del gioco): quasi tutte più veloci, che entrano da sinistra, qualcuna più lenta che si
+// supera; luci, insegne, passanti e la cupola sullo sfondo. L'auto della copia c'è ma non si disegna (`senzaAuto` di street2d.js).
 // La partita non si tocca: si disegna con una copia del gioco (`Object.create(game)`) che ha km, luogo, corsia e traffico
 // suoi; la tela è un secondo Street2D. Si ferma quando la schermata iniziale se ne va. `?titolo=fermo` rimette il quadro
 // di prima (prove). `window.NightTitoloVivo` = { on, stato }.
@@ -15,9 +16,9 @@
   const movimentoRidotto = window.matchMedia('(prefers-reduced-motion: reduce)');
   const TV = {
     luogo: 'roma', km: [49.2, 53.4],   // via del Corso, con la cupola; arrivati in fondo si riparte dall'inizio
-    v: 8.5,                            // m/s dell'auto (~30 km/h: si guarda la città)
-    corsia: 1, traffico: [2, 3],       // l'auto nella corsia di destra, il traffico nelle altre
-    maxAuto: 5,
+    v: 6,                              // m/s della ripresa (~22 km/h: si guarda la città)
+    corsia: 1, traffico: [1, 2, 3],    // la ripresa segue la corsia di destra; il traffico in tutte e tre
+    maxAuto: 7, ritmo: 1.4,             // auto nuove al secondo (circa)
   };
   const css = document.createElement('style');
   css.textContent = '.gate.nt.nt-vivo .nt-bg,.gate.nt.nt-vivo .nt-scena{display:none!important}'
@@ -48,10 +49,16 @@
     }
     try { v.quality = document.getElementById('q3d').value || 'alta'; } catch (e) { v.quality = 'alta'; }
     v.paintMirror = () => {}; v.drawLaneRadar = () => {};     // niente specchietto né radar delle corsie: è uno sfondo
-    // l'auto: come il quadro di prima (titolo.js), la E36 blu a partita nuova, altrimenti quella che guidi col suo aspetto
-    const iniziata = !!(G.s.vg && G.s.vg.prologo), M = NR.view2d;
-    if (iniziata && M && M.carId) { v.setCar(M.carId, M.carLook, M.carId === 'supra' ? M.paintHex : M.v40Paint); if (M.cos && v.setCosmetics) v.setCosmetics(M.cos); }
-    else v.setCar('e36', {}, '#1c4ac4');
+    v.senzaAuto = true;                                       // niente auto del giocatore né protagonista (v0.199)
+    if (v.drawDriver) v.drawDriver = () => {};
+    // il disegno dell'auto è una tela vuota grande uguale: ombra proiettata, contorno e riflessi (che non guardano la
+    // trasparenza) non lasciano la sagoma
+    const vuote = new Map(), carSprite = v.carSprite;
+    v.carSprite = function (k) {
+      const s0 = carSprite.call(this, k); let e = vuote.get(s0);
+      if (!e) { e = document.createElement('canvas'); e.width = s0.width; e.height = s0.height; if (s0.geo) e.geo = s0.geo; vuote.set(s0, e); }
+      return e;
+    };
     return true;
   }
   // il traffico: nasce davanti se va più piano di noi, dietro se va più forte; sparisce lontano dallo schermo
@@ -59,10 +66,14 @@
     const d = st.s.dist;
     for (const e of st.ents) e.x += (e.v || 0) * dt;
     st.ents = st.ents.filter((e) => e.x > d - 45 && e.x < d + 60);   // lo schermo mostra ~21 m di strada
-    if (st.ents.length < TV.maxAuto && Math.random() < dt * 0.6) {
-      const lane = TV.traffico[Math.random() < 0.5 ? 0 : 1], davanti = Math.random() < 0.5;
-      const e = st.spawnTraffic(d + (davanti ? 30 + Math.random() * 14 : -28 - Math.random() * 10), lane);
-      if (e) { e.v = e.vT = e.vBase = davanti ? TV.v * (0.25 + Math.random() * 0.3) : TV.v * (1.6 + Math.random() * 0.9); e.acc = 0; }
+    if (st.ents.length < TV.maxAuto && Math.random() < dt * TV.ritmo) {
+      // corsia libera vicino all'ingresso (niente auto una sopra l'altra); più veloci a sinistra, come in autostrada
+      const lane = TV.traffico[Math.floor(Math.random() * TV.traffico.length)], davanti = Math.random() < 0.2;
+      const x0 = d + (davanti ? 30 + Math.random() * 14 : -28 - Math.random() * 10);
+      if (!st.ents.some((q) => q.lane === lane && Math.abs(q.x - x0) < 14)) {
+        const e = st.spawnTraffic(x0, lane);
+        if (e) { const k = lane === 3 ? 2.6 : lane === 2 ? 2.2 : 1.8; e.v = e.vT = e.vBase = davanti ? TV.v * (0.4 + Math.random() * 0.3) : TV.v * (k + Math.random() * 0.8); e.acc = 0; }
+      }
     }
   }
   function frame(now) {
@@ -72,11 +83,12 @@
     if (movimentoRidotto.matches && now - last < 180) { raf = requestAnimationFrame(frame); return; }
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60); last = now;
     if (!v && !prepara()) { raf = requestAnimationFrame(frame); return; }
+    if (!st._pieno) { st._pieno = true; for (let i = 0; i < 40; i++) traffico(0.25); }   // la strada parte già col suo traffico
     const passo = movimentoRidotto.matches ? 0 : dt, vel = passo ? TV.v : 0;
     st.s.dist += TV.v * passo;
     if (st.s.dist > TV.km[1] * 1000) { st.s.dist = TV.km[0] * 1000; st.ents = []; }
     if (passo) traffico(passo);
-    try { v.update(passo, { v: vel, ww: vel / 0.322, acc: 0, pz: 0, rpm: 1700, thr: 0.12, gear: 2, running: true, ign: true }, st); }
+    try { v.update(passo, { v: vel, ww: vel / 0.322, acc: 0, pz: 0, rpm: 0, thr: 0, gear: 0, running: false, ign: false, lamps: false }, st); }   // a motore spento: niente fari, fumo né scritte dell'auto che non c'è
     catch (e) { console.warn('Titolo vivo: torno al quadro fermo', e); ferma(true); return; }
     raf = requestAnimationFrame(frame);
   }
