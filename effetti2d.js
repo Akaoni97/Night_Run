@@ -219,6 +219,13 @@
   };
   Street2D.fxHelp = { FLAME_PAL, flameLight, vn };     // per fiamme2d.js (le scene delle fiamme)
   Street2D.FLAME_LUCE = { blu: '150,170,255', verde: '90,255,140', viola: '200,120,255' };   // luce della fiammata nella mappa di luce (street2d.js)
+  // Scala solo il disegno in X attorno alla bocca. Il chiamante ripristina la tela.
+  S.fxFlameStretch = function (g, rx, scala = 1) {
+    if (scala === 1) return false;
+    g.save();
+    g.transform(scala, 0, 0, 1, rx * (1 - scala), 0);
+    return true;
+  };
   S.fxFlame = function (g, rx, exY, k, fl, y0, pal, opt) {
     const P = FLAME_PAL[pal] || FLAME_PAL.arancio, O = opt || {};
     const t = this.st.t, f = Math.min(1.5, fl), big = f > 0.85;
@@ -599,18 +606,25 @@
     const calore = Math.max(s.marmitta || 0, st.tipHeat * .28);
     if (calore > 0.01) this.fxMarmitta(g, rx, exY, k, calore, y0, pendenza, altezza);
     const gola = st.torchT > 0 || st.flame > 0.05 || st.sus > 0.03 ? this.golaScarico(k, altezza) : 0;
+    const scala = s.flen;
+    const scenaScalata = (st.torchT > 0 || (nuovo && st.scene?.length)) && this.fxFlameStretch(g, rx, scala);
     const scAct = nuovo ? this.scenaTick(g, dt, { st, rx, exY, k, y0, gola: this.golaScarico(k, altezza), v, mOf, R, parts: this.parts }) : 0;
     if (st.torchT > 0) this.fxTorch(g, rx, exY, k, st.torchF || 1, y0, gola);
+    if (scenaScalata) g.restore();
     if (st.bangT > 0) this.fxBang(g, rx, exY, k, 1 - st.bangT / 0.24, y0);
     if (st.flame > 0.05 && st.fstyle !== 'torch' && st.fstyle !== 'bang' && st.fstyle !== 'scena') {
+      const scalata = this.fxFlameStretch(g, rx, scala);
       const L = this.fxFlameV(g, rx, exY, k, st.flame, y0, st.flamePal, st.fv || 0, gola);
+      if (scalata) g.restore();
       const fl = Math.min(1.5, st.flame);
       if (R() < fl * dt * 14) this.parts.push({ k: 'fire', m: mOf(rx - L * (0.5 + R() * 0.5)), y: exY - (2 + R() * 4) * k, vy: -10 - R() * 16, dx: v * PPM * 0.4 - 50 - R() * 50, r: (2 + R() * 1.8) * k, life: 1, pal: st.flamePal === 'verde' || st.flamePal === 'viola' ? st.flamePal : null });
     }
     else if (st.sus > 0.03 && !(st.torchT > 0) && !(st.bangT > 0) && !scAct && !nuovo) {
       // fiammella: corta e mobile, più o meno lunga a sbalzi (si "accende" e si "abbassa"), col suo colore
       const fl = (0.12 + 0.28 * st.sus) * (0.7 + 0.6 * vn(st.t * 7.3)) * (vn(st.t * 2.1 + 9) < 0.18 ? 0.5 : 1);
+      const scalata = this.fxFlameStretch(g, rx, scala);
       this.fxFlame(g, rx, exY, k * 0.85, fl, y0, st.susPal, { gola });
+      if (scalata) g.restore();
     }
     // anello d'urto alla bocca negli scoppi grossi
     if (st.ring > 0.02) { const rr = (1 - st.ring) * 14 * k + 2; g.strokeStyle = `rgba(255,240,200,${st.ring * 0.8})`; g.lineWidth = 1; g.beginPath(); g.ellipse(rx - 2, exY, rr * 0.6, rr, 0, 0, Math.PI * 2); g.stroke(); }

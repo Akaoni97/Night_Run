@@ -1,3 +1,6 @@
+## 29/11/2026 · cognato (Luca) · v0.200 (**lunghezza delle fiamme**)
+- Da Luca Tuning, scheda Fiamme: Corta, Standard o Lunga, gratis e per auto. Il disegno usa una scala orizzontale centrata sulla bocca dello scarico, in strada, dentro l'officina e nelle anteprime dei kit.
+
 ## 29/11/2026 · proprietario (Nico) · v0.199 (**titolo senza auto né protagonista**)
 - `titolo_vivo.js`: dietro il nottolino solo Roma e il traffico. La ripresa scorre piano (`TV.v` 6 m/s) e nelle tre corsie passano auto vere (`TV.traffico` [1, 2, 3], `TV.ritmo`, più veloci a sinistra, qualcuna più lenta), già presenti all'apertura. Niente più E36 blu né auto della partita.
 - `street2d.js`: interruttore `senzaAuto` (lo accende solo lo sfondo del titolo): l'auto del giocatore non si disegna (trasparente, niente ombra, contatto delle gomme, luce di riempimento e guidatore di riserva); il titolo le dà anche una tela vuota (`carSprite`) e motore e fari spenti, così non restano contorno, fari né fumo.

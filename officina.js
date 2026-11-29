@@ -262,6 +262,10 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
 .of-sw .st { color: #ffd27a; font: 700 12px/1.2 var(--f-data, monospace); text-align: right; white-space: nowrap; }
 .of-go { padding: 7px 12px; border: 1px solid #ffb347; border-radius: 8px; background: #ffb347; color: #1a1206; font: 700 12px/1 var(--f-data, monospace); cursor: pointer; }
 .of-go:disabled { background: #2a2636; color: #8a8478; border-color: #4a4458; cursor: not-allowed; }
+.of-flen { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0; padding: 10px 12px; background: #1b1826; border: 1px solid #4a4458; border-radius: 10px; }
+.of-flen label { font: 700 13px/1.2 var(--f-data, sans-serif); color: #ffd27a; }
+.of-flen select { flex: 1; min-width: 112px; padding: 7px 10px; border: 1px solid #625672; border-radius: 7px; background: #100e17; color: #f2ebda; font: inherit; }
+.of-flen small { color: #b8b0a0; }
 .of-fk { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0; }
 .of-fkc { display: flex; flex-direction: column; gap: 5px; padding: 8px; background: #1b1826; border: 1px solid #332e40; border-radius: 10px; }
 .of-fkc.cur { border-color: #2fd16a; box-shadow: 0 0 0 1px #2fd16a55 inset; }
@@ -275,6 +279,11 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     if (!document.getElementById('ofCss')) { const st = document.createElement('style'); st.id = 'ofCss'; st.textContent = css; document.head.appendChild(st); }
     const box = document.createElement('div'); box.className = 'of'; body.appendChild(box);
     const render = () => draw(box, ctx);
+    box.addEventListener('change', (e) => {
+      if (!e.target.matches('[data-flen]')) return;
+      fiammeRegola(ctx.game.s, ctx.game.car, e.target.value);
+      ctx.save && ctx.save();
+    });
     box.addEventListener('click', (e) => {
       const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(); return; }
       const g = e.target.closest('[data-grp]'); if (g) { grp = g.dataset.grp; render(); return; }
@@ -383,13 +392,16 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       + (fiamme ? `<button type="button" role="tab" data-tab="fiamme" aria-selected="${tab === 'fiamme'}">Fiamme${fiammeKit(g.s, carId) ? ' ✓' : ''}</button>` : '') + '</div>';
     h += tab === 'mod' ? drawMod(ctx, career, money) : tab === 'suoni' ? NightCampioni.html(ctx) : tab === 'fiamme' ? drawFiamme(ctx, carId, career, money) : drawSwap(ctx, carId, dId, career, money);
     box.innerHTML = h;
-    if (tab === 'fiamme') fiammeAnima(box);
+    if (tab === 'fiamme') fiammeAnima(box, g, carId);
   }
 
   // ---------------------------------------------------------------- scheda Fiamme (kit di fiamme.js, v0.143)
   function drawFiamme(ctx, carId, career, money) {
     const f = ctx.game.s.fiamme || {}, own = f.own || {}, cur = (fiammeKit(ctx.game.s, carId) || { id: 'serie' }).id;
-    let h = '<p class="of-hint">Il kit decide <b>che fiamme escono dallo scarico</b>: al rilascio del gas e al limitatore, <b>su qualunque auto</b>, anche di serie. Lo compri una volta e lo rimonti gratis su ogni auto. Con la valvola dello scarico in silenzio non esce niente.</p><div class="of-fk">';
+    const lunghezza = fiammeLunghezza(ctx.game.s, carId);
+    const opzioni = FIAMME_LUNGHEZZE.map((l) => `<option value="${l.id}"${l === lunghezza ? ' selected' : ''}>${l.nome}</option>`).join('');
+    let h = `<div class="of-flen"><label for="ofFlameLength">Lunghezza fiamme</label><select id="ofFlameLength" data-flen>${opzioni}</select><small>Per questa auto</small></div>`;
+    h += '<p class="of-hint">Il kit decide <b>che fiamme escono dallo scarico</b>: al rilascio del gas e al limitatore, <b>su qualunque auto</b>, anche di serie. Lo compri una volta e lo rimonti gratis su ogni auto. Con la valvola dello scarico in silenzio non esce niente.</p><div class="of-fk">';
     for (const k of FIAMME_KIT) {
       const mont = k.id === cur, mio = !k.prezzo || own[k.id], poor = career && !mio && k.prezzo > money;
       const stato = mont ? 'MONTATO' : mio ? (k.prezzo ? 'TUO' : 'GRATIS') : `€ ${fmt(k.prezzo)}`;
@@ -402,12 +414,14 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
   }
   // l'anteprima: lo stesso disegno della strada (fxFlameV, fxTorch, fxBang di effetti2d.js) dietro un paraurti, a raffiche
   // come un rilascio sopra i 5.000 giri e poi il limitatore, finché la scheda è aperta
-  function fiammeAnima(box) {
+  function fiammeAnima(box, game, carId) {
     if (typeof Street2D === 'undefined' || !Street2D.prototype.fxFlameV) return;
     const tele = [...box.querySelectorAll('canvas[data-fkp]')]; if (!tele.length) return;
     const V = Object.create(Street2D.prototype); V.st = { t: 0 }; V.SS = 2;
     const st = tele.map((c, i) => ({ c, g: c.getContext('2d'), kit: FIAMME_KIT.find((q) => q.id === c.dataset.fkp), flame: 0, torchT: 0, bangT: 0, fv: 0, pal: 'arancio', ph: i * 0.37, sc: { t: 0, flame: 0, popFlash: 0, ring: 0 } }));
-    const rx = 64, exY = 19, y0 = 26, k = 1;                          // scena di 100×32 unità, ingrandita ×4
+    // Stessa inquadratura per tutte le lunghezze, con spazio per il getto più lungo.
+    const rx = 248, exY = 42, y0 = 49, k = 1;
+    const zoom = 400 / 300;
     const spawn = (s, kind) => {
       const kit = s.kit && s.kit.w ? s.kit : null, r = Math.random;
       if (V.scenaNuova && typeof fiammaTipo === 'function') {            // le scene (fiamme2d.js): ogni carattere con la sua forma
@@ -426,20 +440,24 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     const passo = (now) => {
       if (!box.isConnected || tab !== 'fiamme' || !tele[0].isConnected) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now; V.st.t += dt;
+      const scala = fiammeLunghezza(game.s, carId).scala;
       for (const s of st) {
         const g = s.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-        g.fillStyle = '#07060c'; g.fillRect(0, 0, 400, 128); g.setTransform(4, 0, 0, 4, 0, 0);
-        g.fillStyle = '#15131d'; g.fillRect(0, y0, 100, 6); g.fillStyle = '#2a2633'; g.fillRect(0, y0, 100, 0.5);      // asfalto
-        g.fillStyle = '#1d2230'; g.fillRect(rx + 3, 2, 40, 19); g.fillStyle = '#2c3446'; g.fillRect(rx + 3, 2, 40, 1.5);  // il retro dell'auto
-        g.fillStyle = '#b0141c'; g.fillRect(rx + 4, 7, 4, 3); g.fillStyle = '#0c0c10'; g.fillRect(rx + 3, 20, 40, 4);     // fanale e paraurti
-        g.fillStyle = '#1a1a1e'; g.beginPath(); g.arc(rx + 30, 24.5, 3.5, Math.PI, 0); g.fill();                          // la ruota che si vede
+        g.fillStyle = '#07060c'; g.fillRect(0, 0, 400, 128); g.setTransform(zoom, 0, 0, zoom, 0, 0);
+        g.fillStyle = '#15131d'; g.fillRect(0, y0, 300, 96 - y0); g.fillStyle = '#2a2633'; g.fillRect(0, y0, 300, 0.5);      // asfalto
+        g.fillStyle = '#1d2230'; g.fillRect(rx + 3, exY - 17, 40, 19); g.fillStyle = '#2c3446'; g.fillRect(rx + 3, exY - 17, 40, 1.5);  // il retro dell'auto
+        g.fillStyle = '#b0141c'; g.fillRect(rx + 4, exY - 12, 4, 3); g.fillStyle = '#0c0c10'; g.fillRect(rx + 3, exY + 1, 40, 4);     // fanale e paraurti
+        g.fillStyle = '#1a1a1e'; g.beginPath(); g.arc(rx + 30, y0 - 1.5, 3.5, Math.PI, 0); g.fill();                          // la ruota che si vede
         g.fillStyle = '#5a5e68'; g.fillRect(rx - 1, exY - 1, 6, 2); g.fillStyle = '#16161a'; g.fillRect(rx - 1, exY - 0.5, 0.5, 1);   // terminale
         // ciclo di 2,6 s: raffica da rilascio, poi limitatore, poi pausa
         const t = (V.st.t + s.ph) % 2.6, kind = t < 1 ? 'liftHigh' : 'limiter', rate = (s.kit && s.kit.rate) || 1;
         if (t < 1.8 && Math.random() < dt * 9 * rate) spawn(s, kind);
         s.flame = Math.max(0, s.flame - dt * 8); s.torchT = Math.max(0, s.torchT - dt); s.bangT = Math.max(0, s.bangT - dt);
+        const gettoScalato = s.torchT > 0 && V.fxFlameStretch(g, rx, scala);
         if (s.torchT > 0) V.fxTorch(g, rx, exY, k, s.torchF, y0);
+        if (gettoScalato) g.restore();
         if (s.bangT > 0) V.fxBang(g, rx, exY, k, 1 - s.bangT / 0.24, y0);
+        const scenaScalata = (s.flame > 0.05 || s.sc.scene?.length) && V.fxFlameStretch(g, rx, scala);
         if (s.flame > 0.05) V.fxFlameV(g, rx, exY, k, s.flame, y0, s.pal, s.fv);
         if (V.scenaTick) {
           s.sc.t = V.st.t; V.parts = []; const sc = s.sc, nr = sc.scene && sc.scene.length;
@@ -447,6 +465,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
           if (nr) { sc.flame = Math.max(0, sc.flame - dt * 8); }
           if (sc.ring > 0.02) { sc.ring = Math.max(0, sc.ring - dt * 5); }
         }
+        if (scenaScalata) g.restore();
       }
       requestAnimationFrame(passo);
     };
