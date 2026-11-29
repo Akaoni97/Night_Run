@@ -218,6 +218,25 @@ function fiammeColore(s, car) {
   const f = fiammeMigra(s), id = f && f.col && f.col[car], c = fiammeColDi(id);
   return c && c.pal ? c.pal : null;
 }
+// Regolazione visiva per auto, indipendente dal tipo montato (v0.200, Luca): la fiamma si stira in lunghezza attorno alla bocca del tubo.
+const FIAMME_LUNGHEZZE = [
+  { id: 'corta', nome: 'Corta', scala: 0.7 },
+  { id: 'standard', nome: 'Standard', scala: 1 },
+  { id: 'lunga', nome: 'Lunga', scala: 1.3 },
+];
+function fiammeLunghezza(s, car) {
+  const id = s && s.fiamme && s.fiamme.lung && s.fiamme.lung[car];
+  return FIAMME_LUNGHEZZE.find((l) => l.id === id) || FIAMME_LUNGHEZZE[1];
+}
+function fiammeRegola(s, car, id) {
+  if (!s || !FIAMME_LUNGHEZZE.some((l) => l.id === id)) return;
+  if (id === 'standard') {
+    if (s.fiamme && s.fiamme.lung) delete s.fiamme.lung[car];
+    return;
+  }
+  const f = fiammeMigra(s) || (s.fiamme = { own: {}, mont: {}, col: {}, mig: 1 });
+  (f.lung || (f.lung = {}))[car] = id;
+}
 // compra (se non è tuo) e monta un tipo. gratis = partita libera. Dice { ok, why, spesa }
 function fiammeMonta(s, car, id, gratis) {
   const k = fiammeDi(id); if (!k || !s) return { ok: false, why: 'Kit sconosciuto' };
@@ -558,4 +577,4 @@ function fiammaCopione(tipo, tier, rn, scala, opt) {
 }
 // generatore con seme (mulberry32): per le prove e per riprodurre una scena
 function fiammaRnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-if (typeof window !== 'undefined') Object.assign(window, { flameTier, flameStyle, flameVariant, flamePalFor, FLAME_TIERS, FLAME_BIG_RPM, MARMITTA, marmittaPasso, marmittaRossa, FIAMME_KIT, fiammeKit, fiammeMonta, fiammeScegli, fiammePal, FIAMME_COLORI, fiammeAdatta, fiammeInfo, fiammeColore, fiammeColoreMonta, fiammeMigra, FIAMME_TIPI, fiammaTipo, fiammaPalTipo, fiammaCopione, fiammaRnd, FIAMME_STILI, FIAMME_QUANDO, fiammeQuando, fiammeQuandoSet, fiammeMomenti, fiammaMom, fiammaPref });
+if (typeof window !== 'undefined') Object.assign(window, { flameTier, flameStyle, flameVariant, flamePalFor, FLAME_TIERS, FLAME_BIG_RPM, MARMITTA, marmittaPasso, marmittaRossa, FIAMME_KIT, fiammeKit, fiammeMonta, fiammeScegli, fiammePal, FIAMME_COLORI, fiammeAdatta, fiammeInfo, fiammeColore, fiammeColoreMonta, fiammeMigra, FIAMME_TIPI, fiammaTipo, fiammaPalTipo, fiammaCopione, fiammaRnd, FIAMME_LUNGHEZZE, fiammeLunghezza, fiammeRegola, FIAMME_STILI, FIAMME_QUANDO, fiammeQuando, fiammeQuandoSet, fiammeMomenti, fiammaMom, fiammaPref });

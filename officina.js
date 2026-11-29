@@ -262,6 +262,10 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
 .of-sw .st { color: #ffd27a; font: 700 12px/1.2 var(--f-data, monospace); text-align: right; white-space: nowrap; }
 .of-go { padding: 7px 12px; border: 1px solid #ffb347; border-radius: 8px; background: #ffb347; color: #1a1206; font: 700 12px/1 var(--f-data, monospace); cursor: pointer; }
 .of-go:disabled { background: #2a2636; color: #8a8478; border-color: #4a4458; cursor: not-allowed; }
+.of-flen { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0; padding: 10px 12px; background: #1b1826; border: 1px solid #4a4458; border-radius: 10px; }
+.of-flen label { font: 700 13px/1.2 var(--f-data, sans-serif); color: #ffd27a; }
+.of-flen select { flex: 1; min-width: 112px; padding: 7px 10px; border: 1px solid #625672; border-radius: 7px; background: #100e17; color: #f2ebda; font: inherit; }
+.of-flen small { color: #b8b0a0; }
 .of-fk { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0; }
 .of-fkc { display: flex; flex-direction: column; gap: 5px; padding: 8px; background: #1b1826; border: 1px solid #332e40; border-radius: 10px; }
 .of-fkc.cur { border-color: #2fd16a; box-shadow: 0 0 0 1px #2fd16a55 inset; }
@@ -286,6 +290,11 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     if (!document.getElementById('ofCss')) { const st = document.createElement('style'); st.id = 'ofCss'; st.textContent = css; document.head.appendChild(st); }
     const box = document.createElement('div'); box.className = 'of'; body.appendChild(box);
     const render = () => draw(box, ctx);
+    box.addEventListener('change', (e) => {                      // lunghezza della fiamma per quest'auto (v0.200, Luca): gratis, separata dal tipo
+      if (!e.target.matches('[data-flen]')) return;
+      fiammeRegola(ctx.game.s, ctx.game.car, e.target.value);
+      ctx.save && ctx.save();
+    });
     box.addEventListener('click', (e) => {
       const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(); return; }
       const g = e.target.closest('[data-grp]'); if (g) { grp = g.dataset.grp; render(); return; }
@@ -412,7 +421,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       + (fiamme ? `<button type="button" role="tab" data-tab="fiamme" aria-selected="${tab === 'fiamme'}">Fiamme${fiammeKit(g.s, carId) || fiammeColore(g.s, carId) ? ' ✓' : ''}</button>` : '') + '</div>';
     h += tab === 'mod' ? drawMod(ctx, career, money) : tab === 'suoni' ? NightCampioni.html(ctx) : tab === 'fiamme' ? drawFiamme(ctx, carId, career, money) : drawSwap(ctx, carId, dId, career, money);
     box.innerHTML = h;
-    if (tab === 'fiamme') fiammeAnima(box, () => fiammeColore(g.s, carId), { ...fiammeInfo(carId, ctx.sim), tier: flameTier(ctx.sim, 0).tier, armato: fiammeArmata(ctx.sim, flameTier(ctx.sim, 0).tier) });
+    if (tab === 'fiamme') fiammeAnima(box, () => fiammeColore(g.s, carId), { ...fiammeInfo(carId, ctx.sim), tier: flameTier(ctx.sim, 0).tier, armato: fiammeArmata(ctx.sim, flameTier(ctx.sim, 0).tier) }, () => fiammeLunghezza(g.s, carId).scala);
   }
 
   // ---------------------------------------------------------------- scheda Fiamme (kit di fiamme.js, v0.143)
@@ -456,6 +465,8 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       h += `<button type="button" class="of-chip${acceso ? ' cur' : ''}" data-fq="${q.id}" title="${E(q.testo)}"${na ? ' disabled' : ''}><i style="background:${acceso ? '#2fd16a' : '#4a4458'};color:${acceso ? '#2fd16a' : '#4a4458'}"></i>${E(q.nome)}<small>${na ? 'non per questo tipo' : on ? 'SÌ' : 'NO'}</small></button>`;
     }
     h += '</div><p class="of-hint">Spegni quello che non vuoi: per esempio le cambiate, se con l\'automatico ti stanca vedere fuoco a ogni marcia. Vale solo per quest\'auto. Il tipo montato spara solo nei momenti suoi (quelli accesi sulla carta).</p>';
+    const lungh = fiammeLunghezza(g.s, carId);                  // lunghezza della fiamma per quest'auto (v0.200, Luca)
+    h += `<div class="of-flen"><label for="ofFlameLength">Lunghezza fiamme</label><select id="ofFlameLength" data-flen>${FIAMME_LUNGHEZZE.map((l) => `<option value="${l.id}"${l === lungh ? ' selected' : ''}>${l.nome}</option>`).join('')}</select><small>Per questa auto, vale per ogni tipo</small></div>`;
     h += '<div class="of-fsub">Colore della fiamma</div><div class="of-fc">';
     for (const c of FIAMME_COLORI) {
       const mont = c.id === curCol, mio = !c.prezzo || own[c.id], poor = career && !mio && c.prezzo > money;
@@ -467,11 +478,11 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
   // limitatore) e lo scrive in alto: la flat-shift si vede alla cambiata, il popcorn al limitatore, il crepitio della supercar alla scalata.
   const PK_ANT = { nitro: 0.7, muscle: 0.8, blower: 0.7, driftpro: 0.8, drift: 0.9, lancia: 0.7, gruppob: 0.85, grossa: 0.9, hyper: 0.95 };   // i kit più grossi si vedono interi nell'anteprima
   const MOM_ANT = { shift: 'CAMBIATA', shiftDown: 'SCALATA', liftHigh: 'RILASCIO', lift: 'RILASCIO', limiter: 'LIMITATORE' };
-  function fiammeAnima(box, colFn, car) {
+  function fiammeAnima(box, colFn, car, scalaFn) {
     if (typeof Street2D === 'undefined' || !Street2D.prototype.scenaNuova || typeof fiammaTipo !== 'function') return;
     const tele = [...box.querySelectorAll('canvas[data-fkp]')]; if (!tele.length) return;
     const V = Object.create(Street2D.prototype); V.st = { t: 0 }; V.SS = 2;
-    const rx = 64, exY = 32, y0 = 40, DUR = 1.3;                    // scena di 100×44 unità, ingrandita ×4
+    const U = 400 / 130, rx = 84, exY = 45, y0 = 53, DUR = 1.3;     // scena di 130×57 unità, ingrandita ×3,08: spazio a sinistra anche per la fiamma «lunga» e per i kit grossi
     const ciclo = (kit) => kit && kit.mom ? ['shift', 'shiftDown', 'liftHigh', 'limiter'].filter((m) => fiammaMom(kit, m)) : ['liftHigh', 'limiter'];
     const st = tele.map((c, i) => { const kit = FIAMME_KIT.find((q) => q.id === c.dataset.fkp); const k = kit && kit.id !== 'serie' ? kit : null;
       return { c, g: c.getContext('2d'), kit: k, k: (k && PK_ANT[k.id]) || 1, cyc: ciclo(k), mi: 0, mt: 0, torchT: 0, sc: { t: 0, flame: 0, popFlash: 0, ring: 0, scene: [] }, off: i * 0.4 }; });
@@ -490,11 +501,11 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       const dt = Math.min(0.05, (now - last) / 1000); last = now; V.st.t += dt;
       for (const s of st) {
         const g = s.g, k = s.k; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-        g.fillStyle = '#07060c'; g.fillRect(0, 0, 400, 176); g.setTransform(4, 0, 0, 4, 0, 0);
-        g.fillStyle = '#15131d'; g.fillRect(0, y0, 100, 6); g.fillStyle = '#2a2633'; g.fillRect(0, y0, 100, 0.5);              // asfalto
-        g.fillStyle = '#1d2230'; g.fillRect(rx + 3, 15, 40, 19); g.fillStyle = '#2c3446'; g.fillRect(rx + 3, 15, 40, 1.5);     // il retro dell'auto
-        g.fillStyle = '#b0141c'; g.fillRect(rx + 4, 20, 4, 3); g.fillStyle = '#0c0c10'; g.fillRect(rx + 3, 33, 40, 4);          // fanale e paraurti
-        g.fillStyle = '#1a1a1e'; g.beginPath(); g.arc(rx + 30, 37.5, 3.5, Math.PI, 0); g.fill();                                // la ruota che si vede
+        g.fillStyle = '#07060c'; g.fillRect(0, 0, 400, 176); g.setTransform(U, 0, 0, U, 0, 0);
+        g.fillStyle = '#15131d'; g.fillRect(0, y0, 130, 8); g.fillStyle = '#2a2633'; g.fillRect(0, y0, 130, 0.5);              // asfalto
+        g.fillStyle = '#1d2230'; g.fillRect(rx + 3, exY - 17, 40, 19); g.fillStyle = '#2c3446'; g.fillRect(rx + 3, exY - 17, 40, 1.5);     // il retro dell'auto
+        g.fillStyle = '#b0141c'; g.fillRect(rx + 4, exY - 12, 4, 3); g.fillStyle = '#0c0c10'; g.fillRect(rx + 3, exY + 1, 40, 4);          // fanale e paraurti
+        g.fillStyle = '#1a1a1e'; g.beginPath(); g.arc(rx + 30, y0 - 1.5, 3.5, Math.PI, 0); g.fill();                              // la ruota che si vede
         g.fillStyle = '#5a5e68'; g.fillRect(rx - 1, exY - 1, 6, 2); g.fillStyle = '#16161a'; g.fillRect(rx - 1, exY - 0.5, 0.5, 1);   // terminale
         // un momento dopo l'altro: la cambiata e il rilascio sparano subito (un colpo), il limitatore a raffica
         const cyc = s.cyc, kind = cyc.length ? cyc[s.mi % cyc.length] : 'liftHigh', rate = (s.kit && s.kit.rate) || 1;
@@ -506,9 +517,11 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
           if (s.mt >= DUR) { s.mt = 0; s.mi++; }
         }
         s.torchT = Math.max(0, s.torchT - dt);
+        const scala = scalaFn ? scalaFn() : 1, stirata = (s.torchT > 0 || (s.sc.scene && s.sc.scene.length)) && V.fxFlameStretch(g, rx, scala);   // la lunghezza scelta per quest'auto
         if (s.torchT > 0) V.fxTorch(g, rx, exY, k, s.torchF, y0);
         s.sc.t = V.st.t; V.parts = [];
         V.scenaTick(g, dt, { st: s.sc, rx, exY, k, y0, gola: 1.2, v: 0, mOf: (px) => px / 30, R: Math.random, parts: V.parts });
+        if (stirata) g.restore();
         g.setTransform(1, 0, 0, 1, 0, 0); g.font = '700 13px ui-monospace, monospace'; g.textBaseline = 'top';
         if (V.st.t >= s.off) { const t = MOM_ANT[kind] || ''; g.fillStyle = 'rgba(7,6,12,.7)'; g.fillRect(6, 6, g.measureText(t).width + 10, 18); g.fillStyle = '#ffb347'; g.fillText(t, 11, 9); }
       }

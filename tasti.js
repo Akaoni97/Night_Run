@@ -130,5 +130,5 @@ const TASTI_FISSI = [['Frecce', 'Gas, freno, marcia su e giù'], ['1 - 6', 'Risp
   build();
   // dopo menu.js e telefono.js, così il pulsante va accanto ai loro
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(addBtn, 0)); else setTimeout(addBtn, 0);
-  window.nightTasti = { open, close, map: () => Object.assign({}, custom), reset: () => { custom = {}; save(); build(); render(); } };
+  window.nightTasti = { open, close, map: () => Object.assign({}, custom), label: (id) => show(keyOf(id)), reset: () => { custom = {}; save(); build(); render(); } };
 })();

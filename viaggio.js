@@ -162,6 +162,7 @@ const vgKm = (game) => (game.s.dist || 0) / 1000;
     this.s.cars = { v40: { km: 0, perks: [], up: 0, fuel: 0.6 } };
     this.s.trunk = [{ kind: 'scorta', kg: 14 }, { kind: 'panino', kg: 0.3 }, { kind: 'acqua', kg: 1 }];
     this.s.vg = vgFresh();
+    this.s.vg.primaGuida = true;
     this.loc = GAME_LOCS[0]; this.s.loc = 'tokyo';
     this.sim.fuel = 0.6; this.sim.damage = 0; this.sim.tireWear = 0;
     this.applyMass();

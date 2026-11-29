@@ -216,7 +216,7 @@
     if (night < 0.4) return;
     for (let x = -((dist * PPM) % (12 * PPM)); x < this.LW; x += 12 * PPM) {
       const d = x - carX, lit = d > 30 && d < 360 ? Math.max(0, 1 - Math.abs(d - 150) / 210) : 0;
-      for (const y of [262, 300]) { g.fillStyle = lit > 0.05 ? '#ffe08a' : '#8a7a50'; g.fillRect(Math.round(x) - 2, y, 2, 2); if (lit > 0.05) this.light(g, x - 1, y + 1, 4 + lit * 5, 3, '#ffd060', 0.12 * lit * night, 2); }
+      for (const y of Street2D.RIGHE) { g.fillStyle = lit > 0.05 ? '#ffe08a' : '#8a7a50'; g.fillRect(Math.round(x) - 2, y, 2, 2); if (lit > 0.05) this.light(g, x - 1, y + 1, 4 + lit * 5, 3, '#ffd060', 0.12 * lit * night, 2); }
     }
   };
 })();

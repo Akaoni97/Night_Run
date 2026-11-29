@@ -240,7 +240,7 @@
   };
 
   // ---------------------------------------------------------------- asfalto delle città
-  // y delle corsie: bordo alto 238, tratteggi 262 e 300, bordo basso 335. wx(m) → x.
+  // y delle corsie: bordo alto 238, tratteggi Street2D.RIGHE (268 e 302), bordo basso 335. wx(m) → x.
   RD.londra = (c) => {
     const { g, px, x0, m, k, r, ppm } = c;
     if (r(21) < 0.5) { c.S.text(g, 'LOOK RIGHT', Math.round(x0 + r(22) * 60), 322 + Math.floor(r(23) * 3), 'rgba(236,236,226,.75)', 2); }

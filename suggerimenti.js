@@ -30,6 +30,22 @@ function sgScegli(c, visti) {
   return null;
 }
 
+// Prima guida del Viaggio: controlla ciò che fa l'auto con i comandi normali.
+function sgPrimaGuida(v, c) {
+  if (!v?.primaGuida || v.cambio === undefined || v.firstDone) return null;
+  if (c.distanza >= 200 || (c.haGuidato && c.freno > 0.2 && c.velocita <= 6)) return 'fine';
+  if (!c.motore) return 'motore';
+  if (!c.marcia) return 'marcia';
+  return c.haGuidato ? 'freno' : 'gas';
+}
+const SG_GUIDA = {
+  motore: [1, 'Avvia il motore', 'Tieni premuto {avvio} finché il motore gira.', 'Tocca AVVIA.'],
+  marcia: [2, 'Innesta la marcia', 'Premi {su} fino a D.', 'Tocca ▲ fino a D.'],
+  prima: [2, 'Innesta la prima', 'Premi {su} dalla folle.', 'Tocca ▲ dalla folle.'],
+  gas: [3, 'Parti piano', 'Tieni premuto {gas} per prendere velocità.', 'Tieni premuto GAS per prendere velocità.'],
+  freno: [4, 'Rallenta', 'Rilascia il gas e tieni premuto {freno}.', 'Rilascia GAS e tieni premuto FRENO.'],
+};
+
 const NightSugg = (() => {
   const KEY = 'nr_sugg';
   let visti = {}, gap = SG_PAUSA - 20, acc = 0, tStrada = 0, tMotore = 0;       // il primo può arrivare dopo ~20 s
