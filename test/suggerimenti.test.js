@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../suggerimenti.js', import.meta.url), 'utf8');
-const E = new Function('localStorage', src + ';return { SG_LISTA, SG_PAUSA, sgScegli, NightSugg };');
+const E = new Function('localStorage', src + ';return { SG_LISTA, SG_PAUSA, sgScegli, sgPrimaGuida, NightSugg };');
 const base = { motore: true, fermo: false, auto: true, leva: 'D', km: 0, kmh: 80, benzina: 0.8, soldi: 100, tStrada: 30, tMotore: 30, padStrano: false };
 
 test('suggerimenti: motore spento e fermo da un po\' → come si accende', () => {
@@ -44,4 +44,21 @@ test('suggerimenti: joystick strano ferma → apre la finestra una volta', () =>
   const aperte = [];
   for (let i = 0; i < 200; i++) NightSugg.tick({ dt: 0.5, attivo: true, spento: false, say: () => {}, apri: (n) => aperte.push(n), ctx: Object.assign({}, base, { padStrano: true, fermo: true, km: 0, motore: true, leva: 'D' }) });
   assert.deepEqual(aperte, ['joystick']);
+});
+
+test('prima guida: segue motore, marcia, partenza e frenata e lascia proseguire chi guida già', () => {
+  const { sgPrimaGuida } = E(null);
+  const v = { primaGuida: true, cambio: 'auto' };
+  const c = { motore: false, marcia: false, haGuidato: false, velocita: 0, freno: 0, distanza: 0 };
+  assert.equal(sgPrimaGuida(v, c), 'motore');
+  assert.equal(sgPrimaGuida(v, { ...c, motore: true }), 'marcia');
+  const marcia = { ...c, motore: true, marcia: true };
+  assert.equal(sgPrimaGuida(v, marcia), 'gas');
+  assert.equal(sgPrimaGuida(v, { ...marcia, freno: 1 }), 'gas');
+  assert.equal(sgPrimaGuida(v, { ...marcia, haGuidato: true, velocita: 20, freno: 1 }), 'freno');
+  assert.equal(sgPrimaGuida(v, { ...marcia, haGuidato: true, velocita: 5, freno: 1 }), 'fine');
+  assert.equal(sgPrimaGuida(v, { ...marcia, haGuidato: true, velocita: 30, distanza: 200 }), 'fine');
+  assert.equal(sgPrimaGuida({ cambio: 'auto' }, c), null);
+  assert.equal(sgPrimaGuida({ primaGuida: true }, c), null);
+  assert.equal(sgPrimaGuida({ ...v, firstDone: true }, c), null);
 });
