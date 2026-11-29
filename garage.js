@@ -7,7 +7,7 @@
 // ============================================================================
 // le sei auto del garage dello zio (prologo): se ne sceglie una, le altre cinque finiscono in vendita all'Autosalone
 const GAR_ZIO = ['panda', 'a80', 'v40', 'punto', 'corsa', 'polo'];
-const GAR_NOMARCA = ['Taxi', 'Furgone', 'Autobus', 'Auto', 'Ambulanza', 'Slitta'];    // mezzi senza marca nel nome
+const GAR_NOMARCA = ['Taxi', 'Furgone', 'Autobus', 'Auto', 'Ambulanza'];    // mezzi senza marca nel nome
 
 (function garageLogica() {
   if (typeof StreetGame === 'undefined') return;

@@ -1,3 +1,8 @@
+## 29/11/2026 · proprietario (Nico) · v0.205 (**l'auto di Babbo Natale è una Datsun 510 Station**)
+- Nico: «sostituisci l'attuale con questa nuova versione». La slitta della v0.204 diventa la Datsun 510 Station natalizia del nuovo disegno (pacco sul portapacchi, lucine, ghirlanda, tondo di Babbo Natale; `img/slitta*.png` rifatti, ruota ritagliata dal disegno). L'id resta `slitta` (chi l'avesse già vinta ritrova questa).
+- Dati veri della 510 station: L16 1.6 monoalbero con due SU, 96 CV a 5.600 e 136 Nm a 3.600, cambio a 4 marce (3,382 / 2,013 / 1,312 / 1,0, finale 3,889, 165/80 R13), trazione dietro, ~1.000 kg, passo 2,42 m, niente ABS; 0-100 in 11,4 s, 167 km/h. Categoria familiare, 4 posti, famiglia di suono sportiva. Pezzi in `schede.js` (Isky, due Weber 40 DCOE, «pacco regalo tolto dal tetto»).
+- Maschera della vernice solo sul rosso della carrozzeria: fiocco, lucine, ghirlanda e il tondo di Babbo Natale non cambiano colore. Rarità invariata (`CASE_SLITTA`); valore all'Autosalone € 40.000.
+
 ## 29/11/2026 · proprietario (Nico) · v0.204 (**Slitta di Babbo Natale, solo nelle valigette**)
 - Auto nuova dal disegno del proprietario (`img/slitta*.png`, ruote e due misure con `disegni_hd.py`; la ruota ritagliata dal disegno stesso; maschera della vernice rifatta solo sul rosso: cambiando colore il bianco e l'oro restano). Passo 3,5 m, lunga 5,5 m, sei posti.
 - Motore inventato (non esiste): 4.2 sei in linea «Stella Cometa», 340 CV e 460 Nm, trazione dietro, 6 marce, 1.950 kg; 0-100 in 6,6 s, 253 km/h. Pezzi del «Polo Nord» in `schede.js` (reparto suo: pattini in ottone, sacco dei regali vuoto). Categoria sportiva, famiglia di suono berlina.

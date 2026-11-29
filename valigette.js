@@ -25,7 +25,7 @@ const CASE_TYPES = {
   argento: { name: 'Valigetta d\'argento', short: 'Argento', price: 6000, odds: [35, 35, 20, 7.5, 2, 0.5], note: 'Più rari ed epici. Il mitico comincia a farsi vedere.' },
   oro: { name: 'Valigetta d\'oro', short: 'Oro', price: 18000, odds: [0, 30, 38, 20, 9, 3], note: 'Mai un comune. L\'unica con una possibilità vera di leggendario.' },
 };
-// peso della slitta di Babbo Natale nel leggendario (l'auto qualunque pesa 1): ~1 leggendario su 9, ~1 valigetta d'oro su 330
+// peso dell'auto di Babbo Natale (Datsun 510 station natalizia, id «slitta») nel leggendario (l'auto qualunque pesa 1): ~1 leggendario su 9, ~1 valigetta d'oro su 330
 const CASE_SLITTA = 0.12;
 const CASE_PITY = { raro: 10, epico: 40 };            // garanzia: entro tante aperture almeno un raro / un epico
 const CASE_MOD_MAX = 5000;
@@ -87,7 +87,7 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
     v.garage.push(c.id); v.owned[c.id] = true; g.carState(c.id);
     return { icon: 'auto', car: c.id, name: CARS[c.id].name, text: 'Le chiavi erano sotto l\'imbottitura. Ti aspetta nel parcheggio del Motel 4Ever.' };
   };
-  // (v0.204) la slitta di Babbo Natale: esce solo da qui, dentro il leggendario e molto rara (CASE_SLITTA). Se ce l'hai già,
+  // (v0.204-v0.205) l'auto di Babbo Natale (Datsun 510 station): esce solo da qui, dentro il leggendario e molto rara (CASE_SLITTA). Se ce l'hai già,
   // al suo posto un'auto qualunque come sempre
   const slitta = (g) => {
     const v = g.s.vg; if (!v || !CARS.slitta) return null;

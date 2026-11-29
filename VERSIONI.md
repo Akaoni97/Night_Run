@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.204**
+**Versione attuale: v0.205**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -228,3 +228,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.202 · 29/11/2026 · cognato · Prima guida dopo il prologo: accensione, marcia, gas e freno, poi il primo lavoro.
 - v0.203 · 29/11/2026 · cognato · **Fiamme per ogni stile di tuning**: nove stili (Strada, Tuner, JDM, Drift, Drag, Rally, Supercar, Muscle V8, Show) e 21 tipi, con cinque caratteri nuovi (flat-shift JDM, drift a ritmo, crepitio da supercar, palla di fuoco V8, colonne di nitro), ognuno con la sua miscela per momento (rilascio, limitatore, cambiata in salita, scalata); scheda Fiamme per stili con anteprima viva dei momenti, requisiti (turbo, 6 cilindri) e **«Quando escono»** (rilascio, limitatore, cambiate, per auto); più la fiamma con bagliore, i tipi e i colori, la coerenza con la meccanica (diesel, turbo) e il botto sincronizzato
 - v0.204 · 29/11/2026 · proprietario · **Slitta di Babbo Natale**: auto nuova dal disegno del proprietario, solo nelle valigette (leggendario, ~1 valigetta d'oro su 330), mai in salone, usato, sfascio o traffico.
+- v0.205 · 29/11/2026 · proprietario · L'auto di Babbo Natale delle valigette diventa la **Datsun 510 Station natalizia** (nuovo disegno del proprietario, dati veri del L16 1.6, 4 marce); stessa rarità, stesso posto nel gioco.

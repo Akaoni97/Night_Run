@@ -124,7 +124,7 @@ if (typeof VG_PLACE !== 'undefined') {
   };
   P.dlMods = function (id) { return r50(this.dlParts(id) * DL.modPezzi + this.dlSwapSpent(id) * DL.modSwap); };
   P.dlValue = function (id) {
-    const it = VG_SHOP.find((q) => q.id === id), base = it ? it.price : (CARS[id] && CARS[id].valore) || DL.v40;   // la slitta non è in vendita: valore suo
+    const it = VG_SHOP.find((q) => q.id === id), base = it ? it.price : (CARS[id] && CARS[id].valore) || DL.v40;   // l'auto di Babbo Natale non è in vendita: valore suo
     const st = (this.s.cars || {})[id] || {}, dmg = id === this.car ? this.sim.damage : st.damage || 0;
     const dep = Math.max(0.35, 0.75 - (st.km || 0) / 1000 * 0.3);
     return Math.max(200, r50(base * dep * (1 - 0.6 * dmg) + this.dlMods(id)));

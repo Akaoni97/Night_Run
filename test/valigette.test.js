@@ -77,7 +77,7 @@ test('valigette: il leggendario regala un\'auto che non hai, nel garage del mote
   assert.equal(pz.rar, 5); assert.ok(pz.car && v.garage.includes(pz.car), `auto ${pz.car} nel garage`);
 });
 
-test('valigette: la slitta di Babbo Natale esce solo dal leggendario, molto rara, e non si compra da nessuna parte', () => {
+test('valigette: l\'auto di Babbo Natale (Datsun 510 station, id slitta) esce solo dal leggendario, molto rara, e non si compra da nessuna parte', () => {
   assert.ok(CARS.slitta && CARS.slitta.sprite, 'la slitta c\'è tra le auto');
   assert.ok(!VG_SHOP.some((q) => q.id === 'slitta'), 'niente salone, usato né sfascio');
   assert.ok(!GAME_TRAFFIC.some((t) => t.vt === 'slitta'), 'niente slitte nel traffico');

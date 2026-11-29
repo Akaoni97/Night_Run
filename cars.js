@@ -532,8 +532,8 @@ Object.assign(GEN_DATA, {"a80": {"tq": [], "sprite": {"w": 199, "h": 69, "wy": 5
 
 // (25/11, v0.164) Fiat Uno Turbo i.e. e Punto prima serie dai disegni del proprietario (strumenti/disegni_hd.py)
 Object.assign(GEN_DATA, {"uno": {"tq": [], "sprite": {"w": 162, "h": 72, "wy": 59.1, "wr": 12.4, "ax": [28.4, 132.3], "head": [155, 42], "tail": [5, 41, 5, 5], "ex": [3, 62], "hx": 73, "hy": 4, "refL": 50.8, "slots": {"st_door": [89, 47, 24, 9], "st_rear": [28, 39, 17, 8], "st_glass": [45, 18, 17, 5]}, "ws": 14, "fixed": 1, "hd": 2}}, "punto1": {"tq": [], "sprite": {"w": 160, "h": 78, "wy": 63.9, "wr": 13.6, "ax": [22.4, 130.2], "head": [151, 44], "tail": [9, 24, 5, 5], "ex": [5, 63], "hx": 93, "hy": 4, "refL": 71.8, "slots": {"st_door": [88, 51, 24, 10], "st_rear": [22, 42, 19, 9], "st_glass": [47, 18, 19, 6]}, "ws": 15, "fixed": 1, "hd": 2}}});
-// (29/11, v0.204) la slitta di Babbo Natale: disegno del proprietario, solo nelle valigette (leggendario, molto rara)
-Object.assign(GEN_DATA, {"slitta": {"tq": [], "sprite": {"w": 241, "h": 82, "wy": 65.5, "wr": 16.1, "ax": [44.4, 198.4], "head": [226, 53], "tail": [15, 33, 5, 5], "ex": [12, 64], "hx": 119, "hy": 5, "refL": 51.5, "slots": {"st_door": [132, 51, 36, 12], "st_rear": [44, 40, 22, 11], "st_glass": [80, 19, 22, 7]}, "ws": 18, "fixed": 1, "hd": 2}}});
+// (29/11, v0.205) l'auto di Babbo Natale (id «slitta», nato con la v0.204): Datsun 510 station natalizia, disegno del proprietario, solo nelle valigette (leggendario, molto rara)
+Object.assign(GEN_DATA, {"slitta": {"tq": [], "sprite": {"w": 175, "h": 79, "wy": 65.9, "wr": 13.2, "ax": [41.3, 147.8], "head": [169, 53], "tail": [10, 37, 5, 5], "ex": [7, 67], "hx": 79, "hy": 14, "refL": 42.0, "slots": {"st_door": [96, 54, 26, 10], "st_rear": [41, 45, 18, 9], "st_glass": [45, 28, 18, 5]}, "ws": 15, "fixed": 1, "hd": 2}}});
 
 // coppia indicata da potenza e coppia vere (le perdite interne del modello si aggiungono, così i numeri netti tornano)
 function genTq(hp, rpmHp, nm, rpmNm, lim) {
@@ -579,9 +579,9 @@ const GEN_NEW = [
   // sotto) li porta ai 105 CV a 5750 e 147 Nm a 3200 della scheda. Punto 75 prima serie 3 porte: il 1.2 8V da 73 CV
   ['uno', 'Fiat Uno Turbo i.e.', 'Uno Turbo', 'Fiat', '1.3 turbo i.e. IHI', 845, true, 4, 71.5, 5750, 100, 3200, 6300, 850, G5, 3.353, 0.262, 0.34, 1.83, 16000, 90],
   ['punto1', 'Fiat Punto 75 (prima serie)', 'Punto 75', 'Fiat', '1.2 8V', 860, true, 4, 73, 6000, 106, 4000, 6500, 800, G5, 3.733, 0.276, 0.30, 1.92, 4500, 5],
-  // (29/11, v0.204) la slitta di Babbo Natale: non esiste davvero, i numeri sono inventati (una limousine a sei in linea con la
-  // trazione dietro). Non si vende da nessuna parte: esce solo dalle valigette (CASE_SLITTA in valigette.js)
-  ['slitta', 'Slitta di Babbo Natale', 'Slitta', 'Polo Nord', '4.2 sei in linea «Stella Cometa»', 1950, false, 6, 340, 6200, 460, 3800, 6900, 750, G6, 4.1, 0.36, 0.38, 2.4, 180000, 0],
+  // (29/11, v0.205) l'auto di Babbo Natale: Datsun 510 station (Bluebird 1600 Estate) col L16 a due carburatori, 96 CV SAE a 5600 e
+  // 136 Nm a 3600, 4 marce, trazione dietro, ~1000 kg. Non si vende da nessuna parte: esce solo dalle valigette (CASE_SLITTA in valigette.js)
+  ['slitta', 'Datsun 510 Station di Babbo Natale', 'Datsun 510', 'Datsun', '1.6 L16 monoalbero', 1000, false, 4, 96, 5600, 136, 3600, 6200, 800, [0, 3.382, 2.013, 1.312, 1.0], 3.889, 0.288, 0.43, 1.85, 40000, 0],
   ['polizia', 'Auto della polizia (dismessa)', 'Ex polizia', 'Polizia', '2.0 TDI', 1450, true, 4, 150, 4000, 340, 1750, 4800, 780, G6, 3.4, 0.31, 0.31, 2.2, 11000, 150, 1],
 ];
 // (22/11) telaio vero di ogni auto: passo (wb, m), baricentro (cgH, m), quota del peso sull'asse motore a vuoto (dw: davanti per
@@ -603,7 +603,7 @@ const GEN_TELAIO = {
   ax: { wb: 2.285, cgH: 0.52, dw: 0.62, mu: 0.92, mw: 11 }, twingo: { wb: 2.345, cgH: 0.58, dw: 0.60, mu: 0.92, mw: 11 },
   sandero: { wb: 2.59, cgH: 0.56, dw: 0.61, mu: 0.97, mw: 14 }, aygo: { wb: 2.34, cgH: 0.55, dw: 0.61, mu: 0.94, mw: 12 },
   polizia: { wb: 2.68, cgH: 0.56, dw: 0.61, mu: 0.98, mw: 17 },
-  slitta: { wb: 3.5, cgH: 0.58, dw: 0.52, mu: 0.98, mw: 22 },
+  slitta: { wb: 2.42, cgH: 0.52, dw: 0.47, mu: 0.9, mw: 11 },
   uno: { wb: 2.362, cgH: 0.52, dw: 0.63, mu: 0.98, mw: 11.5 }, punto1: { wb: 2.45, cgH: 0.54, dw: 0.62, mu: 0.93, mw: 12 },
 };
 // (22/11) rapporti veri del cambio, del finale e misura delle gomme di serie (da cui il raggio di rotolamento: 97 % di
@@ -629,7 +629,8 @@ const GEN_CAMBI = {
   sandero: { g: [3.727, 2.048, 1.393, 1.029, 0.795], fd: 4.5, gomma: '185/65 R15' },            // JH3 090
   punto: { g: [3.909, 2.158, 1.48, 1.121, 0.921], fd: 4.071, gomma: '175/65 R15' },             // C514.5
   uno: { g: [3.909, 2.267, 1.44, 1.029, 0.875], fd: 3.353, gomma: '175/60 R13' },              // C510 della Uno Turbo i.e. (media: le fonti danno terza 1,44-1,47)
-  punto1: { g: [3.909, 2.158, 1.48, 1.121, 0.897], fd: 3.733, gomma: '165/65 R14' },           // Punto 75 prima serie, finale 3,733 (media)
+  punto1: { g: [3.909, 2.158, 1.48, 1.121, 0.897], fd: 3.733, gomma: '165/65 R14' },
+  slitta: { g: [3.382, 2.013, 1.312, 1.0], fd: 3.889, gomma: '165/80 R13' },                    // Datsun 510 station, cambio F4W63 a 4 marce (media)           // Punto 75 prima serie, finale 3,733 (media)
 };
 // raggio di rotolamento (m) da una misura come «185/65 R15»
 function genRaggio(m) { const [, w, h, d] = m.match(/(\d+)\/(\d+) R(\d+)/).map(Number); return Math.round((d * 25.4 / 2 + w * h / 100) * 0.97) / 1000; }
@@ -680,10 +681,10 @@ for (const q of GEN_NEW) {
   });
 }
 
-// (29/11, v0.204) la slitta non si compra: niente salone, usato né sfascio (VG_SHOP si fa da buy); il valore per rivenderla è a parte
+// (29/11, v0.204-v0.205) l'auto di Babbo Natale non si compra: niente salone, usato né sfascio (VG_SHOP si fa da buy); il valore per rivenderla è a parte
 {
   const sl = GEN_CARS.find((c) => c.id === 'slitta');
-  if (sl) Object.assign(sl, { buy: null, soloValigette: true, valore: 180000, tag: 'Slitta di Babbo Natale · 4.2 sei in linea «Stella Cometa» · trazione posteriore · 6 marce · solo nelle valigette' });
+  if (sl) Object.assign(sl, { buy: null, soloValigette: true, valore: 40000, tag: 'Datsun 510 Station di Babbo Natale · 1.6 L16 · trazione posteriore · 4 marce · solo nelle valigette' });
 }
 
 const CARS = {
@@ -771,6 +772,7 @@ for (const id in CAMION) { const c = CAMION[id], s = c.sprite; Object.assign(s, 
 // con pastiglie fredde e senza limiti di gomma · bf = quota sull'asse anteriore · Iwf = inerzia delle ruote non motrici
 // (kg·m²) · cl = portanza. Le auto degli anni 70-80 senza ABS bloccano le ruote; tamburi e servofreni deboli frenano meno.
 const CAR_BRAKES = {
+  slitta: { abs: false, bk: 0.88, bf: 0.66, cl: 0.18 },
   uno: { abs: false, bk: 0.95, bf: 0.7, cl: 0.18 }, punto1: { abs: false, bk: 0.92, bf: 0.7, cl: 0.16 },
   panda141: { abs: false, bk: 0.85, bf: 0.72, cl: 0.2 }, ax: { abs: false, bk: 0.88, bf: 0.72, cl: 0.2 }, twingo: { abs: false, bk: 0.9, bf: 0.7, cl: 0.15 }, sandero: { abs: true, bk: 1.0, bf: 0.7 }, aygo: { abs: true, bk: 1.0, bf: 0.7 },
   v40: { abs: true, bk: 1.08, bf: 0.68, Iwf: 1.6 }, r5: { abs: false, bk: 1.05, bf: 0.6, Iwf: 1.4 }, b2002: { abs: false, bk: 0.92, bf: 0.68, Iwf: 1.6, cl: 0.2 },
