@@ -91,7 +91,7 @@ controllare una volta la licenza sulla pagina.
 - Nessuno: niente pacchetti npm nel gioco (three.js, usato dalla vista 3D, è andato via col 3D il 20/11/2026).
 
 ## 7. Caratteri
-Russo One, Barlow Semi Condensed, Share Tech Mono, Saira Stencil One, Bangers, Black Ops One (SIL Open Font License
+Russo One, Barlow Semi Condensed, Share Tech Mono, Saira Stencil One, Bangers, Black Ops One, Pixelify Sans, Silkscreen, VT323 (SIL Open Font License
 1.1) e Permanent Marker (Apache 2.0) da Google Fonts: si possono usare in giochi e video, anche venduti.
 **Privacy**: caricarli dai server di Google manda l'indirizzo IP del giocatore a Google senza consenso; in Germania un
 tribunale (LG München I, 20/01/2022) l'ha considerato una violazione del GDPR. Conviene mettere i file dei caratteri
@@ -112,5 +112,5 @@ da decidere insieme. Le cose di questa pagina (nome, marchi, musica, crediti) va
 ## Crediti da mostrare nel gioco
 - Suono del motore: editboy23 (Freesound), CC0.
 - Campioni dei pezzi (valvole, turbo, scarichi...): fatti a codice per Night Run, opera originale.
-- Caratteri: Russo One, Barlow Semi Condensed, Share Tech Mono, Saira Stencil One, Bangers, Black Ops One (OFL);
+- Caratteri: Russo One, Barlow Semi Condensed, Share Tech Mono, Saira Stencil One, Bangers, Black Ops One, Pixelify Sans, Silkscreen, VT323 (OFL);
   Permanent Marker (Apache 2.0).
