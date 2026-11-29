@@ -79,7 +79,12 @@ class SupraSim {
   setWindows(open) { this.winT = open ? 1 : 0; }
   toggleWindows() { this.winT = this.winT > 0.5 ? 0 : 1; return this.winT > 0.5; }
   // efficacia delle pastiglie con la temperatura dei dischi: un filo meno da fredde, piena fino a 380 °C, poi il fading
-  padK() { const T = this.brakeT; return T < 60 ? 0.94 + 0.06 * T / 60 : T < 380 ? 1 : Math.max(0.55, 1 - (T - 380) / 320 * 0.4); }
+  // impianto montato (tune.brakes, v0.208): fade = inizio del fading, span = quanto lento, cold = pastiglie da gara che vogliono il caldo
+  padK() {
+    const T = this.brakeT, B = (this.tune && this.tune.brakes) || {}, f0 = B.fade || 380, sp = 320 * (B.span || 1);
+    const fred = B.cold ? (T < B.cold.t ? B.cold.k + (1 - B.cold.k) * Math.max(0, T - 25) / (B.cold.t - 25) : 1) : (T < 60 ? 0.94 + 0.06 * T / 60 : 1);
+    return T < f0 ? fred : Math.max(0.55, 1 - (T - f0) / sp * 0.4);
+  }
   setTune(t) {
     Object.assign(this.tune, t);
     this.P.limiter = this.tune.limiter; this.P.idle = this.tune.idle; this.P.Ie = this.tune.Ie;
@@ -242,7 +247,8 @@ class SupraSim {
     this.oilP += (oilTarget - this.oilP) * Math.min(1, dt * 4);
     // temperatura delle gomme: scaldano con lo slittamento e con la frenata, raffreddano con l'aria
     // dischi: ricevono quasi tutta l'energia della frenata (capacità termica ~7 J/K per kg d'auto), l'aria li raffredda
-    this.brakeT += ((this.brakePow || 0) * 0.9 / (7 * this.P.mass) - (this.brakeT - 25) * (0.006 + 0.001 * Math.abs(this.v))) * dt;
+    const BKt = this.tune.brakes || {};                                    // dischi più grossi: scaldano più piano e si raffreddano prima
+    this.brakeT += ((this.brakePow || 0) * 0.9 / (7 * this.P.mass * (BKt.cap || 1)) - (this.brakeT - 25) * (0.006 + 0.001 * Math.abs(this.v)) * (BKt.cool || 1)) * dt;
     this.brakeT = SIM_CLAMP(this.brakeT, 10, 900);
     const heatIn = (this.slipPow + (this.lockPow || 0)) * 0.00028 + (this.in.brake || 0) * Math.abs(this.v) * 0.12 + Math.abs(this.v) * 0.035;
     this.tireT += (heatIn - (this.tireT - 22) * (0.035 + Math.abs(this.v) * 0.0012)) * dt;
@@ -577,14 +583,15 @@ class SupraSim {
     const wf0 = P.fwd ? P.rearW : 1 - P.rearW, W = m * 9.81 - lift;
     const Nf = this.whTh > 0 ? 0 : SIM_CLAMP(W * wf0 - m * this.pz * cgE / P.wb, W * 0.15, W * 0.95), Nrb = W - Nf;   // [IMPENNATA] muso su: davanti non frena
     const pads = (tn.maint || {}).pads ?? 1;
-    const req = I.brake * m * 9.81 * (P.bk ?? 1.15) * (0.7 + 0.3 * Math.min(1, pads / 0.3)) * this.padK();
+    const BK = tn.brakes || {};                                           // impianto montato da Luca (v0.208), di serie {}
+    const req = I.brake * m * 9.81 * (P.bk ?? 1.15) * (BK.bk || 1) * (0.7 + 0.3 * Math.min(1, pads / 0.3)) * this.padK();
     if (pads < 0.1 && I.brake > 0.3 && Math.abs(this.v) > 3 && Math.random() < h * 3) this.events.push({ type: 'grind' });   // ferro su ferro
-    const av = Math.abs(this.v), bf = P.bf ?? 0.65, slide = 0.75;
+    const av = Math.abs(this.v), bf = (P.bf ?? 0.65) + (BK.bf || 0), slide = 0.75;
     const axle = (rq, grip, key) => {
       if (P.abs !== false) {
         const on = rq > grip * 0.97 && av > 1.5;
         if (on) this.absOn = true;
-        return on ? grip * (this.absPh < 0.7 ? 0.97 : 0.8) : rq;
+        return on ? grip * (this.absPh < 0.7 ? 0.97 + (BK.absHi || 0) : 0.8 + (BK.absK || 0)) : rq;
       }
       if (!this[key] && rq > grip && av > 1) this[key] = true;
       else if (this[key] && (rq < grip * 0.7 || av < 0.4)) this[key] = false;
