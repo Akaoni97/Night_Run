@@ -572,12 +572,15 @@
     // una fiammata: style = ossidrica, botto, libera o grossa (la grossa è la libera al massimo, con l'ossidrica insieme se l'auto è spinta)
     // scene delle fiamme (fiamme2d.js): ogni carattere (burble, tuner, rally, drag, race, drago, mitraglia) è una scena che cambia forma
     const nuovo = tiered && typeof fiammaTipo === 'function' && typeof this.scenaNuova === 'function' && !Street2D.fiammeVecchie;
+    // eventi di after-fire (v0.208, afterfire.js): se il gioco manda `s.fev` ogni scena nasce da un evento (con ID, orario e forza) e solo da lì: niente più fkick, fsh,
+    // conto dei botti del DSP né probabilità a ogni fotogramma. Il botto di quell'evento l'ha già chiesto index.html nell'istante in cui è scattato.
+    const evMode = nuovo && s.fev !== undefined;
     // scoppi e fiamme insieme (v0.175): con l'audio acceso ogni botto del motore (s.fpop) fa uscire la sua fiamma; una fiamma che nasce da sola (kit, cambiata,
     // primo scoppio al rilascio) chiede il suo botto, così non c'è né fiamma muta né botto senza fuoco
-    const sync = nuovo && s.fpop !== undefined, chiedi = (style) => { if (sync && window.nightRun && nightRun.askPop) nightRun.askPop(style !== 'burble' && style !== 'tuner' && style !== 'mitraglia' && style !== 'super'); };
-    const spawn = (style, forza, daBotto) => {
+    const sync = nuovo && s.fpop !== undefined, chiedi = (style) => { if (!evMode && sync && window.nightRun && nightRun.askPop) nightRun.askPop(style !== 'burble' && style !== 'tuner' && style !== 'mitraglia' && style !== 'super'); };
+    const spawn = (style, forza, daBotto, kind) => {
       if (nuovo && style !== 'torch' && FIAMME_TIPI.includes(style)) {
-        if (this.scenaNuova(st, style, { R, tier, pal: this.flamePal || fiammaPalTipo(style, kit, R(), s.fcol), forza, scala: (kit && kit.scala || 1) * (0.72 + 0.5 * Math.min(1, s.frpm === undefined ? 0.6 : s.frpm)), kind: s.fkind, pref: typeof fiammaPref === 'function' ? fiammaPref(kit, style, s.fkind) : null })) { st.fstyle = 'scena'; if (!daBotto) chiedi(style); }
+        if (this.scenaNuova(st, style, { R, tier, pal: this.flamePal || fiammaPalTipo(style, kit, R(), s.fcol), forza, scala: (kit && kit.scala || 1) * (st.evK ?? (0.72 + 0.5 * Math.min(1, s.frpm === undefined ? 0.6 : s.frpm))), kind: kind || s.fkind, pref: typeof fiammaPref === 'function' ? fiammaPref(kit, style, kind || s.fkind) : null })) { st.fstyle = 'scena'; if (!daBotto) chiedi(style); }
         return;
       }
       if (style === 'torch' || (style === 'big' && (kit ? kit.id === 'ossidrica' : tier >= 2))) {                    // ossidrica: breve, rapida, con scintille incandescenti
@@ -600,7 +603,19 @@
       for (let q = 0; q < (grossa ? 8 : big ? 5 : 2); q++) this.parts.push({ k: 'spark', m: mOf(rx), y: exY + (R() - 0.5) * 4, vy: -10 - R() * 70, dx: v * PPM * 0.5 - 40 - R() * 110, life: 1, rate: 1.2 + R() * 1.2, gy: y0 });
       this.parts.push({ k: 'soot', m: mOf(rx - 12), y: exY - 2, vy: -8 - R() * 8, r: 2.5 + R() * 2, life: 1, dx: v * PPM * 0.2 - 24, v: (R() * 3) | 0 });
     };
-    const scegli = (r) => nuovo && Street2D.fiammaForzata ? Street2D.fiammaForzata : nuovo ? fiammaTipo(tier, s.fkind, kit, { turbo: s.fturbo }, r) : kit ? fiammeScegli(kit, tier, s.fkind, r) : flameStyle(tier, s.fkind, s.frpm === undefined ? 0.6 : s.frpm, r);   // il kit o la preparazione
+    const scegli = (r, kind) => nuovo && Street2D.fiammaForzata ? Street2D.fiammaForzata : nuovo ? fiammaTipo(tier, kind || s.fkind, kit, { turbo: s.fturbo }, r) : kit ? fiammeScegli(kit, tier, s.fkind, r) : flameStyle(tier, s.fkind, s.frpm === undefined ? 0.6 : s.frpm, r);   // il kit o la preparazione
+    if (evMode) {
+      // la forza dell'evento fa la misura della scena (0,55-1,25); un evento solo udibile (il catalizzatore si è preso il fuoco) non disegna niente
+      const dare = typeof feConsuma === 'function' ? feConsuma(st.feC || (st.feC = {}), s.fev, s.fnow) : [];
+      for (const ev of dare) {
+        if (window.nightRun && nightRun.feVisto) nightRun.feVisto(ev.id);
+        if (!ev.visible || !tiered) continue;
+        st.evK = 0.55 + 0.7 * ev.strength;
+        spawn(scegli(R(), ev.kind), true, true, ev.kind);
+        st.evK = undefined;
+      }
+      st.kickT = 0;
+    } else {
     // appena si molla il gas (s.fkick conta i rilasci) il primo scoppio parte subito, non quando capita; sopra i 5.000 giri ne parte un secondo
     if (s.fkick !== undefined && s.fkick !== st.fkick) {
       st.fkick = s.fkick;
@@ -615,6 +630,7 @@
       if (n > 0) { st.popT = st.t; if (s.flame > 0.02 && s.fkind && tiered) for (let q = 0; q < Math.min(2, n); q++) spawn(scegli(R()), false, true); }   // un botto sentito: esce la fiamma
       else if ((kit || s.fkind === 'shift') && s.flame && st.t - (st.popT || 0) > 0.3 && R() < Math.min(0.55, s.flame * dt * 22 * rateK)) spawn(scegli(R()));   // da sola: chiede il botto
     } else if (s.flame && R() < Math.min(0.55, s.flame * dt * 22 * rateK)) spawn(tiered ? scegli(R()) : 'free');
+    }
     // Scaldare il metallo prima dei getti lascia visibile la radice dentro la bocca.
     st.ring = Math.max(0, (st.ring || 0) - dt * 5); st.tipHeat = Math.max(0, (st.tipHeat || 0) - dt * 0.6);
     if (st.flame > 1.05 && !(st.ringLock > st.t)) { if (!nuovo) st.ring = 1; st.ringLock = st.t + 0.25; st.tipHeat = Math.min(1, st.tipHeat + 0.35); }
