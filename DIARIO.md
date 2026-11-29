@@ -1,3 +1,8 @@
+## 29/11/2026 · proprietario (Nico) · v0.206 (**Datsun di Babbo Natale più nitida**)
+- Nico la vedeva con pochi dettagli: le foto mandate erano a 1280×720 e il browser di prova aveva abbassato da solo la densità (auto a mezza risoluzione). A 1080p con qualità alta il gioco usa già il disegno a densità doppia (350 px di larghezza, il massimo della scena a 720 righe: più di così servirebbe una scena più fitta per tutto il gioco).
+- Il disegno originale ha dettaglio fino al singolo pixel su 1.774 px: rimpicciolito di 4,6 volte si impastava. `img/slitta*.png` (carrozzeria e ruota, due misure) ripassati con una maschera di nitidezza leggera (raggio 1, 90 % sull'HD): lucine, fiocco, maniglie, tondo di Babbo Natale e righe più netti, senza aloni. Maschera della vernice invariata.
+- Per le prove delle foto: `js:NightPrest.set('densita','doppia')` prima, altrimenti il browser senza scheda video scende alla densità normale.
+
 ## 29/11/2026 · proprietario (Nico) · v0.205 (**l'auto di Babbo Natale è una Datsun 510 Station**)
 - Nico: «sostituisci l'attuale con questa nuova versione». La slitta della v0.204 diventa la Datsun 510 Station natalizia del nuovo disegno (pacco sul portapacchi, lucine, ghirlanda, tondo di Babbo Natale; `img/slitta*.png` rifatti, ruota ritagliata dal disegno). L'id resta `slitta` (chi l'avesse già vinta ritrova questa).
 - Dati veri della 510 station: L16 1.6 monoalbero con due SU, 96 CV a 5.600 e 136 Nm a 3.600, cambio a 4 marce (3,382 / 2,013 / 1,312 / 1,0, finale 3,889, 165/80 R13), trazione dietro, ~1.000 kg, passo 2,42 m, niente ABS; 0-100 in 11,4 s, 167 km/h. Categoria familiare, 4 posti, famiglia di suono sportiva. Pezzi in `schede.js` (Isky, due Weber 40 DCOE, «pacco regalo tolto dal tetto»).
