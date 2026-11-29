@@ -600,11 +600,12 @@
     if (v2.scenaNuova && v2.scenaTick && typeof fiammaTipo === 'function' && !Street2D.fiammeVecchie) {      // le scene di fiamme2d.js, come sulla strada
       const sc = st.sc || (st.sc = { t: 0, flame: 0, popFlash: 0, scene: [], torchT: 0 }); sc.t = v2.st.t;
       if (vs.fkick !== st.kick) { st.kick = vs.fkick; if (vs.fkick && vs.flame) st.vai = 1; }
+      if (vs.fsh !== st.fsh) { st.fsh = vs.fsh; if (vs.fsh && vs.flame) st.vai = 1; }   // il colpo della cambiata (flat-shift) parte nell'istante del taglio
       if ((vs.flame && Rn() < Math.min(0.55, vs.flame * dt * 22 * ((kit && kit.rate) || 1))) || st.vai) {
         const forza = !!st.vai; st.vai = 0;
         const tipo = Street2D.fiammaForzata || fiammaTipo(tier, vs.fkind, kit, { turbo: vs.fturbo }, Rn());
         if (tipo === 'torch') sc.torchT = 0.07 + Rn() * 0.09;
-        else v2.scenaNuova(sc, tipo, { R: Rn, tier, pal: fiammaPalTipo(tipo, kit, Rn(), vs.fcol), forza, scala: kit && kit.scala });
+        else v2.scenaNuova(sc, tipo, { R: Rn, tier, pal: fiammaPalTipo(tipo, kit, Rn(), vs.fcol), forza, scala: kit && kit.scala, kind: vs.fkind, pref: typeof fiammaPref === 'function' ? fiammaPref(kit, tipo, vs.fkind) : null });
       }
       sc.torchT = Math.max(0, sc.torchT - dt); sc.flame = Math.max(0, sc.flame - dt * 8); sc.popFlash = Math.max(0, sc.popFlash - dt * 6);
       if ((vs.marmitta || 0) > 0.01 && v2.fxMarmitta) v2.fxMarmitta(g, rx, exY, kS, vs.marmitta, y0);   // terminale rovente

@@ -3,7 +3,7 @@
 //  Ogni fiammata è una scena che dura qualche decimo di secondo e cambia forma mentre vive: nasce alla bocca, si gonfia (bulbo),
 //  si allunga, poi SI STACCA dal tubo e se ne va per conto suo (portata via dall'aria della corsa), si sfrangia in pezzi e si spegne.
 //  Cosa è una scena (copione, tempi, tipi, varianti) è in fiamme.js (`fiammaCopione`, `fiammaTipo`): qui c'è solo il disegno.
-//    scenaNuova(st, tipo, {R, tier, pal, forza})   mette in coda una scena (rispetta il riposo tra una scena e l'altra)
+//    scenaNuova(st, tipo, {R, tier, pal, forza, scala, kind, pref})   mette in coda una scena (rispetta il riposo tra una scena e l'altra)
 //    scenaTick(g, dt, env)   disegna le scene vive e lancia scintille, grumi di fuoco e fuliggine; dice se ce n'è una
 //  Disegno (v0.170, «premium»): il fuoco ha volume e sfumature: sette bande di colore (dal rosso scuro al bianco caldo, mescolate
 //  a metà tra le quattro della tavolozza), lingue che guizzano in alto (`lick`), bordo a puntini che sfuma nel buio, scintille
@@ -45,7 +45,7 @@
     const sc = st.scene || (st.scene = []);
     if (!o.forza && st.t < (st.scCool || 0)) return false;
     if (sc.length >= 5) return false;
-    const c = fiammaCopione(tipo, o.tier | 0, o.R, o.scala); if (!c) return false;
+    const c = fiammaCopione(tipo, o.tier | 0, o.R, o.scala, { kind: o.kind, pref: o.pref }); if (!c) return false;
     sc.push({ c, age: 0, pal: o.pal || 'arancio', seed: Math.floor(o.R() * 1000), fired: c.pops.map(() => false) });
     st.scCool = st.t + c.cool;
     return true;

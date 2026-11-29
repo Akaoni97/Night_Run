@@ -265,9 +265,13 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
 .of-fk { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0; }
 .of-fkc { display: flex; flex-direction: column; gap: 5px; padding: 8px; background: #1b1826; border: 1px solid #332e40; border-radius: 10px; }
 .of-fkc.cur { border-color: #2fd16a; box-shadow: 0 0 0 1px #2fd16a55 inset; }
-.of-fkc canvas { width: 100%; aspect-ratio: 200 / 64; border-radius: 7px; background: #07060c; image-rendering: pixelated; display: block; }
+.of-fkc canvas { width: 100%; aspect-ratio: 400 / 176; border-radius: 7px; background: #07060c; image-rendering: pixelated; display: block; }
 .of-fkc b { font-size: 14px; display: flex; align-items: center; gap: 6px; } .of-fkc b small { margin-left: auto; font: 700 12px/1 ui-monospace, monospace; color: #ffd27a; }
 .of-fkc p { margin: 0; color: #b8b0a0; font-size: 12px; line-height: 1.35; flex: 1; }
+.of-sti { margin: 8px 2px 2px; padding: 8px 10px; border-left: 3px solid #ffb347; background: #17141f; border-radius: 0 8px 8px 0; } .of-sti b { color: #ffd27a; font-size: 13px; }
+.of-sti p { margin: 3px 0 0; color: #b8b0a0; font-size: 12.5px; line-height: 1.4; }
+.of-fb { display: flex; flex-wrap: wrap; gap: 4px; } .of-fb i { font: 700 10px/1 ui-monospace, monospace; font-style: normal; letter-spacing: .06em; padding: 3px 6px; border-radius: 4px; background: #231f2e; color: #6c6678; }
+.of-fb i.on { background: #3a2a14; color: #ffb347; } .of-fb i.rq { background: #1c2a3a; color: #7fc4ff; }
 .of-fsub { margin: 14px 2px 4px; font-size: 13px; color: #ffd27a; letter-spacing: .04em; text-transform: uppercase; }
 .of-fc { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .of-chip { display: inline-flex; flex-direction: row; align-items: center; gap: 7px; width: auto; height: auto; aspect-ratio: auto; padding: 7px 12px; background: #1b1826; border: 1px solid #332e40; border-radius: 999px; color: #e8e2d4; font-weight: 600; font-size: 12px; line-height: 1; white-space: nowrap; cursor: pointer; }
@@ -288,6 +292,14 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       const i = e.target.closest('[data-i]'); if (i) { open[i.dataset.i] = !open[i.dataset.i]; render(); return; }
       const cp = e.target.closest('[data-cmp], [data-cmp-play], [data-cmp-i], [data-cmp-buy], [data-cmp-x], [data-cmp-v1]');            // scheda Suoni (campioni.js)
       if (cp && window.NightCampioni) { if (NightCampioni.click(cp, ctx)) render(); return; }
+      const fs = e.target.closest('[data-fst]'); if (fs) { fst = fs.dataset.fst; render(); return; }       // scheda Fiamme: apre uno stile di tuning
+      const fq = e.target.closest('[data-fq]');
+      if (fq) {                                                    // «Quando escono»: accende e spegne rilascio, limitatore, cambiate per quest'auto
+        if (fq.disabled) return;
+        const acceso = fiammeQuando(ctx.game.s, ctx.game.car)[fq.dataset.fq];
+        fiammeQuandoSet(ctx.game.s, ctx.game.car, fq.dataset.fq, !acceso);
+        ctx.save && ctx.save(); render(); return;
+      }
       const fk = e.target.closest('[data-fk]');
       if (fk) {                                                    // scheda Fiamme: compra (una volta) e monta il kit su quest'auto
         const ad = fiammeAdatta(FIAMME_KIT.find((q) => q.id === fk.dataset.fk), fiammeInfo(ctx.game.car, ctx.sim));
@@ -406,80 +418,99 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
   // ---------------------------------------------------------------- scheda Fiamme (kit di fiamme.js, v0.143)
   // l'auto «tocca» abbastanza da sputare fiamme anche senza kit? (come `armed` in index.html: valvola dello scarico, livello, mappa pop & bang)
   const fiammeArmata = (sim, tier) => tier > 0 || ((sim.tune && sim.tune.pw) || 1) >= 1.05 || (sim.extraPw || 1) > 1 || !!(sim.tune && sim.tune.ecuPops);
-  const FIAMME_SW = { naturale: 'linear-gradient(135deg,#ff7a14,#ffc832)', blu: '#4fb2ff', verde: '#22c95a', viola: 'linear-gradient(135deg,#b44bff,#ff4fb8)', rosa: '#ff3d8f', ghiaccio: '#a6ecff' };
+  const FIAMME_SW = { naturale: 'linear-gradient(135deg,#ff7a14,#ffc832)', blu: '#4fb2ff', verde: '#22c95a', viola: 'linear-gradient(135deg,#b44bff,#ff4fb8)', rosa: '#ff3d8f', ghiaccio: '#a6ecff', rosso: 'linear-gradient(135deg,#c4210a,#ff9a22)' };
+  const MOM_ETI = { lift: 'RILASCIO', limiter: 'LIMITATORE', shift: 'CAMBIATA' };
+  let fst = null;                                                  // lo stile di tuning aperto nella scheda Fiamme (o 'serie' = Come viene)
+  // la scheda Fiamme (v0.199) è per STILE DI TUNING: in alto le schede degli stili (Strada, Tuner, JDM, Drift, Drag, Rally, Supercar, Muscle V8, Show) più «Come viene»,
+  // sotto le carte dei tipi di quello stile (anteprima viva che passa in rassegna i momenti in cui spara), poi «Quando escono» (rilascio, limitatore, cambiate: si
+  // accendono e si spengono per quest'auto) e, in piccolo, il colore.
   function drawFiamme(ctx, carId, career, money) {
-    const f = ctx.game.s.fiamme || {}, own = f.own || {}, cur = (fiammeKit(ctx.game.s, carId) || { id: 'serie' }).id;
-    const palCur = fiammeColore(ctx.game.s, carId), curCol = (FIAMME_COLORI.find((c) => c.pal === palCur) || FIAMME_COLORI[0]).id;
+    const g = ctx.game, f = g.s.fiamme || {}, own = f.own || {}, kitCur = fiammeKit(g.s, carId), cur = (kitCur || { id: 'serie' }).id;
+    const palCur = fiammeColore(g.s, carId), curCol = (FIAMME_COLORI.find((c) => c.pal === palCur) || FIAMME_COLORI[0]).id;
     const info = fiammeInfo(carId, ctx.sim), ft = flameTier(ctx.sim, 0), armato = fiammeArmata(ctx.sim, ft.tier);
-    let h = (info.diesel ? '<p class="of-warn" style="margin:6px 2px;padding:6px 8px;border:1px solid #ff9f0a;border-radius:8px;color:#ffd9a0;font-size:12px;line-height:1.35">Questo è un <b>diesel</b>: non ha niente che accenda la miscela nello scarico, quindi niente scoppi e niente fiamme. Funziona solo il <b>Lanciafiamme</b>, che ha la sua candela nello scarico.</p>' : '')
-      + '<p class="of-hint">Scegli <b>che fiammata esce dallo scarico</b>: botto, media, grossa, spinta, anti-lag da rally... Escono al rilascio del gas e al limitatore, <b>su qualunque auto a benzina</b>, anche di serie (i diesel no: non c\'è niente che accenda). La compri una volta e la rimonti gratis su ogni auto. Con la valvola dello scarico in silenzio non esce niente.</p><div class="of-fk">';
-    for (const k of FIAMME_KIT) {
+    if (fst !== 'serie' && !FIAMME_STILI.some((x) => x.id === fst)) fst = kitCur ? kitCur.stile : 'strada';
+    let h = (info.diesel ? '<p class="of-warn" style="margin:6px 2px;padding:6px 8px;border:1px solid #ff9f0a;border-radius:8px;color:#ffd9a0;font-size:12px;line-height:1.35">Questo è un <b>diesel</b>: non ha niente che accenda la miscela nello scarico, quindi niente scoppi e niente fiamme. Funziona solo il <b>Lanciafiamme</b> (stile Show), che ha la sua candela nello scarico.</p>' : '')
+      + '<p class="of-hint">Ogni stile di tuning ha le <b>sue fiamme</b>: scegli lo stile, poi il tipo. Escono dallo scarico <b>su qualunque auto a benzina</b>, anche di serie (i diesel no). La compri una volta e la rimonti gratis su ogni auto. Con la valvola dello scarico in silenzio non esce niente.</p>'
+      + '<div class="of-grp of-st" role="tablist">'
+      + `<button type="button" role="tab" data-fst="serie" aria-selected="${fst === 'serie'}">Come viene${cur === 'serie' ? '<small>✓</small>' : ''}</button>`
+      + FIAMME_STILI.map((x) => `<button type="button" role="tab" data-fst="${x.id}" aria-selected="${fst === x.id}">${E(x.nome)}${kitCur && kitCur.stile === x.id ? '<small>✓</small>' : ''}</button>`).join('') + '</div>';
+    const stile = FIAMME_STILI.find((x) => x.id === fst);
+    if (stile) h += `<div class="of-sti"><b>${E(stile.nome)}</b><p>${E(stile.testo)}</p></div>`;
+    h += '<div class="of-fk">';
+    for (const k of FIAMME_KIT.filter((q) => (fst === 'serie' ? q.id === 'serie' : q.stile === fst))) {
       const ad = k.id === 'serie' ? { ok: true } : fiammeAdatta(k, info);
-      const mont = k.id === cur, mio = !k.prezzo || own[k.id], poor = career && !mio && k.prezzo > money;
+      const mont = k.id === cur, mio = !k.prezzo || own[k.id], poor = career && !mio && k.prezzo > money, mm = fiammeMomenti(k.id === 'serie' ? null : k);
       const stato = !ad.ok ? 'NON ADATTA' : mont ? 'MONTATA' : mio ? (k.prezzo ? 'TUA' : 'GRATIS') : `€ ${fmt(k.prezzo)}`;
-      const label = !ad.ok ? (info.diesel ? 'Non per i diesel' : 'Serve il turbo') : mont ? 'Montata' : mio ? 'Monta' : poor ? `Mancano € ${fmt(k.prezzo - money)}` : `Compra e monta · € ${fmt(k.prezzo)}`;
+      const label = !ad.ok ? (ad.req === 'diesel' ? 'Non per i diesel' : ad.req === 'turbo' ? 'Serve il turbo' : `Serve un ${k.cilMin} cilindri`) : mont ? 'Montata' : mio ? 'Monta' : poor ? `Mancano € ${fmt(k.prezzo - money)}` : `Compra e monta · € ${fmt(k.prezzo)}`;
       const nota = k.id === 'serie' ? (info.diesel ? 'Un diesel non fa fiamme.' : !armato ? 'La tua auto è di serie: niente fiamme finché non la prepari (più potenza, scarico, centralina con taglio d\'accensione, turbo).' : `La tua auto è preparata (livello ${['leggero', 'medio', 'spinto'][ft.tier]}): le fiamme le decide lei.`) : '';
-      h += `<div class="of-fkc${mont ? ' cur' : ''}"${ad.ok ? '' : ' style="opacity:.6"'}><canvas width="400" height="128" data-fkp="${k.id}" aria-hidden="true"></canvas>`
-        + `<b><span class="of-dot ${mont ? 'on' : mio ? 'own' : 'off'}"></span>${E(k.nome)}<small>${stato}</small></b><p>${E(k.testo)}${nota ? ' <i>' + E(nota) + '</i>' : ''}${ad.ok ? '' : ' <i style="color:#ffb3ad">' + E(ad.why) + '</i>'}</p>`
+      const badge = k.id === 'serie' ? '' : '<div class="of-fb">' + ['lift', 'limiter', 'shift'].map((m) => `<i class="${mm[m] ? 'on' : ''}">${MOM_ETI[m]}</i>`).join('') + (k.turbo ? '<i class="rq">TURBO</i>' : '') + (k.cilMin ? `<i class="rq">${k.cilMin}+ CILINDRI</i>` : '') + '</div>';
+      h += `<div class="of-fkc${mont ? ' cur' : ''}"${ad.ok ? '' : ' style="opacity:.6"'}><canvas width="400" height="176" data-fkp="${k.id}" aria-hidden="true"></canvas>`
+        + `<b><span class="of-dot ${mont ? 'on' : mio ? 'own' : 'off'}"></span>${E(k.nome)}<small>${stato}</small></b>${badge}<p>${E(k.testo)}${nota ? ' <i>' + E(nota) + '</i>' : ''}${ad.ok ? '' : ' <i style="color:#ffb3ad">' + E(ad.why) + '</i>'}</p>`
         + `<button type="button" class="of-go" data-fk="${k.id}"${mont || poor || !ad.ok ? ' disabled' : ''}>${label}</button></div>`;
     }
-    h += '</div><div class="of-fsub">Colore della fiamma</div><div class="of-fc">';
+    h += '</div>';
+    const qd = fiammeQuando(g.s, carId), mmCur = fiammeMomenti(kitCur);
+    h += '<div class="of-fsub">Quando escono</div><div class="of-fc">';
+    for (const q of FIAMME_QUANDO) {
+      const on = qd[q.id], na = !mmCur[q.id], acceso = on && !na;
+      h += `<button type="button" class="of-chip${acceso ? ' cur' : ''}" data-fq="${q.id}" title="${E(q.testo)}"${na ? ' disabled' : ''}><i style="background:${acceso ? '#2fd16a' : '#4a4458'};color:${acceso ? '#2fd16a' : '#4a4458'}"></i>${E(q.nome)}<small>${na ? 'non per questo tipo' : on ? 'SÌ' : 'NO'}</small></button>`;
+    }
+    h += '</div><p class="of-hint">Spegni quello che non vuoi: per esempio le cambiate, se con l\'automatico ti stanca vedere fuoco a ogni marcia. Vale solo per quest\'auto. Il tipo montato spara solo nei momenti suoi (quelli accesi sulla carta).</p>';
+    h += '<div class="of-fsub">Colore della fiamma</div><div class="of-fc">';
     for (const c of FIAMME_COLORI) {
       const mont = c.id === curCol, mio = !c.prezzo || own[c.id], poor = career && !mio && c.prezzo > money;
       h += `<button type="button" class="of-chip${mont ? ' cur' : ''}" data-fc="${c.id}" title="${E(c.testo)}"${mont || poor ? ' disabled' : ''}><i style="background:${FIAMME_SW[c.id] || '#fff'};color:${(FIAMME_SW[c.id] || '#fff').startsWith('#') ? FIAMME_SW[c.id] : '#ffa030'}"></i>${E(c.nome)}<small>${mont ? '✓' : mio ? (c.prezzo ? 'TUO' : '') : poor ? `mancano € ${fmt(c.prezzo - money)}` : `€ ${fmt(c.prezzo)}`}</small></button>`;
     }
     return h + '</div>';
   }
-  // l'anteprima: lo stesso disegno della strada (fxFlameV, fxTorch, fxBang di effetti2d.js) dietro un paraurti, a raffiche
-  // come un rilascio sopra i 5.000 giri e poi il limitatore, finché la scheda è aperta
+  // l'anteprima: le scene vere (fiamme2d.js) dietro un paraurti. Ogni carta passa in rassegna i momenti in cui QUEL tipo spara (cambiata, scalata, rilascio,
+  // limitatore) e lo scrive in alto: la flat-shift si vede alla cambiata, il popcorn al limitatore, il crepitio della supercar alla scalata.
+  const PK_ANT = { nitro: 0.7, muscle: 0.8, blower: 0.7, driftpro: 0.8, drift: 0.9, lancia: 0.7, gruppob: 0.85, grossa: 0.9, hyper: 0.95 };   // i kit più grossi si vedono interi nell'anteprima
+  const MOM_ANT = { shift: 'CAMBIATA', shiftDown: 'SCALATA', liftHigh: 'RILASCIO', lift: 'RILASCIO', limiter: 'LIMITATORE' };
   function fiammeAnima(box, colFn, car) {
-    if (typeof Street2D === 'undefined' || !Street2D.prototype.fxFlameV) return;
+    if (typeof Street2D === 'undefined' || !Street2D.prototype.scenaNuova || typeof fiammaTipo !== 'function') return;
     const tele = [...box.querySelectorAll('canvas[data-fkp]')]; if (!tele.length) return;
     const V = Object.create(Street2D.prototype); V.st = { t: 0 }; V.SS = 2;
-    const st = tele.map((c, i) => ({ c, g: c.getContext('2d'), kit: FIAMME_KIT.find((q) => q.id === c.dataset.fkp), flame: 0, torchT: 0, bangT: 0, fv: 0, pal: 'arancio', ph: i * 0.37, sc: { t: 0, flame: 0, popFlash: 0, ring: 0 } }));
-    const rx = 64, exY = 19, y0 = 26, k = 1;                          // scena di 100×32 unità, ingrandita ×4
-    const spawn = (s, kind) => {
-      const kit = s.kit && s.kit.w ? s.kit : null, r = Math.random;       // «come viene» (kit nullo): la preparazione media
-      if (V.scenaNuova && typeof fiammaTipo === 'function') {            // le scene (fiamme2d.js): ogni carattere con la sua forma
-        // l'anteprima mostra quello che farebbe QUESTA auto: «Come viene» col suo livello (di serie niente), un tipo col suo turbo (o senza)
-        const info = car || { turbo: true, tier: 2 }, tier = kit ? 2 : info.tier;
-        if ((!kit && !info.armato) || info.diesel && !(kit && kit.id === 'lancia') || (kit && !fiammeAdatta(kit, info).ok)) return;
-        const tipo = fiammaTipo(tier, kind, kit, { turbo: info.turbo }, r());
-        if (tipo !== 'torch') { V.scenaNuova(s.sc, tipo, { R: r, tier, pal: fiammaPalTipo(tipo, kit, r(), colFn && colFn()), scala: kit && kit.scala }); return; }
-        s.torchT = 0.07 + r() * 0.09; s.torchF = 0.8 + r() * 0.7; return;
-      }
-      const style = kit ? fiammeScegli(kit, 1, kind, r()) : flameStyle(1, kind, 0.6, r());
-      if (style === 'torch' || (style === 'big' && kit && kit.id === 'ossidrica')) { s.torchT = 0.07 + r() * 0.09; s.torchF = 0.8 + r() * 0.7; if (style === 'torch') return; }
-      if (style === 'bang') { s.bangT = 0.24; return; }
-      const big = style === 'big' || r() < 0.45;
-      s.flame = big ? 1.1 + r() * 0.4 : 0.6 + r() * 0.4; s.fv = kit && kit.len ? 4 : (r() * 4) | 0;
-      s.pal = (kit && fiammePal(kit, r())) || flamePalFor(1, r());
+    const rx = 64, exY = 32, y0 = 40, DUR = 1.3;                    // scena di 100×44 unità, ingrandita ×4
+    const ciclo = (kit) => kit && kit.mom ? ['shift', 'shiftDown', 'liftHigh', 'limiter'].filter((m) => fiammaMom(kit, m)) : ['liftHigh', 'limiter'];
+    const st = tele.map((c, i) => { const kit = FIAMME_KIT.find((q) => q.id === c.dataset.fkp); const k = kit && kit.id !== 'serie' ? kit : null;
+      return { c, g: c.getContext('2d'), kit: k, k: (k && PK_ANT[k.id]) || 1, cyc: ciclo(k), mi: 0, mt: 0, torchT: 0, sc: { t: 0, flame: 0, popFlash: 0, ring: 0, scene: [] }, off: i * 0.4 }; });
+    const spawn = (s, kind, forza) => {
+      const kit = s.kit, r = Math.random;
+      // l'anteprima mostra quello che farebbe QUESTA auto: «Come viene» col suo livello (di serie niente), un tipo col suo turbo (o senza)
+      const info = car || { turbo: true, tier: 2 }, tier = kit ? 2 : info.tier;
+      if ((!kit && !info.armato) || info.diesel && !(kit && kit.id === 'lancia') || (kit && !fiammeAdatta(kit, info).ok)) return;
+      const tipo = fiammaTipo(tier, kind, kit, { turbo: info.turbo }, r());
+      if (tipo === 'torch') { s.torchT = 0.07 + r() * 0.09; s.torchF = 0.8 + r() * 0.7; return; }
+      V.scenaNuova(s.sc, tipo, { R: r, tier, pal: fiammaPalTipo(tipo, kit, r(), colFn && colFn()), forza, scala: kit && kit.scala, kind, pref: fiammaPref(kit, tipo, kind) });
     };
     let last = performance.now();
     const passo = (now) => {
       if (!box.isConnected || tab !== 'fiamme' || !tele[0].isConnected) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now; V.st.t += dt;
       for (const s of st) {
-        const g = s.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-        g.fillStyle = '#07060c'; g.fillRect(0, 0, 400, 128); g.setTransform(4, 0, 0, 4, 0, 0);
-        g.fillStyle = '#15131d'; g.fillRect(0, y0, 100, 6); g.fillStyle = '#2a2633'; g.fillRect(0, y0, 100, 0.5);      // asfalto
-        g.fillStyle = '#1d2230'; g.fillRect(rx + 3, 2, 40, 19); g.fillStyle = '#2c3446'; g.fillRect(rx + 3, 2, 40, 1.5);  // il retro dell'auto
-        g.fillStyle = '#b0141c'; g.fillRect(rx + 4, 7, 4, 3); g.fillStyle = '#0c0c10'; g.fillRect(rx + 3, 20, 40, 4);     // fanale e paraurti
-        g.fillStyle = '#1a1a1e'; g.beginPath(); g.arc(rx + 30, 24.5, 3.5, Math.PI, 0); g.fill();                          // la ruota che si vede
+        const g = s.g, k = s.k; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+        g.fillStyle = '#07060c'; g.fillRect(0, 0, 400, 176); g.setTransform(4, 0, 0, 4, 0, 0);
+        g.fillStyle = '#15131d'; g.fillRect(0, y0, 100, 6); g.fillStyle = '#2a2633'; g.fillRect(0, y0, 100, 0.5);              // asfalto
+        g.fillStyle = '#1d2230'; g.fillRect(rx + 3, 15, 40, 19); g.fillStyle = '#2c3446'; g.fillRect(rx + 3, 15, 40, 1.5);     // il retro dell'auto
+        g.fillStyle = '#b0141c'; g.fillRect(rx + 4, 20, 4, 3); g.fillStyle = '#0c0c10'; g.fillRect(rx + 3, 33, 40, 4);          // fanale e paraurti
+        g.fillStyle = '#1a1a1e'; g.beginPath(); g.arc(rx + 30, 37.5, 3.5, Math.PI, 0); g.fill();                                // la ruota che si vede
         g.fillStyle = '#5a5e68'; g.fillRect(rx - 1, exY - 1, 6, 2); g.fillStyle = '#16161a'; g.fillRect(rx - 1, exY - 0.5, 0.5, 1);   // terminale
-        // ciclo di 2,6 s: raffica da rilascio, poi limitatore, poi pausa
-        const t = (V.st.t + s.ph) % 2.6, kind = t < 1 ? 'liftHigh' : 'limiter', rate = (s.kit && s.kit.rate) || 1;
-        if (t < 1.8 && Math.random() < dt * 9 * rate) spawn(s, kind);
-        s.flame = Math.max(0, s.flame - dt * 8); s.torchT = Math.max(0, s.torchT - dt); s.bangT = Math.max(0, s.bangT - dt);
-        if (s.torchT > 0) V.fxTorch(g, rx, exY, k, s.torchF, y0);
-        if (s.bangT > 0) V.fxBang(g, rx, exY, k, 1 - s.bangT / 0.24, y0);
-        if (s.flame > 0.05) V.fxFlameV(g, rx, exY, k, s.flame, y0, s.pal, s.fv);
-        if (V.scenaTick) {
-          s.sc.t = V.st.t; V.parts = []; const sc = s.sc, nr = sc.scene && sc.scene.length;
-          V.scenaTick(g, dt, { st: sc, rx, exY, k, y0, gola: 1.2, v: 0, mOf: (px) => px / 30, R: Math.random, parts: V.parts });
-          if (nr) { sc.flame = Math.max(0, sc.flame - dt * 8); }
-          if (sc.ring > 0.02) { sc.ring = Math.max(0, sc.ring - dt * 5); }
+        // un momento dopo l'altro: la cambiata e il rilascio sparano subito (un colpo), il limitatore a raffica
+        const cyc = s.cyc, kind = cyc.length ? cyc[s.mi % cyc.length] : 'liftHigh', rate = (s.kit && s.kit.rate) || 1;
+        if (V.st.t >= s.off) {
+          if (s.mt === 0) { s.sc.scCool = 0; if (kind !== 'limiter') spawn(s, kind, true); }
+          s.mt += dt;
+          if (kind === 'limiter' && s.mt < DUR * 0.85 && Math.random() < dt * 9 * rate) spawn(s, kind, false);
+          else if (kind !== 'limiter' && s.mt > 0.45 && s.mt < DUR * 0.7 && Math.random() < dt * 3 * rate) spawn(s, kind, false);
+          if (s.mt >= DUR) { s.mt = 0; s.mi++; }
         }
+        s.torchT = Math.max(0, s.torchT - dt);
+        if (s.torchT > 0) V.fxTorch(g, rx, exY, k, s.torchF, y0);
+        s.sc.t = V.st.t; V.parts = [];
+        V.scenaTick(g, dt, { st: s.sc, rx, exY, k, y0, gola: 1.2, v: 0, mOf: (px) => px / 30, R: Math.random, parts: V.parts });
+        g.setTransform(1, 0, 0, 1, 0, 0); g.font = '700 13px ui-monospace, monospace'; g.textBaseline = 'top';
+        if (V.st.t >= s.off) { const t = MOM_ANT[kind] || ''; g.fillStyle = 'rgba(7,6,12,.7)'; g.fillRect(6, 6, g.measureText(t).width + 10, 18); g.fillStyle = '#ffb347'; g.fillText(t, 11, 9); }
       }
       requestAnimationFrame(passo);
     };

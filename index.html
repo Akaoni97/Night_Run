@@ -3497,7 +3497,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   }
 
   // ---------------------------------------------------------------- ciclo principale
-  let slipFrizT = 0, slipFrizMsg = -1e9, fpsNext = 0, last = performance.now(), wasRunning = false, smpLoad = 0, flameT = 0, keyAxis = 0, flameCut = 0, flameRpm0 = 0, flameKick = 0, marmH = 0;
+  let slipFrizT = 0, slipFrizMsg = -1e9, fpsNext = 0, last = performance.now(), wasRunning = false, smpLoad = 0, flameT = 0, keyAxis = 0, flameCut = 0, flameRpm0 = 0, flameKick = 0, marmH = 0, shiftWas = false, shiftKick = 0;
   let frameJs = 0;
   function frame(now) {
     const fj0 = performance.now();
@@ -3586,15 +3586,24 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       const finfo = typeof fiammeInfo === 'function' ? fiammeInfo(game.car, sim) : { diesel: false, turbo: false };
       const fkit0 = typeof fiammeKit === 'function' ? fiammeKit(game.s, game.car) : null;
       const fkit = fkit0 && fiammeAdatta(fkit0, finfo).ok ? fkit0 : null, spento = finfo.diesel && !(fkit && fkit.id === 'lancia');
-      const spark = !spento && (sim.cut === 2 || sim.cut === 3) && (TP.sim.sparkCut || !!fkit), pot = exhValve(), catPop = TP.dsp.cat.pop || 0;
+      // «Quando escono» (v0.199, scheda Fiamme): rilascio, limitatore e cambiate si accendono e si spengono auto per auto; il tipo montato poi spara solo nei momenti
+      // suoi (la supercar allo scalare, la dragster alla cambiata in salita, il drift al limitatore): fiammaMom dice se ha una miscela per quel momento
+      const qd = typeof fiammeQuando === 'function' ? fiammeQuando(game.s, game.car) : { lift: true, limiter: true, shift: true };
+      const momOk = (k) => !fkit || !fkit.mom || typeof fiammaMom !== 'function' || !!fiammaMom(fkit, k);
+      const spark = !spento && qd.limiter && momOk('limiter') && (sim.cut === 2 || sim.cut === 3) && (TP.sim.sparkCut || !!fkit), pot = exhValve(), catPop = TP.dsp.cat.pop || 0;
       const ft = flameTier(sim, catPop);
       if (sim.cut === 1 && flameCut !== 1) { flameRpm0 = sim.rpm; flameKick++; }                            // appena molli il gas
       flameCut = sim.cut;
       const liftHigh = flameRpm0 >= FLAME_BIG_RPM, liftT = sim.cfg.pops ? 2.8 : liftHigh ? 2 : 1.6;
       const armed = !spento && (pot || ft.tier > 0 || game.car === 'supra' || TP.sim.ecuPops || !!fkit);                         // auto toccata dal tuning (o Supra)
-      const lift = !spark && sim.cut === 1 && sim.ovr < liftT && sim.rpm > 2200 && armed;
-      const shift = !spento && !spark && !lift && pot && ft.tier > 0 && !!sim.shiftSeq && sim.rpm > 3500;
-      const fkind = spark ? 'limiter' : lift ? (liftHigh ? 'liftHigh' : 'lift') : shift ? 'shift' : '';
+      const lift = !spark && qd.lift && momOk(liftHigh ? 'liftHigh' : 'lift') && sim.cut === 1 && sim.ovr < liftT && sim.rpm > 2200 && armed;
+      // cambiata: con un tipo montato spara anche sull'auto di serie, in salita solo a gas aperto (la flat-shift) e alla scalata col suo carattere; senza tipo, come prima
+      const shSeq = sim.shiftSeq, shGiu = !!(shSeq && shSeq.down), shKind = shGiu && fkit ? 'shiftDown' : 'shift';
+      const shift = !spento && !spark && !lift && qd.shift && momOk(shKind) && !!shSeq && sim.running
+        && (fkit ? (shGiu ? sim.rpm > 3000 : sim.in.thr > 0.6 && sim.rpm > 3500) : pot && ft.tier > 0 && sim.rpm > 3500);
+      if (shift && !shiftWas && fkit) shiftKick++;                                                         // il colpo parte nell'istante del taglio
+      shiftWas = shift;
+      const fkind = spark ? 'limiter' : lift ? (liftHigh ? 'liftHigh' : 'lift') : shift ? shKind : '';
       flameT = exhClosed() ? 0 : spark ? 1
         : lift ? (liftHigh ? 0.85 : 0.5) * (sim.cfg.pops ? 1.2 : 1) * (1 - sim.ovr / liftT) * (0.6 + 0.4 * Math.min(1, sim.rpm / 4500))
         : shift ? 0.42 : 0;
@@ -3602,7 +3611,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       marmH = typeof marmittaPasso === 'function' ? marmittaPasso(marmH, dt, { rpm: sim.rpm, lim: sim.P.limiter, gas: sim.in.thr, acceso: sim.running, tier: ft.tier }) : 0;
       const kick = exhClosed() || !lift ? 0 : flameKick;                                                   // il primo scoppio non aspetta il caso
       const vs = { v: sim.v, ww: sim.ww, acc: sim.acc, pz: sim.pz, wheelie: sim.whTh || 0, whK: sim.whK || 0, hop: (sim.hopE || 0) * Math.sin((sim.hopPh || 0) * 6.2832), rpm: sim.rpm, running: sim.running, lope: TP.sim.lope, torque: sim.Tc,
-        ign: sim.ign, brake: sim.in.brake, flame: flameT, fkind: fkind, ftier: ft.tier, fkit: fkit ? fkit.id : '', fcol: (typeof fiammeColore === 'function' && fiammeColore(game.s, game.car)) || '', frpm: sim.rpm / sim.P.limiter, marmitta: typeof marmittaRossa === 'function' ? marmittaRossa(marmH, ft.tier) : 0, fkick: kick, spin: Math.min(1, Math.max(0, (Math.abs(sim.ww * sim.P.r - sim.v) - 1.5) / 5)),
+        ign: sim.ign, brake: sim.in.brake, flame: flameT, fkind: fkind, ftier: ft.tier, fkit: fkit ? fkit.id : '', fcol: (typeof fiammeColore === 'function' && fiammeColore(game.s, game.car)) || '', frpm: sim.rpm / sim.P.limiter, marmitta: typeof marmittaRossa === 'function' ? marmittaRossa(marmH, ft.tier) : 0, fkick: kick, fsh: shift && fkit ? shiftKick : 0, spin: Math.min(1, Math.max(0, (Math.abs(sim.ww * sim.P.r - sim.v) - 1.5) / 5)),
         thr: sim.thr, events: ev, skid: sim.skid, locked: sim.locked, win: sim.winPos || 0, brakeT: sim.brakeT, waterT: sim.waterT, lockF: sim.lockF, lockR: sim.lockR, abs: sim.abs, damage: sim.damage, tireT: sim.tireT, gear: sim.gear, signal: game.signal ? game.signal.dir : null, high: !!S.flash || lightsMode() === 2, lamps: lightsMode() !== 0 || !!S.flash, fwd: !!sim.P.fwd, fturbo: finfo.turbo, fdiesel: finfo.diesel, fpop: popBus.vivo ? popBus.n : undefined, fpopBig: popBus.big };
       // sotto la schermata principale la strada non si vede: niente disegno (v0.191, prima costava quanto la città viva del titolo);
       // riparte appena il titolo comincia a sparire (classe `out`), così sotto la dissolvenza c'è già

@@ -218,9 +218,11 @@
     viola: { b: [['#7a1fd6', '#d0208a'], ['#b44bff', '#ff4fb8'], ['#e2a8ff', '#ffb0e0'], ['#ffffff', '#fff0fa']], o: 'rgba(40,8,70,.7)', l: '#c070ff', g: '#b858ff', cut: 0.5 },
     rosa: { b: [['#c4165a', '#c4165a'], ['#ff3d8f', '#ff3d8f'], ['#ff9cc6', '#ff9cc6'], ['#fff2f8', '#fff2f8']], o: 'rgba(80,6,40,.7)', l: '#ff5aa0', g: '#ff4a92' },
     ciano: { b: [['#1580b8', '#1580b8'], ['#34c4f0', '#34c4f0'], ['#a6ecff', '#a6ecff'], ['#f4ffff', '#f4ffff']], o: 'rgba(6,40,70,.7)', l: '#60d8ff', g: '#4cc8f4' },
+    // miscela grassa (v0.199: drift, V8, colore Rosso fuoco): rosso scuro alla radice, arancio, giallo caldo, bordo bruno
+    ricca: { b: [['#a31a05', '#a31a05'], ['#e8420c', '#e8420c'], ['#ff9a22', '#ff9a22'], ['#ffe6a0', '#ffe6a0']], o: 'rgba(78,10,4,.78)', l: '#ff5a18', g: '#ff4c10' },
   };
   Street2D.fxHelp = { FLAME_PAL, flameLight, vn };     // per fiamme2d.js (le scene delle fiamme)
-  Street2D.FLAME_LUCE = { blu: '150,170,255', verde: '90,255,140', viola: '200,120,255', rosa: '255,110,170', ciano: '110,220,255' };   // luce della fiammata nella mappa di luce (street2d.js)
+  Street2D.FLAME_LUCE = { blu: '150,170,255', verde: '90,255,140', viola: '200,120,255', rosa: '255,110,170', ciano: '110,220,255', ricca: '255,96,30' };   // luce della fiammata nella mappa di luce (street2d.js)
   S.fxFlame = function (g, rx, exY, k, fl, y0, pal, opt) {
     const P = FLAME_PAL[pal] || FLAME_PAL.arancio, O = opt || {};
     const t = this.st.t, f = Math.min(1.5, fl), big = f > 0.85;
@@ -565,10 +567,10 @@
     const nuovo = tiered && typeof fiammaTipo === 'function' && typeof this.scenaNuova === 'function' && !Street2D.fiammeVecchie;
     // scoppi e fiamme insieme (v0.175): con l'audio acceso ogni botto del motore (s.fpop) fa uscire la sua fiamma; una fiamma che nasce da sola (kit, cambiata,
     // primo scoppio al rilascio) chiede il suo botto, così non c'è né fiamma muta né botto senza fuoco
-    const sync = nuovo && s.fpop !== undefined, chiedi = (style) => { if (sync && window.nightRun && nightRun.askPop) nightRun.askPop(style !== 'burble' && style !== 'tuner' && style !== 'mitraglia'); };
+    const sync = nuovo && s.fpop !== undefined, chiedi = (style) => { if (sync && window.nightRun && nightRun.askPop) nightRun.askPop(style !== 'burble' && style !== 'tuner' && style !== 'mitraglia' && style !== 'super'); };
     const spawn = (style, forza, daBotto) => {
       if (nuovo && style !== 'torch' && FIAMME_TIPI.includes(style)) {
-        if (this.scenaNuova(st, style, { R, tier, pal: this.flamePal || fiammaPalTipo(style, kit, R(), s.fcol), forza, scala: (kit && kit.scala || 1) * (0.72 + 0.5 * Math.min(1, s.frpm === undefined ? 0.6 : s.frpm)) })) { st.fstyle = 'scena'; if (!daBotto) chiedi(style); }
+        if (this.scenaNuova(st, style, { R, tier, pal: this.flamePal || fiammaPalTipo(style, kit, R(), s.fcol), forza, scala: (kit && kit.scala || 1) * (0.72 + 0.5 * Math.min(1, s.frpm === undefined ? 0.6 : s.frpm)), kind: s.fkind, pref: typeof fiammaPref === 'function' ? fiammaPref(kit, style, s.fkind) : null })) { st.fstyle = 'scena'; if (!daBotto) chiedi(style); }
         return;
       }
       if (style === 'torch' || (style === 'big' && (kit ? kit.id === 'ossidrica' : tier >= 2))) {                    // ossidrica: breve, rapida, con scintille incandescenti
@@ -597,6 +599,8 @@
       st.fkick = s.fkick;
       if (s.fkick && tiered) { spawn(scegli(R()), true); if (s.fkind === 'liftHigh') st.kickT = 0.09; }
     }
+    // la cambiata con un tipo montato (v0.199): il colpo parte nell'istante del taglio, come la flat-shift vera (s.fsh conta le cambiate che sparano)
+    if (s.fsh !== undefined && s.fsh !== st.fsh) { st.fsh = s.fsh; if (s.fsh && tiered) spawn(scegli(R()), true); }
     if (st.kickT > 0) { st.kickT -= dt; if (st.kickT <= 0 && tiered) spawn(scegli(R()), true); }
     if (sync) {
       if (st.fpopSeen === undefined) st.fpopSeen = s.fpop;
