@@ -10,7 +10,7 @@ const ST_CAT = {
   utilitaria: ['panda', 'punto', 'punto1', 'polo', 'corsa', 'clio', 'a112', 'panda141', 'ax', 'twingo', 'sandero', 'aygo'],
   familiare: ['v40', 'a80', 'a3', 'p308', 'v850', 'taxi'],
   hot: ['golf', 'uno', 'p205', 'p206', 'williams', 'r5'],
-  sportiva: ['e30', 'e36', 'e34', 'b2002', 'supra'],
+  sportiva: ['e30', 'e36', 'e34', 'b2002', 'supra', 'slitta'],
   lavoro: ['bus', 'van', 'doblo', 'ambulanza', 'polizia'],
 };
 const ST_CAT_NAME = { utilitaria: 'utilitarie', familiare: 'familiari', hot: 'piccole sportive', sportiva: 'sportive', lavoro: 'mezzi da lavoro' };

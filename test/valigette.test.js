@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 const dir = new URL('../', import.meta.url);
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'cars.js', 'samples.js', 'game.js', 'viaggio.js', 'strada.js', 'missioni.js', 'valigette.js']
   .map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const { SupraSim, StreetGame, CASE_TYPES, CASE_RAR, CASE_PITY, VG, tuning } =
-  new Function(src + ';return { SupraSim, StreetGame, CASE_TYPES, CASE_RAR, CASE_PITY, VG, tuning: () => TUNING };')();
+const { SupraSim, StreetGame, CASE_TYPES, CASE_RAR, CASE_PITY, VG, tuning, CARS, VG_SHOP, GAME_TRAFFIC, CASE_SLITTA } =
+  new Function(src + ';return { SupraSim, StreetGame, CASE_TYPES, CASE_RAR, CASE_PITY, VG, tuning: () => TUNING, CARS, VG_SHOP, GAME_TRAFFIC, CASE_SLITTA };')();
 
 const trip = () => { const sim = new SupraSim(), game = new StreetGame(sim, () => 0.5); game.startTrip(); return { sim, game }; };
 // generatore ripetibile
@@ -75,6 +75,26 @@ test('valigette: il leggendario regala un\'auto che non hai, nel garage del mote
   game.cases().own.push({ type: 'oro' });
   const pz = game.caseOpen(0, () => 0.999);                       // l'ultimo esito: leggendario
   assert.equal(pz.rar, 5); assert.ok(pz.car && v.garage.includes(pz.car), `auto ${pz.car} nel garage`);
+});
+
+test('valigette: la slitta di Babbo Natale esce solo dal leggendario, molto rara, e non si compra da nessuna parte', () => {
+  assert.ok(CARS.slitta && CARS.slitta.sprite, 'la slitta c\'è tra le auto');
+  assert.ok(!VG_SHOP.some((q) => q.id === 'slitta'), 'niente salone, usato né sfascio');
+  assert.ok(!GAME_TRAFFIC.some((t) => t.vt === 'slitta'), 'niente slitte nel traffico');
+  const p = CASE_SLITTA / (1 + CASE_SLITTA);                      // quota nel leggendario
+  assert.ok(p > 0.05 && p < 0.15 && CASE_TYPES.oro.odds[5] / 100 * p < 0.005, 'molto rara');
+  // estrazioni finché esce: sempre leggendario, finisce nel garage, la seconda volta un'auto normale
+  let presa = null;
+  for (let k = 0; k < 4000 && !presa; k++) {
+    const { game } = trip(); game.cases().own.push({ type: 'oro' });
+    const pz = game.caseOpen(0, lcg(k * 13 + 5));
+    if (pz.car === 'slitta') presa = { game, pz };
+  }
+  assert.ok(presa, 'in 4000 valigette d\'oro la slitta non è mai uscita');
+  assert.equal(presa.pz.rar, 5); assert.ok(presa.game.s.vg.garage.includes('slitta'));
+  presa.game.cases().own.push({ type: 'oro' });
+  const di_nuovo = presa.game.caseOpen(0, () => 0.999);
+  assert.notEqual(di_nuovo.car, 'slitta');
 });
 
 test('valigette: mai un turbo tra i pezzi regalati', () => {

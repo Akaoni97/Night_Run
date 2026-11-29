@@ -25,6 +25,8 @@ const CASE_TYPES = {
   argento: { name: 'Valigetta d\'argento', short: 'Argento', price: 6000, odds: [35, 35, 20, 7.5, 2, 0.5], note: 'Più rari ed epici. Il mitico comincia a farsi vedere.' },
   oro: { name: 'Valigetta d\'oro', short: 'Oro', price: 18000, odds: [0, 30, 38, 20, 9, 3], note: 'Mai un comune. L\'unica con una possibilità vera di leggendario.' },
 };
+// peso della slitta di Babbo Natale nel leggendario (l'auto qualunque pesa 1): ~1 leggendario su 9, ~1 valigetta d'oro su 330
+const CASE_SLITTA = 0.12;
 const CASE_PITY = { raro: 10, epico: 40 };            // garanzia: entro tante aperture almeno un raro / un epico
 const CASE_MOD_MAX = 5000;
 let CASE_GIVE = null;                                 // i premi, riusati dalla ruota giornaliera                            // valore massimo del pezzo che si prende col ticket modifica
@@ -85,6 +87,14 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
     v.garage.push(c.id); v.owned[c.id] = true; g.carState(c.id);
     return { icon: 'auto', car: c.id, name: CARS[c.id].name, text: 'Le chiavi erano sotto l\'imbottitura. Ti aspetta nel parcheggio del Motel 4Ever.' };
   };
+  // (v0.204) la slitta di Babbo Natale: esce solo da qui, dentro il leggendario e molto rara (CASE_SLITTA). Se ce l'hai già,
+  // al suo posto un'auto qualunque come sempre
+  const slitta = (g) => {
+    const v = g.s.vg; if (!v || !CARS.slitta) return null;
+    if (v.garage.includes('slitta')) return car(g);
+    v.garage.push('slitta'); v.owned.slitta = true; g.carState('slitta');
+    return { icon: 'auto', car: 'slitta', name: CARS.slitta.name, text: 'Dentro c\'era un campanellino e un biglietto: «Grazie per i biscotti». Ti aspetta nel parcheggio del Motel 4Ever.' };
+  };
   const perm = (g) => {
     const C = g.cases(); C.perm[g.car] = Math.round(((C.perm[g.car] || 0) + 0.03) * 1000) / 1000;
     return { icon: 'motore', name: 'Testata lavorata a mano', text: `+3 % di potenza per sempre sulla ${CARS[g.car].short || CARS[g.car].name} (in tutto +${Math.round(C.perm[g.car] * 100)} %).` };
@@ -98,7 +108,7 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
     [{ w: 2, give: ticket('mod') }, { w: 2, give: boost(0.08, 50, 'Centralina mappata') }, { w: 1, give: money(4500, 5500) }],
     [{ w: 2, give: part(midParts) }, { w: 2, give: boost(0.15, 100, 'Mappa da pista') }],
     [{ w: 1, give: part(topPart) }, { w: 1, give: money(25000, 25000) }, { w: 1, give: perm }],
-    [{ w: 1, give: car }],
+    [{ w: 1, give: car }, { w: CASE_SLITTA, give: slitta }],
   ];
   const FALLBACK = [money(500, 900), money(2000, 3000), money(5000, 6000), money(9000, 11000), money(25000, 25000), money(60000, 60000)];
   if (typeof window !== 'undefined') window.CASE_PRIZES = CASE_PRIZES;
@@ -625,4 +635,4 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
     demo(type = 'oro', rar = 5, icon = 'soldi') { return play({ type, rar, icon, name: 'Prova', text: 'Solo una prova della scena.' }); },
   };
 })();
-if (typeof window !== 'undefined') Object.assign(window, { CASE_RAR, CASE_TYPES, CASE_PITY, CASE_MOD_MAX });
+if (typeof window !== 'undefined') Object.assign(window, { CASE_RAR, CASE_TYPES, CASE_PITY, CASE_MOD_MAX, CASE_SLITTA });

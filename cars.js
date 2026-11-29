@@ -532,6 +532,8 @@ Object.assign(GEN_DATA, {"a80": {"tq": [], "sprite": {"w": 199, "h": 69, "wy": 5
 
 // (25/11, v0.164) Fiat Uno Turbo i.e. e Punto prima serie dai disegni del proprietario (strumenti/disegni_hd.py)
 Object.assign(GEN_DATA, {"uno": {"tq": [], "sprite": {"w": 162, "h": 72, "wy": 59.1, "wr": 12.4, "ax": [28.4, 132.3], "head": [155, 42], "tail": [5, 41, 5, 5], "ex": [3, 62], "hx": 73, "hy": 4, "refL": 50.8, "slots": {"st_door": [89, 47, 24, 9], "st_rear": [28, 39, 17, 8], "st_glass": [45, 18, 17, 5]}, "ws": 14, "fixed": 1, "hd": 2}}, "punto1": {"tq": [], "sprite": {"w": 160, "h": 78, "wy": 63.9, "wr": 13.6, "ax": [22.4, 130.2], "head": [151, 44], "tail": [9, 24, 5, 5], "ex": [5, 63], "hx": 93, "hy": 4, "refL": 71.8, "slots": {"st_door": [88, 51, 24, 10], "st_rear": [22, 42, 19, 9], "st_glass": [47, 18, 19, 6]}, "ws": 15, "fixed": 1, "hd": 2}}});
+// (29/11, v0.204) la slitta di Babbo Natale: disegno del proprietario, solo nelle valigette (leggendario, molto rara)
+Object.assign(GEN_DATA, {"slitta": {"tq": [], "sprite": {"w": 241, "h": 82, "wy": 65.5, "wr": 16.1, "ax": [44.4, 198.4], "head": [226, 53], "tail": [15, 33, 5, 5], "ex": [12, 64], "hx": 119, "hy": 5, "refL": 51.5, "slots": {"st_door": [132, 51, 36, 12], "st_rear": [44, 40, 22, 11], "st_glass": [80, 19, 22, 7]}, "ws": 18, "fixed": 1, "hd": 2}}});
 
 // coppia indicata da potenza e coppia vere (le perdite interne del modello si aggiungono, così i numeri netti tornano)
 function genTq(hp, rpmHp, nm, rpmNm, lim) {
@@ -577,6 +579,9 @@ const GEN_NEW = [
   // sotto) li porta ai 105 CV a 5750 e 147 Nm a 3200 della scheda. Punto 75 prima serie 3 porte: il 1.2 8V da 73 CV
   ['uno', 'Fiat Uno Turbo i.e.', 'Uno Turbo', 'Fiat', '1.3 turbo i.e. IHI', 845, true, 4, 71.5, 5750, 100, 3200, 6300, 850, G5, 3.353, 0.262, 0.34, 1.83, 16000, 90],
   ['punto1', 'Fiat Punto 75 (prima serie)', 'Punto 75', 'Fiat', '1.2 8V', 860, true, 4, 73, 6000, 106, 4000, 6500, 800, G5, 3.733, 0.276, 0.30, 1.92, 4500, 5],
+  // (29/11, v0.204) la slitta di Babbo Natale: non esiste davvero, i numeri sono inventati (una limousine a sei in linea con la
+  // trazione dietro). Non si vende da nessuna parte: esce solo dalle valigette (CASE_SLITTA in valigette.js)
+  ['slitta', 'Slitta di Babbo Natale', 'Slitta', 'Polo Nord', '4.2 sei in linea «Stella Cometa»', 1950, false, 6, 340, 6200, 460, 3800, 6900, 750, G6, 4.1, 0.36, 0.38, 2.4, 180000, 0],
   ['polizia', 'Auto della polizia (dismessa)', 'Ex polizia', 'Polizia', '2.0 TDI', 1450, true, 4, 150, 4000, 340, 1750, 4800, 780, G6, 3.4, 0.31, 0.31, 2.2, 11000, 150, 1],
 ];
 // (22/11) telaio vero di ogni auto: passo (wb, m), baricentro (cgH, m), quota del peso sull'asse motore a vuoto (dw: davanti per
@@ -598,6 +603,7 @@ const GEN_TELAIO = {
   ax: { wb: 2.285, cgH: 0.52, dw: 0.62, mu: 0.92, mw: 11 }, twingo: { wb: 2.345, cgH: 0.58, dw: 0.60, mu: 0.92, mw: 11 },
   sandero: { wb: 2.59, cgH: 0.56, dw: 0.61, mu: 0.97, mw: 14 }, aygo: { wb: 2.34, cgH: 0.55, dw: 0.61, mu: 0.94, mw: 12 },
   polizia: { wb: 2.68, cgH: 0.56, dw: 0.61, mu: 0.98, mw: 17 },
+  slitta: { wb: 3.5, cgH: 0.58, dw: 0.52, mu: 0.98, mw: 22 },
   uno: { wb: 2.362, cgH: 0.52, dw: 0.63, mu: 0.98, mw: 11.5 }, punto1: { wb: 2.45, cgH: 0.54, dw: 0.62, mu: 0.93, mw: 12 },
 };
 // (22/11) rapporti veri del cambio, del finale e misura delle gomme di serie (da cui il raggio di rotolamento: 97 % di
@@ -672,6 +678,12 @@ for (const q of GEN_NEW) {
     naNote: 'Turbo di serie.',
     diff0: { name: 'Aperto, finale 3,353', note: 'Tutta la coppia sulle ruote davanti: in prima e seconda pattina.', diff: 'open' },
   });
+}
+
+// (29/11, v0.204) la slitta non si compra: niente salone, usato né sfascio (VG_SHOP si fa da buy); il valore per rivenderla è a parte
+{
+  const sl = GEN_CARS.find((c) => c.id === 'slitta');
+  if (sl) Object.assign(sl, { buy: null, soloValigette: true, valore: 180000, tag: 'Slitta di Babbo Natale · 4.2 sei in linea «Stella Cometa» · trazione posteriore · 6 marce · solo nelle valigette' });
 }
 
 const CARS = {
