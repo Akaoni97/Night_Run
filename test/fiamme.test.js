@@ -103,7 +103,7 @@ test('marmitta: sotto gli ultimi 1.500 giri, senza gas o a motore spento non si 
 });
 
 // ---------------------------------------------------------------- i kit delle fiamme di Luca Tuning (v0.143)
-const K = new Function(src + ';return { FIAMME_KIT, fiammeKit, fiammeMonta, fiammeScegli, fiammePal };')();
+const K = new Function(src + ';return { FIAMME_KIT, fiammeKit, fiammeMonta, fiammeScegli, fiammePal, fiammeLunghezza, fiammeRegola };')();
 const quoteKit = (kit, kind) => { const q = { torch: 0, free: 0, bang: 0, big: 0 }, N = 2000; for (let i = 0; i < N; i++) q[K.fiammeScegli(kit, 0, kind, (i + 0.5) / N)]++; for (const k in q) q[k] /= N; return q; };
 const kitDi = (id) => K.FIAMME_KIT.find((k) => k.id === id);
 
@@ -124,6 +124,22 @@ test('fiamme: si compra una volta, si monta auto per auto, «come viene» toglie
   K.fiammeMonta(s, 'v40', 'serie'); assert.equal(K.fiammeKit(s, 'v40'), null);
   assert.equal(K.fiammeMonta(s, 'v40', 'ossidrica').spesa, 0, 'resta tuo anche smontato');
   assert.equal(K.fiammeMonta({ money: 0 }, 'v40', 'neon', true).ok, true, 'partita libera: gratis');
+});
+
+test('fiamme: la lunghezza è per auto, gratuita e separata dal kit', () => {
+  const s = { money: 1800 };
+  assert.equal(K.fiammeLunghezza(s, 'v40').scala, 1);
+  K.fiammeRegola(s, 'v40', 'lunga');
+  K.fiammeRegola(s, 'panda141', 'corta');
+  assert.equal(s.money, 1800);
+  assert.equal(K.fiammeLunghezza(s, 'v40').scala, 1.3);
+  assert.equal(K.fiammeLunghezza(s, 'panda141').scala, 0.7);
+  assert.equal(K.fiammeLunghezza(s, 'supra').scala, 1);
+  assert.ok(K.fiammeMonta(s, 'v40', 'ossidrica').ok);
+  K.fiammeRegola(s, 'v40', 'standard');
+  assert.equal(K.fiammeKit(s, 'v40').id, 'ossidrica');
+  assert.equal(K.fiammeLunghezza(s, 'v40').scala, 1);
+  assert.equal(K.fiammeLunghezza({ fiamme: { lung: { v40: 'ignota' } } }, 'v40').scala, 1);
 });
 
 test('fiamme: ogni kit ha il suo carattere', () => {
