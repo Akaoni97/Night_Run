@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.201**
+**Versione attuale: v0.202**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -225,3 +225,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.199 · 29/11/2026 · proprietario · schermata principale: dietro il titolo solo città e traffico in tutte e tre le corsie, niente più BMW (o auto del giocatore) né protagonista
 - v0.200 · 29/11/2026 · cognato · Da Luca Tuning, tre lunghezze delle fiamme salvate per auto con anteprima dal vivo.
 - v0.201 · 29/11/2026 · proprietario · corsie larghe uguali e ruote dentro la corsia (la terza non più sulla riga del bordo, attaccata al marciapiede); nel titolo camion e autobus solo a destra, niente auto che si attraversano, traffico che entra in quadro
+- v0.202 · 29/11/2026 · cognato · Prima guida dopo il prologo: accensione, marcia, gas e freno, poi il primo lavoro.

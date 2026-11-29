@@ -1,3 +1,6 @@
+## 29/11/2026 · cognato (Luca) · v0.202 (**prima guida**)
+- Dopo il prologo e la scelta del cambio, una scheda segue avviamento, marcia, gas e freno in tempo reale. Usa i comandi della tastiera o del tocco e lascia il posto al primo lavoro. La guida si può saltare e lo ricorda per partita.
+
 ## 29/11/2026 · proprietario (Nico) · v0.201 (**corsie e traffico del titolo**)
 - `street2d.js`: le tre corsie disegnate erano larghe 24, 38 e 35 unità (righe a 238, 262, 300, 335) e la terza aveva le ruote a 240, sulla riga del bordo: auto, camion e autobus sembravano sul marciapiede. Ora i tratteggi sono a 268 e 302 (`STRADA_RIGHE`, `Street2D.RIGHE`, usati anche da `paesaggi2d.js` e `quartieri2d.js`) e le ruote a 320, 287 e 256 (`laneY`): corsie quasi uguali, ruote dentro la propria. Vale per tutto il gioco, anche la tua auto.
 - Proporzioni misurate: tutti i mezzi del traffico sono disegnati a ~44 pixel per metro, ruote di misure vere; il tir (`tir`) risulta alto 4,6 m (vero: 4 m), il resto torna. Non toccati.

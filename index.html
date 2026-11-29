@@ -667,6 +667,20 @@ html.game .road { display: grid; min-height: 0; clip-path: none; border-radius: 
 html.game .road .stage { min-height: 0; height: 100%; }
 html.game #g2d { width: 100%; height: 100%; aspect-ratio: auto; }
 html.game #roadStage > .msg { position: absolute; top: 56px; z-index: 6; }
+.prima-guida {
+  position: absolute; z-index: 7; top: 132px; left: 50%; transform: translateX(-50%);
+  width: min(360px, calc(100% - 24px)); padding: 9px 12px;
+  color: #f3ecdd; background: #151119f5; border: 1px solid #7a5739;
+  border-left: 3px solid var(--amber); border-radius: 8px; box-shadow: 0 8px 24px #0008;
+}
+.prima-guida[hidden] { display: none; }
+.prima-guida-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.prima-guida-head span { color: var(--amber); font: 600 12px/1.2 var(--f-data); letter-spacing: .1em; }
+.prima-guida button { background: #28202a; border: 1px solid #654a3c; border-radius: 5px; color: inherit; padding: 5px 8px; font: 600 13px/1.2 var(--f-body); cursor: pointer; }
+.prima-guida button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.prima-guida b { font: 700 17px/1.15 var(--f-body); }
+.prima-guida p { margin: 2px 0 0; color: #dfd3c3; font: 600 14px/1.2 var(--f-body); }
+@media (max-height: 520px) { .prima-guida { top: 104px; width: min(300px, calc(100% - 24px)); } }
 .menubtn { border: 0; padding: 8px 14px 7px; font: 400 14px/1 var(--f-display); letter-spacing: .08em; color: #1a1206; background: var(--amber); clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); white-space: nowrap; }
 .menubtn kbd { margin-left: 6px; background: transparent; border-color: rgba(0,0,0,.3); color: #1a1206; }
 /* comandi al tocco (menu.js, solo col dito): pollice destro sui pedali, con sopra le palette del cambio e la marcia in mezzo;
@@ -997,6 +1011,10 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 
   <section class="road cutbox" aria-label="Strada">
     <div class="stage" id="roadStage">
+    <aside class="prima-guida" id="primaGuida" aria-label="Prima guida" hidden>
+      <div class="prima-guida-head"><span id="primaGuidaPasso"></span><button type="button" id="primaGuidaSalta">Salta guida</button></div>
+      <div role="status" aria-atomic="true"><b id="primaGuidaTitolo"></b><p id="primaGuidaTesto"></p></div>
+    </aside>
     <canvas id="g2d" aria-label="La Supra sulla strada di notte, in pixel art vista di lato"></canvas>
     <div class="hud">
       <button class="lanebtn l" type="button" id="laneL" aria-label="Sterza a sinistra (tieni premuto A)">◀<small>A</small></button>
@@ -3475,10 +3493,62 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   // suggerimenti dei primi minuti (suggerimenti.js): un consiglio alla volta, solo sulla strada
   let suggPadT = 0, suggPadV = false;
   const suggPad = () => { if (performance.now() - suggPadT < 1000) return suggPadV; suggPadT = performance.now(); try { suggPadV = !localStorage.getItem('nr_pad') && Array.from(navigator.getGamepads ? navigator.getGamepads() : []).some((p) => p && p.connected && p.mapping !== 'standard'); } catch (e) { suggPadV = false; } return suggPadV; };
+  const guidaBox = $('primaGuida');
+  const guidaTasti = { avvio: 'Invio', su: 'E', gas: 'W', freno: 'S', entra: 'U' };
+  const guidaTasto = (id) => window.nightTasti?.label?.(id) || guidaTasti[id];
+  let guidaViaggio = null, guidaHaMosso = false;
+  const guidaSalta = $('primaGuidaSalta');
+  guidaSalta.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); e.stopPropagation();
+    if (!e.repeat) guidaSalta.click();
+  });
+  guidaSalta.addEventListener('click', () => {
+    if (!game.s.vg?.primaGuida) return;
+    game.s.vg.primaGuida = false;
+    guidaBox.hidden = true;
+    saveGame();
+  });
+  function primaGuidaTick(attivo) {
+    const v = game.s.vg;
+    if (!v?.primaGuida || !attivo || S.sugg === false || !$('gate').hidden || !$('worldMap').hidden
+      || game.ap || (window.NightPrologo && NightPrologo.playing)) { guidaBox.hidden = true; return false; }
+    if (v !== guidaViaggio) { guidaViaggio = v; guidaHaMosso = false; }
+    const automatico = S.gearbox === 'auto';
+    if (sim.v * 3.6 >= 12) guidaHaMosso = true;
+    const passo = sgPrimaGuida(v, { motore: sim.running, marcia: automatico ? leva === 'D' || leva === 'S' : sim.gear > 0,
+      haGuidato: guidaHaMosso, velocita: Math.abs(sim.v) * 3.6, freno: inp.brake, distanza: game.s.dist });
+    if (!passo || passo === 'fine') {
+      guidaBox.hidden = true;
+      if (!passo) return false;
+      v.primaGuida = false;
+      const meta = game.vgGoal();
+      if (meta && !v.tutStart) {
+        v.tutStart = true;
+        flash(`${meta.text}. Quando arrivi, rallenta e ${coarsePtr() ? 'tocca Entra' : 'premi ' + guidaTasto('entra') + ' per entrare'}.`, 7, 'tip');
+      }
+      saveGame();
+      return true;
+    }
+    const [n, titolo, desktop, tocco] = SG_GUIDA[passo === 'marcia' && !automatico ? 'prima' : passo];
+    const touch = coarsePtr();
+    let testo = touch ? tocco : desktop.replace(/\{(\w+)\}/g, (_, id) => guidaTasto(id));
+    if (passo === 'marcia' && !S.autoClutch && !touch) testo = 'Tieni premuta la frizione (Spazio). ' + testo;
+    if (guidaBox.dataset.testo !== testo || guidaBox.dataset.passo !== passo) {
+      guidaBox.dataset.testo = testo;
+      guidaBox.dataset.passo = passo;
+      $('primaGuidaPasso').textContent = `PRIMA GUIDA · ${n}/4`;
+      $('primaGuidaTitolo').textContent = titolo;
+      $('primaGuidaTesto').textContent = testo;
+    }
+    guidaBox.hidden = false;
+    return true;
+  }
   function suggTick(dt) {
-    if (!window.NightSugg || !game.s.vg) return;
+    const attivo = !game.inside && !game.prompt && !placeOpen && !(window.gameMenu && gameMenu.isOpen) && !(window.telefono && telefono.isOpen) && !pausaF;
+    if (primaGuidaTick(attivo) || !window.NightSugg || !game.s.vg) return;
     NightSugg.tick({ dt, spento: S.sugg === false, say: (t) => game.say(t, 'tip'), apri: (n) => { if (n === 'joystick' && window.nightPad) window.nightPad.open(); },
-      attivo: !game.inside && !game.prompt && !placeOpen && !(window.gameMenu && gameMenu.isOpen) && !(window.telefono && telefono.isOpen) && !pausaF,
+      attivo,
       ctx: { motore: sim.running, fermo: sim.kmh < 1, auto: S.gearbox === 'auto', leva: S.gearbox === 'auto' ? leva : null, km: game.s.dist / 1000, kmh: sim.kmh, benzina: sim.fuel, soldi: game.s.money, padStrano: suggPad() } });
   }
 
