@@ -3,7 +3,7 @@
 //
 // Uso (dalla radice del repository, serve Playwright con Chromium):
 //   node strumenti/prova.js [--mob] [--tutorial] [--vista 1920x1080] [--out cartella] passo passo ...
-//   (--vista: grandezza della finestra del computer, di serie 1280x720, come lo schermo vero di chi gioca)
+//   (--vista: grandezza della finestra del computer, di serie 1280x720, come lo schermo vero di chi gioca; con --mob la misura del telefono, per esempio 844x390 in orizzontale)
 //   (senza --tutorial il primo lavoro è dato per fatto, altrimenti il gioco riporta sempre al Bar Sport)
 // Passi:
 //   tappa:dealer        vai 9 m prima della prossima tappa di quel tipo (bar, fuel, grill, niko, luca, style,
@@ -62,7 +62,7 @@ const STATO = () => {
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   const URL = `http://127.0.0.1:${server.address().port}/index.html`;
   const b = await chromium.launch();
-  const page = await b.newPage({ viewport: mob ? { width: 390, height: 844 } : { width: VISTA[0], height: VISTA[1] }, hasTouch: mob });
+  const page = await b.newPage({ viewport: mob && vi < 0 ? { width: 390, height: 844 } : { width: VISTA[0], height: VISTA[1] }, hasTouch: mob });
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|ERR_ABORTED/.test(m.text())) errs.push(m.text()); });
