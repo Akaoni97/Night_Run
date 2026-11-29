@@ -15,7 +15,7 @@ const CREDITI = [
     ['Campioni dei pezzi', 'valvole, turbo, scarichi e botti fatti a codice per Night Run (opera originale)'],
   ]],
   ['Programmi e caratteri', [
-    ['Caratteri', 'Russo One, Barlow Semi Condensed, Share Tech Mono, Saira Stencil One, Bangers, Black Ops One (SIL OFL); Permanent Marker (Apache 2.0)'],
+    ['Caratteri', 'Russo One, Barlow Semi Condensed, Share Tech Mono, Saira Stencil One, Bangers, Black Ops One, Pixelify Sans, Silkscreen, VT323 (SIL OFL); Permanent Marker (Apache 2.0)'],
   ]],
 ];
 

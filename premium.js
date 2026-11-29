@@ -4,7 +4,7 @@
 //  - disegna le icone dell'interfaccia (PI) e le mette a disposizione del CSS come variabili --pi-<nome> (maschere:
 //    prendono il colore di chi le usa), più lo stemma della barra in alto (--p-emblem). Subito, prima che la pagina si
 //    disegni: per questo sta nella testa;
-//  - legge la scelta Premium / Classico (localStorage nr_stile = 'classico', html.classico) e mette l'interruttore in
+//  - legge la scelta Racing pixel / Street Racing / Classico (localStorage nr_stile = vuoto, 'street' o 'classico'; html.pixel, html.classico) e mette l'interruttore in
 //    Impostazioni → Grafica, nel riquadro Interfaccia;
 //  - a pagina pronta: icona del locale nella testata del pannello (data-place su #placeBox), qualità leggera o bassa
 //    senza sfocature (html.p-lite), icone lucide delle app del telefono (CSS dentro il telefono, :host(.prem)),
@@ -169,20 +169,24 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
   // le variabili delle icone, subito: il CSS le trova già al primo disegno della pagina
   { const st = document.createElement('style'); st.id = 'premiumIcone'; st.textContent = piCss(); (document.head || root).appendChild(st); }
   // Premium (di serie) o Classico: si ricorda in questo browser
-  let classico = false;
-  try { classico = localStorage.getItem('nr_stile') === 'classico'; } catch (e) { /* niente memoria: premium */ }
-  root.classList.toggle('classico', classico);
+  // v0.211: tre stili. Racing pixel (di serie: html.pixel, pixel.css sopra premium.css), Street Racing (nr_stile = 'street')
+  // e Classico (nr_stile = 'classico'). Chi aveva Street Racing di serie (nr_stile vuoto) passa a Racing pixel.
+  const stileOf = (v) => (v === 'classico' || v === 'street' ? v : 'pixel');
+  let stile = 'pixel';
+  try { stile = stileOf(localStorage.getItem('nr_stile')); } catch (e) { /* niente memoria: racing pixel */ }
+  root.classList.toggle('classico', stile === 'classico'); root.classList.toggle('pixel', stile === 'pixel');
   const on = () => !root.classList.contains('classico');
 
   function sync() {
     const p = on();
-    document.querySelectorAll('.p-stile button[data-v]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === 'premium') === p)));
+    document.querySelectorAll('.p-stile button[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === stile)));
     const host = document.getElementById('telefonoHost'); if (host) host.classList.toggle('prem', p);
     if (!p) document.querySelectorAll('.p-loc').forEach((el) => el.remove());
   }
-  function set(p) {
-    root.classList.toggle('classico', !p);
-    try { if (p) localStorage.removeItem('nr_stile'); else localStorage.setItem('nr_stile', 'classico'); } catch (e) { /* niente memoria */ }
+  function set(v) {
+    stile = v === true ? 'pixel' : v === false ? 'classico' : stileOf(v === 'premium' ? 'street' : v);   // vecchie chiamate: true = premium, false = classico
+    root.classList.toggle('classico', stile === 'classico'); root.classList.toggle('pixel', stile === 'pixel');
+    try { if (stile === 'pixel') localStorage.removeItem('nr_stile'); else localStorage.setItem('nr_stile', stile); } catch (e) { /* niente memoria */ }
     sync(); window.dispatchEvent(new Event('resize'));      // misure nuove per chi si mette a posto da solo (telefono, leggibile.js)
   }
 
@@ -209,10 +213,10 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
     if (sec && !sec.querySelector('.p-stile')) {
       const f = document.createElement('div'); f.className = 'field p-stile';
       f.innerHTML = '<span>Pannelli, avvisi e icone</span><div class="seg" role="group" aria-label="Stile di pannelli, avvisi e icone">'
-        + '<button type="button" data-v="premium">Street Racing</button><button type="button" data-v="classico">Classico</button></div>'
-        + '<p class="hint">Street Racing usa icone a pixel, pannelli scuri e avvisi colorati per tipo. Classico ripristina l\'interfaccia originale. Il quadro strumenti si sceglie qui sotto.</p>';
+        + '<button type="button" data-v="pixel">Racing pixel</button><button type="button" data-v="street">Street Racing</button><button type="button" data-v="classico">Classico</button></div>'
+        + '<p class="hint">Racing pixel: pannelli e pulsanti a pixel, display LCD, bandiera a scacchi. Street Racing usa icone a pixel, pannelli scuri e avvisi colorati per tipo. Classico ripristina l\'interfaccia originale. Il quadro strumenti si sceglie qui sotto.</p>';
       const h = sec.querySelector('h2'); if (h) h.after(f); else sec.prepend(f);
-      f.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) set(b.dataset.v === 'premium'); });
+      f.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) set(b.dataset.v); });
     }
     // telefono: le icone lucide (CSS nell'ombra del telefono, valgono solo con la classe prem sull'ospite)
     if (window.telefono && window.telefono.addCss) window.telefono.addCss(premPhoneCss());
@@ -255,6 +259,6 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
   // dopo gli altri script che aspettano anche loro la pagina pronta (tasti.js, riavvia.js mettono i pulsanti con un attimo di ritardo)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(ready, 0)); else setTimeout(ready, 0);
 
-  window.NightPremium = { get on() { return on(); }, set, url: piUrl, banner };
+  window.NightPremium = { get on() { return on(); }, get stile() { return stile; }, set, url: piUrl, banner };
 })();
 if (typeof window !== 'undefined') Object.assign(window, { PI, piUrl, piCss, piDoc });

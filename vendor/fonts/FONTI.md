@@ -50,3 +50,16 @@ Licenza bangers: https://raw.githubusercontent.com/google/fonts/main/ofl/bangers
 Licenza permanentmarker: https://raw.githubusercontent.com/google/fonts/main/apache/permanentmarker/LICENSE.txt
 
 Licenza blackopsone: https://raw.githubusercontent.com/google/fonts/main/ofl/blackopsone/OFL.txt
+
+## Caratteri a pixel (v0.211, interfaccia Racing pixel)
+
+Scaricati il 29/11/2026 dal CSS di Google Fonts (solo latin e latin-ext): https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;700&family=VT323&display=swap · licenze OFL in `licenze/silkscreen.txt`, `licenze/pixelifysans.txt`, `licenze/vt323.txt`.
+
+- `0afa0101fd8c5892.woff2` — `0afa0101fd8c5892b1661f7561564c98f0aa13ef2d6609809d477820c4bc6c89` — https://fonts.gstatic.com/s/pixelifysans/v3/CHylV-3HFUT7aC4iv1TxGDR9JnMEi1lR.woff2
+- `4a5633a0c9c1b73a.woff2` — `4a5633a0c9c1b73abd133a56d3716c2d8df2ed03cb987346f72194aeb224f382` — https://fonts.gstatic.com/s/pixelifysans/v3/CHylV-3HFUT7aC4iv1TxGDR9Jn0Eiw.woff2
+- `1006c6fc60889226.woff2` — `1006c6fc608892267eebc2a4d5ab4d3c1f56bc1f86cbe1615b521993bca8c375` — https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YL1la1OD.woff2
+- `e6c72ea470224920.woff2` — `e6c72ea4702249202bcdd79d3343057e4e25ef1f04e3fcffd8602ab53b40b4cc` — https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNlaw.woff2
+- `6d5c5a2fd0123c36.woff2` — `6d5c5a2fd0123c36c6a963e826728bbb49d2a65556c58042671d71d4f8bc567c` — https://fonts.gstatic.com/s/silkscreen/v6/m8JUjfVPf62XiF7kO-i9aAhAfmKi2Oud.woff2
+- `5741b7f01a127f40.woff2` — `5741b7f01a127f40ed70281fa2f686e8fc2cfe241930a120e4d1a1cebe78f995` — https://fonts.gstatic.com/s/silkscreen/v6/m8JUjfVPf62XiF7kO-i9aAhAfmyi2A.woff2
+- `4435f062ebe744d0.woff2` — `4435f062ebe744d097d0d618ac5ad6b8ea25ee3bd6004c5369c24518e70af1f0` — https://fonts.gstatic.com/s/vt323/v18/pxiKyp0ihIEF2isRFJXGdg.woff2
+- `8ddbebcc10481541.woff2` — `8ddbebcc1048154132e1d78eb9b1f7850bca1b7d857035ccf1cb4318ebc615b6` — https://fonts.gstatic.com/s/vt323/v18/pxiKyp0ihIEF2isfFJU.woff2

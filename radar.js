@@ -93,7 +93,10 @@ function radColore(rel, ev, myV) {
     if (W !== w || H !== hh) { W = w; H = hh; cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); cv.style.width = w + 'px'; cv.style.height = hh + 'px'; }
     cv.style.top = top + 'px'; cv.style.left = left + 'px';
   }
-  const rr = (x, y, w, h, r) => { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); };
+  // stile Racing pixel (v0.211, html.pixel di premium.js): angoli vivi e il carattere VT323 dei display, un po' più grande
+  const pix = () => document.documentElement.classList.contains('pixel') && !document.documentElement.classList.contains('classico');
+  const fnt = (w, px) => (pix() ? `400 ${Math.round(px * 1.35)}px "VT323", "Share Tech Mono", monospace` : `${w} ${px}px "Share Tech Mono", monospace`);
+  const rr = (x, y, w, h, r) => { if (pix()) r = 0; cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); };
 
   function disegna(game, dist, t, paint) {
     const now = performance.now();
@@ -127,7 +130,7 @@ function radColore(rel, ev, myV) {
     cx.lineWidth = liv ? 2 : 1; cx.strokeStyle = liv === 2 ? `rgba(255,77,77,${0.55 + 0.45 * pulse})` : liv === 1 ? `rgba(255,180,60,${0.45 + 0.3 * pulse})` : COL.bordo; cx.stroke();
     if (liv === 2) { cx.save(); cx.shadowColor = '#ff3a3a'; cx.shadowBlur = 14 * pulse; rr(0.5, 0.5, w - 1, h - 1, 6); cx.stroke(); cx.restore(); }
     // intestazione: tacche delle distanze
-    cx.font = `600 ${fs - 1}px "Share Tech Mono", monospace`; cx.textBaseline = 'top'; cx.textAlign = 'center';
+    cx.font = fnt(600, fs - 1); cx.textBaseline = 'top'; cx.textAlign = 'center';
     cx.fillStyle = COL.fioco;
     tacche.forEach((m, i) => cx.fillText((m > 0 ? m : '−' + -m) + (i === tacche.length - 1 ? ' m' : ''), mx(m), 4));
     // strada: corsia d'emergenza, tre corsie, righe tratteggiate che scorrono, tacche
@@ -197,7 +200,7 @@ function radColore(rel, ev, myV) {
     }
     // riga in fondo
     cx.textBaseline = 'middle'; const yi = h - info / 2 - 2;
-    cx.font = `600 ${fs}px "Share Tech Mono", monospace`; cx.textAlign = 'left';
+    cx.font = fnt(600, fs); cx.textAlign = 'left';
     cx.fillStyle = '#b8ff3a'; cx.fillText('CORSIA ' + (game.lane || 1), pad, yi);
     const cs = game.pol && game.pol.cs, ph = Math.floor(t * 6) % 2;
     cx.textAlign = 'right';
