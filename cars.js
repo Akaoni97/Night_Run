@@ -117,6 +117,7 @@ const TUNING_V40 = {
     ],
   },
   flywheel: volanoCat(0.16, null, null, 'Sachs'),
+  brakes: freniCat(null, null, 'Volvo'),
   weight: {
     label: 'Alleggerimento',
     items: [
@@ -158,7 +159,7 @@ function v40ParamsBase(sel, adj) {
     sim: {
       turbo, pw, limiter: ecu.sim.lim, sparkCut: ecu.sim.spark, ecuLaunch: ecu.sim.spark, ecuPops: pops,
       idle: cm.sim.idle, camLow: cm.sim.low * (inn.sim.low || 1), camHigh: cm.sim.high * (inn.sim.high || 1), lope: cm.sim.lope, Ie: volanoIe(g('flywheel'), cl), flyIdle: g('flywheel').sim.idle || 0, flyHunt: g('flywheel').sim.hunt || 0, clutchMax: cl.sim.clutch,
-      mu: ty.sim.mu * su.susp.grip, tyre: ty.sim.tyre, susp: su.susp, ic: hasT ? ic.sim.ic : null,
+      mu: ty.sim.mu * su.susp.grip, tyre: ty.sim.tyre, susp: su.susp, brakes: g('brakes').sim, ic: hasT ? ic.sim.ic : null,
       diff: fin.sim.diff, fd: fin.sim.fd, gears: gbGears(gb, adj), shiftMul: gb.sim.shift || 1, dm: wt.sim.dm, rearOff: wt.sim.rearOff || 1,
       valve: hasT ? 'bov' : 'recirc', boostK: 0.42 * ((tb.sim.flow) || 1),     // 1.9-2.0 litri: la stessa pressione rende meno che sul 3.0 della Supra
     },
@@ -278,6 +279,7 @@ function genGearbox(c, $, kk) {
   for (const p of V40_PRESETS) Object.assign(p.sel, { displacement: 'oem', fuel: 'oem' });
   // volano (v0.105): le preparazioni con la frizione rinforzata o da corsa avevano già il volano alleggerito
   for (const p of V40_PRESETS) p.sel.flywheel = { sleeper: 'leggero', full: 'leggero', drag: 'super' }[p.id] || 'oem';
+  for (const p of V40_PRESETS) p.sel.brakes = { street: 'pastiglie', full: 'sport', drag: 'race' }[p.id] || 'oem';   // freni (v0.208)
 })();
 
 // la Supra ha il suo catalogo (tuning.js): le aggiunte di Luca Tuning arrivano anche a lei (v0.107), prima le mancavano
@@ -352,6 +354,7 @@ function genCatalog(c) {
       { id: 'sport', price: $(1000), km: kk(15), brand: 'Sachs', name: 'Rinforzata', note: 'Spingidisco più duro: regge una volta e mezza la coppia di serie. Il volano è un reparto a parte.', sim: { Ie: c.P.Ie, clutch: Math.round(c.P.clutchMax * 1.5) }, dsp: { rattle: 0 } },
       { id: 'race', price: $(2600), km: kk(40), brand: 'Sachs', name: 'Bidisco da corsa', note: 'Regge tutta la coppia che il motore può dare: niente slittamenti. Pedale duro, attacco secco.', sim: { Ie: c.P.Ie, clutch: Math.round(c.P.clutchMax * 3) }, dsp: { rattle: 0.4 } } ] },
     flywheel: volanoCat(c.P.Ie, $, kk, c.make),
+    brakes: freniCat($, kk, c.make),
     weight: { label: 'Alleggerimento', items: [
       { id: 'oem', price: 0, km: 0, brand: '—', name: 'Di serie', note: `${c.mass} kg.`, sim: { dm: 0, cabin: 1 } },
       { id: 's1', price: $(600), km: kk(10), brand: '—', name: 'Sedili racing, via insonorizzanti', note: `−${Math.round(c.mass * 0.045)} kg.`, sim: { dm: -Math.round(c.mass * 0.045), cabin: 1.15 } },
@@ -412,7 +415,7 @@ function genParamsBase(c) {
       sim: {
         turbo, pw, limiter: ecu.sim.lim, sparkCut: ecu.sim.spark, ecuLaunch: ecu.sim.spark, ecuPops: pops,
         idle: cm ? cm.sim.idle : c.P.idle, camLow: (cm ? cm.sim.low : 1) * (inn.sim.low || 1), camHigh: (cm ? cm.sim.high : 1) * (inn.sim.high || 1), lope: (vo.lope || 0) * 0.6 + (cm ? cm.sim.lope : 0), Ie: volanoIe(g('flywheel'), cl), flyIdle: g('flywheel').sim.idle || 0, flyHunt: g('flywheel').sim.hunt || 0, clutchMax: cl.sim.clutch,
-        mu: ty.sim.mu * su.susp.grip, tyre: ty.sim.tyre, susp: su.susp, ic: hasT ? ic.sim.ic : null,
+        mu: ty.sim.mu * su.susp.grip, tyre: ty.sim.tyre, susp: su.susp, brakes: g('brakes').sim, ic: hasT ? ic.sim.ic : null,
         diff: fin.sim.diff, fd: fin.sim.fd, gears: gb ? gbGears(gb, adj) : null, shiftMul: gb ? gb.sim.shift || 1 : 1, dm: wt.sim.dm, rearOff: 0.6,
         valve: hasT ? 'bov' : 'recirc', boostK: c.boostK || (c.turbo ? 0.9 : 0.72),   // kit su aspirate: rapporto di compressione alto, si spinge meno
       },

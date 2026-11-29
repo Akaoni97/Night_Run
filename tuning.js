@@ -245,6 +245,24 @@ function volanoCat(Ie0, pr, kk, brand) {
   return { label: 'Volano', items: VOLANO_LV.map((v) => ({ id: v.id, price: v.id === 'oem' ? 0 : pr(v.price), km: v.id === 'oem' ? 0 : kk(v.km), brand: v.id === 'oem' ? (brand || 'Di serie') : v.id === 'pesante' ? 'Sachs' : 'Fidanza',
     name: v.name, note: v.note, sim: { Ie: Math.round(Ie0 * v.k * 1000) / 1000, k: v.k, idle: v.k > 1 ? -40 : v.k <= 0.5 ? 110 : v.k < 1 ? 40 : 0, hunt: v.k <= 0.5 ? 75 : v.k < 1 ? 25 : 0 }, dsp: { rattle: v.k <= 0.5 ? 1 : v.k < 1 ? 0.6 : 0 } })) };
 }
+// Freni (v0.208): reparto comune a tutte le auto, come il volano. In frenata a fondo il limite resta la gomma (con l'ABS o
+// senza): un impianto più grosso non accorcia di molto la prima frenata, ma morde di più a metà pedale, l'ABS lavora più fino,
+// regge il caldo (fading più tardi e più lento) e si raffredda prima. Le pastiglie da gara vogliono essere calde.
+// sim: bk = forza del pedale (× P.bk), bf = ripartizione in più sull'anteriore, fade = °C a cui comincia il fading (di serie 380),
+// span = quanto lento cala oltre (×), cap = massa termica dei dischi (×), cool = raffreddamento (×), absK e absHi = ABS più fine
+// (la pulsazione scende meno e tiene più vicino al limite della gomma; senza ABS non contano), cold = { t, k }: sotto t °C rendono k (di serie solo un filo meno da freddi)
+const FRENI_LV = [
+  { id: 'oem', name: 'Originale', note: 'L\'impianto di fabbrica: frena bene una volta, ma dopo tre o quattro frenate forti di fila i dischi scaldano e il pedale si allunga.', sim: {} },
+  { id: 'pastiglie', price: 300, km: 3, brand: 'Ferodo', name: 'Pastiglie sportive', note: 'Pastiglie sportive e liquido racing: mordono di più a metà pedale e reggono qualche frenata in più prima di scaldare. Si sentono subito.', sim: { bk: 1.06, fade: 450, span: 1.15, absK: 0.06, absHi: 0.005 } },
+  { id: 'sport', price: 1400, km: 15, brand: 'Brembo', name: 'Kit sportivo 4 pistoncini', note: 'Dischi forati più grandi, pinze a 4 pistoncini e tubi in treccia: dischi che si raffreddano prima, pedale corto e preciso, ABS più fine. Il fading arriva molto più tardi.', sim: { bk: 1.15, bf: 0.01, fade: 520, span: 1.4, cap: 1.3, cool: 1.3, absK: 0.08, absHi: 0.01 } },
+  { id: 'race', price: 3200, km: 35, brand: 'AP Racing', name: 'Impianto da gara 6 pistoncini', note: 'Dischi flottanti maggiorati e pinze a 6 pistoncini: frena forte e sempre uguale anche dopo dieci frenate di fila. Le pastiglie da gara da fredde mordono meno: la prima frenata della serata va fatta con calma.', sim: { bk: 1.28, bf: 0.02, fade: 640, span: 1.8, cap: 1.6, cool: 1.7, absK: 0.12, absHi: 0.015, cold: { t: 150, k: 0.82 } } },
+  { id: 'carbo', price: 9000, km: 70, brand: 'Brembo', name: 'Carboceramici', note: 'Quelli delle supercar: non conoscono il fading e pesano poco. Da freddi sono quasi di legno, sopra i 250 gradi sono un muro.', sim: { bk: 1.34, bf: 0.02, fade: 820, span: 2.4, cap: 1.5, cool: 2.1, absK: 0.14, absHi: 0.02, cold: { t: 250, k: 0.74 } } },
+];
+function freniCat(pr, kk, brand) {
+  pr = pr || ((n) => n); kk = kk || ((n) => n);
+  return { label: 'Freni', items: FRENI_LV.map((f) => ({ id: f.id, price: f.id === 'oem' ? 0 : pr(f.price), km: f.id === 'oem' ? 0 : kk(f.km), brand: f.id === 'oem' ? (brand || 'Di serie') : f.brand,
+    name: f.name, note: f.note, sim: Object.assign({}, f.sim), dsp: {} })) };
+}
 // inerzia e tintinnio da volano e frizione (senza reparto Volano resta quella della frizione, come prima)
 function volanoIe(fly, cl) { return fly && fly.sim && fly.sim.Ie ? fly.sim.Ie : cl.sim.Ie; }
 function volanoRattle(fly, cl) { return Math.max((cl.dsp && cl.dsp.rattle) || 0, (fly && fly.dsp && fly.dsp.rattle) || 0); }
@@ -273,6 +291,7 @@ const LIMITER_CAT = {
 };
 TUNING_SUPRA.limiter = LIMITER_CAT;
 TUNING_SUPRA.flywheel = volanoCat(0.21, null, null, 'Toyota');
+TUNING_SUPRA.brakes = freniCat(null, null, 'Toyota');
 // applica il limitatore scelto ai parametri della fisica e del suono
 function applyLimiter(out, item, ecuSim) {
   const L = (item && item.sim) || { lt: 'fuel' };
@@ -324,7 +343,7 @@ function supraParamsBase(sel, g, adj) {
       turbo, pw, limiter: ecu.sim.lim, sparkCut: ecu.sim.spark, ecuLaunch: ecu.sim.launch, ecuPops: ecu.sim.pops,
       idle: cams.sim.idle, camLow: cams.sim.low * ((inn.sim && inn.sim.low) || 1), camHigh: cams.sim.high * ((inn.sim && inn.sim.high) || 1), lope: cams.sim.lope, Ie: volanoIe(fly, cl), flyIdle: (fly.sim && fly.sim.idle) || 0, flyHunt: (fly.sim && fly.sim.hunt) || 0, clutchMax: cl.sim.clutch,
       mu: g('tires').sim.mu * su.susp.grip, tyre: g('tires').sim.tyre,
-      ic: g('intercooler').sim.ic, susp: su.susp, dm: g('weight').sim.dm, fd: g('final').sim.fd, diff: g('final').sim.diff, gears: gbGears(gb, adj), shiftMul: (gb.sim && gb.sim.shift) || 1,
+      ic: g('intercooler').sim.ic, susp: su.susp, brakes: g('brakes').sim, dm: g('weight').sim.dm, fd: g('final').sim.fd, diff: g('final').sim.diff, gears: gbGears(gb, adj), shiftMul: (gb.sim && gb.sim.shift) || 1,
       valve: g('bov').dsp.v === 2 ? 'flutter' : g('bov').dsp.v === 1 ? 'bov' : 'recirc',
     },
     dsp: {
