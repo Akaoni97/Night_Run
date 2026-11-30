@@ -108,6 +108,7 @@
   };
   const outline0 = S.heroOutline;
   if (outline0) S.heroOutline = function (g, spr) {
+    if (g.globalAlpha < 0.99) return;                               // auto che sfuma (entra in officina): niente contorno nero
     if (!spr.hd || !on(this)) return outline0.call(this, g, spr);
     const sil = silHD.call(this, spr), o = 1 / this.SS, w = spr.width, h = spr.height, sm = g.imageSmoothingEnabled;
     g.save(); g.globalAlpha = 0.95; g.imageSmoothingEnabled = !axisOk(g, this.SS);

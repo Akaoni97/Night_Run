@@ -1,3 +1,6 @@
+## 30/11/2026 · proprietario (Nico) · v0.219 (**entrata in officina**)
+- Preparando il trailer «filmino» per Instagram (fuori dal repository) è venuto fuori che entrando da Da Luca Tuning (e da Nico) l'auto, mentre sfuma dentro il portone, diventava una **sagoma nera**: il contorno scuro (`heroOutline`, `pilota2d.js` e `nitido2d.js`) si disegnava pieno anche con l'auto trasparente. Ora il contorno non si disegna quando l'auto sfuma, e neanche il pilota (`entrata2d.js`). Provato: 536 test, prova di fumo, foto dell'entrata.
+
 ## 30/11/2026 · cognato (Luca) · v0.218 (**font e banner dell’interfaccia**)
 - In Impostazioni → Grafica → Interfaccia, Street Premium e GT Notturno si aggiungono agli stili dei pannelli e degli avvisi. Per i caratteri si sceglie Del tema, Arcade, Street o GT Notturno. Le preferenze si salvano separatamente nel browser.
 

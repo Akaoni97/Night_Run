@@ -261,7 +261,7 @@
 
   // contorno scuro attorno all'auto del giocatore (sotto la carrozzeria, mezza unità di spessore)
   S.heroOutline = function (g, spr) {
-    if (!spr.getContext) return;
+    if (!spr.getContext || g.globalAlpha < 0.99) return;            // auto che sfuma (entra in officina): niente contorno, se no resta una sagoma nera
     const sil = this.silOf(spr), o = (this.SS || 1) > 1 ? 0.5 : 1;
     g.save(); g.globalAlpha = 0.95;
     for (const [dx, dy] of [[-o, 0], [o, 0], [0, -o], [0, o]]) g.drawImage(sil, dx, dy);

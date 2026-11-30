@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.218**
+**Versione attuale: v0.219**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -242,3 +242,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.216 · 30/11/2026 · proprietario · **Demo**: `strumenti/demo.js` costruisce una copia del gioco fino al km 50, senza storia (solo il prologo) né Sviluppatori, con «Fine della demo» e scritta DEMO (`demo.js`), pronta per itch.io (`docs/DEMO.md`); `prova.js --radice`.
 - v0.217 · 30/11/2026 · proprietario · **Gadget del concorso**: carte delle auto (8 + retro, nomi inventati, dati veri), due spille, portachiavi, tre adesivi, deodorante per auto, pronti per la stampa in `marketing/gadget/` (`strumenti/gadget.js`, `strumenti/gadget.html`).
 - v0.218 · 30/11/2026 · cognato · Street Premium e GT Notturno per pannelli e banner; font dell’interfaccia selezionabile a parte.
+- v0.219 · 30/11/2026 · proprietario · **Entrata in officina più pulita**: entrando da Luca o da Nico l'auto sfuma dentro il portone senza il contorno nero (prima restava una sagoma nera) e senza il pilota sopra.
