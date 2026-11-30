@@ -77,6 +77,13 @@ prima metà di novembre 2026 (una o due settimane prima). Il piano a pagamento �
 **Da fare**: salvare una copia (PDF o schermata) dei termini aggiuntivi delle app Gemini in vigore a novembre 2026
 e della ricevuta dell'abbonamento; per un gioco a pagamento, chiedere conferma (Google o un avvocato) prima di uscire.
 Le canzoni nuove fatte più avanti vanno segnate qui con piano e data.
+**Conferma del 30/11/2026** (detto dal proprietario): **tutte** le canzoni del gioco, comprese la musica del titolo e
+le stazioni della radio, le ha fatte lui con **Gemini, piano Pro a pagamento**. Per i reel e i social (Instagram,
+TikTok, Shorts) si usano senza problemi. Restano valide solo le note qui sopra per la vendita: copia dei termini e
+della ricevuta, dichiarazione dei contenuti fatti con l'IA su Steam, e il fatto che altri potrebbero riusarle (se una
+piattaforma segnalasse un reclamo di copyright su un vostro video, si risponde che le canzoni sono vostre).
+Il suono della sigla (`audio/sigla/`) e i campioni dei pezzi (`audio/campioni/`) non sono di Gemini: sono fatti a
+codice (`strumenti/sigla_suono.py`, `strumenti/campioni_pezzi.py`).
 
 ## 4. Modello 3D della Supra (tolto)
 Il 20/11/2026 il 3D è stato tolto dal gioco e con lui il modello *Toyota Supra MK4 (LowPoly)* di Mike Farrant
