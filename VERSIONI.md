@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.221**
+**Versione attuale: v0.222**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -245,3 +245,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.219 · 29/11/2026 · cognato · **Fascicolo delle fiamme** in `docs/fiamme/`: indice e regole, mappa dei file e del flusso, cronologia con le decisioni, aperti e idee, come si prova, più il pacchetto di ricerca di Luca; `AGENTS.md` rimanda lì (solo documenti, il gioco non cambia).
 - v0.220 · 29/11/2026 · cognato · **Riquadri in alto a sinistra in ordine**: i pulsanti del cruscotto non coprono più il riquadro del viaggio (la colonna li spostava su di 72 px e a destra di 12 per una regola di posizione ereditata) e le tessere del viaggio hanno tutte la stessa larghezza, bisogni compresi (prima uscivano dal bordo).
 - v0.221 · 30/11/2026 · cognato · **Trailer da 0,3 secondi per Instagram**: una fiammata del gioco vero a 60 fps (18 fotogrammi) in loop, in verticale 9:16 con gancio e tre righe in italiano e inglese; strumenti `strumenti/reel/trailer03.js`, `trailer03_testo.js`, `trailer03.py` (solo strumenti, il gioco non cambia).
+- v0.222 · 30/11/2026 · cognato · **Lampi da 0,3 secondi** (3 decimi di secondo esatti, 18 fotogrammi a 60 fps, un solo colpo): limitatore che rimbalza con la barra dei giri e le fiammate a ritmo (ratatata), neon di Russian Kùstòm che si accende, 21 tipi di fiamme; inglese grande e italiano piccolo; `trailer03.js` con `--limiter` e `--neon`, `flash03.py`, `flash03_testo.js` (solo strumenti, il gioco non cambia).

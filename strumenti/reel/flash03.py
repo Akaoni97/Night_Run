@@ -42,6 +42,7 @@ FW, FH = fr[0].size
 CS = int(arg('--cs', 860)); CX = int(arg('--cx', 720)); CY = int(arg('--cy', 1100))
 x0 = max(0, min(FW - CS, CX - CS // 2)); y0 = max(0, min(FH - CS, CY - CS // 2))
 SQ = 1000; PY = 545
+NEON_K = int(arg('--neonon', 30)) - start
 rng = np.random.default_rng(5)
 ACC = {'flame': (255, 210, 63), 'limiter': (255, 138, 30), 'neon': (176, 123, 255)}[MODO]
 
@@ -109,6 +110,7 @@ def cella(k):
     can.alpha_composite(COR, (px - 30, py - 30)); can.alpha_composite(a, (px, py))
     f = np.asarray(can.convert('RGB')).astype(np.float32)
     f = f + np.array([ACC[0] * 0.13, ACC[1] * 0.06, ACC[2] * 0.03], np.float32) * t
+    if MODO == 'neon' and k >= NEON_K: f = f + np.array(ACC, np.float32) * 0.11      # il neon si è acceso: tutta la scena vira al viola (soffice, non un lampo)
     f = f * vign * scan
     return Image.fromarray(np.clip(f, 0, 255).astype(np.uint8)).convert('RGBA')
 

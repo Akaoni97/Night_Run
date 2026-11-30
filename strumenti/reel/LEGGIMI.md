@@ -33,3 +33,16 @@ python3 strumenti/reel/trailer03.py OUT --start 56 --cs 860 --cx 720 --cy 1100  
 `--start` è il primo fotogramma della cella (di serie il primo evento di after-fire, 56 dà la fiammata più grossa), `--cs/--cx/--cy` il
 quadrato di gioco ingrandito (in pixel del gioco, 2560 × 1440), `--ripeti` quante volte (di serie 10). Cambiare auto, kit o colore con
 `--car`, `--kit`, `--col` di `trailer03.js`. Aggiornare il numero della patch e le righe in `TESTI` di `trailer03_testo.js`.
+
+## Lampi da 0,3 secondi esatti (v0.222)
+Un solo colpo da 3 decimi di secondo (18 fotogrammi a 60 fps), 1080 × 1920: inglese grande, italiano piccolo. Tre modi: `limiter`
+(Supra al limitatore con fiammate a ritmo e barra dei giri che rimbalza), `neon` (il neon di Russian Kùstòm che si accende), `flame`.
+```bash
+node strumenti/reel/trailer03.js OUT/lim  --limiter 1 --kit drift --col blu --gear 3 --rpm0 5600 --sec 1.6 --pattern "0:1"
+node strumenti/reel/trailer03.js OUT/neon --neon '#b07bff' --neonon 30 --kit nessuno --gear 3 --rpm0 3600 --sec 1.4 --pattern "0:0.4"
+node strumenti/reel/flash03_testo.js OUT/testo                # testi in TESTI (tag, due righe grandi, sottotitolo italiano)
+python3 strumenti/reel/flash03.py OUT/lim  --modo limiter --testo OUT/testo/testo_limiter.png --out OUT/flash_limiter.mp4 --start 41
+python3 strumenti/reel/flash03.py OUT/neon --modo neon    --testo OUT/testo/testo_neon.png    --out OUT/flash_neon.mp4 --neonon 30 --cx 1000 --cy 1100
+python3 strumenti/reel/flash03.py OUT/riprese --modo flame --testo OUT/testo/testo_flame.png  --out OUT/flash_flame.mp4 --start 56
+```
+`--ripeti 10` allunga a 3 s (minimo di Instagram Reels). Un video da 0,3 s sta bene in Storie, annunci e loop; i Reels lo rifiutano.
