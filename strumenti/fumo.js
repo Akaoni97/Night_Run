@@ -8,7 +8,7 @@ const { spawnSync } = require('child_process');
 const path = require('path');
 const oi = process.argv.indexOf('--out');
 const extra = oi >= 0 ? ['--out', process.argv[oi + 1]] : [];
-const tappe = ['bar', 'fuel', 'grill', 'niko', 'shop', 'style', 'motel', 'dealer', 'junk'];
+const tappe = ['bar', 'fuel', 'grill', 'niko', 'shop', 'style', 'motel', 'dealer', 'junk', 'casino'];
 const piazzette = [['piazza', 0], ['piazza', 1]];                     // piazzetta (piazzetta.js): entra nel primo e nel secondo negozio
 const passi = ['soldi:50000'];
 for (const t of tappe) passi.push(`tappa:${t}`, 'aspetta:800', 'entra', 'aspetta:2500', 'verifica:dentro', 'esci', 'aspetta:3000');

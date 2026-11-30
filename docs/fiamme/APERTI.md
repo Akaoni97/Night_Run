@@ -1,6 +1,6 @@
 # Fiamme: aperti, approssimati, da decidere, idee
 
-Ultimo aggiornamento: v0.212 (29/11/2026). **Chi chiude o apre qualcosa lo scrive qui.** Le voci attive per il controllo della
+Ultimo aggiornamento: v0.221 (29/11/2026). **Chi chiude o apre qualcosa lo scrive qui.** Le voci attive per il controllo della
 sera stanno in `SOSPESI.md` (n. 40 e 41): qui il dettaglio tecnico.
 
 ## Da provare (nessuno l'ha fatto ancora)

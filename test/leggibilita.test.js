@@ -49,3 +49,11 @@ test('v0.197: telefono con l\'ora del gioco, personaggi ad alta definizione da v
   assert.match(html, /chiudibile\(mr, 'portavia', false\)/);
   assert.match(html, /if \(c\.offsetParent === null\) return;/);
 });
+
+test('v0.212: la zona dei comandi e la strada non si possono scorrere (la colonna in alto a sinistra non finisce sotto la barra)', () => {
+  const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8'), menu = fs.readFileSync(path.join(R, 'menu.js'), 'utf8');
+  assert.match(html, /^\.hud \{[^}]*overflow: clip;/m);
+  assert.match(html, /^html\.game \.road \{[^}]*overflow: clip;/m);
+  assert.match(menu, /const fermi = \(\) =>/);
+  assert.match(menu, /function adatta\(\) \{\s*fermi\(\);/);
+});

@@ -20,7 +20,7 @@ Per rifarlo dopo un cambio del gioco basta rilanciare i passi che servono. `PROV
 per ripresa (controllo veloce); `SOLO=02_roma` ne rifà una sola. Prima di ogni ripresa si mette la leva in D (dopo il
 prologo è in P e l'auto non si muoverebbe). I video non vanno nel repository.
 
-## Trailer da 0,3 secondi (v0.214)
+## Trailer da 0,3 secondi (v0.221)
 Per Instagram, TikTok e Shorts: una fiammata allo scarico di 0,3 s (18 fotogrammi a 60 fps) ripetuta in loop, in verticale 9:16,
 con gancio e tre righe in italiano e in inglese. Ripetuta 10 volte fa 3 s, il minimo dei Reels. Senza suono (si aggiunge il suono di
 tendenza di Instagram). Niente lampi bianchi a schermo intero: a 3,3 ripetizioni al secondo darebbero fastidio.

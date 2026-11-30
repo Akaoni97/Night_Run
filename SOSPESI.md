@@ -9,6 +9,8 @@ numerazione continua in tutta la lista.** Così si risponde con «punto 3 voglio
 rapporto della sera e in ogni risposta sui sospesi: un punto = una cosa da decidere, frasi corte, niente paragrafi.
 Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 
+**30/11 (Nico con Claude)**: nuovi il 42 (classifiche online da accendere), il 43 (Casinò da provare), il 44 (repository pubblico e demo) e il 45 (nomi veri delle auto); poi 44, 45 e il nuovo 46 (concorso) messi in pausa perché Luca non è convinto. Gli altri numeri invariati.
+
 **25/11 sera (Nico)**: fatti il 36 (quadro sotto i pulsanti e tasto ⤢), il 37 (B chiude) e il 39 (scritte della chiave), v0.166. Gli altri numeri invariati.
 
 **25/11 sera, check (Nico con Claude)**: nuovi il 38 (Uno Turbo e Punto 75: da sentire) e il 39 (schermata iniziale: due scritte poco leggibili). Gli altri numeri invariati.
@@ -32,6 +34,14 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 **Riordinata il 22/11/2026 (Nico con Claude): divisa per priorità e per blocchi, TUTTI i numeri sono cambiati.** Vecchio → nuovo: 1→20, 2→21, 3→12, 4→16, 5→17, 6→15, 7→11, 8→9, 9→10, 10→6, 11→8, 12→18, 13→13, 14→4, 15→7, 16→5, 17→2, 18→3, 19→1, 20→19, 21→14. v0.82 (Luca con Claude): il 19 non è più bloccato, ora è «auto e camion nuovi» da guardare; numeri uguali.
 
 ## Priorità alta · cose nuove non ancora verificate (si fanno prima)
+
+### Online e Casinò
+42. [online] **Classifiche online da accendere** (v0.215, `classifiche.js`): il gioco è pronto, manca il progetto Supabase · senza, l'app Classifiche dice «non ancora collegata» · (Nico: 5 minuti con `docs/CLASSIFICHE.md`, poi manda indirizzo e chiave «anon public» a Claude; dopo va rifatto l'eseguibile di Windows)
+43. [casinò] **Casinò Mezzanotte da provare sul PC** (v0.214, `casino.js`): ritmo dei giochi, suoni, quanto si vince e si perde, puntata massima coi km · (Nico e Luca giocando)
+44. [demo] **IN PAUSA (30/11, deciso da Nico: Luca non è convinto)** · **Repository pubblico e demo** (v0.216): il gioco completo oggi si gioca e si legge da GitHub; la demo è pronta (`docs/DEMO.md`) · decidere se rendere privato il repository (GitHub Pro, aggiornamenti di Windows da sistemare) e quando pubblicare la demo su itch.io, coi link ai profili · (Nico)
+45. [marchi] **IN PAUSA insieme al marketing (30/11)** · **Nomi veri delle auto** (v0.217): sui gadget ci sono nomi inventati (proposte in `marketing/gadget/LEGGIMI.md`, da approvare); nel gioco restano i nomi veri · prima di vendere il gioco, passare a nomi inventati (si può fare con una tabella unica) e chiedere un parere a un avvocato dei marchi · (Nico)
+
+46. [marketing] **IN PAUSA (30/11): concorso coi gadget** · piano in chat del 30/11 (contest per merito più classifica, gadget in busta, circa 125-195 €), grafiche pronte in `marketing/gadget/`, demo pronta (`docs/DEMO.md`) · si riprende quando Nico e Luca sono d'accordo · (Nico e Luca)
 
 ### Bagagliaio e gomme
 32. [gomme] **Cambio gomma animato e pulsante BAGAGLIAIO** (v0.161, `cambiogomma.js`): da provare sul PC il ritmo (~15 s, U accelera), se si capisce che è in ginocchio, e se in corsia di destra il traffico da dietro si comporta bene con l'auto ferma. (cognato)

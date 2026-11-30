@@ -1,4 +1,4 @@
-// Trailer da 0,3 secondi (Instagram, TikTok, Shorts), v0.214: riprende il gioco vero, senza interfaccia, a 60 fotogrammi al
+// Trailer da 0,3 secondi (Instagram, TikTok, Shorts), v0.221: riprende il gioco vero, senza interfaccia, a 60 fotogrammi al
 // secondo con il tempo finto del browser (come strumenti/reel/riprese.js, da cui deriva) e salva tutti i fotogrammi di una
 // fiammata allo scarico: dopo `trailer03.py` sceglie i 18 fotogrammi (0,3 s a 60 fps) con la fiammata più bella e li monta in
 // verticale 9:16 con scritte in italiano e inglese, ripetuti 10 volte (= 3 s, il minimo di Instagram Reels).

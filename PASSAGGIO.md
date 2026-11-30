@@ -200,6 +200,13 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
   Rovistare tra sei carcasse (€ 20, una volta: niente, soldi, oggetti, ticket, un pezzo, una valigetta, raramente
   € 2.500), pezzi usati per l'auto che guidi al 45 % del nuovo, la carcassa del giorno (20 % del prezzo, tutti i difetti,
   col conto di quanto costa sistemarla e quanto vale dopo), rottamazione a peso.
+- **Classifiche online** (`classifiche.js`, v0.215): pronte ma spente finché `CL.url` e `CL.chiave` sono vuoti; per accenderle il proprietario crea il progetto Supabase con `docs/CLASSIFICHE.md`. App Classifiche nel telefono, quattro classifiche, soprannome, invio automatico dei record migliorati.
+- **Casinò Mezzanotte** (`casino.js`, v0.214): dodicesima tappa di ogni giro (al posto del secondo motel), primo al km 37,0.
+  Facciata nera e oro con l'insegna a lampadine, pensilina, fari nel cielo, tappeto rosso; interno con le slot, i lampadari,
+  la roulette e il croupier. «Entra in sala» apre la sala a tutto schermo con quattro giochi animati (slot Notte Jackpot col
+  jackpot che cresce, Ruota della notte a 40 spicchi, roulette europea, blackjack 3 a 2): fiche da € 5 a € 2.500, puntata
+  massima coi km (`CS.tetto`), mai a credito. Il banco vince sempre un po' (slot ~95,6 %, ruota 97,5 %, roulette 97,3 %,
+  blackjack ~99 % giocato bene). Quattro traguardi. Spazio gioca, Esc esce.
 - **Incidenti** (rifatti il 17/11/2026): suono a strati in `dsp.js` (botta sorda che scende, lamiera che cede a scatti,
   pannelli che vibrano su note diverse a ogni urto, vetri e pezzi che cadono, strisciata che dura col suo attrito a
   scatti; il motore si abbassa per un attimo; stesso livello in abitacolo, fuori e nel vano motore, prima dall'esterno

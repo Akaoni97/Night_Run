@@ -1,4 +1,4 @@
-// Scritte del trailer da 0,3 secondi (v0.214): disegna in PNG trasparente 1080×1920 il gancio in alto e il riquadro con le
+// Scritte del trailer da 0,3 secondi (v0.221): disegna in PNG trasparente 1080×1920 il gancio in alto e il riquadro con le
 // righe in basso, in italiano e in inglese, coi caratteri a pixel del gioco (vendor/fonts, licenze OFL).
 // Uso: node strumenti/reel/trailer03_testo.js CARTELLA     → CARTELLA/testo_it.png e CARTELLA/testo_en.png
 // I testi sono in TESTI qui sotto: si cambiano a ogni patch (gancio, etichetta, tre righe, indirizzo).
@@ -10,13 +10,13 @@ const OUT = path.resolve(process.argv[2] || '.');
 
 const TESTI = {
   it: {
-    badge: 'NUOVA PATCH · v0.213',
+    badge: 'NUOVA PATCH · v0.221',
     gancio: ['È UN GIOCO', 'NEL BROWSER?!'],
     righe: ['21 TIPI DI FIAMME ALLO SCARICO', 'Drift, rally, drag, V8, supercar:', 'ogni auto spara a modo suo.'],
     url: 'GRATIS · akaoni97.github.io/Night_Run',
   },
   en: {
-    badge: 'NEW PATCH · v0.213',
+    badge: 'NEW PATCH · v0.221',
     gancio: ['THIS RUNS IN', 'A BROWSER?!'],
     righe: ['21 EXHAUST FLAME TYPES', 'Drift, rally, drag, V8, supercar:', 'every car pops its own way.'],
     url: 'FREE · akaoni97.github.io/Night_Run',
