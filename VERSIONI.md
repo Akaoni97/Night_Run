@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.213**
+**Versione attuale: v0.214**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -237,3 +237,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.211 · 29/11/2026 · proprietario · **Interfaccia Racing pixel** (di serie): barra con la bandiera a scacchi, display LCD, pannelli e tasti a pixel, avvisi con le strisce di pericolo, banner a scacchi, menu e officina rifatti (`pixel.css`, caratteri Pixelify Sans, Silkscreen, VT323); Street Racing e Classico restano sceglibili.
 - v0.212 · 29/11/2026 · cognato · **Fascicolo delle fiamme** in `docs/fiamme/`: indice e regole, mappa dei file e del flusso, cronologia con le decisioni, aperti e idee, come si prova, più il pacchetto di ricerca di Luca; `AGENTS.md` rimanda lì (solo documenti, il gioco non cambia).
 - v0.213 · 29/11/2026 · cognato · **Riquadri in alto a sinistra in ordine**: i pulsanti del cruscotto non coprono più il riquadro del viaggio (la colonna li spostava su di 72 px e a destra di 12 per una regola di posizione ereditata) e le tessere del viaggio hanno tutte la stessa larghezza, bisogni compresi (prima uscivano dal bordo).
+- v0.214 · 30/11/2026 · cognato · **Trailer da 0,3 secondi per Instagram**: una fiammata del gioco vero a 60 fps (18 fotogrammi) in loop, in verticale 9:16 con gancio e tre righe in italiano e inglese; strumenti `strumenti/reel/trailer03.js`, `trailer03_testo.js`, `trailer03.py` (solo strumenti, il gioco non cambia).
