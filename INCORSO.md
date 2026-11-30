@@ -10,4 +10,3 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
-| proprietario (Claude) | Casinò (nuova tappa, giochi) e classifiche online | casino.js, interni_hd.js, index.html, viaggio.js | 30/11 |
