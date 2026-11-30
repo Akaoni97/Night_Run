@@ -7,6 +7,8 @@
 //   node strumenti/reel/trailer03.js CARTELLA [--km 8] [--t0 40] [--kit gruppob] [--col blu] [--car supra] [--preset single]
 //        [--gear 3] [--rpm0 4300] [--sec 2.6] [--pattern "0:1,0.7:0,1.6:1,2.3:0"]
 //   --pattern = gas (0 o 1) da quel secondo in poi; la prima ripresa comincia a --rpm0 giri nella marcia --gear.
+//   --limiter 1 = gas sempre a fondo, l'auto rimbalza sul limitatore (ratatata); --neon '#b07bff' --neonon 6 = neon sotto la scocca (Russian Kùstòm) che
+//   si accende al fotogramma 6 (prima è spento).
 // Scrive CARTELLA/frames/f0000.png... e CARTELLA/meta.json (giri, gas, eventi di after-fire a ogni fotogramma).
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -17,6 +19,7 @@ const argv = process.argv.slice(2);
 const OUT = path.resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : '.');
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
 const FPS = 60, W = 1920, H = 1080, PREP = 1.0;
+const NEON = opt('neon', ''), NEON_ON = +opt('neonon', 6), LIMITATORE = opt('limiter', '0') === '1';   // v0.222: neon (colore, fotogramma in cui si accende) e limitatore a gas fisso
 const SHOT = {
   name: 'trailer', km: +opt('km', 8), t0: +opt('t0', 40), lane: 2, env: 1, tc: false,
   car: { id: opt('car', 'supra'), preset: opt('preset', 'single'), paint: opt('paint', '#c81d11') },
@@ -91,7 +94,8 @@ function regia([w, h]) {
     } else if (d.mode === 'lift') {
       // gas a fondo e rilasci a tempo (d.pattern: [secondo, gas]), sempre nella stessa marcia: ogni rilascio è una fiammata
       thr = 0.12; for (const [ts, v] of d.pattern) if (t >= ts) thr = v;
-      if (sim.rpm > lim() - 120) thr = Math.min(thr, 0.3);              // mai oltre il limitatore: si vuole il rilascio, non il taglio
+      if (!window.__LIMITATORE && sim.rpm > lim() - 120) thr = Math.min(thr, 0.3);   // mai oltre il limitatore: si vuole il rilascio, non il taglio
+      if (window.__LIMITATORE) thr = 1;                                    // al limitatore: gas a fondo, i tagli ritmici sono la fiammata
     } else if (d.mode === 'pass') {
       const u = Math.max(0, Math.min(1, (t - d.at) / d.dur)), vt = t < d.back ? d.v0 + (d.vlow - d.v0) * (u * u * (3 - 2 * u)) : d.vlow + (t - d.back) * 2.2;
       [thr, br] = hold(vt, t);
@@ -212,6 +216,10 @@ function prepara(s) {
   await page.evaluate((p) => { window.__PREP = p; }, PREP);
   await page.evaluate(regia, [W, H]);
   await page.evaluate(() => { const c = document.getElementById('tBox'); if (c) { c.checked = false; c.dispatchEvent(new Event('change')); } });   // cambio manuale: il gioco non cambia marcia da solo
+  await page.evaluate(([lim, neon]) => {
+    window.__LIMITATORE = lim; window.__NEON = neon;
+    if (neon) { const v2 = nightRun.view2d, o = v2.setCosmetics.bind(v2); v2.setCosmetics = (c) => o(Object.assign({}, c, { glow: window.__NEON })); v2.setCosmetics({}); }   // il gioco rimette l'estetica ogni tanto: il neon resta
+  }, [LIMITATORE, NEON]);
   await page.evaluate(prepara, SHOT);
   await page.evaluate((s) => {                                         // tipo e colore della fiamma, gratis (è una prova)
     const g = nightRun.game, id = s.car.id;
@@ -222,8 +230,9 @@ function prepara(s) {
   await run(PREP * 1000);
   const n = Math.round(SHOT.sec * FPS), meta = [];
   for (let i = 0; i < n; i++) {
+    if (NEON) await page.evaluate((on) => { nightRun.view2d.neonOff = !on; }, i >= NEON_ON);
     await run(1000 / FPS);
-    const m = await page.evaluate(() => { const R = window.__R, s = nightRun.sim, t = nightRun.feTel ? nightRun.feTel() : {}; return { t: +(R.t - window.__PREP).toFixed(4), rpm: Math.round(s.rpm), thr: +s.in.thr.toFixed(2), kmh: Math.round(s.v * 3.6), ev: t.eventi || 0, vis: t.visibili || 0, id: t.ultimo ? t.ultimo.id : 0, kind: t.ultimo ? t.ultimo.kind : '', forza: t.ultimo ? +t.ultimo.strength.toFixed(2) : 0 }; });
+    const m = await page.evaluate(() => { const R = window.__R, s = nightRun.sim, t = nightRun.feTel ? nightRun.feTel() : {}; return { lim: Math.round(s.P.limiter || 0), cut: s.cut, t: +(R.t - window.__PREP).toFixed(4), rpm: Math.round(s.rpm), thr: +s.in.thr.toFixed(2), kmh: Math.round(s.v * 3.6), ev: t.eventi || 0, vis: t.visibili || 0, id: t.ultimo ? t.ultimo.id : 0, kind: t.ultimo ? t.ultimo.kind : '', forza: t.ultimo ? +t.ultimo.strength.toFixed(2) : 0 }; });
     meta.push(m);
     const buf = Buffer.from((await page.evaluate(() => nightRun.view2d.canvas.toDataURL('image/png'))).slice(22), 'base64');
     fs.writeFileSync(path.join(OUT, 'frames', 'f' + String(i).padStart(4, '0') + '.png'), buf);
