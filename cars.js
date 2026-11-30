@@ -536,6 +536,7 @@ Object.assign(GEN_DATA, {"a80": {"tq": [], "sprite": {"w": 199, "h": 69, "wy": 5
 // (25/11, v0.164) Fiat Uno Turbo i.e. e Punto prima serie dai disegni del proprietario (strumenti/disegni_hd.py)
 Object.assign(GEN_DATA, {"uno": {"tq": [], "sprite": {"w": 162, "h": 72, "wy": 59.1, "wr": 12.4, "ax": [28.4, 132.3], "head": [155, 42], "tail": [5, 41, 5, 5], "ex": [3, 62], "hx": 73, "hy": 4, "refL": 50.8, "slots": {"st_door": [89, 47, 24, 9], "st_rear": [28, 39, 17, 8], "st_glass": [45, 18, 17, 5]}, "ws": 14, "fixed": 1, "hd": 2}}, "punto1": {"tq": [], "sprite": {"w": 160, "h": 78, "wy": 63.9, "wr": 13.6, "ax": [22.4, 130.2], "head": [151, 44], "tail": [9, 24, 5, 5], "ex": [5, 63], "hx": 93, "hy": 4, "refL": 71.8, "slots": {"st_door": [88, 51, 24, 10], "st_rear": [22, 42, 19, 9], "st_glass": [47, 18, 19, 6]}, "ws": 15, "fixed": 1, "hd": 2}}});
 // (29/11, v0.205) l'auto di Babbo Natale (id «slitta», nato con la v0.204): Datsun 510 station natalizia, disegno del proprietario, solo nelle valigette (leggendario, molto rara)
+Object.assign(GEN_DATA, {"puntobr": {"tq": [], "sprite": {"w": 167, "h": 74, "wy": 60.2, "wr": 13.5, "ax": [27.8, 135.6], "head": [157, 46], "tail": [11, 23, 5, 5], "ex": [4, 65], "hx": 95, "hy": 3, "refL": 63.3, "slots": {"st_door": [91, 48, 25, 10], "st_rear": [27, 39, 18, 9], "st_glass": [49, 17, 18, 6]}, "ws": 15, "fixed": 1, "hd": 2}}});   // (30/11, v0.222) la Punto 75 in versione brasiliana
 Object.assign(GEN_DATA, {"slitta": {"tq": [], "sprite": {"w": 175, "h": 79, "wy": 65.9, "wr": 13.2, "ax": [41.3, 147.8], "head": [169, 53], "tail": [10, 37, 5, 5], "ex": [7, 67], "hx": 79, "hy": 14, "refL": 42.0, "slots": {"st_door": [96, 54, 26, 10], "st_rear": [41, 45, 18, 9], "st_glass": [45, 28, 18, 5]}, "ws": 15, "fixed": 1, "hd": 2}}});
 
 // coppia indicata da potenza e coppia vere (le perdite interne del modello si aggiungono, così i numeri netti tornano)
@@ -581,6 +582,10 @@ const GEN_NEW = [
   // (25/11, v0.164) Uno Turbo i.e. prima serie: CV e Nm qui sono quelli SENZA pressione (71,5 e 100); il turbo IHI vero (0,6 bar,
   // sotto) li porta ai 105 CV a 5750 e 147 Nm a 3200 della scheda. Punto 75 prima serie 3 porte: il 1.2 8V da 73 CV
   ['uno', 'Fiat Uno Turbo i.e.', 'Uno Turbo', 'Fiat', '1.3 turbo i.e. IHI', 845, true, 4, 71.5, 5750, 100, 3200, 6300, 850, G5, 3.353, 0.262, 0.34, 1.83, 16000, 90],
+  // (30/11, v0.222) Punto 75 in versione speciale brasiliana (disegno di Nico): parafanghi allargati coi rivetti, assetto basso, cerchi da 15
+  // con le pinze gialle, roll-bar e impianto audio dietro (due posti). Il 1.2 Fire 8V preparato e mappato a etanolo, come in Brasile:
+  // 84 CV a 6300 e 112 Nm a 4300 (la 75 di serie: 73 CV e 106 Nm), limitatore a 6900, 880 kg con roll-bar e casse. Preparazione inventata.
+  ['puntobr', 'Fiat Punto 75 Brasil', 'Punto Brasil', 'Fiat', '1.2 8V a etanolo', 880, true, 4, 84, 6300, 112, 4300, 6900, 850, G5, 3.733, 0.288, 0.32, 1.92, 9500, 35],
   ['punto1', 'Fiat Punto 75 (prima serie)', 'Punto 75', 'Fiat', '1.2 8V', 860, true, 4, 73, 6000, 106, 4000, 6500, 800, G5, 3.733, 0.276, 0.30, 1.92, 4500, 5],
   // (29/11, v0.205) l'auto di Babbo Natale: Datsun 510 station (Bluebird 1600 Estate) col L16 a due carburatori, 96 CV SAE a 5600 e
   // 136 Nm a 3600, 4 marce, trazione dietro, ~1000 kg. Non si vende da nessuna parte: esce solo dalle valigette (CASE_SLITTA in valigette.js)
@@ -608,6 +613,7 @@ const GEN_TELAIO = {
   polizia: { wb: 2.68, cgH: 0.56, dw: 0.61, mu: 0.98, mw: 17 },
   slitta: { wb: 2.42, cgH: 0.52, dw: 0.47, mu: 0.9, mw: 11 },
   uno: { wb: 2.362, cgH: 0.52, dw: 0.63, mu: 0.98, mw: 11.5 }, punto1: { wb: 2.45, cgH: 0.54, dw: 0.62, mu: 0.93, mw: 12 },
+  puntobr: { wb: 2.45, cgH: 0.50, dw: 0.62, mu: 1.0, mw: 14 },
 };
 // (22/11) rapporti veri del cambio, del finale e misura delle gomme di serie (da cui il raggio di rotolamento: 97 % di
 // quello geometrico). Fonti in docs/fisica/RAPPORTO_CODEX_CAMBI.md (ricerca di Codex) e, per golf, p205, williams, aygo,
@@ -633,6 +639,7 @@ const GEN_CAMBI = {
   punto: { g: [3.909, 2.158, 1.48, 1.121, 0.921], fd: 4.071, gomma: '175/65 R15' },             // C514.5
   uno: { g: [3.909, 2.267, 1.44, 1.029, 0.875], fd: 3.353, gomma: '175/60 R13' },              // C510 della Uno Turbo i.e. (media: le fonti danno terza 1,44-1,47)
   punto1: { g: [3.909, 2.158, 1.48, 1.121, 0.897], fd: 3.733, gomma: '165/65 R14' },
+  puntobr: { g: [3.909, 2.158, 1.48, 1.121, 0.897], fd: 3.733, gomma: '195/50 R15' },
   slitta: { g: [3.382, 2.013, 1.312, 1.0], fd: 3.889, gomma: '165/80 R13' },                    // Datsun 510 station, cambio F4W63 a 4 marce (media)           // Punto 75 prima serie, finale 3,733 (media)
 };
 // raggio di rotolamento (m) da una misura come «185/65 R15»
@@ -776,7 +783,7 @@ for (const id in CAMION) { const c = CAMION[id], s = c.sprite; Object.assign(s, 
 // (kg·m²) · cl = portanza. Le auto degli anni 70-80 senza ABS bloccano le ruote; tamburi e servofreni deboli frenano meno.
 const CAR_BRAKES = {
   slitta: { abs: false, bk: 0.88, bf: 0.66, cl: 0.18 },
-  uno: { abs: false, bk: 0.95, bf: 0.7, cl: 0.18 }, punto1: { abs: false, bk: 0.92, bf: 0.7, cl: 0.16 },
+  uno: { abs: false, bk: 0.95, bf: 0.7, cl: 0.18 }, punto1: { abs: false, bk: 0.92, bf: 0.7, cl: 0.16 }, puntobr: { abs: false, bk: 1.0, bf: 0.68, cl: 0.16 },
   panda141: { abs: false, bk: 0.85, bf: 0.72, cl: 0.2 }, ax: { abs: false, bk: 0.88, bf: 0.72, cl: 0.2 }, twingo: { abs: false, bk: 0.9, bf: 0.7, cl: 0.15 }, sandero: { abs: true, bk: 1.0, bf: 0.7 }, aygo: { abs: true, bk: 1.0, bf: 0.7 },
   v40: { abs: true, bk: 1.08, bf: 0.68, Iwf: 1.6 }, r5: { abs: false, bk: 1.05, bf: 0.6, Iwf: 1.4 }, b2002: { abs: false, bk: 0.92, bf: 0.68, Iwf: 1.6, cl: 0.2 },
   e30: { abs: true, bk: 1.1, bf: 0.66, cl: 0.12 }, e36: { abs: true, bk: 1.18, bf: 0.66 }, e34: { abs: true, bk: 1.15, bf: 0.65 },

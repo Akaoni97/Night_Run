@@ -20,6 +20,7 @@ const GAME_TRAFFIC = [   // solo le auto disegnate dal giocatore; w = quanto spe
   { vt: 'panda141', len: 3.4, kmh: [90, 115], w: 5 }, { vt: 'ax', len: 3.5, kmh: [95, 120], w: 3 }, { vt: 'twingo', len: 3.4, kmh: [95, 120], w: 5 },
   { vt: 'sandero', len: 4.06, kmh: [100, 125], w: 7 }, { vt: 'aygo', len: 3.46, kmh: [100, 125], w: 6 },
   { vt: 'uno', len: 3.64, kmh: [105, 140], w: 2 }, { vt: 'punto1', len: 3.76, kmh: [95, 125], w: 5 },
+  { vt: 'puntobr', len: 3.8, kmh: [105, 135], w: 0.01 },   // la Punto brasiliana: quasi solo a Rio (mix del luogo)
   // mezzi pesanti (CAMION in cars.js): cls = classe per la miscela dei luoghi (mix.truck); a 80-90 km/h in autostrada, sempre a destra
   { vt: 'tir', cls: 'truck', len: 16, kmh: [82, 90], w: 1.6 }, { vt: 'tir_furgone', cls: 'truck', len: 16, kmh: [82, 90], w: 1.4 },
   { vt: 'tir_cisterna', cls: 'truck', len: 14.5, kmh: [80, 88], w: 0.9 }, { vt: 'tir_bisarca', cls: 'truck', len: 18.5, kmh: [80, 88], w: 0.7 },
@@ -65,7 +66,7 @@ const GAME_LOCS = [
     note: 'Una capitale del Viaggio.' },
   { id: 'atene', name: 'Atene · Syntagma Square', country: 'Grecia', bg: 'city', cap: true, lat: 37.9838, lon: 23.7275, traffic: 1, places: true,
     note: 'Una capitale del Viaggio.' },
-  { id: 'rio', name: 'Rio de Janeiro · Avenida Atlântica', country: 'Brasile', bg: 'city', cap: true, lat: -22.9068, lon: -43.1729, traffic: 1, places: true,
+  { id: 'rio', name: 'Rio de Janeiro · Avenida Atlântica', country: 'Brasile', bg: 'city', cap: true, lat: -22.9068, lon: -43.1729, traffic: 1, places: true, mix: { puntobr: 500 },
     note: 'Una capitale del Viaggio.' },
   { id: 'washington', name: 'Washington D.C. · Pennsylvania Avenue', country: 'Stati Uniti', bg: 'city', cap: true, lat: 38.9072, lon: -77.0369, traffic: 1, places: true,
     note: 'Una capitale del Viaggio.' },

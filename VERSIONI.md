@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.221**
+**Versione attuale: v0.222**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -245,3 +245,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.219 · 30/11/2026 · proprietario · **Entrata in officina più pulita**: entrando da Luca o da Nico l'auto sfuma dentro il portone senza il contorno nero (prima restava una sagoma nera) e senza il pilota sopra.
 - v0.220 · 30/11/2026 · proprietario · **Fiamme con lo swap**: con lo swap motore centralina, catalizzatore e scarico del donatore («supra:decat») ora contano per le fiamme come quelli dell'auto (prima valevano come pezzi di serie).
 - v0.221 · 30/11/2026 · proprietario · **Rio de Janeiro**: tredicesima capitale tra Atene e Washington (km 462), con Avenida Atlântica (Copacabana), la favela Morro da Lua (case a mattoni e colorate una sopra l'altra, cisterne blu, fili, birosche) e la Lapa; morros coperti di luci, Pan di Zucchero con la funivia, Corcovado col Cristo, Arcos da Lapa; palme, chioschi del cocco, orelhão, calçadão a onde (`citta_rio.js`).
+- v0.222 · 30/11/2026 · proprietario · **Fiat Punto 75 Brasil**: la Punto 75 in versione speciale brasiliana dal disegno di Nico (livrea con la bandiera, parafanghi allargati, roll-bar, due posti), 1.2 Fire a etanolo da 84 CV, 880 kg; nel salone dal km 35 (€ 9.500) e nel traffico quasi solo a Rio.
