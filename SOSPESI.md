@@ -42,6 +42,7 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 45. [marchi] **IN PAUSA insieme al marketing (30/11)** · **Nomi veri delle auto** (v0.217): sui gadget ci sono nomi inventati (proposte in `marketing/gadget/LEGGIMI.md`, da approvare); nel gioco restano i nomi veri · prima di vendere il gioco, passare a nomi inventati (si può fare con una tabella unica) e chiedere un parere a un avvocato dei marchi · (Nico)
 
 46. [marketing] **IN PAUSA (30/11): concorso coi gadget** · piano in chat del 30/11 (contest per merito più classifica, gadget in busta, circa 125-195 €), grafiche pronte in `marketing/gadget/`, demo pronta (`docs/DEMO.md`) · si riprende quando Nico e Luca sono d'accordo · (Nico e Luca)
+47. [rio] **Rio de Janeiro da rivedere** (v0.221, `citta_rio.js`, `capitali.js`): testo d'arrivo, cartelli e pensiero del tratto Rio → Washington scritti da Claude (la storia è di Nico); nome inventato della favela (MORRO DA LUA); prima di vendere: la statua del **Cristo Redentore** ha i diritti d'immagine dell'Arcidiocesi di Rio (chiede l'autorizzazione per usi commerciali), da verificare o da rendere meno riconoscibile · (Nico)
 
 ### Bagagliaio e gomme
 32. [gomme] **Cambio gomma animato e pulsante BAGAGLIAIO** (v0.161, `cambiogomma.js`): da provare sul PC il ritmo (~15 s, U accelera), se si capisce che è in ginocchio, e se in corsia di destra il traffico da dietro si comporta bene con l'auto ferma. (cognato)

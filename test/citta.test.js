@@ -15,9 +15,9 @@ SD.prototype.landmark = function () { return { c: { width: 1, height: 1 } }; };
 SD.prototype.districtInfo = function () { return { D: null }; }; SD.prototype.districtMix = function () { return null; }; SD.prototype.kindExtra = function () { return { base: true }; };
 globalThis.Street2D = SD;
 const run = (f) => new Function(readFileSync(new URL('../' + f, import.meta.url), 'utf8'))();
-run('citta2d.js'); run('citta_dati.js'); run('citta_monumenti.js'); run('citta_dettagli.js');
+run('citta2d.js'); run('citta_dati.js'); run('citta_monumenti.js'); run('citta_dettagli.js'); run('citta_rio.js');
 const CITY = SD.CITY_DISTRICTS, FAC = SD.CITY_FACADES, LM = SD.CITY_LANDMARKS, PROP = SD.CITY_PROPS, ROAD = SD.CITY_ROAD;
-const CAPS = ['roma', 'parigi', 'londra', 'stoccolma', 'berlino', 'praga', 'vienna', 'madrid', 'lisbona', 'atene', 'washington'];
+const CAPS = ['roma', 'parigi', 'londra', 'stoccolma', 'berlino', 'praga', 'vienna', 'madrid', 'lisbona', 'atene', 'rio', 'washington'];
 const KINDS_BASE = new Set(['tower', 'office', 'hotel', 'boutique', 'park', 'containers', 'house', 'konbini', 'warehouse', 'factory']);
 const FONT = /^[A-Z0-9 ,.\/\-!?]+$/;
 

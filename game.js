@@ -65,6 +65,8 @@ const GAME_LOCS = [
     note: 'Una capitale del Viaggio.' },
   { id: 'atene', name: 'Atene · Syntagma Square', country: 'Grecia', bg: 'city', cap: true, lat: 37.9838, lon: 23.7275, traffic: 1, places: true,
     note: 'Una capitale del Viaggio.' },
+  { id: 'rio', name: 'Rio de Janeiro · Avenida Atlântica', country: 'Brasile', bg: 'city', cap: true, lat: -22.9068, lon: -43.1729, traffic: 1, places: true,
+    note: 'Una capitale del Viaggio.' },
   { id: 'washington', name: 'Washington D.C. · Pennsylvania Avenue', country: 'Stati Uniti', bg: 'city', cap: true, lat: 38.9072, lon: -77.0369, traffic: 1, places: true,
     note: 'Una capitale del Viaggio.' },
 ];

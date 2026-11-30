@@ -35,9 +35,9 @@ const VG_PLACE = {
   style: { name: () => 'Russian Kùstòm', what: 'estetica', col: '#ff2e88' },
 };
 // il paesaggio cambia lungo la strada: da casa (città) alla pianura, al borgo, al mare, ai monti, alla baia, al deserto… e poi ancora
-// il giro delle dodici capitali (capitali.js) con in mezzo i paesaggi di sempre; dopo Washington si torna al Wangan e il giro riparte da Roma
+// il giro delle tredici capitali (capitali.js, Rio dalla v0.221) con in mezzo i paesaggi di sempre; dopo Washington si torna al Wangan e il giro riparte da Roma
 const VG_ROUTE = [['tokyo', 12], ['wangan', 30], ['roma', 12], ['sangimignano', 30], ['parigi', 12], ['bassa', 30], ['londra', 12], ['hakone', 30], ['stoccolma', 12], ['bassa', 30], ['berlino', 12],
-  ['sangimignano', 30], ['praga', 12], ['hakone', 30], ['vienna', 12], ['positano', 30], ['madrid', 12], ['positano', 30], ['lisbona', 12], ['sangimignano', 30], ['atene', 12], ['route66', 30], ['washington', 12], ['route66', 30]];
+  ['sangimignano', 30], ['praga', 12], ['hakone', 30], ['vienna', 12], ['positano', 30], ['madrid', 12], ['positano', 30], ['lisbona', 12], ['sangimignano', 30], ['atene', 12], ['positano', 30], ['rio', 12], ['route66', 30], ['washington', 12], ['route66', 30]];
 const VG_ROUTE_LEN = VG_ROUTE.reduce((a, r) => a + r[1], 0);
 
 const VG = {
