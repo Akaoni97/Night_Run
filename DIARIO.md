@@ -1,3 +1,6 @@
+## 30/11/2026 · cognato (Luca) · v0.224 (**niente indirizzo del repository nei video**)
+- Luca: nei video non deve comparire il repository (e quindi non lo si indicizza). Tolto l'indirizzo dal piede dei lampi (`flash03_testo.js`) e del trailer (`trailer03_testo.js`: resta solo «IN DEVELOPMENT» / «IN FASE DI SVILUPPO»); rifatti i tre lampi da 0,3 s. Regola per i prossimi testi di marketing: **mai «gratis»/«free» e mai l'indirizzo del repository**, finché Nico e Luca non decidono altro.
+
 ## 30/11/2026 · cognato (Luca) · v0.223 (**niente «gratis» nei video**)
 - Luca: i video vanno bene, ma non si deve dire che si può giocare gratis; si dice che è in fase di sviluppo. Cambiato in `flash03_testo.js` (piede: «NIGHT RUN · IN DEVELOPMENT» e «in fase di sviluppo») e in `trailer03_testo.js` (indirizzo con «IN DEVELOPMENT» / «IN SVILUPPO»); rifatti i tre lampi da 0,3 s (`flash_limiter`, `flash_neon`, `flash_flame`), stessi fotogrammi, durata sempre 0,3 s. Regola per i prossimi testi di marketing: **mai «gratis»/«free»**, finché Nico e Luca non decidono altro.
 

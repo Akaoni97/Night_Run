@@ -13,7 +13,7 @@ const TESTI = {
   limiter: { tag: 'REV LIMITER', grande: ['IT SPITS', 'FIRE'], it: 'il limitatore sputa fuoco', col: '#ff8a1e' },
   neon: { tag: 'RUSSIAN KÙSTÒM', grande: ['NEON', 'MOD'], it: 'nuova modifica: neon sotto la scocca', col: '#b07bff' },
 };
-const PIEDE = { en: 'NIGHT RUN · IN DEVELOPMENT', it: 'in fase di sviluppo', url: 'akaoni97.github.io/Night_Run' };   // niente «gratis»: il gioco è in sviluppo (Luca, 30/11)
+const PIEDE = { en: 'NIGHT RUN · IN DEVELOPMENT', it: 'in fase di sviluppo' };   // niente «gratis» (il gioco è in sviluppo) e niente indirizzo del repository (Luca, 30/11)
 
 const html = (t) => `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="file://${ROOT}/vendor/fonts/fonts.css">
 <style>
@@ -26,14 +26,13 @@ html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hi
   text-shadow:8px 8px 0 #05040b,-4px -4px 0 #05040b,4px -4px 0 #05040b,-4px 4px 0 #05040b,12px 12px 0 #ff2e88,0 0 50px ${t.col}}
 .big i{font-style:normal;color:${t.col}}
 .it{margin-top:18px;font:500 38px/1.1 'Pixelify Sans',sans-serif;color:#e6e0ff;letter-spacing:.01em;text-shadow:3px 3px 0 #05040b}
-.foot{position:absolute;left:0;right:0;bottom:70px;text-align:center}
+.foot{position:absolute;left:0;right:0;bottom:84px;text-align:center}
 .foot .en{font:400 36px/1 'Silkscreen',monospace;letter-spacing:.08em;color:#b8ff3a;text-shadow:3px 3px 0 #05040b}
 .foot .it2{margin-top:12px;font:500 30px/1 'Pixelify Sans',sans-serif;color:#cfc8f0;text-shadow:2px 2px 0 #05040b}
-.foot .url{margin-top:12px;font:400 44px/1 'VT323',monospace;color:#fff;text-shadow:3px 3px 0 #05040b}
 </style>
 <div class="strip" style="top:0"></div>
 <div class="top"><div class="tag">${t.tag}</div><div class="big">${t.grande[0]}<br><i>${t.grande[1]}</i></div><div class="it">${t.it}</div></div>
-<div class="foot"><div class="en">${PIEDE.en}</div><div class="it2">${PIEDE.it}</div><div class="url">${PIEDE.url}</div></div>
+<div class="foot"><div class="en">${PIEDE.en}</div><div class="it2">${PIEDE.it}</div></div>
 <div class="strip" style="bottom:0"></div>`;
 
 (async () => {
