@@ -55,8 +55,10 @@ function feTick(s, dt, io) {
   const h = feClip(dt, 0, 0.25), now = (s.now += h);
   const thr = feClip(io.throttle), rpm = Math.max(0, io.rpm || 0), lim = Math.max(2000, io.limiter || 7000), frac = rpm / lim;
   const kit = io.kit || '', show = kit === 'lancia', turbo = !!io.turbo, als = turbo && FE.als.includes(kit), kmom = io.kitMom || {};
-  const when = io.when || {}, mapK = FE.mappa[io.pops ? 'popbang' : io.ecu || 'oem'] ?? 0;
-  const catV = FE.cat[io.cat] ?? FE.cat.oem, exV = FE.scarico[io.exhaust] ?? FE.scarico.oem;
+  // con lo swap motore (officina.js, offMerge) i pezzi del motore si chiamano «donatore:id» (supra:decat): conta l'id del pezzo (v0.220)
+  const pz = (v) => (typeof v === 'string' && v.includes(':') ? v.slice(v.lastIndexOf(':') + 1) : v);
+  const when = io.when || {}, mapK = FE.mappa[io.pops ? 'popbang' : pz(io.ecu) || 'oem'] ?? 0;
+  const catV = FE.cat[pz(io.cat)] ?? FE.cat.oem, exV = FE.scarico[pz(io.exhaust)] ?? FE.scarico.oem;
   const ignit = io.limType === 'spark' || io.limType === 'stutter' || (!io.limType && !!io.sparkCut);   // taglio d'accensione: lascia miscela nel tubo; il taglio benzina no
   if (s.lastCutN === null) s.lastCutN = io.cutN | 0;
   if (s.lastShiftN === null) s.lastShiftN = io.shiftN | 0;

@@ -1,3 +1,6 @@
+## 30/11/2026 · proprietario (Nico) · v0.220 (**fiamme con lo swap**)
+- Nico non vedeva le fiamme sulla Twingo con lo swap del 2JZ. Trovato un difetto vero: con lo swap i pezzi del motore si chiamano «supra:decat», «supra:link»…, e `feTick` (`afterfire.js`) non li trovava nelle sue tabelle e li trattava come di serie (catalizzatore quasi chiuso, rimappatura senza forza). Ora conta l'id del pezzo; test nuovo in `test/afterfire.test.js` (537 test). Provato nel gioco: Twingo + 2JZ + scarico dritto + decat + pop & bang (o Link) + Fiammata grossa → fiamme a ogni rilascio. **Aperto**: con la stessa configurazione nella prova le fiamme uscivano anche prima; per capire cosa le ferma nella partita di Nico serve il «motivo» della telemetria (Sviluppatori → Fiamme) o lo stato della valvola SCARICO.
+
 ## 30/11/2026 · proprietario (Nico) · v0.219 (**entrata in officina**)
 - Preparando il trailer «filmino» per Instagram (fuori dal repository) è venuto fuori che entrando da Da Luca Tuning (e da Nico) l'auto, mentre sfuma dentro il portone, diventava una **sagoma nera**: il contorno scuro (`heroOutline`, `pilota2d.js` e `nitido2d.js`) si disegnava pieno anche con l'auto trasparente. Ora il contorno non si disegna quando l'auto sfuma, e neanche il pilota (`entrata2d.js`). Provato: 536 test, prova di fumo, foto dell'entrata.
 
