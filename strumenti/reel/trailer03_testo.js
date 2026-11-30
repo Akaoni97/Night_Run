@@ -13,13 +13,13 @@ const TESTI = {
     badge: 'NUOVA PATCH · v0.221',
     gancio: ['È UN GIOCO', 'NEL BROWSER?!'],
     righe: ['21 TIPI DI FIAMME ALLO SCARICO', 'Drift, rally, drag, V8, supercar:', 'ogni auto spara a modo suo.'],
-    url: 'GRATIS · akaoni97.github.io/Night_Run',
+    url: 'IN SVILUPPO · akaoni97.github.io/Night_Run',
   },
   en: {
     badge: 'NEW PATCH · v0.221',
     gancio: ['THIS RUNS IN', 'A BROWSER?!'],
     righe: ['21 EXHAUST FLAME TYPES', 'Drift, rally, drag, V8, supercar:', 'every car pops its own way.'],
-    url: 'FREE · akaoni97.github.io/Night_Run',
+    url: 'IN DEVELOPMENT · akaoni97.github.io/Night_Run',
   },
 };
 

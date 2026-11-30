@@ -13,7 +13,7 @@ const TESTI = {
   limiter: { tag: 'REV LIMITER', grande: ['IT SPITS', 'FIRE'], it: 'il limitatore sputa fuoco', col: '#ff8a1e' },
   neon: { tag: 'RUSSIAN KÙSTÒM', grande: ['NEON', 'MOD'], it: 'nuova modifica: neon sotto la scocca', col: '#b07bff' },
 };
-const PIEDE = { en: 'NIGHT RUN · FREE IN YOUR BROWSER', it: 'gratis nel browser', url: 'akaoni97.github.io/Night_Run' };
+const PIEDE = { en: 'NIGHT RUN · IN DEVELOPMENT', it: 'in fase di sviluppo', url: 'akaoni97.github.io/Night_Run' };   // niente «gratis»: il gioco è in sviluppo (Luca, 30/11)
 
 const html = (t) => `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="file://${ROOT}/vendor/fonts/fonts.css">
 <style>
