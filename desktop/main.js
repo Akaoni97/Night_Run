@@ -7,6 +7,7 @@ const { Salvataggi } = require('./salvataggi');
 const { Aggiornatore, PAGINA_RELEASE } = require('./aggiorna');
 
 const ORIGINE = 'app://night-run';
+const CLASSIFICHE = /^https:\/\/[a-z0-9]+\.supabase\.co\/rest\/v1\//;   // classifiche online (classifiche.js)
 const DEV = process.argv.includes('--dev');
 const ROOT = path.join(__dirname, 'app');
 let finestra;
@@ -105,7 +106,7 @@ if (!app.requestSingleInstanceLock()) {
       if (path.extname(file) !== '.html') return risposta;
       const headers = new Headers(risposta.headers);
       // Il gioco contiene script e stili in linea; nessuna risorsa deve arrivare da altri siti.
-      headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-src 'none'");
+      headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob: data: https://*.supabase.co; worker-src 'self' blob: data:; object-src 'none'; base-uri 'self'; frame-src 'none'");
       return new Response(risposta.body, { status: risposta.status, headers });
     });
     Menu.setApplicationMenu(null);
@@ -123,8 +124,9 @@ if (!app.requestSingleInstanceLock()) {
     });
     const wc = finestra.webContents;
     // Tutte le risorse arrivano dal pacchetto: il gioco non deve contattare server esterni.
+    // Unica eccezione (v0.215): le classifiche online, solo in https verso un progetto Supabase (classifiche.js).
     wc.session.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*', 'ftp://*/*'] },
-      (_d, cb) => cb({ cancel: true }));
+      (d, cb) => cb({ cancel: !CLASSIFICHE.test(d.url) }));
     wc.session.setPermissionRequestHandler((_wc, permesso, cb) => cb(permesso === 'fullscreen'));
     wc.setWindowOpenHandler(() => ({ action: 'deny' }));
     wc.on('will-navigate', (e, url) => { if (url !== ORIGINE + '/index.html') e.preventDefault(); });

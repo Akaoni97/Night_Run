@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.214**
+**Versione attuale: v0.215**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -238,3 +238,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.212 · 29/11/2026 · proprietario · **Colonna dei comandi sotto la barra (dalle foto di Nico)**: la zona dei comandi e la strada non si possono più scorrere (`overflow: clip` su `.hud` e `.road`, e `menu.js` rimette a zero lo scorrimento se succede).
 - v0.213 · 29/11/2026 · proprietario · **Menu rifatto in Racing pixel**: tutte le pagine del menu (Partita, Officina, Bagagliaio, Guida, Quadro e dati, Impostazioni, Sviluppatori) con titoli a striscione, icone a pixel, impostazioni su righe uguali, tendine, cursori a tacche, interruttori ON/OFF, statistiche su display (`menu_pixel.css`, `menu_pixel.js`); Street Racing e Classico restano sceglibili.
 - v0.214 · 30/11/2026 · proprietario · **Casinò Mezzanotte**: nuova tappa al posto del secondo motel (km 37,0) con facciata a lampadine, interno, sala a tutto schermo con slot e jackpot, Ruota della notte, roulette e blackjack animati, suoni a codice, quattro traguardi (`casino.js`).
+- v0.215 · 30/11/2026 · proprietario · **Classifiche online pronte** (da accendere): `classifiche.js` (più lontano, velocità massima, miglior 400 m, vincita al Casinò; soprannome, invio automatico dei record, app Classifiche), schema `strumenti/classifiche.sql` e guida `docs/CLASSIFICHE.md` per Supabase; il programma per Windows lascia passare solo `*.supabase.co`.
