@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Gadget di Night Run</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<style>body{margin:0;background:#222;color:#fff;font:14px sans-serif}canvas{display:block;margin:8px;max-width:45vw;image-rendering:pixelated}</style></head>
+<body>
+<script>
+// Gadget di Night Run (v0.217): carte delle auto, retro delle carte, spille, portachiavi, adesivi, deodorante per auto.
+// La apre strumenti/gadget.js (Playwright) passando i dati delle auto in window.GADGET; ogni disegno è una tela alla misura di
+// stampa (300 dpi). Colori e caratteri del gioco (Racing pixel): Pixelify Sans, Silkscreen, VT323.
+const C = { ink: '#05040b', bg: '#120f24', bg2: '#1b1736', or: '#ff8a1e', gold: '#ffcf3a', pink: '#ff5fa8', cy: '#3ee6ff', lcd: '#b8ff3a', lcdBg: '#06110a', txt: '#f3efff', dim: '#b9b1e0', red: '#e8283c' };
+const FT = '"Pixelify Sans"', FL = '"Silkscreen"', FN = '"VT323"';
+const MM = 300 / 25.4, mm = (v) => Math.round(v * MM);
+// caso fisso (le stelle restano le stesse a ogni stampa)
+const rnd = (s) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function tela(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; document.body.appendChild(c); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
+function testo(g, s, x, y, size, col, opt = {}) {
+  g.font = `${opt.peso || 700} ${size}px ${opt.font || FT}`; g.textAlign = opt.al || 'left'; g.textBaseline = opt.base || 'alphabetic';
+  if (opt.sp) g.letterSpacing = opt.sp + 'px'; else g.letterSpacing = '0px';
+  if (opt.ombra) { g.fillStyle = opt.ombra; g.fillText(s, x + size * 0.07, y + size * 0.07); }
+  g.fillStyle = col; g.fillText(s, x, y);
+}
+// testo che sta nella larghezza: rimpicciolisce se serve
+function testoIn(g, s, x, y, size, col, w, opt = {}) { let z = size; g.font = `${opt.peso || 700} ${z}px ${opt.font || FT}`; g.letterSpacing = (opt.sp || 0) + 'px'; while (g.measureText(s).width > w && z > 8) { z -= 2; g.font = `${opt.peso || 700} ${z}px ${opt.font || FT}`; } testo(g, s, x, y, z, col, opt); return z; }
+// bandiera a scacchi
+function scacchi(g, x, y, w, h, q, c1 = '#ece8ff', c2 = '#0b0918') { for (let i = 0; i * q < w; i++) for (let j = 0; j * q < h; j++) { g.fillStyle = (i + j) % 2 ? c2 : c1; g.fillRect(x + i * q, y + j * q, Math.min(q, w - i * q), Math.min(q, h - j * q)); } }
+// cornice a pixel: bordo nero, colore, luce sopra e ombra sotto, angoli a gradino
+function cornice(g, x, y, w, h, col, s) {
+  g.fillStyle = C.ink; g.fillRect(x, y, w, h); g.fillStyle = col; g.fillRect(x + s, y + s, w - 2 * s, h - 2 * s);
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + s, y + s, w - 2 * s, s); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + s, y + h - 2 * s, w - 2 * s, s);
+  g.clearRect(x, y, s, s); g.clearRect(x + w - s, y, s, s); g.clearRect(x, y + h - s, s, s); g.clearRect(x + w - s, y + h - s, s, s);
+}
+// uno sprite a stringhe (# pieno, + mezzotono, lettere = colori) ingrandito a blocchi
+function sprite(g, righe, x, y, px, pal) { righe.forEach((r, j) => [...r].forEach((ch, i) => { const c = pal[ch]; if (c) { g.fillStyle = c; g.fillRect(x + i * px, y + j * px, px, px); } })); }
+const LUNA = ['....yyyy....', '..yyyy....s.', '.yyyo....sss', '.yyo......s.', 'yyyo........', 'yyyo........', 'yyyo........', 'yyyyo.....s.', '.yyyyo......', '.yyyyyyyyyy.', '...yyyyyy...', '............'];
+const CHIAVE_VECCHIA = ['....kkkkkkkk........', '...kggggggggk.......', '..kgggrrgggggk......', '..kggrrrrggggk......', '..kgggrrgggggk......', '..kggggggggggk......', '..kgggggggggggkkkkkk', '..kgggggggggggsssssk', '..kggggggggggksksksk', '...kggggggggk.k.k.k.', '....kkkkkkkk........'];
+const loadImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+// il logo NIGHT RUN come nella barra del gioco: NIGHT bianco, RUN arancio, ombra nera
+function logo(g, x, y, size, al = 'center') {
+  g.font = `700 ${size}px ${FT}`; g.letterSpacing = size * 0.04 + 'px';
+  const w1 = g.measureText('NIGHT ').width, w2 = g.measureText('RUN').width, x0 = al === 'center' ? x - (w1 + w2) / 2 : x;
+  testo(g, 'NIGHT ', x0, y, size, '#fff', { ombra: C.ink, sp: size * 0.04 }); testo(g, 'RUN', x0 + w1, y, size, C.or, { ombra: C.ink, sp: size * 0.04 });
+}
+// la scena notturna dietro l'auto: cielo, luna, città lontana, strada con le righe
+function notte(g, x, y, w, h, seme) {
+  const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#0c0820'); gr.addColorStop(0.6, '#3a1a5a'); gr.addColorStop(1, '#5a2a6a'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+  const p = Math.max(2, Math.round(w / 180));
+  for (let k = 0; k < 70; k++) { g.fillStyle = rnd(seme + k) > 0.8 ? '#fff' : '#b8b0e0'; g.fillRect(x + Math.floor(rnd(seme + k * 3) * w / p) * p, y + Math.floor(rnd(seme + k * 7) * h * 0.5 / p) * p, p, p); }
+  sprite(g, LUNA, x + w * 0.74, y + h * 0.08, p * 2.2, { y: '#ffe9a0', o: '#d8b060', s: '#ffffff' });
+  // città: palazzi con le finestre accese
+  const base = y + h * 0.72;
+  for (let bx = x - 10, k = 0; bx < x + w; k++) { const bw = (14 + Math.floor(rnd(seme + k * 5) * 22)) * p / 2, bh = (h * 0.18 + rnd(seme + k * 11) * h * 0.3); g.fillStyle = k % 2 ? '#1a1030' : '#241640'; g.fillRect(bx, base - bh, bw, bh);
+    for (let wy = base - bh + p * 3; wy < base - p * 2; wy += p * 4) for (let wx = bx + p * 2; wx < bx + bw - p * 2; wx += p * 4) if (rnd(seme + wx * 0.3 + wy) > 0.55) { g.fillStyle = rnd(wx + wy) > 0.5 ? '#ffcf7a' : '#ff9ad8'; g.fillRect(wx, wy, p * 1.5, p * 1.5); }
+    bx += bw + p; }
+  // strada
+  g.fillStyle = '#1a1626'; g.fillRect(x, base, w, y + h - base); g.fillStyle = '#4a4060'; g.fillRect(x, base, w, p);
+  g.fillStyle = '#e8e0ff'; for (let rx = x; rx < x + w; rx += p * 16) g.fillRect(rx, base + (y + h - base) * 0.62, p * 8, p);
+  return base;
+}
+// l'auto: il disegno del gioco, ingrandito a blocchi, con l'ombra e la luce dei fari
+function auto(g, img, cx, suolo, w, ruota, sp) {
+  if (!img) return; const k = w / img.width, h = img.height * k;
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(cx, suolo, w * 0.46, h * 0.06, 0, 0, 7); g.fill();
+  g.save(); g.globalCompositeOperation = 'lighter'; const fx = cx + w * 0.48, fy = suolo - h * 0.33, lg = g.createLinearGradient(fx, 0, fx + w * 0.5, 0); lg.addColorStop(0, 'rgba(255,240,190,.35)'); lg.addColorStop(1, 'rgba(255,240,190,0)');
+  g.fillStyle = lg; g.beginPath(); g.moveTo(fx, fy - h * 0.04); g.lineTo(fx + w * 0.6, fy - h * 0.25); g.lineTo(fx + w * 0.6, suolo + h * 0.05); g.closePath(); g.fill(); g.restore();
+  g.imageSmoothingEnabled = false; const top = suolo - h + h * 0.02;
+  if (ruota && sp && sp.ax) { const u = w / sp.w; for (const ax of sp.ax) g.drawImage(ruota, cx - w / 2 + (ax - sp.wr) * u, top + (sp.wy - sp.wr) * u, sp.wr * 2 * u, sp.wr * 2 * u); }   // le ruote (nel gioco sono a parte e girano)
+  g.drawImage(img, cx - w / 2, top, w, h);
+}
+const RARITA = (hp) => (hp >= 170 ? ['LEGGENDARIA', C.pink, 4] : hp >= 125 ? ['ORO', C.gold, 3] : hp >= 95 ? ['ARGENTO', '#c8ccd8', 2] : ['BRONZO', '#d8904a', 1]);
+
+// ---------------------------------------------------------------- CARTA (63×88 mm + 3 mm di abbondanza)
+async function carta(a, n, tot) {
+  const B = mm(3), W = mm(63) + 2 * B, H = mm(88) + 2 * B, [c, g] = tela(W, H), S = Math.round(W / 100), [rar, rc, stelle] = RARITA(a.hp);
+  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < W; i += 4) for (let j = 0; j < H; j += 4) if ((i + j) % 8 === 0) { g.fillStyle = 'rgba(255,255,255,.03)'; g.fillRect(i, j, 2, 2); }
+  // cornice del colore della rarità (dentro l'abbondanza)
+  const M = B + mm(2.2); g.fillStyle = C.ink; g.fillRect(M - S, M - S, W - 2 * M + 2 * S, H - 2 * M + 2 * S); g.fillStyle = rc; g.fillRect(M, M, W - 2 * M, H - 2 * M); g.fillStyle = C.bg2; g.fillRect(M + S, M + S, W - 2 * M - 2 * S, H - 2 * M - 2 * S);
+  const X = M + S * 2.5, IW = W - 2 * X;
+  // intestazione: numero, rarità, nome
+  testo(g, `${String(n).padStart(2, '0')}/${String(tot).padStart(2, '0')}`, X, M + S * 9, S * 7, C.lcd, { font: FN, peso: 400 });
+  testo(g, rar + ' ' + '★'.repeat(stelle), W - X, M + S * 8.6, S * 4.2, rc, { font: FL, peso: 400, al: 'right', sp: S * 0.3 });
+  testoIn(g, a.nome, X, M + S * 18, S * 10, '#fff', IW, { ombra: C.ink });
+  testoIn(g, a.sotto, X, M + S * 24, S * 4.6, C.dim, IW, { peso: 400 });
+  // la scena con l'auto
+  const iy = M + S * 27, ih = Math.round(IW * 0.62);
+  g.fillStyle = C.ink; g.fillRect(X - S, iy - S, IW + 2 * S, ih + 2 * S);
+  g.save(); g.beginPath(); g.rect(X, iy, IW, ih); g.clip();
+  const suolo = notte(g, X, iy, IW, ih, n * 17.3);
+  auto(g, await loadImg(a.img), X + IW * 0.47, suolo + (iy + ih - suolo) * 0.5, IW * 0.86, await loadImg(a.ruota), a.sp);
+  g.restore();
+  // i dati veri, su display verdi
+  const voci = [['CV', a.hp], ['NM', a.nm], ['CC', a.cc.toLocaleString('it-IT')], ['KG', a.kg.toLocaleString('it-IT')], ['KG/CV', (a.kg / a.hp).toFixed(1).replace('.', ',')], ['TRAZIONE', a.trazione.toUpperCase()]];
+  const gy = iy + ih + S * 4, cw = (IW - S * 2) / 3, chh = S * 13;
+  voci.forEach(([k, v], i) => { const x = X + (i % 3) * (cw + S), y = gy + Math.floor(i / 3) * (chh + S);
+    g.fillStyle = C.ink; g.fillRect(x, y, cw, chh); g.fillStyle = C.lcdBg; g.fillRect(x + S * 0.5, y + S * 0.5, cw - S, chh - S); g.fillStyle = '#1f3a22'; g.fillRect(x + S * 0.5, y + S * 0.5, cw - S, S * 0.4);
+    testo(g, k, x + S * 1.6, y + S * 4.6, S * 3.2, '#8fca83', { font: FL, peso: 400 }); testoIn(g, String(v), x + S * 1.6, y + S * 11, S * (String(v).length > 6 ? 6 : 8), C.lcd, cw - S * 3, { font: FN, peso: 400 }); });
+  // il motore in una riga
+  const my = gy + 2 * (chh + S) + S * 4.5; testoIn(g, a.motore, W / 2, my, S * 4.2, C.txt, IW, { peso: 400, al: 'center' });
+  // piede: bandiera a scacchi e firma
+  const py = H - M - S * 12; scacchi(g, M + S, py, W - 2 * M - 2 * S, S * 3, S * 1.5);
+  logo(g, W / 2, py + S * 9.5, S * 5.4); testo(g, 'EDIZIONE KM 0', W - X, py + S * 9, S * 2.8, C.gold, { font: FL, peso: 400, al: 'right' });
+  return c;
+}
+// ---------------------------------------------------------------- RETRO DELLE CARTE
+function retro() {
+  const B = mm(3), W = mm(63) + 2 * B, H = mm(88) + 2 * B, [c, g] = tela(W, H), S = Math.round(W / 100);
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2a1050'); gr.addColorStop(1, '#0b0818'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // strada in prospettiva che va verso l'orizzonte
+  g.fillStyle = '#1a1626'; g.beginPath(); g.moveTo(W * 0.46, H * 0.55); g.lineTo(W * 0.54, H * 0.55); g.lineTo(W * 1.1, H); g.lineTo(-W * 0.1, H); g.closePath(); g.fill();
+  g.fillStyle = C.gold; for (let k = 0; k < 7; k++) { const t = k / 7, y = H * 0.55 + (H * 0.45) * t * t, w = S * (0.6 + t * 3), h = S * (0.8 + t * 6); g.fillRect(W / 2 - w / 2, y, w, h); }
+  sprite(g, LUNA, W * 0.62, H * 0.12, S * 2.6, { y: '#ffe9a0', o: '#d8b060', s: '#fff' });
+  for (let k = 0; k < 60; k++) { g.fillStyle = '#fff'; g.fillRect(Math.floor(rnd(k) * W), Math.floor(rnd(k * 3.3) * H * 0.5), S * 0.6, S * 0.6); }
+  const M = B + mm(2.2); g.strokeStyle = C.or; g.lineWidth = S * 1.2; g.strokeRect(M, M, W - 2 * M, H - 2 * M);
+  scacchi(g, M + S, M + S, W - 2 * M - 2 * S, S * 3, S * 1.5); scacchi(g, M + S, H - M - S * 4, W - 2 * M - 2 * S, S * 3, S * 1.5);
+  g.font = `700 ${S * 15}px ${FT}`; testo(g, 'NIGHT', W / 2, H * 0.43, S * 15, '#fff', { al: 'center', ombra: C.ink }); testo(g, 'RUN', W / 2, H * 0.43 + S * 14, S * 15, C.or, { al: 'center', ombra: C.ink });
+  testo(g, 'THE LAST HIGHWAY', W / 2, H * 0.43 + S * 21, S * 3.6, C.dim, { font: FL, peso: 400, al: 'center', sp: S * 0.5 });
+  return c;
+}
+// ---------------------------------------------------------------- SPILLE (30 mm, colori pieni: si fanno a smalto)
+function spilla(tipo) {
+  const D = mm(30) * 2, [c, g] = tela(D, D), r = D / 2, S = D / 100;
+  g.fillStyle = '#b8902a'; g.beginPath(); g.arc(r, r, r, 0, 7); g.fill();                 // bordo di metallo dorato
+  g.fillStyle = C.ink; g.beginPath(); g.arc(r, r, r - S * 3, 0, 7); g.fill();
+  g.fillStyle = '#2a1050'; g.beginPath(); g.arc(r, r, r - S * 5, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(r, r, r - S * 5, 0, 7); g.clip();
+  if (tipo === 'luna') {
+    g.fillStyle = '#4a1a6a'; g.fillRect(0, r * 1.25, D, D);                                   // orizzonte
+    scacchi(g, 0, r * 1.25, D, S * 7, S * 7, '#fff', C.ink);
+    sprite(g, LUNA, r - S * 24, S * 18, S * 4, { y: C.gold, o: '#c9962a', s: '#fff' });
+    testo(g, 'NIGHT RUN', r, r * 1.62, S * 13, '#fff', { al: 'center', ombra: C.ink });
+  } else {
+    g.fillStyle = C.or; g.fillRect(0, r * 1.36, D, D);
+    g.save(); g.translate(r + S * 2, r * 0.78); g.rotate(-Math.PI / 4); g.scale(0.82, 0.82);
+    const L = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * S, y * S, w * S, h * S); };
+    L(-36, -15, 30, 30, C.ink); L(-34, -13, 26, 26, C.gold); L(-34, -13, 26, 4, '#fff0a8'); L(-25, -4, 8, 8, C.ink); L(-24, -3, 6, 6, '#2a1050');   // testa col foro
+    L(-8, -6, 46, 12, C.ink); L(-8, -4, 44, 8, C.gold); L(-8, -4, 44, 2, '#fff0a8');                                                                // lama
+    for (const q of [10, 20, 30]) { L(q, 4, 6, 8, C.ink); L(q + 1, 4, 4, 6, C.gold); }                                                              // denti
+    g.restore();
+    testo(g, 'KM 0', r, r * 1.74, S * 15, C.ink, { al: 'center', font: FT });
+  }
+  g.restore();
+  return c;
+}
+// ---------------------------------------------------------------- PORTACHIAVI (acrilico, 60 mm): la chiave del gioco col logo
+function portachiavi() {
+  const K = 2, B = mm(3) * K, S = mm(60) * K / 120, W = Math.round(S * 118 + 2 * B), H = Math.round(S * 52 + 2 * B), [c, g] = tela(W, H);   // 600 dpi
+  g.translate(B - S * 2, B - S * 6);
+  // bordo bianco di taglio intorno alla sagoma (3 mm)
+  const forma = (gg, off) => { gg.beginPath(); gg.roundRect(S * 2 - off, S * 6 - off, S * 62 + 2 * off, S * 48 + 2 * off, S * 12); gg.rect(S * 60 - off, S * 22 - off, S * 56 + 2 * off, S * 16 + 2 * off); gg.fill(); };
+  g.fillStyle = '#fff'; forma(g, B); g.fillStyle = C.ink; forma(g, 0);
+  g.fillStyle = '#1b1736'; g.beginPath(); g.roundRect(S * 4, S * 8, S * 58, S * 44, S * 10); g.fill();
+  g.fillStyle = '#d8dce8'; g.fillRect(S * 62, S * 24, S * 52, S * 12); g.fillStyle = '#9aa0ae'; for (let k = 0; k < 6; k++) g.fillRect(S * (68 + k * 8), S * 30, S * 4, S * 6);   // lama coi denti
+  g.fillStyle = C.ink; g.beginPath(); g.arc(S * 14, S * 30, S * 6, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(S * 14, S * 30, S * 4, 0, 7); g.fill();   // foro dell'anello
+  scacchi(g, S * 24, S * 12, S * 34, S * 4, S * 2);
+  testo(g, 'NIGHT', S * 41, S * 29, S * 10, '#fff', { al: 'center', ombra: C.ink }); testo(g, 'RUN', S * 41, S * 40, S * 10, C.or, { al: 'center', ombra: C.ink });
+  testo(g, 'KM 0', S * 41, S * 48, S * 4.5, C.gold, { al: 'center', font: FL, peso: 400 });
+  return c;
+}
+// ---------------------------------------------------------------- ADESIVI (col bordo bianco di taglio)
+function bordoBianco(src, px) {
+  const [c, g] = tela(src.width + px * 2, src.height + px * 2);
+  for (let a = 0; a < 32; a++) g.drawImage(src, px + Math.cos(a / 32 * 6.283) * px, px + Math.sin(a / 32 * 6.283) * px);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-over'; g.drawImage(src, px, px); src.remove(); return c;
+}
+function adesivoLogo() {
+  const W = mm(90), H = mm(36), [c, g] = tela(W, H), S = W / 100;
+  cornice(g, 0, 0, W, H, C.bg2, S); scacchi(g, S * 2, S * 2, W - S * 4, S * 3, S * 1.5); scacchi(g, S * 2, H - S * 5, W - S * 4, S * 3, S * 1.5);
+  logo(g, W / 2, H * 0.62, S * 14); testo(g, 'THE LAST HIGHWAY', W / 2, H * 0.83, S * 3.6, C.dim, { font: FL, peso: 400, al: 'center', sp: S * 0.6 });
+  return bordoBianco(c, mm(2.5));
+}
+function adesivoCasino() {
+  const W = mm(80), H = mm(40), [c, g] = tela(W, H), S = W / 100;
+  cornice(g, 0, 0, W, H, '#8a0f1e', S);
+  for (let x = S * 3; x < W - S * 2; x += S * 4) for (const y of [S * 2.5, H - S * 3.5]) { g.fillStyle = (x / S) % 8 < 4 ? '#fff6c8' : C.gold; g.fillRect(x, y, S * 1.6, S * 1.6); }
+  testo(g, 'CASINO', W / 2, H * 0.55, S * 17, C.gold, { al: 'center', ombra: C.ink, sp: S }); testo(g, 'MEZZANOTTE', W / 2, H * 0.78, S * 6, C.pink, { al: 'center', font: FL, peso: 400, sp: S * 0.8 });
+  sprite(g, LUNA, S * 4, S * 7, S * 0.85, { y: C.gold, o: '#c9962a', s: '#fff' }); sprite(g, LUNA, W - S * 14.5, S * 7, S * 0.85, { y: C.gold, o: '#c9962a', s: '#fff' });
+  return bordoBianco(c, mm(2.5));
+}
+// cartello autostradale SOLO AVANTI: adesivo, e anche la sagoma del deodorante per auto
+function cartello(profumo) {
+  const W = mm(profumo ? 70 : 80), H = Math.round(W * (profumo ? 0.95 : 0.6)), [c, g] = tela(W, H), S = W / 100;
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(0, 0, W, H, S * 6); g.fill(); g.fillStyle = '#0a7a3a'; g.beginPath(); g.roundRect(S * 2.5, S * 2.5, W - S * 5, H - S * 5, S * 4); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = S * 1.2; g.beginPath(); g.roundRect(S * 5, S * 5, W - S * 10, H - S * 10, S * 3); g.stroke();
+  // freccia dritta
+  g.fillStyle = '#fff'; const ax = W / 2, ay = profumo ? H * 0.16 : H * 0.14; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + S * 9, ay + S * 10); g.lineTo(ax + S * 3, ay + S * 10); g.lineTo(ax + S * 3, ay + S * 20); g.lineTo(ax - S * 3, ay + S * 20); g.lineTo(ax - S * 3, ay + S * 10); g.lineTo(ax - S * 9, ay + S * 10); g.closePath(); g.fill();
+  testo(g, 'SOLO AVANTI', W / 2, ay + S * 34, S * 12, '#fff', { al: 'center' });
+  testo(g, profumo ? 'profumo MEZZANOTTE' : 'NIGHT RUN · USCITA 18 KM', W / 2, ay + S * 44, S * 5, '#d8ffe0', { al: 'center', peso: 400 });
+  if (profumo) { logo(g, W / 2, H * 0.84, S * 9); g.fillStyle = '#fff'; g.beginPath(); g.arc(W / 2, S * 6.5, S * 2.2, 0, 7); g.fill(); g.fillStyle = '#0a7a3a'; g.beginPath(); g.arc(W / 2, S * 6.5, S * 1.2, 0, 7); g.fill(); }
+  return profumo ? c : bordoBianco(c, mm(2.5));
+}
+
+window.FAI = async () => {
+  await document.fonts.load(`700 40px ${FT}`); await document.fonts.load(`400 40px ${FL}`); await document.fonts.load(`400 40px ${FN}`); await document.fonts.ready;
+  const out = {}, A = window.GADGET.auto;
+  for (let i = 0; i < A.length; i++) out[`carta_${String(i + 1).padStart(2, '0')}_${A[i].id}.png`] = (await carta(A[i], i + 1, A.length)).toDataURL('image/png');
+  out['carta_retro.png'] = retro().toDataURL('image/png');
+  out['spilla_luna.png'] = spilla('luna').toDataURL('image/png'); out['spilla_chiave.png'] = spilla('chiave').toDataURL('image/png');
+  out['portachiavi.png'] = portachiavi().toDataURL('image/png');
+  out['adesivo_logo.png'] = adesivoLogo().toDataURL('image/png'); out['adesivo_casino.png'] = adesivoCasino().toDataURL('image/png'); out['adesivo_solo_avanti.png'] = cartello(false).toDataURL('image/png');
+  out['deodorante_auto.png'] = cartello(true).toDataURL('image/png');
+  return out;
+};
+</script>
+</body></html>

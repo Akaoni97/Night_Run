@@ -196,6 +196,7 @@ Scarichi e fiamme di tutte le auto (di serie e col kit, coi terminali): `node st
 Comandi di disegno: il passo `comandi:N` di `strumenti/prova.js` conta i comandi a fotogramma (fillRect, drawImage, fill...) e fallisce sopra N; la prova di fumo lo fa a San Gimignano di notte con la pioggia (tetto 2.600).
 Misura degli fps per le ottimizzazioni: `node strumenti/misura_fps.js [--vista 1920x1080] [--km 47] [--ora notte] [--meteo pioggia] [--fisso] [--sonda] [--profilo] [--gpu] [--js 'codice']` (fps, millisecondi di stili e layout per fotogramma, tempo per funzione, profilo della CPU; `--js` per spegnere una cosa e misurare la differenza).
 Sfruttamento del motore grafico: `node strumenti/carico.js [--pioggia] [--secondi 9] [--json file]` cronometra ogni parte del disegno, la fisica e il ciclo e stampa le barre di carico sul fotogramma da 16,7 ms (stima per un PC medio); schema e storico in `SFRUTTAMENTO.md`.
+Gadget del concorso (v0.217): `node strumenti/gadget.js [cartella]` rifà in `marketing/gadget/` carte delle auto (nomi inventati in `GADGET_NOMI`, dati veri), spille, portachiavi, adesivi e deodorante a 300 dpi (disegno in `strumenti/gadget.html`, note di stampa in `marketing/gadget/LEGGIMI.md`).
 Partita intera a tempo accelerato: `node strumenti/giocatore.js --km 200 --out cartella` (un giocatore automatico prudente:
 lavori, missioni, benzina, cibo, motel, Nico, documenti; non compra auto né pezzi; diario in `diario.json`, ~25 minuti veri
 per 200 km). Serve a misurare ritmo ed economia dopo un cambio di prezzi o paghe.
