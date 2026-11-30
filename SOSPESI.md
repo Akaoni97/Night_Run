@@ -9,7 +9,7 @@ numerazione continua in tutta la lista.** Così si risponde con «punto 3 voglio
 rapporto della sera e in ogni risposta sui sospesi: un punto = una cosa da decidere, frasi corte, niente paragrafi.
 Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 
-**30/11 (Nico con Claude)**: nuovi il 42 (classifiche online da accendere) e il 43 (Casinò da provare). Gli altri numeri invariati.
+**30/11 (Nico con Claude)**: nuovi il 42 (classifiche online da accendere), il 43 (Casinò da provare) e il 44 (repository pubblico e demo). Gli altri numeri invariati.
 
 **25/11 sera (Nico)**: fatti il 36 (quadro sotto i pulsanti e tasto ⤢), il 37 (B chiude) e il 39 (scritte della chiave), v0.166. Gli altri numeri invariati.
 
@@ -38,6 +38,7 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 ### Online e Casinò
 42. [online] **Classifiche online da accendere** (v0.215, `classifiche.js`): il gioco è pronto, manca il progetto Supabase · senza, l'app Classifiche dice «non ancora collegata» · (Nico: 5 minuti con `docs/CLASSIFICHE.md`, poi manda indirizzo e chiave «anon public» a Claude; dopo va rifatto l'eseguibile di Windows)
 43. [casinò] **Casinò Mezzanotte da provare sul PC** (v0.214, `casino.js`): ritmo dei giochi, suoni, quanto si vince e si perde, puntata massima coi km · (Nico e Luca giocando)
+44. [demo] **Repository pubblico e demo** (v0.216): il gioco completo oggi si gioca e si legge da GitHub; la demo è pronta (`docs/DEMO.md`) · decidere se rendere privato il repository (GitHub Pro, aggiornamenti di Windows da sistemare) e quando pubblicare la demo su itch.io, coi link ai profili · (Nico)
 
 ### Bagagliaio e gomme
 32. [gomme] **Cambio gomma animato e pulsante BAGAGLIAIO** (v0.161, `cambiogomma.js`): da provare sul PC il ritmo (~15 s, U accelera), se si capisce che è in ginocchio, e se in corsia di destra il traffico da dietro si comporta bene con l'auto ferma. (cognato)

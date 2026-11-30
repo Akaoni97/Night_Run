@@ -3,6 +3,7 @@
 //
 // Uso (dalla radice del repository, serve Playwright con Chromium):
 //   node strumenti/prova.js [--mob] [--tutorial] [--vista 1920x1080] [--out cartella] passo passo ...
+//   (--radice cartella: prova un'altra copia del gioco, per esempio la demo fatta da strumenti/demo.js)
 //   (--vista: grandezza della finestra del computer, di serie 1280x720, come lo schermo vero di chi gioca; con --mob la misura del telefono, per esempio 844x390 in orizzontale)
 //   (senza --tutorial il primo lavoro è dato per fatto, altrimenti il gioco riporta sempre al Bar Sport)
 // Passi:
@@ -29,12 +30,12 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
-const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
+const ri = args.indexOf('--radice'), ROOT = ri >= 0 ? path.resolve(args[ri + 1]) : path.resolve(__dirname, '..');   // --radice cartella: prova un'altra copia del gioco (la demo)
 const mob = args.includes('--mob');
 const oi = args.indexOf('--out'), OUT = oi >= 0 ? path.resolve(args[oi + 1]) : process.cwd();
 const vi = args.indexOf('--vista'), VISTA = vi >= 0 ? args[vi + 1].split('x').map(Number) : [1280, 720];
-const steps = args.filter((a, i) => !a.startsWith('--') && !(oi >= 0 && i === oi + 1) && !(vi >= 0 && i === vi + 1));
+const steps = args.filter((a, i) => !a.startsWith('--') && !(oi >= 0 && i === oi + 1) && !(vi >= 0 && i === vi + 1) && !(ri >= 0 && i === ri + 1));
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.css': 'text/css' };
