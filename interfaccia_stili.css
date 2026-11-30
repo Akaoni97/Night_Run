@@ -1,0 +1,109 @@
+/* Font e aspetto dei banner si regolano separatamente. */
+.p-stile .seg { flex-wrap: wrap; }
+.p-stile .seg button { flex: 1 0 auto; }
+.p-font > label { color: var(--fg); font-weight: 600; }
+.p-font select {
+  min-width: min(180px, 100%); max-width: 100%; min-height: 36px; padding: 6px 10px;
+  border: 1px solid #696271; border-radius: 6px; background: #111019; color: #f5eee5;
+  color-scheme: dark;
+}
+
+:root[data-nr-font="arcade"] {
+  --nr-titolo: "Pixelify Sans", sans-serif;
+  --nr-testo: "Barlow Semi Condensed", sans-serif;
+  --nr-dati: "Silkscreen", monospace;
+  --nr-numeri: "VT323", monospace;
+}
+:root[data-nr-font="street"] {
+  --nr-titolo: "Bangers", Impact, sans-serif;
+  --nr-testo: "Barlow Semi Condensed", sans-serif;
+  --nr-dati: "Share Tech Mono", monospace;
+  --nr-numeri: "Share Tech Mono", monospace;
+}
+:root[data-nr-font="gt"] {
+  --nr-titolo: "Russo One", sans-serif;
+  --nr-testo: system-ui, sans-serif;
+  --nr-dati: "Share Tech Mono", monospace;
+  --nr-numeri: "Share Tech Mono", monospace;
+}
+
+:root[data-nr-font] {
+  --f-body: var(--nr-testo);
+  --f-data: var(--nr-dati);
+}
+:root[data-nr-font] :is(.gamemenu, .place, .wrap) { --f-display: var(--nr-titolo); }
+:root[data-nr-font]:not(.classico) {
+  --p-f-title: var(--nr-titolo);
+  --p-f-ui: var(--nr-testo);
+  --p-f-data: var(--nr-dati);
+}
+:root[data-nr-font]:not(.classico) .gamemenu { --sr-title: var(--nr-titolo); }
+:root[data-nr-font].pixel:not(.classico) {
+  --px-f-title: var(--nr-testo);
+  --px-f-lab: var(--nr-dati);
+  --px-f-num: var(--nr-numeri);
+}
+:root[data-nr-font][data-nr-stile].game h1,
+:root[data-nr-font][data-nr-stile] :is(.gm-head h2, .gm-logo, .gm-tabs button b, .gm-page .panel h2, .gs-car b,
+                       .place-head h3, .prompt h3, .p-loc b, .trg-pop b, .prima-guida b) {
+  font-family: var(--nr-titolo);
+  font-style: normal;
+  font-weight: 400;
+}
+:root[data-nr-font][data-nr-stile].game .chip span,
+:root[data-nr-font][data-nr-stile] :is(.gs-stat b, .place-cash, .lg-g b) {
+  font-family: var(--nr-numeri);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Entrambi gli stili usano i colori e le icone del tipo di notifica. */
+:root[data-nr-stile="street-premium"] {
+  --nr-pannello: linear-gradient(110deg, #34151d, #161015 73%);
+  --nr-raggio: 0px;
+  --nr-taglio: polygon(10px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 10px);
+  --nr-fregio: repeating-linear-gradient(130deg, #ff9679 0 8px, #66353d 8px 15px);
+  --nr-colore: #ff9679;
+}
+:root[data-nr-stile="gt"] {
+  --nr-pannello: linear-gradient(130deg, #322a22, #171617 64%);
+  --nr-raggio: 12px;
+  --nr-taglio: none;
+  --nr-fregio: linear-gradient(90deg, #ffe2ab, #916338 55%, transparent);
+  --nr-colore: #ead1a2;
+}
+:root:is([data-nr-stile="street-premium"], [data-nr-stile="gt"]) :is(.p-loc, .toast, .msg, .trg-pop) {
+  --nr-accento: var(--nr-colore);
+  border-radius: var(--nr-raggio);
+  clip-path: var(--nr-taglio);
+  background-image: var(--nr-pannello);
+  box-shadow: inset 3px 0 var(--nr-accento), inset 0 0 0 1px color-mix(in srgb, var(--nr-accento) 48%, #26222b);
+}
+:root:is([data-nr-stile="street-premium"], [data-nr-stile="gt"]) .p-loc:not(.p-cap) { --nr-accento: var(--c, var(--nr-colore)); }
+:root:is([data-nr-stile="street-premium"], [data-nr-stile="gt"]) .toast {
+  --nr-accento: var(--tc);
+  background-image: linear-gradient(var(--tc), var(--tc)), var(--nr-pannello);
+  background-size: 100% 2px, auto;
+}
+:root:is([data-nr-stile="street-premium"], [data-nr-stile="gt"]) .msg[data-kind="weather"] { --nr-accento: var(--notice); }
+:root:is([data-nr-stile="street-premium"], [data-nr-stile="gt"]) .p-loc {
+  padding-right: 54px;
+}
+:root:is([data-nr-stile="street-premium"], [data-nr-stile="gt"]) .p-loc::after {
+  content: "";
+  position: absolute;
+  top: 9px; right: 10px;
+  width: 31px; height: 6px;
+  background: var(--nr-fregio);
+}
+:root:is([data-nr-stile="street-premium"], [data-nr-stile="gt"]) .gm-head {
+  background: var(--nr-pannello);
+}
+:root:is([data-nr-stile="street-premium"], [data-nr-stile="gt"]) .gm-head::after {
+  background: var(--nr-fregio);
+}
+:root[data-nr-stile="street-premium"] .gm-tabs button[aria-selected="true"] {
+  border-color: var(--nr-colore);
+  background: #2d1b24;
+}
+:root[data-nr-stile="gt"] :is(.gm-main, .gm-rail, .gm-tabs button) { border-radius: 10px; }

@@ -1,3 +1,6 @@
+## 30/11/2026 · cognato (Luca) · v0.218 (**font e banner dell’interfaccia**)
+- In Impostazioni → Grafica → Interfaccia, Street Premium e GT Notturno si aggiungono agli stili dei pannelli e degli avvisi. Per i caratteri si sceglie Del tema, Arcade, Street o GT Notturno. Le preferenze si salvano separatamente nel browser.
+
 ## 30/11/2026 · proprietario (Nico) · v0.217 (**gadget del concorso**)
 - Grafiche per i premi del concorso, pronte per la stampa (300 dpi) in `marketing/gadget/` con le note per la stamperia (`LEGGIMI.md`): 8 carte delle auto col retro (63 × 88 mm con l'abbondanza; disegni del gioco con le ruote, scena notturna, dati veri, rarità dai CV), due spille da 30 mm (luna e chiave), portachiavi in acrilico, tre adesivi (logo, Casinò, SOLO AVANTI) e il deodorante per auto a forma di cartello. Si rifanno con `node strumenti/gadget.js`.
 - Nico ha chiesto se si possono usare i nomi veri delle auto: sono marchi registrati, sui gadget **nomi inventati** (proposte in `GADGET_NOMI`, da approvare); nel gioco il rischio cresce quando si vende, prima di una vera uscita conviene passare a nomi inventati e sentire un avvocato dei marchi.
