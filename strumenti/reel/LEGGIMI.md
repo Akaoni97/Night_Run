@@ -46,3 +46,21 @@ python3 strumenti/reel/flash03.py OUT/neon --modo neon    --testo OUT/testo/test
 python3 strumenti/reel/flash03.py OUT/riprese --modo flame --testo OUT/testo/testo_flame.png  --out OUT/flash_flame.mp4 --start 56
 ```
 `--ripeti 10` allunga a 3 s (minimo di Instagram Reels). Un video da 0,3 s sta bene in Storie, annunci e loop; i Reels lo rifiutano.
+
+## Reel «garage»: tutte le auto, una dopo l'altra (v0.229)
+Una pubblicità verticale 9:16 di 69 s (a 125 BPM: una macchina ogni 4 tempi, 1,92 s) che presenta in sequenza le 32 auto del gioco
+(senza autobus, furgone, ambulanza, carro attrezzi e Doblò), ognuna nella sua città, di notte, con la scheda animata in stile Need for
+Speed Underground (marca, nome, luogo, frase in inglese con la riga italiana piccola, barre CV, Nm, kg), colpo di zoom a tempo di musica,
+bagliore, righe di velocità, sbavatura rosso-blu e il passaggio alla prossima con una rotazione a scatto. Apertura con logo e contatore
+fino a 32, chiusura con la griglia di tutte le auto e «NIGHT RUN · IN DEVELOPMENT». Musica `audio/house/midnight_redline.mp3` montata a
+battute, motore vero di ogni auto (`teaser_audio.mjs`), «whoosh» ai passaggi. Niente «gratis», «free» né indirizzo del repository.
+Ordine, luoghi e testi: `strumenti/reel/garage_dati.json` (CV, Nm e kg vengono dalle schede del gioco).
+```bash
+RANGE=0-8 node strumenti/reel/garage.js OUT/riprese          # le riprese (4 processi insieme con RANGE=0-8, 8-16, 16-24, 24-32; ~25 minuti)
+node strumenti/teaser_audio.mjs OUT/riprese                  # il motore di ogni ripresa
+RANGE=0-8 node strumenti/reel/garage_card.js OUT             # le schede animate (idem 4 processi)
+node strumenti/reel/garage_titoli.js OUT                     # apertura e chiusura
+python3 strumenti/reel/garage.py OUT                         # il montaggio → OUT/video_muto.mp4 (2.074 fotogrammi, ~15 minuti)
+python3 strumenti/reel/garage_audio.py OUT                   # musica, motori, whoosh → OUT/night_run_garage.mp4
+```
+`SEC` (di serie 2,8) allunga le riprese, `--solo A-B` di `garage.py` rifà solo certi fotogrammi.
