@@ -20,7 +20,7 @@ Per rifarlo dopo un cambio del gioco basta rilanciare i passi che servono. `PROV
 per ripresa (controllo veloce); `SOLO=02_roma` ne rifà una sola. Prima di ogni ripresa si mette la leva in D (dopo il
 prologo è in P e l'auto non si muoverebbe). I video non vanno nel repository.
 
-## Trailer da 0,3 secondi (v0.221)
+## Trailer da 0,3 secondi (v0.225)
 Per Instagram, TikTok e Shorts: una fiammata allo scarico di 0,3 s (18 fotogrammi a 60 fps) ripetuta in loop, in verticale 9:16,
 con gancio e tre righe in italiano e in inglese. Ripetuta 10 volte fa 3 s, il minimo dei Reels. Senza suono (si aggiunge il suono di
 tendenza di Instagram). Niente lampi bianchi a schermo intero: a 3,3 ripetizioni al secondo darebbero fastidio.
@@ -34,7 +34,7 @@ python3 strumenti/reel/trailer03.py OUT --start 56 --cs 860 --cx 720 --cy 1100  
 quadrato di gioco ingrandito (in pixel del gioco, 2560 × 1440), `--ripeti` quante volte (di serie 10). Cambiare auto, kit o colore con
 `--car`, `--kit`, `--col` di `trailer03.js`. Aggiornare il numero della patch e le righe in `TESTI` di `trailer03_testo.js`.
 
-## Lampi da 0,3 secondi esatti (v0.222)
+## Lampi da 0,3 secondi esatti (v0.226)
 Un solo colpo da 3 decimi di secondo (18 fotogrammi a 60 fps), 1080 × 1920: inglese grande, italiano piccolo. Tre modi: `limiter`
 (Supra al limitatore con fiammate a ritmo e barra dei giri che rimbalza), `neon` (il neon di Russian Kùstòm che si accende), `flame`.
 ```bash

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trailer da 0,3 secondi in verticale 9:16 (v0.221), da spammare in loop su Instagram, TikTok e Shorts.
+"""Trailer da 0,3 secondi in verticale 9:16 (v0.225), da spammare in loop su Instagram, TikTok e Shorts.
 
 Parte dai fotogrammi di `trailer03.js` (il gioco vero a 60 fps) e dalle scritte di `trailer03_testo.js`:
   node strumenti/reel/trailer03.js CART/riprese

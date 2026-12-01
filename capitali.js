@@ -1,11 +1,11 @@
 // ============================================================================
-//  Night Run · Le dodici capitali del Viaggio (dopo chat.js)
+//  Night Run · Le tredici capitali del Viaggio (dopo chat.js; Rio de Janeiro dalla v0.221)
 //  Il giro: Tokyo → Roma → Parigi → Londra → Stoccolma → Berlino → Praga → Vienna → Madrid → Lisbona → Atene → Washington D.C.,
 //  con in mezzo i paesaggi di sempre come tratti di collegamento (VG_ROUTE in viaggio.js). Niente geografia vera tra i continenti:
 //  l'impossibilità sta nelle gallerie. Entrando in una capitale: avviso d'arrivo, flag chat `luogo_<id>` (le sue conversazioni partono da sole),
 //  e uscendone il pensiero del tratto. Testi dal materiale di Codex (materiale_chat/materiale3_04_luoghi.txt).
 // ============================================================================
-const CAP_ORDER = ["tokyo", "roma", "parigi", "londra", "stoccolma", "berlino", "praga", "vienna", "madrid", "lisbona", "atene", "washington"];
+const CAP_ORDER = ["tokyo", "roma", "parigi", "londra", "stoccolma", "berlino", "praga", "vienna", "madrid", "lisbona", "atene", "rio", "washington"];
 const CAP = {
  "tokyo": {
   "name": "Tokyo",
@@ -128,6 +128,18 @@ const CAP = {
    "Ermou Street"
   ]
  },
+ "rio": {
+  "name": "Rio de Janeiro",
+  "country": "Brasile",
+  "lat": -22.9068,
+  "lon": -43.1729,
+  "arrivo": "Le luci del morro salgono fino al buio, una sopra l’altra. RIO DE JANEIRO è scritto sul cartello verde. Fa caldo anche di notte: lasci il finestrino abbassato.",
+  "quartieri": [
+   "Avenida Atlântica",
+   "Morro da Lua",
+   "Lapa"
+  ]
+ },
  "washington": {
   "name": "Washington D.C.",
   "country": "Stati Uniti",
@@ -151,9 +163,10 @@ const CAP_PENS = [
  "È cambiato il nome dell’uscita. Il particolare dello svincolo non si è mosso.",
  "Una parola giusta detta nel modo sbagliato. Prima non ci avrei fatto caso.",
  "Quello che ho interrotto non ricomincia. Non ho riscritto chi è rimasto lì.",
- "La porta e la mia uscita sono due cose diverse. Non le unisco per avere meno paura."
+ "La porta e la mia uscita sono due cose diverse. Non le unisco per avere meno paura.",
+ "Le luci del morro restano nello specchietto più a lungo della strada. Non le conto: le lascio accese."
 ];
-const CAP_SIGNS = {"tokyo": ["TOKYO", "GINZA DORI", "OMOTESANDO"], "roma": ["ROMA", "VIA DEL CORSO", "PIAZZA DEL POPOLO"], "parigi": ["PARIS", "CHAMPS-ELYSEES", "PLACE DE LA CONCORDE"], "londra": ["LONDON", "REGENT STREET", "TRAFALGAR SQUARE"], "stoccolma": ["STOCKHOLM", "DROTTNINGGATAN", "STORTORGET"], "berlino": ["BERLIN", "UNTER DEN LINDEN", "ALEXANDERPLATZ"], "praga": ["PRAHA", "VACLAVSKE NAMESTI", "STAROMESTSKE NAMESTI"], "vienna": ["WIEN", "RINGSTRASSE", "STEPHANSPLATZ"], "madrid": ["MADRID", "GRAN VIA", "PUERTA DEL SOL"], "lisbona": ["LISBOA", "AVENIDA DA LIBERDADE", "PRACA DO COMERCIO"], "atene": ["ATHINA", "SYNTAGMA", "ERMOU"], "washington": ["WASHINGTON D.C.", "PENNSYLVANIA AVENUE", "CONSTITUTION AVENUE"]};
+const CAP_SIGNS = {"tokyo": ["TOKYO", "GINZA DORI", "OMOTESANDO"], "roma": ["ROMA", "VIA DEL CORSO", "PIAZZA DEL POPOLO"], "parigi": ["PARIS", "CHAMPS-ELYSEES", "PLACE DE LA CONCORDE"], "londra": ["LONDON", "REGENT STREET", "TRAFALGAR SQUARE"], "stoccolma": ["STOCKHOLM", "DROTTNINGGATAN", "STORTORGET"], "berlino": ["BERLIN", "UNTER DEN LINDEN", "ALEXANDERPLATZ"], "praga": ["PRAHA", "VACLAVSKE NAMESTI", "STAROMESTSKE NAMESTI"], "vienna": ["WIEN", "RINGSTRASSE", "STEPHANSPLATZ"], "madrid": ["MADRID", "GRAN VIA", "PUERTA DEL SOL"], "lisbona": ["LISBOA", "AVENIDA DA LIBERDADE", "PRACA DO COMERCIO"], "atene": ["ATHINA", "SYNTAGMA", "ERMOU"], "rio": ["RIO DE JANEIRO", "AV. ATLANTICA", "MORRO DA LUA"], "washington": ["WASHINGTON D.C.", "PENNSYLVANIA AVENUE", "CONSTITUTION AVENUE"]};
 const CAP_EVT = [
 {
 "id":"tokyo1",

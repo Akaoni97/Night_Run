@@ -1,4 +1,4 @@
-// Trailer da 0,3 secondi (Instagram, TikTok, Shorts), v0.221: riprende il gioco vero, senza interfaccia, a 60 fotogrammi al
+// Trailer da 0,3 secondi (Instagram, TikTok, Shorts), v0.225: riprende il gioco vero, senza interfaccia, a 60 fotogrammi al
 // secondo con il tempo finto del browser (come strumenti/reel/riprese.js, da cui deriva) e salva tutti i fotogrammi di una
 // fiammata allo scarico: dopo `trailer03.py` sceglie i 18 fotogrammi (0,3 s a 60 fps) con la fiammata più bella e li monta in
 // verticale 9:16 con scritte in italiano e inglese, ripetuti 10 volte (= 3 s, il minimo di Instagram Reels).
@@ -19,7 +19,7 @@ const argv = process.argv.slice(2);
 const OUT = path.resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : '.');
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
 const FPS = 60, W = 1920, H = 1080, PREP = 1.0;
-const NEON = opt('neon', ''), NEON_ON = +opt('neonon', 6), LIMITATORE = opt('limiter', '0') === '1';   // v0.222: neon (colore, fotogramma in cui si accende) e limitatore a gas fisso
+const NEON = opt('neon', ''), NEON_ON = +opt('neonon', 6), LIMITATORE = opt('limiter', '0') === '1';   // v0.226: neon (colore, fotogramma in cui si accende) e limitatore a gas fisso
 const SHOT = {
   name: 'trailer', km: +opt('km', 8), t0: +opt('t0', 40), lane: 2, env: 1, tc: false,
   car: { id: opt('car', 'supra'), preset: opt('preset', 'single'), paint: opt('paint', '#c81d11') },

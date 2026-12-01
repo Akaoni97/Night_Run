@@ -25,5 +25,5 @@ test('diario: con il giro vero ogni capitale ha il suo km e Tokyo è a zero', ()
   const c = readFileSync(new URL('../capitali.js', import.meta.url), 'utf8').match(/const CAP_ORDER = (\[[^\]]*\])/)[1];
   const route = new Function('return ' + v)(), ord = new Function('return ' + c)();
   const p = diaPercorso(route, ord);
-  assert.equal(p.length, 12); assert.equal(p[0].km, 0); assert.ok(p.every((x, i) => !i || x.km > p[i - 1].km));
+  assert.equal(p.length, 13); assert.equal(p[0].km, 0); assert.ok(p.every((x, i) => !i || x.km > p[i - 1].km));
 });

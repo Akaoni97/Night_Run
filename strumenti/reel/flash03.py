@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lampo da 0,3 secondi in verticale 9:16 (v0.222): 18 fotogrammi a 60 fps, un solo colpo, niente ripetizioni.
+"""Lampo da 0,3 secondi in verticale 9:16 (v0.226): 18 fotogrammi a 60 fps, un solo colpo, niente ripetizioni.
 
 Ripresa del gioco vero (`trailer03.js`) + scritte (`flash03_testo.js`): inglese grande, italiano piccolo sotto.
   node strumenti/reel/trailer03.js CART/lim  --limiter 1 --kit drift --col blu --gear 3 --rpm0 5600 --sec 1.6 --pattern "0:1"

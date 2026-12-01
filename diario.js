@@ -112,8 +112,8 @@ if (typeof window !== 'undefined') Object.assign(window, { DIA, DIA_TIPI, diaPer
     if (typeof CAP === 'undefined' || typeof CAP_ORDER === 'undefined' || typeof VG_ROUTE === 'undefined') return '';
     const perc = diaPercorso(VG_ROUTE, CAP_ORDER), k = (g.s.dist || 0) / 1000;
     if (perc.length < 2) return '';
-    // le dodici capitali a serpentina, nell'ordine del giro (tra un continente e l'altro ci sono le gallerie: niente geografia vera)
-    const W = 300, H = 132, P = perc.map((c, i) => { const r = Math.floor(i / 4), q = i % 4; return { id: c.id, x: 36 + (r % 2 ? 3 - q : q) * 76, y: 24 + r * 42 }; });
+    // le capitali a serpentina, quattro per riga, nell'ordine del giro (tra un continente e l'altro ci sono le gallerie: niente geografia vera)
+    const W = 300, H = 48 + (Math.ceil(perc.length / 4) - 1) * 42, P = perc.map((c, i) => { const r = Math.floor(i / 4), q = i % 4; return { id: c.id, x: 36 + (r % 2 ? 3 - q : q) * 76, y: 24 + r * 42 }; });
     const at = (t) => { const i = Math.min(P.length - 2, Math.floor(t)), f = Math.min(1, t - i); return { x: P[i].x + (P[i + 1].x - P[i].x) * f, y: P[i].y + (P[i + 1].y - P[i].y) * f }; };
     const tNow = diaPunto(perc, k), vis = g.s.vg.diaCap || {};
     let fatto = `M${P[0].x.toFixed(1)} ${P[0].y.toFixed(1)}`; const n = Math.floor(tNow);

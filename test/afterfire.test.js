@@ -262,3 +262,11 @@ test('after-fire: la fisica ricorda com\'era l\'ultima cambiata (scalata e flat-
   for (let i = 0; i < 240; i++) { s.in.thr = 0.5; s.update(H); s.events.length = 0; }
   s.shift(1); assert.equal(s.shiftDownLast, true, 'scalata'); assert.equal(s.shiftN, n + 2);
 });
+
+test('after-fire: con lo swap motore (pezzi «supra:decat», «supra:straight») le fiamme escono come coi pezzi dell\'auto (v0.220)', () => {
+  const swap = { ecu: 'supra:popbang', pops: true, cat: 'supra:decat', exhaust: 'supra:straight' };
+  const a = rilascio(A.feCrea(7), POPS), b = rilascio(A.feCrea(7), swap), oem = rilascio(A.feCrea(7), { ecu: 'supra:popbang', pops: true, cat: 'oem', exhaust: 'oem' });
+  assert.ok(b.some((e) => e.visible), 'con lo swap si vedono le fiamme');
+  assert.equal(b.filter((e) => e.visible).length, a.filter((e) => e.visible).length, 'stessi eventi visibili dei pezzi senza prefisso');
+  assert.ok(b.filter((e) => e.visible).length > oem.filter((e) => e.visible).length, 'il catalizzatore tolto conta anche con lo swap');
+});

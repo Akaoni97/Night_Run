@@ -83,7 +83,7 @@
 
   // il posto di guida resta vuoto mentre il protagonista è a piedi
   const dd = P.drawDriver;
-  if (dd) P.drawDriver = function (...a) { if (this._entOut) return; return dd.apply(this, a); };
+  if (dd) P.drawDriver = function (...a) { if (this._entOut || (a[0] && a[0].globalAlpha < 0.99)) return; return dd.apply(this, a); };   // sfuma con l'auto (officina)
 
   // le strisce del posto auto davanti a ogni locale (sopra la facciata, sotto l'auto)
   P.entStall = function (g, e, x) {

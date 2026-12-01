@@ -1,4 +1,4 @@
-// Scritte dei lampi da 0,3 secondi (v0.222): PNG trasparente 1080×1920, inglese grande (lingua principale) e italiano piccolo sotto,
+// Scritte dei lampi da 0,3 secondi (v0.226): PNG trasparente 1080×1920, inglese grande (lingua principale) e italiano piccolo sotto,
 // coi caratteri a pixel del gioco (vendor/fonts, licenze OFL). Un file per lampo: flame, limiter, neon.
 // Uso: node strumenti/reel/flash03_testo.js CARTELLA     → CARTELLA/testo_flame.png, testo_limiter.png, testo_neon.png
 // I testi sono in TESTI: tag (etichetta in alto), grande (due righe), it (sottotitolo piccolo), piede.

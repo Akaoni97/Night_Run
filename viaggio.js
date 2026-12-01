@@ -12,7 +12,7 @@ const VG_STOP0 = 1800, VG_STEP = 3200;                     // prima tappa al km 
 // l'auto ereditata dallo zio (scelta nel prologo) nei testi della storia: {Auto} e {auto} diventano «La Panda» / «la Panda»,
 // {tipo} «un'utilitaria» / «una station wagon». Si ricorda in game.s.vg.eredita (senza: la Volvo).
 const VG_AUTO_NOME = { v40: ['la', 'Volvo', 'una station wagon'], a80: ["l'", 'Audi', 'una station wagon'], panda: ['la', 'Panda', "un'utilitaria"],
-  punto: ['la', 'Punto', "un'utilitaria"], punto1: ['la', 'Punto', "un'utilitaria"], corsa: ['la', 'Corsa', "un'utilitaria"], polo: ['la', 'Polo', "un'utilitaria"], panda141: ['la', 'Panda', "un'utilitaria"], ax: ["l'", 'AX', "un'utilitaria"], twingo: ['la', 'Twingo', "un'utilitaria"], sandero: ['la', 'Sandero', "un'utilitaria"], aygo: ["l'", 'Aygo', "un'utilitaria"] };
+  punto: ['la', 'Punto', "un'utilitaria"], punto1: ['la', 'Punto', "un'utilitaria"], puntobr: ['la', 'Punto', 'una piccola sportiva'], corsa: ['la', 'Corsa', "un'utilitaria"], polo: ['la', 'Polo', "un'utilitaria"], panda141: ['la', 'Panda', "un'utilitaria"], ax: ["l'", 'AX', "un'utilitaria"], twingo: ['la', 'Twingo', "un'utilitaria"], sandero: ['la', 'Sandero', "un'utilitaria"], aygo: ["l'", 'Aygo', "un'utilitaria"] };
 function vgTesto(game, text) {
   if (typeof text !== 'string' || text.indexOf('{') < 0) return text;
   const id = (game && game.s && game.s.vg && game.s.vg.eredita) || 'v40', c = typeof CARS !== 'undefined' && CARS[id];
@@ -35,9 +35,9 @@ const VG_PLACE = {
   style: { name: () => 'Russian Kùstòm', what: 'estetica', col: '#ff2e88' },
 };
 // il paesaggio cambia lungo la strada: da casa (città) alla pianura, al borgo, al mare, ai monti, alla baia, al deserto… e poi ancora
-// il giro delle dodici capitali (capitali.js) con in mezzo i paesaggi di sempre; dopo Washington si torna al Wangan e il giro riparte da Roma
+// il giro delle tredici capitali (capitali.js, Rio dalla v0.221) con in mezzo i paesaggi di sempre; dopo Washington si torna al Wangan e il giro riparte da Roma
 const VG_ROUTE = [['tokyo', 12], ['wangan', 30], ['roma', 12], ['sangimignano', 30], ['parigi', 12], ['bassa', 30], ['londra', 12], ['hakone', 30], ['stoccolma', 12], ['bassa', 30], ['berlino', 12],
-  ['sangimignano', 30], ['praga', 12], ['hakone', 30], ['vienna', 12], ['positano', 30], ['madrid', 12], ['positano', 30], ['lisbona', 12], ['sangimignano', 30], ['atene', 12], ['route66', 30], ['washington', 12], ['route66', 30]];
+  ['sangimignano', 30], ['praga', 12], ['hakone', 30], ['vienna', 12], ['positano', 30], ['madrid', 12], ['positano', 30], ['lisbona', 12], ['sangimignano', 30], ['atene', 12], ['positano', 30], ['rio', 12], ['route66', 30], ['washington', 12], ['route66', 30]];
 const VG_ROUTE_LEN = VG_ROUTE.reduce((a, r) => a + r[1], 0);
 
 const VG = {
@@ -88,7 +88,7 @@ const VG_SHOP = [
 
 // le auto del pacchetto del giocatore si comprano alla concessionaria del motel; posti a sedere secondo la carrozzeria
 for (const c of GEN_CARS) if (c.buy && !VG_SHOP.some((q) => q.id === c.id)) VG_SHOP.push({ id: c.id, name: c.name, price: c.buy.price, km: c.buy.km, car: true, note: c.tag });
-Object.assign(VG_SEATS, { a80: 4, a3: 4, a112: 3, panda: 4, punto: 4, golf: 4, corsa: 4, p205: 4, p206: 4, p308: 4, clio: 4, williams: 4, taxi: 4, v850: 4, polo: 4, panda141: 4, uno: 4, punto1: 4, ax: 4, twingo: 4, sandero: 5, aygo: 4, doblo: 4, ambulanza: 2, polizia: 4, slitta: 4 });
+Object.assign(VG_SEATS, { a80: 4, a3: 4, a112: 3, panda: 4, punto: 4, golf: 4, corsa: 4, p205: 4, p206: 4, p308: 4, clio: 4, williams: 4, taxi: 4, v850: 4, polo: 4, panda141: 4, uno: 4, punto1: 4, puntobr: 2, ax: 4, twingo: 4, sandero: 5, aygo: 4, doblo: 4, ambulanza: 2, polizia: 4, slitta: 4 });
 
 // ---------------------------------------------------------------- persone: autostoppisti normali e quelli che ricorderai
 const VG_NAMES = ['Marco', 'Giulia', 'Sergio', 'Elena', 'Tommaso', 'Rita', 'Kenji', 'Aiko', 'Bruno', 'Lucia', 'Dario', 'Nadia', 'Hiro', 'Ada', 'Walter', 'Sofia'];
