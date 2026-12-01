@@ -88,5 +88,5 @@ if __name__ == '__main__':
     video = os.path.join(CART, 'video_muto.mp4')
     if os.path.exists(video):
         out = os.path.join(CART, 'night_run_garage.mp4')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=9', '-vf', 'hqdn3d=2:2:5:5', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-maxrate', '10M', '-bufsize', '20M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], check=True)
         print('scritto', out)

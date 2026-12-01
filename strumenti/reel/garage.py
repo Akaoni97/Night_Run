@@ -210,5 +210,5 @@ if __name__ == '__main__':
         for i, f in enumerate(p.imap_unordered(fotogramma, range(a, min(b, NFR)), chunksize=4)):
             if i % 100 == 0: print('fotogramma', i, flush=True)
     if '--solo' not in sys.argv:
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(MON, 'f%05d.jpg'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(CART, 'video_muto.mp4')], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(MON, 'f%05d.jpg'), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(CART, 'video_muto.mp4')], check=True)
         print('scritto video_muto.mp4')

@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.228**
+**Versione attuale: v0.229**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -252,3 +252,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.226 · 30/11/2026 · cognato · **Lampi da 0,3 secondi** (3 decimi di secondo esatti, 18 fotogrammi a 60 fps, un solo colpo): limitatore che rimbalza con la barra dei giri e le fiammate a ritmo (ratatata), neon di Russian Kùstòm che si accende, 21 tipi di fiamme; inglese grande e italiano piccolo; `trailer03.js` con `--limiter` e `--neon`, `flash03.py`, `flash03_testo.js` (solo strumenti, il gioco non cambia).
 - v0.227 · 30/11/2026 · cognato · Lampi e trailer da 0,3 secondi: via «gratis» e «free» (il gioco è in sviluppo), il piede dice «NIGHT RUN · IN DEVELOPMENT» e «in fase di sviluppo»; solo scritte degli strumenti.
 - v0.228 · 30/11/2026 · cognato · Lampi e trailer da 0,3 secondi: via anche l'indirizzo del repository dal piede (restano «NIGHT RUN · IN DEVELOPMENT» e «in fase di sviluppo»); solo scritte degli strumenti.
+- v0.229 · 01/12/2026 · cognato · **Reel «garage»**: pubblicità verticale di 69 s con le 32 auto del gioco una dopo l'altra (senza autobus, furgone, ambulanza, carro attrezzi e Doblò), ognuna nella sua città, scheda animata in stile Need for Speed Underground, colpo di zoom a tempo (125 BPM), whip spin tra un'auto e l'altra, musica, motore vero di ogni auto; strumenti `strumenti/reel/garage*.js`, `garage.py`, `garage_audio.py`, `garage_dati.json` (solo strumenti, il gioco non cambia).
