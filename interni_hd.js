@@ -1020,7 +1020,7 @@
         const px = 2.8, full = tw5('LUCA GARAGE', px);
         S.nLuca = neonTela('LUCA', px, '255,176,0'); S.nGarage = neonTela('GARAGE', px, '255,110,40'); S.nBoost = neonTela('BOOST', 1.3, '255,60,170');
         S.nUnder = { m: 4, w: full + 8, h: 9, c: mini(full + 8, 9, (f) => { neonTubo(f, '255,60,170', (q) => { q.moveTo(4 + 8, 4.5); q.lineTo(4 + full - 8, 4.5); }, 1.1); for (const dx of [4 + 3, 4 + full - 3]) { poly(f, [[dx, 2.4], [dx + 2, 4.5], [dx, 6.6], [dx - 2, 4.5]], '#ff8ad0'); } }) };
-        const sub = 'TUNING · PERFORMANCE · 2003', sw = tw5(sub, 0.8), sx = (full - sw) / 2;
+        const sub = 'TUNING · PERFORMANCE · 1998', sw = tw5(sub, 0.8), sx = (full - sw) / 2;
         S.nSub = { m: 4, w: full + 8, h: 14 }; S.nSub.c = mini(full + 8, 14, (f) => { f.save(); f.translate(sx, 0); neonTxt(f, sub, 4, 0.8, '46,230,255'); f.restore();
           neonTubo(f, '46,230,255', (q) => { q.moveTo(4 + 4, 4 + 2.8); q.lineTo(4 + sx - 5, 4 + 2.8); q.moveTo(4 + sx + sw + 5, 4 + 2.8); q.lineTo(4 + full - 4, 4 + 2.8); }, 0.9); }); }
       // striscione degli sponsor (nomi inventati) con il bordo a scacchi

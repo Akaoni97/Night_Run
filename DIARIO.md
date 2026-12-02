@@ -1,3 +1,6 @@
+## 02/12/2026 · cognato (Luca) · v0.235 (**Insegna di Luca: 1998**)
+- Luca: nel sottotitolo dell'insegna interna «2003» diventa «1998» (`interni_hd.js`, `S.nSub`). Nient'altro cambia.
+
 ## 02/12/2026 · cognato (Luca) · v0.234 (**Da Luca Tuning: un solo LUCA, nell'insegna, più premium**)
 - Luca: «un Luca voglio, solo nell'insegna; rivedila, più curata, con qualche neon, premium». Tolto il nome dal **bancone** (la scritta stampata), dal **coperchio del motore** (ora una doppia fascia da corsa) e dal **cartello dei dati** (ora solo «BANCO PROVA»). Resta nell'insegna interna e sulla facciata esterna del locale.
 - **Insegna** (`interni_hd.js`, `SH.ins` ora 248 × 42): pannello nero lucido con riflessi diagonali e viti agli angoli, lampadine che corrono, **cornice di neon** azzurra con gli angoli smussati rosa (pulsa piano), **doppie freccette** ai lati che si inseguono (azzurro e rosa, specchiate a destra), **LUCA** ambra e **GARAGE** arancio a tubo con alone morbido (GARAGE ogni tanto sfarfalla), linea rosa con i rombi sotto la scritta e sottotitolo «TUNING · PERFORMANCE · 2003» con due lineette di neon. Tutto in cache (`neonTubo`, `neonTxt`, `neonTela`): in dyn solo `drawImage`. Striscione degli sponsor e poster spostati un po' più in basso (y 50 e 48).
