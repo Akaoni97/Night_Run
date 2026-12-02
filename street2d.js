@@ -268,7 +268,7 @@ class Street2D {
     bus: ['curvo', 'curvo', 1.18], doblo: ['curvo', 'ovale', .9],
     panda: ['curvo', 'tondo', .72], punto: ['ovale', 'tondo', .83],
     golf: ['doppio', 'doppio', .88], corsa: ['ovale', 'taglio', .84],
-    p205: ['tondo', 'taglio', .79], p206: ['ovale', 'taglio', .88],
+    p106: ['tondo', 'taglio', .70], p205: ['tondo', 'taglio', .79], p206: ['ovale', 'taglio', .88],
     p308: ['piatto', 'doppio', .96], clio: ['ovale', 'taglio', .9],
     williams: ['tondo', 'taglio', .88], taxi: ['piatto', 'ovale', .86],
     v850: ['ovale', 'doppio', 1.07], polo: ['ovale', 'doppio', .83],
@@ -290,7 +290,7 @@ class Street2D {
     diretto: [6.1, 3.9, 1.55],
   };
   static terminali = new Map();
-  static SCARICHI_DI_SERIE = { v40: 'ovale', p308: 'piatto' };
+  static SCARICHI_DI_SERIE = { v40: 'ovale', p106: 'curvo', p308: 'piatto' };
   static SCARICHI_RETRO_SERIE = { p308: [5.1, 67.7], aygo: [5.3, 47.9], uno: [5.25, 62] };
   // I kit che avevano lo scarico appena davanti alla ruota posteriore:
   // la nuova uscita è sul bordo basso del paraurti, libera verso sinistra.
@@ -448,7 +448,7 @@ class Street2D {
   }
   genWheel(g, cx, cy, k, ang, speed = 0, rear = false) {
     const wi = this.genWheelImg(), D = this.genDef(); if (!wi) return;
-    this.brake(g, Math.round(cx), Math.round(cy), k * Street2D.raggioGrafico(D) / 15, ang, rear);
+    this.brake(g, Math.round(cx), Math.round(cy), D.brakes ? k : k * Street2D.raggioGrafico(D) / 15, ang, rear, D.brakes);
     const s2 = wi.width * k * Street2D.scalaRuota(D);                          // wk: il disegno della ruota più piccolo (kit carrozzeria di alcune auto: gomme troppo grandi)
     const wh = D.wheelHd && this.SS > 1 ? this.genWheelImg(2) : null;   // la ruota disegnata a parte, a densità doppia
     if (this.wheelDraw) { this.wheelDraw(g, wh || wi, cx, cy, s2, ang, speed); return; }   // gira liscia (nitido2d.js)
@@ -722,14 +722,22 @@ class Street2D {
     return (this.rimImg = c);
   }
   // freno dietro il cerchio: disco forato che gira con la ruota (rovente se si frena forte) e pinza ferma
-  brake(g, cx, cy, k, ang, rear) {
-    const R = 9.6 * k, hot = this.brakeHot || 0;
+  brake(g, cx, cy, k, ang, rear, hardware) {
+    // Diametri in mm, convertiti in raggi alla scala dello sprite (44 px/m).
+    const drum = rear && hardware?.rearDrum;
+    const R = hardware ? (drum || hardware.front) * 0.022 * k : 9.6 * k, hot = this.brakeHot || 0;
     g.save(); g.translate(cx, cy);
+    if (drum) {
+      g.fillStyle = '#363a41'; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#50545c'; g.beginPath(); g.arc(0, 0, R * 0.75, 0, Math.PI * 2); g.fill();
+      g.restore();
+      return;
+    }
     g.fillStyle = '#3c4049'; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#5c616c'; g.beginPath(); g.arc(0, 0, R * 0.92, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#7c828e'; g.beginPath(); g.arc(0, 0, R * 0.92, Math.PI * 1.1, Math.PI * 1.6); g.lineTo(0, 0); g.fill();
     g.fillStyle = '#2a2d34';
-    for (let q = 0; q < 10; q++) { const a = ang + q * Math.PI / 5; g.fillRect(Math.round(Math.cos(a) * R * 0.68 - k * 0.6), Math.round(Math.sin(a) * R * 0.68 - k * 0.6), Math.max(1, Math.round(k * 1.2)), Math.max(1, Math.round(k * 1.2))); }
+    for (let q = 0; !hardware && q < 10; q++) { const a = ang + q * Math.PI / 5; g.fillRect(Math.round(Math.cos(a) * R * 0.68 - k * 0.6), Math.round(Math.sin(a) * R * 0.68 - k * 0.6), Math.max(1, Math.round(k * 1.2)), Math.max(1, Math.round(k * 1.2))); }
     if (hot > 0.02) {
       // colore del ferro caldo: rosso cupo → ciliegia → arancio; la pista frenante (corona) più calda del mozzo
       const r = Math.round(150 + 105 * Math.min(1, hot * 1.6)), gg = Math.round(20 + 110 * Math.max(0, hot - 0.45)), a = Math.min(0.9, 0.3 + 0.65 * hot);
@@ -738,7 +746,7 @@ class Street2D {
     }
     g.fillStyle = '#1a1c22'; g.beginPath(); g.arc(0, 0, R * 0.4, 0, Math.PI * 2); g.fill();
     // pinza: settore curvo fermo in alto, dalla parte interna della ruota
-    const col = this.cos && this.cos.caliper && this.cos.caliper !== 'none' ? this.cos.caliper : this.carId === 'supra' ? '#d9a82e' : '#d0141e';
+    const col = this.cos && this.cos.caliper && this.cos.caliper !== 'none' ? this.cos.caliper : hardware ? '#687078' : this.carId === 'supra' ? '#d9a82e' : '#d0141e';
     const mid = rear ? -Math.PI * 0.72 : -Math.PI * 0.28, span = 0.95, r0 = R * 0.42, r1 = R * 1.02;
     const sector = (ra, rb, a0, a1) => { g.beginPath(); g.arc(0, 0, rb, a0, a1); g.arc(0, 0, ra, a1, a0, true); g.closePath(); };
     g.fillStyle = this.C.ink; sector(r0 - k * 0.8, r1 + k * 0.8, mid - span / 2 - 0.08, mid + span / 2 + 0.08); g.fill();
@@ -2460,7 +2468,10 @@ class Street2D {
       for (let q = 0; q < 2; q++) {
         const motrice = fwd ? q === 1 : q === 0;
         const x = left + GE.ax[q] * k, y = y0 - wr - Math.max(0, (q === 1 ? bF : bR) * 0.4) - (q === 1 ? whF + towF : 0) - (q === asse ? lift : 0);
-        if (q === asse && cambio?.lato === 'vicino' && cambio.smontata) this.brake(g, x, y, k * 0.86, 0, q === 0);
+        if (q === asse && cambio?.lato === 'vicino' && cambio.smontata) {
+          const hardware = this.genDef()?.brakes;
+          this.brake(g, x, y, hardware ? k : k * 0.86, 0, q === 0, hardware);
+        }
         else wfn(g, x, y, k, motrice ? st.spin : st.front, motrice ? spinV : rollV, q === 0);
       }
       if (this.brakeHot > 0.05) {                                     // il disco rosso si vede tra i raggi (brake); qui il riflesso a terra

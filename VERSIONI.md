@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.230**
+**Versione attuale: v0.231**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -254,3 +254,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.228 · 30/11/2026 · cognato · Lampi e trailer da 0,3 secondi: via anche l'indirizzo del repository dal piede (restano «NIGHT RUN · IN DEVELOPMENT» e «in fase di sviluppo»); solo scritte degli strumenti.
 - v0.229 · 01/12/2026 · cognato · **Reel «garage»**: pubblicità verticale di 69 s con le 32 auto del gioco una dopo l'altra (senza autobus, furgone, ambulanza, carro attrezzi e Doblò), ognuna nella sua città, scheda animata in stile Need for Speed Underground, colpo di zoom a tempo (125 BPM), whip spin tra un'auto e l'altra, musica, motore vero di ogni auto; strumenti `strumenti/reel/garage*.js`, `garage.py`, `garage_audio.py`, `garage_dati.json` (solo strumenti, il gioco non cambia).
 - v0.230 · 02/12/2026 · cognato · **Fiamme più corte e più varie**: il metro è il Borbottio dello stile Strada; ogni carattere ha un tetto di lunghezza (≤ 1,15 volte il Borbottio), solo il Lanciafiamme dello stile Show arriva al triplo; forme diverse a ogni fiammata (aderenti o slanciate, pezzi incandescenti a volte tanti a volte pochi, seconda lingua), ossidrica più corta, allungamento in velocità ridotto (`fiamme.js`, `fiamme2d.js`, `effetti2d.js`, `officina.js`; test in `test/fiamme.test.js`).
+- v0.231 · 02/12/2026 · cognato · **Peugeot 106 Rallye 1.3**: prima serie, sprite e cerchi separati in due risoluzioni, fisica di serie verificata, disponibile all’Autosalone Notte.
