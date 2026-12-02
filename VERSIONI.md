@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.233**
+**Versione attuale: v0.234**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -256,4 +256,5 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.230 · 02/12/2026 · cognato · **Fiamme più corte e più varie**: il metro è il Borbottio dello stile Strada; ogni carattere ha un tetto di lunghezza (≤ 1,15 volte il Borbottio), solo il Lanciafiamme dello stile Show arriva al triplo; forme diverse a ogni fiammata (aderenti o slanciate, pezzi incandescenti a volte tanti a volte pochi, seconda lingua), ossidrica più corta, allungamento in velocità ridotto (`fiamme.js`, `fiamme2d.js`, `effetti2d.js`, `officina.js`; test in `test/fiamme.test.js`).
 - v0.231 · 02/12/2026 · cognato · **Peugeot 106 Rallye 1.3**: prima serie, sprite e cerchi separati in due risoluzioni, fisica di serie verificata, disponibile all’Autosalone Notte.
 - v0.232 · 02/12/2026 · cognato · **Da Luca Tuning rifatto come officina vera**: insegna LUCA GARAGE (dentro e sulla facciata), cartello dei dati dell’auto grande, motori su cavalletto e appeso alla gru, banco, scaffale e atmosfera anni 2000.
+- v0.234 · 02/12/2026 · cognato · **Da Luca Tuning: un solo LUCA, nell’insegna**: l’insegna interna è rifatta più premium (pannello lucido, cornice di neon azzurra con gli angoli rosa, freccette che inseguono, LUCA e GARAGE a tubo con alone, linea rosa e sottotitolo con lineette); il nome sparisce dal bancone, dal coperchio del motore e dal cartello dei dati.
 - v0.233 · 02/12/2026 · cognato · **Da Luca Tuning, secondo giro**: sotto il ponte un solo V8 rosso sul cavalletto e un cassettone degli attrezzi più dettagliato; sul banco turbo rifatto e filtro dell’aria a cono; scaffale con bombolette, latte e flaconi d’olio, tanica, oliatore e pistola del grasso (nomi dei prodotti inventati).

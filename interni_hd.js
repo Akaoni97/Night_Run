@@ -648,12 +648,16 @@
   // con l'aria di un negozio di tuning dei primi anni 2000. A computer si vede x ≈ 57-531 (il pannello copre il resto): in alto
   // a sinistra il cartello coi dati dell'auto, al centro l'insegna LUCA GARAGE a lampadine e neon, sotto il ponte i motori su
   // cavalletto e un cassettone, a destra la gru con un motore appeso, a sinistra il banco con il turbo e lo scaffale.
-  const SH = { sch: { x: 62, y: 3, w: 140, h: 112 }, ins: { x: 206, y: 3, w: 248, h: 38 } };
+  const SH = { sch: { x: 62, y: 3, w: 140, h: 112 }, ins: { x: 206, y: 3, w: 248, h: 42 } };
   // tela piccola (si disegna una volta e si copia): w e h in unità della scena
   const mini = (w, h, fn) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * SS); c.height = Math.ceil(h * SS); const f = c.getContext('2d'); f.setTransform(SS, 0, 0, SS, 0, 0); f.imageSmoothingEnabled = false; fn(f); return c; };
   // scritta al neon già pronta (tubo colorato, anima chiara): { c, w, h, m } con un margine m per l'alone
-  const neonTela = (s, px, rgb) => { const m = 2, w = tw5(s, px) + m * 2 + px, h = 7 * px + m * 2 + px;
-    return { m, w, h, c: mini(w, h, (f) => { t5(f, s, m + px * 0.5, m + px * 0.5, 'rgba(0,0,0,.55)', px); t5(f, s, m, m, `rgb(${rgb})`, px); f.globalAlpha = 0.42; t5(f, s, m, m, '#ffffff', px); }) }; };
+  const neonTxt = (f, s, m, px, rgb) => { const d = Math.max(1, px * 0.7); f.globalAlpha = 0.1; for (const [dx, dy] of [[-d, 0], [d, 0], [0, -d], [0, d], [-d * 0.7, -d * 0.7], [d * 0.7, d * 0.7], [-d * 0.7, d * 0.7], [d * 0.7, -d * 0.7]]) t5(f, s, m + dx, m + dy, `rgb(${rgb})`, px);
+    f.globalAlpha = 1; t5(f, s, m + px * 0.4, m + px * 0.4, 'rgba(0,0,0,.6)', px); t5(f, s, m, m, `rgb(${rgb})`, px); f.globalAlpha = 0.42; t5(f, s, m, m, '#ffffff', px); f.globalAlpha = 1; };
+  const neonTela = (s, px, rgb) => { const m = 4, w = tw5(s, px) + m * 2 + px, h = 7 * px + m * 2 + px; return { m, w, h, c: mini(w, h, (f) => neonTxt(f, s, m, px, rgb)) }; };
+  // tubo di neon a strati (alone, tubo, anima chiara): trace(f) disegna il percorso
+  const neonTubo = (f, rgb, trace, lw = 1.1) => { for (const [k, a] of [[5, 0.07], [3.2, 0.14], [1.9, 0.34]]) { f.strokeStyle = `rgba(${rgb},${a})`; f.lineWidth = lw * k; f.lineJoin = 'round'; f.lineCap = 'round'; f.beginPath(); trace(f); f.stroke(); }
+    f.strokeStyle = `rgb(${rgb})`; f.lineWidth = lw; f.beginPath(); trace(f); f.stroke(); f.strokeStyle = 'rgba(255,255,255,.55)'; f.lineWidth = lw * 0.4; f.beginPath(); trace(f); f.stroke(); };
   // poligono pieno e tubi con le luci (v0.233): (x, y) = angolo in alto a sinistra
   const poly = (g, pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
   function tuboV(g, x, y, w, h, col) { const C = ramp(col); R(g, x, y, w, h, C.b); R(g, x, y, w * 0.3, h, C.l); R(g, x + w * 0.12, y, Math.max(0.5, w * 0.12), h, C.ll); R(g, x + w * 0.74, y, w * 0.26, h, C.d); }
@@ -788,7 +792,7 @@
     // coperchio punterie rosso con la scritta, i bulloni, il tappo dell'olio
     R(g, x + 7.5, y - 51, 53, 12.5, INK); R(g, x + 8, y - 50.5, 52, 11.5, RD.b); R(g, x + 8, y - 50.5, 52, 1.6, RD.ll); R(g, x + 8, y - 40, 52, 1.5, RD.dd);
     R(g, x + 11, y - 47.5, 46, 6.5, RD.d); R(g, x + 11, y - 47.5, 46, 0.8, RD.dd); R(g, x + 11, y - 41.3, 46, 0.6, RD.l);
-    t5(g, 'LUCA', x + 27.2, y - 45.3, RD.dd, 0.6); t5(g, 'LUCA', x + 26.7, y - 45.8, '#ffe4dc', 0.6);
+    R(g, x + 14, y - 46.4, 40, 0.6, '#ffe4dc'); R(g, x + 14, y - 43.6, 40, 0.6, '#ffe4dc'); R(g, x + 14, y - 45.2, 40, 1, RD.dd);   // doppia fascia da corsa sul coperchio
     for (let k = 0; k < 7; k++) { P(g, x + 11.5 + k * 7.6, y - 49.4, '#d8dce4', 1); P(g, x + 11.5 + k * 7.6, y - 41.4, '#d8dce4', 1); }
     R(g, x + 50, y - 55, 7, 4.5, INK); R(g, x + 50.5, y - 54.5, 6, 3.5, '#c8ccd4'); for (let k = 0; k < 4; k++) R(g, x + 51 + k * 1.5, y - 54.5, 0.5, 3.5, '#8a90a0'); R(g, x + 50.5, y - 54.5, 6, 0.7, '#ffffff');
     // collettore d'aspirazione lucidato, rail del carburante oro, corpo farfallato
@@ -966,7 +970,7 @@
   function schedaDisegna(f, w, h, D, A) {
     R(f, 0, 0, w, h, INK); R(f, 1, 1, w - 2, h - 2, '#5a5e6e'); R(f, 1, 1, w - 2, 1, '#9aa0b0'); R(f, 2.5, 2.5, w - 5, h - 5, '#0a1018');
     R(f, 2.5, 2.5, w - 5, 8, '#ffb000'); R(f, 2.5, 2.5, w - 5, 1, '#ffe08a'); R(f, 2.5, 9.5, w - 5, 1, '#b87800');
-    t5(f, 'LUCA GARAGE · BANCO PROVA', 5, 4.2, '#1a1208', 0.55); P(f, w - 7, 5, '#c42a1a', 2); P(f, w - 7, 5, '#ff6a58', 1);
+    t5(f, 'BANCO PROVA', 5, 4.2, '#1a1208', 0.6); P(f, w - 7, 5, '#c42a1a', 2); P(f, w - 7, 5, '#ff6a58', 1);
     if (!D) { t5(f, 'IN ATTESA DELL AUTO', 5, 30, '#9aa2ae', 0.7); return; }
     const dl = (v, dec, unit, buonoSeNeg, y, px) => { if (!A || Math.abs(v) < Math.pow(10, -dec) / 2) return; const ok = buonoSeNeg ? v < 0 : v > 0;
       const s = (v > 0 ? '+' : '-') + Math.abs(v).toFixed(dec).replace('.', ',') + unit; t5(f, s, w - 5 - tw5(s, px), y, ok ? '#5dff8a' : '#ff6a5a', px); };
@@ -1001,21 +1005,32 @@
       // ---- l'insegna: pannello scuro con la cornice di metallo e le lampadine (si accendono in dyn), le scritte al neon sono in cache
       { const b = SH.ins, h2 = (v) => Math.round(v * 2) / 2;
         R(g, b.x - 1, b.y - 1, b.w + 2, b.h + 2, INK); R(g, b.x, b.y, b.w, b.h, '#4a4e5a'); R(g, b.x, b.y, b.w, 1, '#8a90a0'); R(g, b.x, b.y + b.h - 1, b.w, 1, '#2a2d36');
-        R(g, b.x + 3, b.y + 3, b.w - 6, b.h - 6, '#120f1a'); R(g, b.x + 3, b.y + 3, b.w - 6, 0.5, '#2a2438');
-        g.strokeStyle = 'rgba(255,176,0,.3)'; g.lineWidth = 0.5; g.strokeRect(b.x + 4.75, b.y + 4.75, b.w - 9.5, b.h - 9.5);
+        smooth(g, b.x + 3, b.y + 3, b.w - 6, b.h - 6, [[0, '#1c1630'], [0.5, '#0b0912'], [1, '#150f2a']]); R(g, b.x + 3, b.y + 3, b.w - 6, 0.5, '#3a3050');
+        poly(g, [[b.x + 40, b.y + 3], [b.x + 62, b.y + 3], [b.x + 44, b.y + b.h - 3], [b.x + 22, b.y + b.h - 3]], 'rgba(255,255,255,.035)'); poly(g, [[b.x + 68, b.y + 3], [b.x + 74, b.y + 3], [b.x + 56, b.y + b.h - 3], [b.x + 50, b.y + b.h - 3]], 'rgba(255,255,255,.03)');
+        for (const [vx, vy] of [[b.x + 4.5, b.y + 4.5], [b.x + b.w - 5.5, b.y + 4.5], [b.x + 4.5, b.y + b.h - 5.5], [b.x + b.w - 5.5, b.y + b.h - 5.5]]) { P(g, vx, vy, '#9aa0b0', 1); P(g, vx + 0.5, vy + 0.5, INK, 0.5); }
         const bp = [new Path2D(), new Path2D(), new Path2D()]; let bi = 0; const bul = (x, y) => bp[bi++ % 3].rect(h2(x), h2(y), 1, 1);
         for (let x = b.x + 5; x <= b.x + b.w - 5; x += 7) { bul(x, b.y + 1); bul(x, b.y + b.h - 2); }
         for (let y = b.y + 8; y < b.y + b.h - 6; y += 7) { bul(b.x + 1, y); bul(b.x + b.w - 2, y); }
         S.bul = bp;
-        S.nLuca = neonTela('LUCA', 2.8, '255,176,0'); S.nGarage = neonTela('GARAGE', 2.8, '255,110,40'); S.nSub = neonTela('TUNING · TURBO · SCARICHI', 0.7, '46,230,255'); S.nBoost = neonTela('BOOST', 1.3, '255,60,170'); }
+        // cornice di neon: tubo azzurro con gli angoli smussati rosa, e le doppie freccette ai lati (si animano in dyn)
+        const fx0 = 7, fy0 = 4.5, fx1 = b.w - 7, fy1 = b.h - 4, c = 5;
+        S.nFrame = mini(b.w, b.h, (f) => { neonTubo(f, '46,230,255', (q) => { q.moveTo(fx0 + c + 3, fy0); q.lineTo(fx1 - c - 3, fy0); q.moveTo(fx1, fy0 + c + 3); q.lineTo(fx1, fy1 - c - 3); q.moveTo(fx1 - c - 3, fy1); q.lineTo(fx0 + c + 3, fy1); q.moveTo(fx0, fy1 - c - 3); q.lineTo(fx0, fy0 + c + 3); });
+          neonTubo(f, '255,60,170', (q) => { q.moveTo(fx0 + c + 3, fy0); q.lineTo(fx0, fy0 + c + 3); q.moveTo(fx1 - c - 3, fy0); q.lineTo(fx1, fy0 + c + 3); q.moveTo(fx1, fy1 - c - 3); q.lineTo(fx1 - c - 3, fy1); q.moveTo(fx0 + c + 3, fy1); q.lineTo(fx0, fy1 - c - 3); }); });
+        S.nChev = [['46,230,255', 0], ['255,60,170', 1]].map(([rgb]) => mini(16, 26, (f) => neonTubo(f, rgb, (q) => { q.moveTo(5, 5); q.lineTo(11, 13); q.lineTo(5, 21); }, 1.4)));
+        const px = 2.8, full = tw5('LUCA GARAGE', px);
+        S.nLuca = neonTela('LUCA', px, '255,176,0'); S.nGarage = neonTela('GARAGE', px, '255,110,40'); S.nBoost = neonTela('BOOST', 1.3, '255,60,170');
+        S.nUnder = { m: 4, w: full + 8, h: 9, c: mini(full + 8, 9, (f) => { neonTubo(f, '255,60,170', (q) => { q.moveTo(4 + 8, 4.5); q.lineTo(4 + full - 8, 4.5); }, 1.1); for (const dx of [4 + 3, 4 + full - 3]) { poly(f, [[dx, 2.4], [dx + 2, 4.5], [dx, 6.6], [dx - 2, 4.5]], '#ff8ad0'); } }) };
+        const sub = 'TUNING · PERFORMANCE · 2003', sw = tw5(sub, 0.8), sx = (full - sw) / 2;
+        S.nSub = { m: 4, w: full + 8, h: 14 }; S.nSub.c = mini(full + 8, 14, (f) => { f.save(); f.translate(sx, 0); neonTxt(f, sub, 4, 0.8, '46,230,255'); f.restore();
+          neonTubo(f, '46,230,255', (q) => { q.moveTo(4 + 4, 4 + 2.8); q.lineTo(4 + sx - 5, 4 + 2.8); q.moveTo(4 + sx + sw + 5, 4 + 2.8); q.lineTo(4 + full - 4, 4 + 2.8); }, 0.9); }); }
       // striscione degli sponsor (nomi inventati) con il bordo a scacchi
-      { const x = 222, y = 47, w = 168, h = 13, s = 'TURBO · SCARICHI · CENTRALINE';
+      { const x = 222, y = 50, w = 168, h = 13, s = 'TURBO · SCARICHI · CENTRALINE';
         R(g, x - 0.5, y - 0.5, w + 1, h + 1, INK); R(g, x, y, w, h, '#b8201a'); R(g, x, y, w, 1, '#e8503a'); R(g, x, y + h - 1.5, w, 1.5, '#7a1410');
         for (let k = 0; k < w; k += 2) R(g, x + k, y + h, 2, 2, (k / 2) % 2 ? '#f4f1e6' : INK);
         t5(g, s, x + (w - tw5(s, 0.8)) / 2, y + 3.6, '#fff6e0', 0.8, 'rgba(0,0,0,.45)');
         for (const gx of [x + 2, x + w - 3]) { P(g, gx, y + 1.5, '#d8dce4', 1); P(g, gx, y + 1.5, INK, 0.5); } }
       // poster di una macchina al tramonto
-      { const x = 398, y = 42, w = 28, h = 25;
+      { const x = 398, y = 48, w = 28, h = 24;
         R(g, x - 1, y - 1, w + 2, h + 2, INK); smooth(g, x, y, w, h, [[0, '#2a1a5a'], [0.55, '#b8306a'], [1, '#ff9a3a']]); ell(g, x + 20, y + 14, 6, 6, '#ffd070');
         R(g, x, y + 17, w, 8, '#14101e'); R(g, x + 3, y + 14, 18, 4, '#0a0810'); R(g, x + 7, y + 11.5, 9, 3, '#0a0810'); ell(g, x + 7, y + 19, 2.4, 2.4, '#0a0810'); ell(g, x + 18, y + 19, 2.4, 2.4, '#0a0810');
         t5(g, 'DRIFT', x + 3, y + 2, '#fff2c8', 0.55); }
@@ -1076,7 +1091,6 @@
           const hx = dx + dw / 2 - 10; R(f, hx, 317.5, 1.2, 4, '#5a606e'); R(f, hx + 18.8, 317.5, 1.2, 4, '#5a606e'); R(f, hx, 318, 20, 2.2, '#c8ccd4'); R(f, hx, 318, 20, 0.6, '#ffffff'); R(f, hx, 319.7, 20, 0.5, '#7a808e');
           ell(f, dx + dw - 6, 324, 1.7, 1.7, '#9aa0ae'); ell(f, dx + dw - 6.3, 323.7, 0.8, 0.8, '#e8ecf2'); R(f, dx + dw - 6.2, 323, 0.5, 2, INK);
           R(f, dx + 4, 314, 12, 4, '#c8ccd4'); R(f, dx + 4.8, 314.8, 10.4, 2.4, '#f4f1e6'); R(f, dx + 5.6, 315.6, 5, 0.5, '#8a8472'); R(f, dx + 5.6, 316.6, 7, 0.5, '#8a8472'); }
-        t5(f, 'LUCA GARAGE', 64, 338, '#1a1c22', 1.1); t5(f, 'LUCA GARAGE', 63, 337, '#8a90a0', 1.1);
         R(f, 0, 352, 238, 8, '#1a1c22'); for (let x = 0; x < 238; x += 10) { f.fillStyle = '#e0a010'; f.beginPath(); f.moveTo(x, 352); f.lineTo(x + 4, 352); f.lineTo(x - 1, 360); f.lineTo(x - 5, 360); f.fill(); }
         // sopra il banco: turbo, filtro a cono, valvola di sfiato e centralina
         turbo2(f, 101, 283, 0.78); filtroCono(f, 160, 299); bov(f, 192, 299); centralina(f, 206, 299, 27);
@@ -1095,13 +1109,18 @@
         if (!S.scr || S.scrD !== D || S.scrK !== ak) { S.scrD = D; S.scrK = ak; S.scr = mini(sc.w, sc.h, (f) => schedaDisegna(f, sc.w, sc.h, D, A)); }
         g.drawImage(S.scr, sc.x, sc.y, sc.w, sc.h); glow(g, sc.x + sc.w / 2, sc.y + sc.h / 2, 96, '70,170,255', 0.07, 0.9);
         if (D) R(g, sc.x + 4.5 + ((t * 0.12) % 1) * (sc.w - 9), sc.y + sc.h - 22.5, 0.5, 17, 'rgba(255,255,255,.25)'); }   // il cursore che scorre i giri
-      // l'insegna: lampadine che corrono, LUCA sempre acceso, GARAGE che ogni tanto sfarfalla, sotto la riga azzurra
-      { const b = SH.ins, px = 2.8, fl = Math.sin(t * 11) * Math.sin(t * 4.3) > 0.8 ? 0.2 : 1, ph = Math.floor(t * 7) % 3;
-        const wA = 5 * 6 * px, full = tw5('LUCA GARAGE', px), x0 = b.x + (b.w - full) / 2, y0 = b.y + 5.5, A = S.nLuca, B = S.nGarage, C = S.nSub;
+      // l'insegna: lampadine che corrono, cornice di neon che pulsa, freccette che inseguono, LUCA sempre acceso, GARAGE che ogni tanto sfarfalla
+      { const b = SH.ins, px = 2.8, fl = Math.sin(t * 11) * Math.sin(t * 4.3) > 0.8 ? 0.2 : 1, ph = Math.floor(t * 7) % 3, ch = Math.floor(t * 4) % 4;
+        const wA = 5 * 6 * px, full = tw5('LUCA GARAGE', px), x0 = b.x + (b.w - full) / 2, y0 = b.y + 7.5, A = S.nLuca, B = S.nGarage, cy = b.y + b.h / 2 - 2;
         for (let c = 0; c < 3; c++) { g.fillStyle = (c + ph) % 3 !== 0 ? '#ffe9a0' : '#5a4a2a'; g.fill(S.bul[c]); }
+        glow(g, b.x + b.w / 2, b.y + b.h / 2, 150, '90,60,200', 0.1, 0.5);
+        g.save(); g.globalAlpha = 0.82 + 0.18 * Math.sin(t * 2.2); g.drawImage(S.nFrame, b.x, b.y, b.w, b.h); g.restore();
+        for (let k = 0; k < 2; k++) { const a = ch === k || ch === k + 1 ? 1 : 0.28; g.save(); g.globalAlpha = a; g.drawImage(S.nChev[k], b.x + 12 + k * 7 - 4, cy - 13, 16, 26);
+          g.translate(b.x + b.w - 12 - k * 7, 0); g.scale(-1, 1); g.drawImage(S.nChev[1 - k], -4, cy - 13, 16, 26); g.restore(); }
         glow(g, x0 + tw5('LUCA', px) / 2, y0 + px * 3.5, 62, '255,176,0', 0.28, 0.55); glow(g, x0 + wA + tw5('GARAGE', px) / 2, y0 + px * 3.5, 84, '255,110,40', 0.3 * fl, 0.55);
         g.drawImage(A.c, x0 - A.m, y0 - A.m, A.w, A.h); g.save(); g.globalAlpha = fl; g.drawImage(B.c, x0 + wA - B.m, y0 - B.m, B.w, B.h); g.restore();
-        g.drawImage(C.c, b.x + (b.w - tw5('TUNING · TURBO · SCARICHI', 0.7)) / 2 - C.m, y0 + 7 * px + 3 - C.m, C.w, C.h);
+        g.drawImage(S.nUnder.c, x0 - 4, y0 + 7 * px + 1.8 - 4.5, S.nUnder.w, S.nUnder.h);
+        g.drawImage(S.nSub.c, x0 - 4, y0 + 7 * px + 3.6 - 4, S.nSub.w, S.nSub.h);
         // BOOST al neon sulla parete destra, sopra gli attrezzi
         const N = S.nBoost, fb = Math.sin(t * 5.1 + 1) > 0.93 ? 0.3 : 1; glow(g, 484, 52, 34, '255,60,170', 0.22 * fb, 0.6); g.save(); g.globalAlpha = fb; g.drawImage(N.c, 466 - N.m, 48 - N.m, N.w, N.h); g.restore(); }
       { const mm = (t / 60) * Math.PI * 2 * 12 + 1.2, hh = mm / 12; g.strokeStyle = INK; g.lineWidth = 0.7; g.beginPath(); g.moveTo(182, 139); g.lineTo(182 + Math.sin(mm) * 5, 139 - Math.cos(mm) * 5); g.moveTo(182, 139); g.lineTo(182 + Math.sin(hh) * 3.2, 139 - Math.cos(hh) * 3.2); g.stroke(); }
