@@ -458,21 +458,23 @@
     } else {
       this.lcWall(g, L, T, W, GY - T, '#1e2028', 'pannelli', s);
       this.lcCornice(g, L, T, W, '#2a2c36');
-      g.fillStyle = flick(t, s, 0.02) ? '#ffb000' : '#6a4a10'; g.fillRect(L, T + 27, W, 2);   // riga di LED ambra
-      if (n > 0.1) this.light(g, X, T + 28, W * 0.5, 4, '#ffb000', 0.06 * n, 2);
+      g.fillStyle = flick(t, s, 0.02) ? '#ffb000' : '#6a4a10'; g.fillRect(L, T + 32, W, 2);   // riga di LED ambra
+      if (n > 0.1) this.light(g, X, T + 33, W * 0.5, 4, '#ffb000', 0.06 * n, 2);
       for (let q = 0; q < 6; q++) { g.fillStyle = q % 2 ? '#1a1a1a' : '#e8e6df'; g.fillRect(L + 8 + q * 4, T + 8, 4, 4); g.fillStyle = q % 2 ? '#e8e6df' : '#1a1a1a'; g.fillRect(L + 8 + q * 4, T + 12, 4, 4); }   // scacchi da gara
     }
     g.fillStyle = ink; g.fillRect(L - 1, T, 1, GY - T); g.fillRect(L + W, T, 1, GY - T);
     // insegna
-    const sign = niko ? 'OFFICINA NICO' : 'DA LUCA TUNING', scol = niko ? '#5ad1ff' : '#ffb000', sw = this.textW(sign, 2), sL = Math.round(X - sw / 2) - 8;
+    const sign = niko ? 'OFFICINA NICO' : 'LUCA GARAGE', scol = niko ? '#5ad1ff' : '#ffb000', sw = this.textW(sign, niko ? 2 : 3), sL = Math.round(X - sw / 2) - 8;
     if (niko) {
       this.lcBox(g, sL, T + 8, sw + 16, 18, '#163a6c'); g.fillStyle = '#2a5a9a'; g.fillRect(sL, T + 8, sw + 16, 1);
       this.text(g, sign, sL + 8, T + 12, '#f4f1e6', 2);
       for (const q of [0.12, 0.5, 0.88]) this.lcLamp(g, Math.round(sL + (sw + 16) * q) - 3, T + 7, '#e8f0ff', true);
     } else {
-      this.lcBox(g, sL, T + 6, sw + 16, 18, '#0e0e12');
-      this.lcNeon(g, sign, sL + 8, T + 10, scol, 2, t, s + 2, sw);
-      for (let q = 0; q < 3; q++) { g.fillStyle = scol; g.fillRect(sL - 10 + q * 3, T + 10 + q, 2, 10 - q * 2); g.fillRect(sL + sw + 22 - q * 3, T + 10 + q, 2, 10 - q * 2); }
+      // LUCA GARAGE (v0.232): insegna grande a neon con la riga azzurra sotto, le staffe a freccia ai lati
+      this.lcBox(g, sL, T + 2, sw + 16, 25, '#0e0e12');
+      this.lcNeon(g, sign, sL + 8, T + 4, scol, 3, t, s + 2, sw);
+      const sub = 'TUNING - TURBO - SCARICHI'; this.text(g, sub, Math.round(X - this.textW(sub) / 2), T + 21, '#2ee6ff');
+      for (let q = 0; q < 3; q++) { g.fillStyle = scol; g.fillRect(sL - 10 + q * 3, T + 7 + q, 2, 14 - q * 2); g.fillRect(sL + sw + 22 - q * 3, T + 7 + q, 2, 14 - q * 2); }
     }
     // portone sezionale: dentro il ponte, le luci, gli attrezzi; si alza quando ti fermi
     g.fillStyle = ink; g.fillRect(dL - 4, dT - 4, dW + 8, dH + 4); g.fillStyle = '#8a8c94'; g.fillRect(dL - 3, dT - 3, dW + 6, 2);

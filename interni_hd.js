@@ -644,78 +644,492 @@
     if (scalata) g.restore();
   }
 
-  // ---------------------------------------------------------------- DA LUCA TUNING (Luca)
-  const SHOP_MON = { dx: -348, dy: -24 };   // dove sta lo schermo del banco rispetto al disegno originale (a destra, x 468)
+  // ---------------------------------------------------------------- LUCA GARAGE (Da Luca Tuning, v0.232): un'officina vera,
+  // con l'aria di un negozio di tuning dei primi anni 2000. A computer si vede x ≈ 57-531 (il pannello copre il resto): in alto
+  // a sinistra il cartello coi dati dell'auto, al centro l'insegna LUCA GARAGE a lampadine e neon, sotto il ponte i motori su
+  // cavalletto e un cassettone, a destra la gru con un motore appeso, a sinistra il banco con il turbo e lo scaffale.
+  const SH = { sch: { x: 62, y: 3, w: 140, h: 112 }, ins: { x: 206, y: 3, w: 248, h: 42 } };
+  // tela piccola (si disegna una volta e si copia): w e h in unità della scena
+  const mini = (w, h, fn) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * SS); c.height = Math.ceil(h * SS); const f = c.getContext('2d'); f.setTransform(SS, 0, 0, SS, 0, 0); f.imageSmoothingEnabled = false; fn(f); return c; };
+  // scritta al neon già pronta (tubo colorato, anima chiara): { c, w, h, m } con un margine m per l'alone
+  const neonTxt = (f, s, m, px, rgb) => { const d = Math.max(1, px * 0.7); f.globalAlpha = 0.1; for (const [dx, dy] of [[-d, 0], [d, 0], [0, -d], [0, d], [-d * 0.7, -d * 0.7], [d * 0.7, d * 0.7], [-d * 0.7, d * 0.7], [d * 0.7, -d * 0.7]]) t5(f, s, m + dx, m + dy, `rgb(${rgb})`, px);
+    f.globalAlpha = 1; t5(f, s, m + px * 0.4, m + px * 0.4, 'rgba(0,0,0,.6)', px); t5(f, s, m, m, `rgb(${rgb})`, px); f.globalAlpha = 0.42; t5(f, s, m, m, '#ffffff', px); f.globalAlpha = 1; };
+  const neonTela = (s, px, rgb) => { const m = 4, w = tw5(s, px) + m * 2 + px, h = 7 * px + m * 2 + px; return { m, w, h, c: mini(w, h, (f) => neonTxt(f, s, m, px, rgb)) }; };
+  // tubo di neon a strati (alone, tubo, anima chiara): trace(f) disegna il percorso
+  const neonTubo = (f, rgb, trace, lw = 1.1) => { for (const [k, a] of [[5, 0.07], [3.2, 0.14], [1.9, 0.34]]) { f.strokeStyle = `rgba(${rgb},${a})`; f.lineWidth = lw * k; f.lineJoin = 'round'; f.lineCap = 'round'; f.beginPath(); trace(f); f.stroke(); }
+    f.strokeStyle = `rgb(${rgb})`; f.lineWidth = lw; f.beginPath(); trace(f); f.stroke(); f.strokeStyle = 'rgba(255,255,255,.55)'; f.lineWidth = lw * 0.4; f.beginPath(); trace(f); f.stroke(); };
+  // poligono pieno e tubi con le luci (v0.233): (x, y) = angolo in alto a sinistra
+  const poly = (g, pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
+  function tuboV(g, x, y, w, h, col) { const C = ramp(col); R(g, x, y, w, h, C.b); R(g, x, y, w * 0.3, h, C.l); R(g, x + w * 0.12, y, Math.max(0.5, w * 0.12), h, C.ll); R(g, x + w * 0.74, y, w * 0.26, h, C.d); }
+  function tuboH(g, x, y, w, h, col) { const C = ramp(col); R(g, x, y, w, h, C.b); R(g, x, y, w, h * 0.3, C.l); R(g, x, y + h * 0.1, w, Math.max(0.5, h * 0.12), C.ll); R(g, x, y + h * 0.74, w, h * 0.26, C.d); }
+  // turbocompressore di profilo: compressore a sinistra col manicotto blu, cartuccia al centro con la linea dell'olio, turbina a destra
+  // (ghisa che ha preso colore col calore), valvola wastegate sopra; k = scala, il piano d'appoggio sta a cy + 20 k
+  function turbo2(g, cx, cy, k) {
+    const X = (v) => cx + v * k, Y = (v) => cy + v * k;
+    const rr = (x, y, w, h, c) => R(g, X(x), Y(y), w * k, h * k, c);
+    const ee = (x, y, rx, ry, c) => ell(g, X(x), Y(y), rx * k, ry * k, c);
+    const pp = (pts, c) => poly(g, pts.map(([x, y]) => [X(x), Y(y)]), c);
+    const AL = ramp('#aab2c2'), IR = ramp('#46424e'), ST = ramp('#8a90a0');
+    ee(10, 21, 46, 3.2, 'rgba(0,0,0,.35)');
+    // turbina: chiocciola scura con il bagliore del calore, bulloni attorno, uscita dello scarico con la flangia
+    ee(29, 2, 18, 19.5, INK); ee(29, 2, 17, 18.5, IR.b); ee(24, -4, 12, 11, 'rgba(255,255,255,.08)');
+    { const gr = g.createRadialGradient(X(31), Y(5), 1, X(31), Y(5), 17 * k); gr.addColorStop(0, 'rgba(255,130,40,.6)'); gr.addColorStop(1, 'rgba(255,130,40,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(X(29), Y(2), 17 * k, 18.5 * k, 0, 0, 7); g.fill(); }
+    g.strokeStyle = IR.dd; g.lineWidth = 0.8 * k; for (const rad of [12, 7]) { g.beginPath(); g.arc(X(29), Y(2), rad * k, 0.5, 5); g.stroke(); }
+    for (let q = 0; q < 7; q++) { const a = q * Math.PI * 2 / 7 + 0.3; P(g, X(29 + Math.cos(a) * 14.5), Y(2 + Math.sin(a) * 15.5), '#aab0bc', 1.2 * k); }
+    rr(40, -10, 15, 18, INK); rr(40.5, -9.5, 14, 17, IR.b); rr(40.5, -9.5, 14, 3, IR.l); rr(40.5, 4.5, 14, 3, IR.d); rr(40.5, -9.5, 7, 17, 'rgba(255,120,40,.28)');
+    rr(53, -12, 4, 22, INK); rr(53.5, -11.5, 3, 21, ST.b); rr(53.5, -11.5, 1, 21, ST.ll); for (const by2 of [-9, -2, 5]) P(g, X(55), Y(by2), '#2a2d34', 1.1 * k);
+    // flangia d'ingresso in basso con la guarnizione e i prigionieri
+    rr(11, 15, 34, 5, INK); rr(11.5, 15.5, 33, 4, ST.b); rr(11.5, 15.5, 33, 1.2, ST.ll); rr(11.5, 18.4, 33, 1.1, ST.d); for (let q = 0; q < 4; q++) { P(g, X(16 + q * 8), Y(17.2), '#2a2d34', 1.6 * k); P(g, X(16.3 + q * 8), Y(16.9), '#d8dce4', 0.6 * k); }
+    // wastegate: capsula con la crimpatura, asta e leva, tubicino del vuoto
+    ee(18.5, -29.5, 2.4, 5.6, INK); ee(32, -29.5, 2.4, 5.6, INK); rr(17.5, -35, 15, 11, INK); rr(18, -34.5, 14, 10, ST.b); rr(18, -34.5, 14, 2.5, ST.ll); rr(18, -27, 14, 2.5, ST.d); rr(24.5, -34.5, 1.6, 10, ST.dd); rr(32, -32, 2.4, 6, AL.b); ee(33.4, -29.5, 1.4, 3, AL.ll);
+    rr(24.8, -24.5, 1.1, 9, AL.ll); rr(24.8, -16, 7, 1.3, AL.b); P(g, X(31.5), Y(-15.6), '#2a2d34', 1);
+    g.strokeStyle = INK; g.lineWidth = 1.4 * k; g.beginPath(); g.moveTo(X(34), Y(-29)); g.bezierCurveTo(X(40), Y(-29), X(38), Y(-40), X(30), Y(-41)); g.stroke();
+    // cartuccia centrale con le alette, l'attacco dell'olio (ottone) e lo scarico dell'olio
+    rr(0, -9, 12, 18, INK); rr(0.5, -8.5, 11, 17, ST.b); rr(0.5, -8.5, 11, 3, ST.l); for (let q = 0; q < 5; q++) rr(2 + q * 2, -7, 0.8, 14, ST.d); rr(0.5, 5.5, 11, 3, ST.dd);
+    rr(4, -13, 5, 5, INK); rr(4.5, -12.5, 4, 4, '#c8a040'); rr(4.5, -12.5, 1.2, 4, '#f0d078'); rr(4.5, 9, 5, 5, INK); rr(5, 9, 4, 4.5, '#c8a040');
+    // fascette V-band
+    for (const vx of [-4, 12]) { rr(vx, -13, 4.5, 26, INK); rr(vx + 0.5, -12.5, 3.5, 25, '#7a808e'); rr(vx + 0.5, -12.5, 1.2, 25, '#d8dce4'); rr(vx - 0.5, -15.5, 5.5, 3, INK); rr(vx, -15, 4.5, 2.2, '#c8ccd4'); }
+    // compressore: chiocciola in alluminio lucidato e presa d'aria
+    ee(-14, 1, 14, 16, INK); ee(-14, 1, 13, 15, AL.b); ee(-17, -3, 9, 10, AL.l); ee(-19.5, -6, 3.2, 3.5, AL.ll); ee(-8, 5, 6, 9, 'rgba(60,70,100,.28)');
+    for (let q = 0; q < 6; q++) { const a = 0.6 + q * 0.95; P(g, X(-14 + Math.cos(a) * 11.6), Y(1 + Math.sin(a) * 13.4), '#6a707e', 1.3 * k); } g.strokeStyle = AL.dd; g.lineWidth = 0.9 * k; g.beginPath(); g.arc(X(-14), Y(1), 10 * k, 0.9, 4.2); g.stroke(); g.beginPath(); g.arc(X(-14), Y(1), 5.5 * k, 0.9, 4.2); g.stroke();
+    rr(-36, -8, 14, 16, INK); tuboH(g, X(-35.5), Y(-7.5), 13 * k, 15 * k, '#c4cad6'); rr(-38, -9, 3, 18, INK); rr(-37.5, -8.5, 2, 17, AL.b); rr(-37.5, -8.5, 0.8, 17, AL.ll);
+    // uscita verso il collettore: collo, flangia, manicotto di silicone blu con la fascetta
+    rr(-19, -27, 10, 14, INK); tuboV(g, X(-18.5), Y(-26.5), 9 * k, 14 * k, '#c4cad6'); rr(-20, -29, 12, 3, INK); rr(-19.5, -28.5, 11, 2, ST.b); rr(-19.5, -28.5, 11, 0.7, ST.ll);
+    rr(-19.5, -39, 11, 11, INK); rr(-19, -38.5, 10, 10, '#2a64d0'); rr(-19, -38.5, 3, 10, '#6a96f0'); rr(-12, -38.5, 3, 10, '#1a3e90'); for (const hy of [-35.5, -32.5]) rr(-19, hy, 10, 0.7, '#1a3e90');
+    rr(-20, -31, 12, 2.2, INK); rr(-19.5, -30.7, 11, 1.5, '#d8dce4'); rr(-19.5, -30.7, 11, 0.5, '#ffffff'); P(g, X(-11), Y(-30.3), INK, 1.1 * k);
+    // linea dell'olio: treccia d'acciaio con i raccordi
+    g.strokeStyle = INK; g.lineWidth = 2.1 * k; g.beginPath(); g.moveTo(X(6.5), Y(-13)); g.bezierCurveTo(X(10), Y(-26), X(8), Y(-34), X(2), Y(-37)); g.stroke();
+    g.strokeStyle = '#8a90a0'; g.lineWidth = 1.2 * k; g.setLineDash([0.9 * k, 0.7 * k]); g.stroke(); g.setLineDash([]);
+    rr(-1, -39.5, 5, 3.5, INK); rr(-0.5, -39, 4, 2.5, '#c8a040');
+  }
+  // filtro dell'aria a cono: manicotto di silicone, collo cromato con la fascetta, cono blu pieghettato, cappello cromato col dado a farfalla
+  // x = centro, by = piano su cui poggia
+  function filtroCono(g, x, by) {
+    const BL = ramp('#2a64d0'), CH = ramp('#c4cad6');
+    ell(g, x + 1, by + 0.3, 15, 1.8, 'rgba(0,0,0,.35)');
+    R(g, x - 6, by - 6, 12, 6, INK); R(g, x - 5.5, by - 5.5, 11, 5.5, '#1c1e24'); R(g, x - 5.5, by - 5.5, 2.5, 5.5, '#40444e'); R(g, x + 3, by - 5.5, 2.5, 5.5, '#0a0a0e');
+    R(g, x - 6, by - 4.2, 12, 1.6, INK); R(g, x - 5.7, by - 4, 11.4, 1.2, '#d8dce4'); P(g, x + 3.5, by - 3.8, INK, 0.8);
+    R(g, x - 6, by - 14, 12, 8.5, INK); tuboV(g, x - 5.5, by - 13.5, 11, 8, '#c4cad6'); R(g, x - 7, by - 15, 14, 2.4, INK); R(g, x - 6.5, by - 14.6, 13, 1.6, CH.b); R(g, x - 6.5, by - 14.6, 13, 0.5, CH.ll);
+    const yb = by - 15, yt = by - 41, wb = 8.5, wt = 14.5;
+    poly(g, [[x - wb - 0.8, yb + 0.5], [x + wb + 0.8, yb + 0.5], [x + wt + 0.8, yt], [x - wt - 0.8, yt]], INK);
+    poly(g, [[x - wb, yb], [x + wb, yb], [x + wt, yt], [x - wt, yt]], BL.b);
+    for (let i = -7; i <= 7; i++) { const f = i / 7; g.strokeStyle = i % 2 ? BL.l : BL.d; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x + f * wb, yb); g.lineTo(x + f * wt, yt); g.stroke(); }
+    { const gr = g.createLinearGradient(x - wt, 0, x + wt, 0); gr.addColorStop(0, 'rgba(255,255,255,.34)'); gr.addColorStop(0.35, 'rgba(255,255,255,0)'); gr.addColorStop(0.7, 'rgba(0,0,20,.1)'); gr.addColorStop(1, 'rgba(0,0,20,.4)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x - wb, yb); g.lineTo(x + wb, yb); g.lineTo(x + wt, yt); g.lineTo(x - wt, yt); g.closePath(); g.fill(); }
+    R(g, x - wb - 1.2, yb - 2.4, wb * 2 + 2.4, 3, INK); R(g, x - wb - 0.8, yb - 2, wb * 2 + 1.6, 2.4, '#2a2d34'); R(g, x - wb - 0.8, yb - 2, wb * 2 + 1.6, 0.6, '#5a606e');
+    ell(g, x, yt, wt + 1.2, 3.8, INK); ell(g, x, yt, wt + 0.4, 3.2, CH.b); ell(g, x - 3, yt - 1, wt * 0.62, 1.7, CH.ll); ell(g, x + 2, yt + 0.8, wt * 0.55, 1.5, CH.d);
+    R(g, x - 3.5, yt - 4.6, 7, 1.8, INK); R(g, x - 3, yt - 4.3, 6, 1.2, CH.b); R(g, x - 1.2, yt - 2.8, 2.4, 2.4, CH.l);
+  }
+  // valvola di sfiato (BOV) con la tromba che si apre di lato: base d'acciaio, corpo anodizzato oro, cappello nero; x = centro
+  function bov(g, x, by) {
+    ell(g, x - 3, by + 0.3, 12, 1.5, 'rgba(0,0,0,.3)');
+    R(g, x - 7, by - 3.5, 14, 3.5, INK); R(g, x - 6.5, by - 3, 13, 2.6, '#9aa0ae'); R(g, x - 6.5, by - 3, 13, 0.8, '#e8ecf2'); for (const bx of [-5, 4]) P(g, x + bx, by - 2, '#2a2d34', 1.1);
+    poly(g, [[x - 4.5, by - 4], [x - 17.5, by - 15], [x - 17.5, by - 2.5], [x - 4.5, by - 3]], INK);
+    poly(g, [[x - 4.5, by - 5], [x - 17, by - 14], [x - 17, by - 3.5], [x - 4.5, by - 4]], '#aab0bc'); poly(g, [[x - 5, by - 6], [x - 17, by - 14], [x - 16, by - 11], [x - 5, by - 4.5]], '#e8ecf2');
+    ell(g, x - 17, by - 9, 1.8, 5.8, INK); ell(g, x - 16.6, by - 9, 1.1, 4.6, '#3a3e48');
+    R(g, x - 5, by - 14, 10, 11, INK); tuboV(g, x - 4.5, by - 13.5, 9, 10.5, '#d8b030'); R(g, x - 4.5, by - 9, 9, 0.6, '#8a6a10');
+    R(g, x - 6.5, by - 18, 13, 5, INK); R(g, x - 6, by - 17.5, 12, 4, '#2a2d34'); R(g, x - 6, by - 17.5, 12, 1, '#6a707e'); R(g, x - 6, by - 14.4, 12, 0.6, '#14161a'); R(g, x - 2.5, by - 19.5, 5, 2, '#d8b030');
+    R(g, x + 4, by - 12.5, 4, 1.8, INK); R(g, x + 7.5, by - 13.5, 1.4, 5, INK);   // presa del vuoto
+  }
+  // centralina d'alluminio con le alette, l'etichetta e il cablaggio che scende sul banco
+  function centralina(g, x, by, w) {
+    ell(g, x + w / 2, by + 0.3, w / 2 + 1, 1.4, 'rgba(0,0,0,.3)');
+    R(g, x - 0.5, by - 10.5, w + 1, 11, INK); R(g, x, by - 10, w, 10, '#9aa0ae'); R(g, x, by - 10, w, 1.6, '#e8ecf2'); R(g, x, by - 1.6, w, 1.6, '#5a606e');
+    for (let q = 3; q < w - 9; q += 2.5) { R(g, x + q, by - 8, 0.6, 5.5, '#6a707e'); R(g, x + q + 0.6, by - 8, 0.4, 5.5, '#d0d6e0'); }
+    R(g, x + w - 9, by - 9, 8.5, 8, '#1a1c22'); R(g, x + w - 9, by - 9, 8.5, 0.8, '#4a4e5a'); for (let q = 0; q < 6; q++) P(g, x + w - 7.5 + (q % 3) * 2.4, by - 7.5 + Math.floor(q / 3) * 3, '#d8b030', 0.8);
+    R(g, x + 2, by - 8.8, 11, 4.6, '#f4f1e6'); t5(g, 'ECU', x + 3.4, by - 7.8, '#1a1208', 0.5); R(g, x + 2, by - 5, 11, 0.5, '#c8c0a8');
+    g.lineWidth = 0.9; for (const [c, dy] of [['#c42a1a', -4.5], ['#ffd23f', -3], ['#2a64d0', -1.8]]) { g.strokeStyle = c; g.beginPath(); g.moveTo(x + w, by + dy); g.bezierCurveTo(x + w + 5, by + dy, x + w + 4, by - 0.6, x + w + 8, by - 0.4); g.stroke(); }
+  }
+  // motore di profilo (coperchio punterie colorato, collettore, cinghia, campana): (x, y) = angolo in basso a sinistra, largo 63, alto 41
+  function motoreV(g, x, y, cop, alu) {
+    const C = ramp(cop), A = ramp(alu);
+    g.fillStyle = '#23262d'; g.beginPath(); g.moveTo(x + 9, y - 6); g.lineTo(x + 49, y - 6); g.lineTo(x + 44, y); g.lineTo(x + 15, y); g.fill(); R(g, x + 10, y - 6, 38, 1, '#5a6070'); R(g, x + 22, y - 0.5, 10, 0.5, '#8a90a0'); R(g, x + 46, y - 4, 7, 3, '#23262d');       // coppa dell'olio (tappo di scarico)
+    R(g, x + 6, y - 27, 48, 22, '#3a3e48'); R(g, x + 6, y - 27, 48, 1.5, '#7a808e'); R(g, x + 6, y - 7, 48, 2, '#1e2128');       // blocco
+    for (let k = 0; k < 7; k++) R(g, x + 9 + k * 6.5, y - 25, 0.5, 17, '#2a2d34');
+    R(g, x + 8, y - 34, 44, 8, C.b); R(g, x + 8, y - 34, 44, 1.5, C.l); R(g, x + 8, y - 27.5, 44, 1.5, C.dd);                    // coperchio punterie
+    for (let k = 0; k < 8; k++) R(g, x + 11 + k * 5.3, y - 33, 0.5, 5.5, C.d);
+    for (const bx of [10, 31, 50]) P(g, x + bx, y - 31, '#d8dce4', 1);
+    R(g, x + 14, y - 41, 30, 7.5, A.b); R(g, x + 14, y - 41, 30, 1.5, A.ll); R(g, x + 14, y - 35, 30, 1.5, A.dd);                // collettore d'aspirazione
+    for (let k = 0; k < 4; k++) R(g, x + 17 + k * 7, y - 34, 3, 2, A.d);
+    R(g, x + 44, y - 40, 8, 5, A.b); ell(g, x + 52.5, y - 37.5, 1.6, 2.6, '#14161a');                                           // corpo farfallato
+    ell(g, x + 4, y - 14, 5.5, 5.5, '#14161a'); ell(g, x + 4, y - 14, 4.2, 4.2, '#6a6e7a'); ell(g, x + 4, y - 14, 1.5, 1.5, '#14161a');   // puleggia
+    ell(g, x + 8, y - 31, 3.4, 3.4, '#14161a'); ell(g, x + 8, y - 31, 2.6, 2.6, '#8a8f9e');                                     // alternatore
+    g.strokeStyle = '#14161a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 0.5, y - 14); g.lineTo(x + 5, y - 31.5); g.lineTo(x + 11, y - 31); g.stroke();
+    for (let k = 0; k < 4; k++) { R(g, x + 15 + k * 7, y - 22 + (k % 2), 2.5, 9 - (k % 2), '#8a4a22'); R(g, x + 15 + k * 7, y - 22 + (k % 2), 0.8, 9 - (k % 2), '#d89a5a'); }   // collettori di scarico: tubi arrugginiti dal calore
+    R(g, x + 13, y - 13, 33, 3, '#b86a30'); R(g, x + 13, y - 13, 33, 1, '#e8a868'); R(g, x + 44, y - 13, 4, 12, '#8a4a22'); R(g, x + 44, y - 13, 1, 12, '#d89a5a');
+    R(g, x + 31, y - 9.5, 6, 7.5, '#2a5ac8'); R(g, x + 31, y - 9.5, 6, 1.5, '#6a8ae8'); R(g, x + 31, y - 3, 6, 1, '#1a3a8a');      // filtro dell'olio
+    for (let k = 0; k < 4; k++) R(g, x + 12 + k * 11, y - 36, 0.8, 3, '#14161a');      // candele e fili
+    g.strokeStyle = '#14161a'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x + 54, y - 38); g.quadraticCurveTo(x + 60, y - 30, x + 56, y - 22); g.stroke();      // manicotto dell'acqua
+    R(g, x + 54, y - 26, 9, 21, '#4a4e58'); R(g, x + 54, y - 26, 9, 1.5, '#8a90a0'); R(g, x + 61, y - 24, 2, 17, '#2a2d34');   // campana del cambio
+  }
+  // V8 rosso di profilo, più curato (v0.233): (x, y) = angolo in basso a sinistra della coppa, largo 76, alto 62
+  function motoreV8(g, x, y) {
+    const RD = ramp('#c42a1a'), AL = ramp('#98a0ae'), BK = ramp('#34363e');
+    // campana del cambio e motorino d'avviamento (dietro il blocco)
+    R(g, x + 59.5, y - 39.5, 17, 35, INK); R(g, x + 60, y - 39, 16, 34, '#4a4e58'); R(g, x + 60, y - 39, 16, 1.5, '#8a90a0'); R(g, x + 72.5, y - 39, 3.5, 34, '#2e3038'); R(g, x + 63, y - 33, 6, 9, '#3a3e48'); R(g, x + 63, y - 33, 6, 0.6, '#6a707e');
+    for (let k = 0; k < 5; k++) P(g, x + 73.4, y - 36 + k * 7, '#c8ccd4', 1);
+    R(g, x + 55.5, y - 21, 13, 9, INK); tuboH(g, x + 56, y - 20.5, 12, 8, '#6a707e'); R(g, x + 60, y - 26, 7, 5, INK); R(g, x + 60.5, y - 25.5, 6, 4, '#2a2d34'); P(g, x + 61.5, y - 25.5, '#c42a1a', 1.2);
+    g.strokeStyle = '#c42a1a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 61, y - 25.5); g.bezierCurveTo(x + 57, y - 30, x + 54, y - 27, x + 52, y - 31); g.stroke();
+    // coppa dell'olio in alluminio con le alette e il tappo
+    poly(g, [[x + 8, y - 9.5], [x + 58, y - 9.5], [x + 52, y], [x + 16, y]], INK); poly(g, [[x + 9, y - 9], [x + 57, y - 9], [x + 51.5, y - 0.8], [x + 16.5, y - 0.8]], AL.b);
+    for (let k = 0; k < 14; k++) { R(g, x + 12 + k * 3.4, y - 8, 0.5, 7, AL.d); R(g, x + 12.5 + k * 3.4, y - 8, 0.4, 7, AL.l); }
+    R(g, x + 9, y - 9, 48, 1.5, AL.l); R(g, x + 20, y - 1.6, 4.5, 1.6, '#2a2d34'); R(g, x + 20, y - 1.6, 4.5, 0.5, '#8a90a0');
+    // blocco: ghisa scura con le nervature, bulloni della flangia, tappi d'ottone, targhetta
+    R(g, x + 5.5, y - 31.5, 57, 23, INK); R(g, x + 6, y - 31, 56, 22, BK.b); R(g, x + 6, y - 31, 56, 1.2, BK.ll); R(g, x + 6, y - 11, 56, 2, BK.dd);
+    for (let k = 0; k < 8; k++) { R(g, x + 10 + k * 7, y - 28, 0.8, 16, BK.d); R(g, x + 10.8 + k * 7, y - 28, 0.4, 16, BK.l); }
+    R(g, x + 6, y - 9.7, 56, 1.4, AL.d); for (let k = 0; k < 12; k++) P(g, x + 9 + k * 4.6, y - 9.5, '#d8dce4', 1);
+    for (const px of [17, 34, 50]) { ell(g, x + px, y - 19, 2.2, 2.2, '#5a4010'); ell(g, x + px, y - 19, 1.7, 1.7, '#a8802a'); ell(g, x + px - 0.5, y - 19.5, 0.8, 0.8, '#f0d078'); }
+    R(g, x + 25, y - 15, 13, 4.4, INK); R(g, x + 25.5, y - 14.5, 12, 3.4, '#c8ccd4'); t5(g, 'V8', x + 28.2, y - 14, INK, 0.5); R(g, x + 25.5, y - 14.5, 12, 0.5, '#f4f8ff');
+    // testate in alluminio con i bulloni
+    R(g, x + 6.5, y - 39.5, 55, 9.5, INK); R(g, x + 7, y - 39, 54, 8.5, AL.b); R(g, x + 7, y - 39, 54, 1.5, AL.ll); R(g, x + 7, y - 32, 54, 1.4, AL.d);
+    for (let k = 0; k < 9; k++) { P(g, x + 11 + k * 6, y - 36, '#2a2d34', 1.5); P(g, x + 11.3 + k * 6, y - 35.8, '#9aa0ae', 0.6); }
+    // collettori di scarico: quattro tubi con la flangia, il collettore e l'uscita, con i riflessi blu e oro del calore
+    for (let q = 0; q < 4; q++) { const tx = x + 14 + q * 12.5; tuboV(g, tx, y - 30.5, 4.5, 14.5, '#6a6e7c'); R(g, tx - 1.2, y - 31.2, 6.9, 2, '#d8dce4'); R(g, tx - 1.2, y - 30.7, 6.9, 0.6, '#ffffff'); P(g, tx - 0.4, y - 30.4, '#2a2d34', 1); P(g, tx + 3.6, y - 30.4, '#2a2d34', 1);
+      R(g, tx, y - 25, 4.5, 4, 'rgba(210,160,60,.4)'); R(g, tx, y - 21, 4.5, 4, 'rgba(100,130,230,.35)'); }
+    R(g, x + 11, y - 18, 47, 5.5, INK); tuboH(g, x + 11.5, y - 17.5, 46, 4.5, '#6a6e7c'); R(g, x + 16, y - 17.5, 14, 4.5, 'rgba(100,130,230,.35)'); R(g, x + 36, y - 17.5, 10, 4.5, 'rgba(210,160,60,.35)');
+    R(g, x + 7.5, y - 18, 6, 17, INK); tuboV(g, x + 8, y - 17.5, 5, 16, '#6a6e7c'); R(g, x + 6.5, y - 3, 8, 2.2, '#d8dce4'); R(g, x + 6.5, y - 3, 8, 0.6, '#ffffff'); R(g, x + 8, y - 6, 5, 2, 'rgba(210,160,60,.4)');
+    // filtro dell'olio arancione
+    R(g, x + 44, y - 12.5, 8, 11, INK); R(g, x + 44.5, y - 12, 7, 10, '#ff7a1a'); R(g, x + 44.5, y - 12, 2, 10, '#ffb060'); R(g, x + 49.5, y - 12, 2, 10, '#c4500a'); R(g, x + 44.5, y - 3, 7, 1.6, '#1a1c22'); R(g, x + 44.5, y - 12.8, 7, 1.4, '#2a2d34');
+    // coperchio punterie rosso con la scritta, i bulloni, il tappo dell'olio
+    R(g, x + 7.5, y - 51, 53, 12.5, INK); R(g, x + 8, y - 50.5, 52, 11.5, RD.b); R(g, x + 8, y - 50.5, 52, 1.6, RD.ll); R(g, x + 8, y - 40, 52, 1.5, RD.dd);
+    R(g, x + 11, y - 47.5, 46, 6.5, RD.d); R(g, x + 11, y - 47.5, 46, 0.8, RD.dd); R(g, x + 11, y - 41.3, 46, 0.6, RD.l);
+    R(g, x + 14, y - 46.4, 40, 0.6, '#ffe4dc'); R(g, x + 14, y - 43.6, 40, 0.6, '#ffe4dc'); R(g, x + 14, y - 45.2, 40, 1, RD.dd);   // doppia fascia da corsa sul coperchio
+    for (let k = 0; k < 7; k++) { P(g, x + 11.5 + k * 7.6, y - 49.4, '#d8dce4', 1); P(g, x + 11.5 + k * 7.6, y - 41.4, '#d8dce4', 1); }
+    R(g, x + 50, y - 55, 7, 4.5, INK); R(g, x + 50.5, y - 54.5, 6, 3.5, '#c8ccd4'); for (let k = 0; k < 4; k++) R(g, x + 51 + k * 1.5, y - 54.5, 0.5, 3.5, '#8a90a0'); R(g, x + 50.5, y - 54.5, 6, 0.7, '#ffffff');
+    // collettore d'aspirazione lucidato, rail del carburante oro, corpo farfallato
+    for (let q = 0; q < 4; q++) { R(g, x + 15 + q * 10.5, y - 53.5, 4.5, 4, AL.b); R(g, x + 15 + q * 10.5, y - 53.5, 1.4, 4, AL.ll); }
+    R(g, x + 11.5, y - 64, 49, 9.5, INK); R(g, x + 12, y - 63.5, 48, 8.5, AL.b); R(g, x + 12, y - 63.5, 48, 2.4, AL.ll); R(g, x + 12, y - 57, 48, 2, AL.d);
+    for (let k = 0; k < 6; k++) { R(g, x + 17 + k * 7.5, y - 63.5, 0.7, 8.5, AL.d); R(g, x + 17.7 + k * 7.5, y - 63.5, 0.4, 8.5, AL.l); }
+    R(g, x + 14, y - 52.2, 44, 1.6, '#ffb000'); R(g, x + 14, y - 52.2, 44, 0.5, '#ffe08a'); for (let q = 0; q < 8; q++) R(g, x + 17 + q * 5.2, y - 51, 1, 1.5, '#8a6a00');
+    R(g, x + 59, y - 63, 10, 9, INK); tuboH(g, x + 59.5, y - 62.5, 9, 8, '#b4bac6'); ell(g, x + 69, y - 58.5, 2, 4, INK); ell(g, x + 68.6, y - 58.5, 1.2, 3, '#5a6070'); R(g, x + 63, y - 65, 3, 2.4, '#2a2d34');
+    g.strokeStyle = INK; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x + 66, y - 65); g.bezierCurveTo(x + 70, y - 70, x + 74, y - 66, x + 74, y - 60); g.stroke();
+    // manicotto del radiatore in silicone blu con le fascette
+    g.strokeStyle = INK; g.lineWidth = 4.2; g.beginPath(); g.moveTo(x + 60.5, y - 37); g.bezierCurveTo(x + 66, y - 38, x + 68, y - 45, x + 62, y - 50); g.stroke();
+    g.strokeStyle = '#2a64d0'; g.lineWidth = 3; g.stroke(); g.strokeStyle = '#7aa0f0'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x + 61, y - 38.4); g.bezierCurveTo(x + 66, y - 39.2, x + 67.6, y - 45, x + 62, y - 49); g.stroke();
+    R(g, x + 58.5, y - 38.5, 3, 3, '#d8dce4'); R(g, x + 59.5, y - 51.5, 3.5, 3, '#d8dce4');
+    // parte anteriore: puleggia dell'albero con lo smorzatore, pompa dell'acqua, alternatore e la cinghia
+    R(g, x + 0.5, y - 33, 7, 24, INK); R(g, x + 1, y - 32.5, 6, 23, AL.b); R(g, x + 1, y - 32.5, 2, 23, AL.l);
+    g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 3.5, y - 16); g.lineTo(x - 1.5, y - 38); g.lineTo(x + 9.5, y - 38); g.lineTo(x + 10, y - 27); g.lineTo(x + 11.5, y - 15); g.closePath(); g.stroke();
+    ell(g, x + 4, y - 38, 5.8, 5.8, INK); ell(g, x + 4, y - 38, 5, 5, '#5a606c'); ell(g, x + 3, y - 39, 3.4, 3.4, '#8a90a0'); for (let k = 0; k < 4; k++) R(g, x + 1 + k * 1.8, y - 37, 0.5, 4, '#2a2d34'); ell(g, x + 4, y - 38, 1.3, 1.3, '#14161a');
+    ell(g, x + 4, y - 16, 8, 8, INK); ell(g, x + 4, y - 16, 7.2, 7.2, '#1e2026'); ell(g, x + 4, y - 16, 5.6, 5.6, '#4a4e5a'); ell(g, x + 4, y - 16, 4.4, 4.4, '#2a2d34'); ell(g, x + 3.4, y - 16.6, 3, 3, '#8a90a0'); ell(g, x + 4, y - 16, 1.4, 1.4, '#14161a');
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.5; P(g, x + 4 + Math.cos(a) * 4.8, y - 16 + Math.sin(a) * 4.8, '#c8ccd4', 0.8); }
+    ell(g, x + 9.5, y - 27, 2.4, 2.4, INK); ell(g, x + 9.5, y - 27, 1.7, 1.7, '#8a90a0');
+  }
+  // cavalletto da motore: traversa a terra con le ruote, montante col piastrone imbullonato alla campana (x, y come il motore)
+  function cavalletto(g, x, y) {
+    const RD = ramp('#c42a1a');
+    ell(g, x + 40, y + 22.5, 56, 2.6, 'rgba(0,0,0,.38)');
+    poly(g, [[x + 77, y + 15], [x + 58, y + 15], [x + 77, y - 3]], INK); poly(g, [[x + 77, y + 13.5], [x + 61, y + 13.5], [x + 77, y - 1]], RD.d);
+    R(g, x - 6.5, y + 13.5, 95, 5.5, INK); tuboH(g, x - 6, y + 14, 94, 4.5, '#c42a1a');
+    R(g, x + 75.5, y - 45, 9, 61, INK); tuboV(g, x + 76, y - 44.5, 8, 59, '#c42a1a');
+    R(g, x + 73.5, y - 46, 4, 40, INK); R(g, x + 74, y - 45.5, 3, 39, '#3a3e48'); R(g, x + 74, y - 45.5, 1, 39, '#8a90a0'); for (let k = 0; k < 4; k++) P(g, x + 75.2, y - 42 + k * 9, '#d8dce4', 1.2);
+    R(g, x + 85, y - 10, 3, 14, INK); R(g, x + 85.5, y - 9.5, 2, 13, '#c8ccd4');   // la manovella della vite d'inclinazione
+    for (const cx of [x - 2, x + 38, x + 84]) { R(g, cx - 2, y + 19, 4, 2.5, '#6a707e'); ell(g, cx, y + 23, 3, 3, INK); ell(g, cx, y + 23, 2.2, 2.2, '#2a2d34'); ell(g, cx, y + 23, 1, 1, '#9aa0ae'); }
+  }
+  // cassettone degli attrezzi: sotto il carrello a cinque cassetti, sopra la cassetta a due, maniglie cromate, serratura,
+  // un cassetto aperto con le chiavi a bussola, adesivi e, sul coperchio, le chiavi, il martello e una bomboletta; x = sinistra, yG = pavimento
+  function cassettone(g, x, yG, w) {
+    const RD = ramp('#c42a1a'), CR = ramp('#c4cad6');
+    const hs = [6, 6, 7.5, 9, 10.5], hB = 43, yB = yG - 6 - hB, hC = 24, yT = yB - 3 - hC;
+    ell(g, x + w / 2, yG + 0.5, w / 2 + 5, 2.6, 'rgba(0,0,0,.4)');
+    for (const cx of [x + 5, x + w - 5]) { R(g, cx - 2.6, yG - 7, 5.2, 1.2, '#6a707e'); R(g, cx - 1.2, yG - 6, 2.4, 3, '#6a707e'); ell(g, cx, yG - 2.6, 2.8, 2.8, INK); ell(g, cx, yG - 2.6, 2, 2, '#2a2d34'); ell(g, cx, yG - 2.6, 0.9, 0.9, '#9aa0ae'); }
+    const cassetto = (dx, dy, dw, dh) => {
+      R(g, dx - 0.5, dy - 0.5, dw + 1, dh + 1, RD.dd); R(g, dx, dy, dw, dh, RD.b); R(g, dx, dy, dw, 0.8, RD.ll); R(g, dx, dy + dh - 0.8, dw, 0.8, RD.d); R(g, dx, dy, 1, dh, RD.l); R(g, dx + dw - 1, dy, 1, dh, RD.d);
+      const hx = dx + 4, hw = dw - 8, hy = dy + dh / 2 - 0.9; R(g, hx, hy - 0.5, 1, 2.8, CR.d); R(g, hx + hw - 1, hy - 0.5, 1, 2.8, CR.d);
+      R(g, hx, hy, hw, 1.8, CR.b); R(g, hx, hy, hw, 0.5, CR.ll); R(g, hx, hy + 1.3, hw, 0.5, CR.d);
+    };
+    // carrello di sotto
+    R(g, x - 0.5, yB - 0.5, w + 1, hB + 1, INK); R(g, x, yB, w, hB, RD.b); R(g, x, yB, 2.5, hB, RD.l); R(g, x + w - 3, yB, 3, hB, RD.d); R(g, x, yG - 7.6, w, 1.8, RD.dd);
+    let yy = yB + 1;
+    for (let k = 0; k < 5; k++) {
+      const h = hs[k];
+      if (k === 2) {   // cassetto aperto: dentro si vedono le chiavi a bussola e a forchetta
+        R(g, x + 3, yy - 0.5, w - 6, 3.6, '#101216'); R(g, x + 3, yy - 0.5, w - 6, 0.6, '#2a2d34');
+        for (let q = 0; q < 10; q++) { const sh = 1.2 + (q % 3) * 0.7; R(g, x + 4.5 + q * 4, yy + 2.6 - sh, 2.4, sh, q % 4 === 3 ? '#ffd23f' : '#c8ccd4'); R(g, x + 4.5 + q * 4, yy + 2.6 - sh, 0.8, sh, '#ffffff'); }
+        cassetto(x + 2.5, yy + 2.6, w - 5, h - 1.4); yy += h + 2.6; continue;
+      }
+      cassetto(x + 2.5, yy, w - 5, h); if (k === 0) { ell(g, x + w - 7, yy + h / 2, 1.5, 1.5, CR.b); R(g, x + w - 7.2, yy + h / 2 - 1, 0.5, 2, INK); }
+      yy += h + 0.5;
+    }
+    // adesivi sui cassetti: una fiamma e una bandiera a scacchi
+    poly(g, [[x + 6, yy - 1.5], [x + 4.6, yy - 4.5], [x + 6.2, yy - 7.5], [x + 6.9, yy - 5], [x + 8.2, yy - 6.4], [x + 8.8, yy - 3.5], [x + 7.6, yy - 1.5]], '#ff7a1a'); poly(g, [[x + 6.2, yy - 1.8], [x + 5.7, yy - 3.8], [x + 6.8, yy - 5], [x + 7.6, yy - 3.4], [x + 7, yy - 1.8]], '#ffd23f');
+    for (let q = 0; q < 6; q++) R(g, x + w - 13 + (q % 3) * 2, yy - 6 + Math.floor(q / 3) * 2, 2, 2, (q + Math.floor(q / 3)) % 2 ? INK : '#f4f1e6');
+    // maniglia di spinta sul lato
+    R(g, x + w, yB + 4, 2.4, 1.4, CR.d); R(g, x + w, yB + 18, 2.4, 1.4, CR.d); R(g, x + w + 2, yB + 3, 1.5, 17, CR.b); R(g, x + w + 2, yB + 3, 0.6, 17, CR.ll);
+    // piano d'acciaio e cassetta di sopra
+    R(g, x - 2, yB - 3.6, w + 4, 3.6, INK); R(g, x - 1.6, yB - 3.3, w + 3.2, 2.8, CR.b); R(g, x - 1.6, yB - 3.3, w + 3.2, 0.8, CR.ll); R(g, x - 1.6, yB - 1, w + 3.2, 0.6, CR.d);
+    const cx0 = x + 2, cw = w - 4;
+    R(g, cx0 - 0.5, yT - 0.5, cw + 1, hC + 1, INK); R(g, cx0, yT, cw, hC, RD.b); R(g, cx0, yT, 2, hC, RD.l); R(g, cx0 + cw - 2.5, yT, 2.5, hC, RD.d);
+    R(g, cx0, yT, cw, 3, RD.l); R(g, cx0, yT, cw, 0.6, RD.ll); R(g, cx0, yT + 3, cw, 0.6, RD.dd);
+    cassetto(cx0 + 2.5, yT + 4, cw - 5, 9.5); cassetto(cx0 + 2.5, yT + 14, cw - 5, 9);
+    for (const px2 of [cx0, cx0 + cw - 2.5]) { R(g, px2, yT, 2.5, 3.2, CR.b); R(g, px2, yT + hC - 3.2, 2.5, 3.2, CR.b); P(g, px2 + 0.8, yT + 1, INK, 0.8); }
+    // sul coperchio: tre chiavi, un martello, una bomboletta
+    for (let q = 0; q < 3; q++) { const wy = yT - 1.7 - q * 1.7; R(g, x + 14, wy, 14, 1.3, CR.b); R(g, x + 14, wy, 14, 0.4, CR.ll); R(g, x + 12.8, wy - 0.6, 2.4, 2.5, CR.b); P(g, x + 13.6, wy + 0.1, '#2a2d34', 0.7); R(g, x + 27, wy - 0.4, 2.2, 2.2, CR.b); P(g, x + 28.2, wy + 0.4, '#2a2d34', 0.7); }
+    R(g, x + 31, yT - 2.2, 12, 1.8, '#8a6a42'); R(g, x + 31, yT - 2.2, 12, 0.5, '#c8a070'); R(g, x + 40.5, yT - 4.6, 5, 4.6, INK); R(g, x + 41, yT - 4.2, 4, 3.8, '#9aa0ae'); R(g, x + 41, yT - 4.2, 4, 0.8, '#e8ecf2');
+    bomboletta(g, x + w - 14, yT, { h: 20, body: '#2a2c34', band: '#ff7a1a', cap: '#ffb000', l1: 'SVI', l2: 'TA', tc: INK });
+  }
+  // ---------------------------------------------------------------- oggetti dello scaffale (v0.233): nomi dei prodotti inventati
+  // bomboletta spray: corpo con la spalla tonda, etichetta con scritta, bottone e cannuccia; x = sinistra, by = ripiano
+  function bomboletta(g, x, by, o) {
+    const w = 10, h = o.h || 24, top = by - h, C = ramp(o.body), B = ramp(o.band), cx = x + w / 2;
+    R(g, x - 0.5, top + 6, w + 1, h - 5.5, INK); poly(g, [[x - 0.5, top + 6.5], [cx - 3.2, top + 1.2], [cx + 3.2, top + 1.2], [x + w + 0.5, top + 6.5]], INK);
+    R(g, x, top + 6, w, h - 6, C.b); poly(g, [[x, top + 6.5], [cx - 2.7, top + 1.9], [cx + 2.7, top + 1.9], [x + w, top + 6.5]], C.b);
+    R(g, x + 1, top + 5, 1.5, h - 7, C.l); R(g, x + w - 2.5, top + 6, 2.5, h - 6, C.d); poly(g, [[x + 1, top + 6.2], [cx - 2.2, top + 2.6], [cx - 1, top + 2.6], [x + 2.4, top + 6.2]], C.l);
+    R(g, x, by - 1.6, w, 1.6, '#9aa0ae'); R(g, x, by - 1.6, w, 0.5, '#d8dce4');
+    const ly = by - h * 0.74, lh = h * 0.56;
+    R(g, x, ly, w, lh, B.b); R(g, x, ly, w, 0.5, B.ll); R(g, x, ly + lh - 0.5, w, 0.5, B.dd); R(g, x + 1, ly, 1.2, lh, B.l); R(g, x + w - 2.4, ly, 2.4, lh, B.d);
+    if (o.l1) t5(g, o.l1, x + (w - tw5(o.l1, 0.5)) / 2, ly + 2, o.tc || INK, 0.5);
+    if (o.l2) t5(g, o.l2, x + (w - tw5(o.l2, 0.5)) / 2, ly + 6.2, o.tc || INK, 0.5);
+    R(g, cx - 2, top - 0.2, 4, 1.6, '#d8dce4'); R(g, cx - 2.7, top - 3.8, 5.4, 4, INK); R(g, cx - 2.2, top - 3.3, 4.4, 3.4, o.cap); R(g, cx - 2.2, top - 3.3, 1, 3.4, mix(o.cap, '#ffffff', 0.4)); P(g, cx + 1.3, top - 1.6, INK, 0.8);
+    if (o.straw) { R(g, cx + 2.2, top - 2.6, 2.6, 0.8, o.straw); R(g, cx + 4, top - 7.5, 0.9, 5.7, o.straw); }
+  }
+  // latta d'olio rettangolare con il beccuccio, il manico a staffa e l'etichetta con la goccia
+  function lattaOlio(g, x, by, w, h, col) {
+    const C = ramp(col), top = by - h;
+    poly(g, [[x - 0.5, by + 0.5], [x + w + 0.5, by + 0.5], [x + w + 0.5, top + 3.5], [x + w - 3.5, top - 0.5], [x - 0.5, top - 0.5]], INK);
+    poly(g, [[x, by], [x + w, by], [x + w, top + 4], [x + w - 4, top], [x, top]], C.b);
+    R(g, x, top, 2.2, h, C.l); R(g, x + w - 2.5, top + 4, 2.5, h - 4, C.d); R(g, x, top, w - 4, 0.9, C.ll); R(g, x, top + 2.5, w, 0.6, C.d); R(g, x, by - 3, w, 0.6, C.d); R(g, x, by - 1.2, w, 1.2, C.dd);
+    R(g, x + w - 7.2, top - 3.5, 3.6, 3.5, '#9aa0ae'); R(g, x + w - 7.2, top - 3.5, 1, 3.5, '#e8ecf2'); R(g, x + w - 7.7, top - 5.7, 4.6, 2.4, '#c42a1a'); R(g, x + w - 7.7, top - 5.7, 4.6, 0.6, '#ff7a6a');
+    for (const [c, lw2] of [[INK, 2.1], ['#aab0bc', 1]]) { g.strokeStyle = c; g.lineWidth = lw2; g.beginPath(); g.moveTo(x + 3, top); g.bezierCurveTo(x + 3, top - 6.5, x + 10, top - 6.5, x + 10, top); g.stroke(); }
+    const lx = x + 2.5, lw = w - 5, ly = by - h * 0.8, lh = h * 0.62;
+    R(g, lx, ly, lw, lh, '#f4efe0'); R(g, lx, ly, lw, 0.6, '#ffffff'); R(g, lx, ly + lh - 0.6, lw, 0.6, '#b8b0a0');
+    t5(g, 'OLIO', lx + (lw - tw5('OLIO', 0.5)) / 2, ly + 1.4, '#1a1208', 0.5);
+    poly(g, [[lx + lw / 2, ly + 5.6], [lx + lw / 2 + 2.2, ly + 8.8], [lx + lw / 2 + 1.2, ly + 10.6], [lx + lw / 2 - 1.2, ly + 10.6], [lx + lw / 2 - 2.2, ly + 8.8]], '#c42a1a'); P(g, lx + lw / 2 - 0.8, ly + 8.4, '#ff9a8a', 0.8);
+  }
+  // flacone di plastica col manico a destra (olio motore, antigelo): collo e tappo, etichetta a scritta
+  function flacone(g, x, by, w, h, col, capc, o = {}) {
+    const C = ramp(col), top = by - h, cx = x + w / 2, lab = o.lab || '#f4f1e6';
+    poly(g, [[x - 0.5, by + 0.5], [x + w + 0.5, by + 0.5], [x + w + 0.5, top + 6], [cx + 3, top + 1.5], [cx - 3, top + 1.5], [x - 0.5, top + 6]], INK);
+    poly(g, [[x, by], [x + w, by], [x + w, top + 6.3], [cx + 2.5, top + 2], [cx - 2.5, top + 2], [x, top + 6.3]], C.b);
+    R(g, x + 1, top + 5, 1.6, h - 7, C.l); R(g, x + w - 2.4, top + 6, 2.4, h - 6, C.d);
+    R(g, cx - 2.8, top - 2.2, 5.6, 4.2, INK); R(g, cx - 2.3, top - 1.7, 4.6, 3.2, capc); R(g, cx - 2.3, top - 1.7, 1, 3.2, mix(capc, '#ffffff', 0.4));
+    for (const [c, lw2] of [[INK, 2.6], [C.d, 1.3]]) { g.strokeStyle = c; g.lineWidth = lw2; g.beginPath(); g.moveTo(x + w - 0.5, top + 7); g.quadraticCurveTo(x + w + 5.5, top + 8, x + w + 0.5, top + 14); g.stroke(); }
+    const ly = by - h * 0.64, lh = h * 0.44;
+    R(g, x, ly, w, lh, lab); R(g, x, ly, w, 0.5, '#ffffff'); R(g, x, ly + lh - 0.5, w, 0.5, mix(lab, '#000000', 0.35));
+    if (o.l1) t5(g, o.l1, x + (w - tw5(o.l1, 0.5)) / 2, ly + 1.4, o.tc || INK, 0.5);
+    if (o.l2) t5(g, o.l2, x + (w - tw5(o.l2, 0.5)) / 2, ly + 5.4, o.tc || INK, 0.5);
+  }
+  // tanica rossa col rilievo a X, la maniglia con il vuoto e il beccuccio giallo
+  function tanica(g, x, by, w, h, col) {
+    const C = ramp(col), top = by - h;
+    R(g, x + w * 0.3 - 0.5, top - 3.6, w * 0.5 + 1, 4.4, INK); R(g, x + w * 0.3, top - 3.1, w * 0.5, 3.6, C.b); R(g, x + w * 0.38, top - 2.1, w * 0.34, 1.6, INK); R(g, x + w * 0.3, top - 3.1, w * 0.5, 0.6, C.ll);
+    R(g, x + 0.5, top - 3.6, 4.2, 4.2, INK); R(g, x + 1, top - 3.1, 3.2, 3.2, '#c8ccd4'); R(g, x + 1, top - 5, 3.2, 1.9, '#ffd23f');
+    R(g, x - 0.5, top - 0.5, w + 1, h + 1, INK); R(g, x, top, w, h, C.b); R(g, x, top, 2, h, C.l); R(g, x + w - 2.5, top, 2.5, h, C.d); R(g, x, top, w, 0.8, C.ll);
+    g.lineWidth = 0.9; g.strokeStyle = C.d; g.beginPath(); g.moveTo(x + 3, top + 3); g.lineTo(x + w - 3, by - 3); g.moveTo(x + w - 3, top + 3); g.lineTo(x + 3, by - 3); g.stroke();
+    g.lineWidth = 0.4; g.strokeStyle = C.l; g.beginPath(); g.moveTo(x + 3.6, top + 3); g.lineTo(x + w - 2.4, by - 3); g.moveTo(x + w - 2.4, top + 3); g.lineTo(x + 3.6, by - 3); g.stroke();
+    R(g, x + 2, top + 2, w - 4, 0.5, C.d); R(g, x + 2, by - 2.5, w - 4, 0.5, C.d);
+  }
+  // pistola per il grasso: corpo rosso con la cartuccia, testa e ugello, impugnatura e leva (appoggiata sul ripiano)
+  function pistolaGrasso(g, x, by) {
+    const RD = ramp('#c42a1a');
+    R(g, x - 0.5, by - 12, 4.5, 7.4, INK); R(g, x, by - 11.5, 3.5, 6.4, '#3a3e48'); R(g, x, by - 11.5, 1, 6.4, '#8a90a0');
+    R(g, x + 3, by - 12, 16, 8, INK); R(g, x + 3.5, by - 11.5, 15, 7, RD.b); R(g, x + 3.5, by - 11.5, 15, 1.8, RD.l); R(g, x + 3.5, by - 6, 15, 1.5, RD.d); R(g, x + 6, by - 9.4, 9, 2.6, '#f4f1e6'); t5(g, 'GR', x + 7.5, by - 9.1, '#1a1208', 0.45);
+    R(g, x + 18.5, by - 11.5, 4.5, 7, INK); R(g, x + 19, by - 11, 3.5, 6, '#aab0bc'); R(g, x + 19, by - 11, 1, 6, '#f4f8ff'); R(g, x + 22.5, by - 9, 5, 2.6, INK); R(g, x + 22.5, by - 8.6, 4.6, 1.7, '#c8ccd4');
+    poly(g, [[x + 7, by - 4.2], [x + 13.2, by - 4.2], [x + 12.4, by], [x + 6, by]], INK); poly(g, [[x + 7.4, by - 4], [x + 12.8, by - 4], [x + 12, by - 0.5], [x + 6.8, by - 0.5]], '#3a3e48'); R(g, x + 7.4, by - 4, 1, 3.5, '#6a707e');
+    R(g, x + 13, by - 4.2, 1.4, 4, INK); R(g, x + 13.3, by - 3.8, 0.8, 3.3, '#c8ccd4');
+  }
+  // oliatore a pompa: corpo di latta con la fascia rossa, pompetta col pollice, beccuccio lungo e curvo
+  function oliatore(g, x, by) {
+    const A = ramp('#c8ccd4');
+    poly(g, [[x - 0.5, by + 0.5], [x + 12.5, by + 0.5], [x + 13, by - 5], [x + 10, by - 9.8], [x + 2.5, by - 9.8], [x - 1, by - 5]], INK);
+    poly(g, [[x, by], [x + 12, by], [x + 12.5, by - 5], [x + 9.6, by - 9.2], [x + 2.4, by - 9.2], [x - 0.5, by - 5]], A.b);
+    R(g, x + 0.5, by - 7, 2, 7, A.ll); R(g, x + 9.5, by - 7, 2.5, 7, A.d); R(g, x - 0.4, by - 3, 13, 2.4, '#c42a1a'); R(g, x - 0.4, by - 3, 13, 0.6, '#ff7a6a');
+    R(g, x + 5.7, by - 12.8, 3.6, 3.8, INK); R(g, x + 6.2, by - 12.3, 2.6, 3.4, '#c42a1a'); R(g, x + 4, by - 15, 7.4, 2.6, INK); R(g, x + 4.4, by - 14.6, 6.6, 1.8, '#c42a1a'); R(g, x + 4.4, by - 14.6, 6.6, 0.5, '#ff7a6a');
+    for (const [c, lw2] of [[INK, 2.6], ['#b8bec8', 1.4], ['#f0f4fa', 0.5]]) { g.strokeStyle = c; g.lineWidth = lw2; g.beginPath(); g.moveTo(x + 11, by - 6.5 - (lw2 < 1 ? 0.4 : 0)); g.bezierCurveTo(x + 16, by - 8, x + 19, by - 12, x + 23, by - 17.5); g.stroke(); }
+    P(g, x + 22.6, by - 18.2, INK, 1.2);
+  }
+  // lattina di grasso con il coperchio a vite e la fascia
+  function lattinaGrasso(g, x, by) {
+    R(g, x - 0.5, by - 8.5, 12, 9, INK); R(g, x, by - 8, 11, 8, '#e0b020'); R(g, x, by - 8, 2, 8, '#ffe070'); R(g, x + 8.5, by - 8, 2.5, 8, '#a87a10'); R(g, x, by - 5.2, 11, 2.2, '#c42a1a'); R(g, x, by - 5.2, 11, 0.5, '#ff7a6a');
+    R(g, x - 0.8, by - 10, 12.6, 2.4, INK); R(g, x - 0.4, by - 9.7, 11.8, 1.8, '#c8ccd4'); R(g, x - 0.4, by - 9.7, 11.8, 0.5, '#ffffff');
+  }
+  // straccio rosso appallottolato con le pieghe
+  function straccio(g, x, by, w) {
+    poly(g, [[x - 0.5, by + 0.4], [x + 1, by - 4.2], [x + 4.5, by - 8], [x + 8.5, by - 6.4], [x + 12, by - 9], [x + 15.5, by - 5.5], [x + w + 0.5, by - 1.5], [x + w + 0.5, by + 0.4]], INK);
+    poly(g, [[x, by], [x + 1.5, by - 3.8], [x + 4.8, by - 7.4], [x + 8.5, by - 5.9], [x + 12, by - 8.4], [x + 15.2, by - 5.2], [x + w, by - 1.3], [x + w, by]], '#b82a1c');
+    poly(g, [[x + 2, by - 3], [x + 4.8, by - 7], [x + 7, by - 6], [x + 4, by - 2.5]], '#e8503a'); poly(g, [[x + 10, by - 7.5], [x + 12, by - 8.2], [x + 14.5, by - 5.4], [x + 11.5, by - 5.8]], '#e8503a');
+    g.strokeStyle = '#7a1410'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x + 5, by - 6); g.lineTo(x + 7, by - 1); g.moveTo(x + 11, by - 7); g.lineTo(x + 12.5, by - 1); g.moveTo(x + 15, by - 4.5); g.lineTo(x + 15.6, by - 0.5); g.stroke();
+    R(g, x + 3, by - 2.6, 9, 0.6, '#f4f1e6'); R(g, x + 8, by - 1.6, 9, 0.6, '#f4f1e6');
+  }
+  // pila di gomme (n pneumatici da 8 unità), vista di lato
+  function pila(g, x, y, n, w) {
+    for (let i = 0; i < n; i++) { const yy = y - (i + 1) * 8, dx = (i % 3 - 1) * 1.5;
+      R(g, x + dx + 3, yy - 0.5, w - 6, 9, INK); ell(g, x + dx + 3.5, yy + 4, 3.5, 4.5, INK); ell(g, x + dx + w - 3.5, yy + 4, 3.5, 4.5, INK);
+      R(g, x + dx + 3, yy, w - 6, 8, '#1e2026'); R(g, x + dx + 3, yy, w - 6, 1, '#3a3e48'); R(g, x + dx + 3, yy + 7, w - 6, 1, '#0e0f12');
+      ell(g, x + dx + 3.5, yy + 4, 2.6, 3.6, '#2a2d34'); ell(g, x + dx + w - 3.5, yy + 4, 2.6, 3.6, '#2a2d34');
+      for (let k = 0; k < w - 12; k += 3) R(g, x + dx + 7 + k, yy + 1.5, 1, 5, '#14161a');
+      if (i % 2 === 0) R(g, x + dx + 10, yy + 3, 10, 1, '#d8d8d0'); }
+  }
+  // fusto dell'olio con gli anelli e l'etichetta
+  function fusto(g, x, y, w, h, col) {
+    R(g, x - 0.5, y - h - 0.5, w + 1, h + 1, INK); R(g, x, y - h, w, h, col); R(g, x, y - h, 2.5, h, mix(col, '#ffffff', 0.35)); R(g, x + w - 3, y - h, 3, h, mix(col, '#000000', 0.4));
+    for (const k of [0.18, 0.5, 0.82]) R(g, x, y - h + h * k, w, 1.2, mix(col, '#000000', 0.35));
+    ell(g, x + w / 2, y - h, w / 2, 2.2, mix(col, '#ffffff', 0.2)); ell(g, x + w / 2, y - h, w / 2 - 2, 1.2, mix(col, '#000000', 0.3));
+    R(g, x + 4, y - h * 0.68, w - 8, h * 0.2, '#f4f1e6'); t5(g, 'OLIO', x + (w - tw5('OLIO', 0.4)) / 2, y - h * 0.68 + 1.2, INK, 0.4);
+  }
+  // il cartello dei dati dell'auto (banco prova), già disegnato in una tela: si rifà solo quando cambiano i numeri
+  function schedaDisegna(f, w, h, D, A) {
+    R(f, 0, 0, w, h, INK); R(f, 1, 1, w - 2, h - 2, '#5a5e6e'); R(f, 1, 1, w - 2, 1, '#9aa0b0'); R(f, 2.5, 2.5, w - 5, h - 5, '#0a1018');
+    R(f, 2.5, 2.5, w - 5, 8, '#ffb000'); R(f, 2.5, 2.5, w - 5, 1, '#ffe08a'); R(f, 2.5, 9.5, w - 5, 1, '#b87800');
+    t5(f, 'BANCO PROVA', 5, 4.2, '#1a1208', 0.6); P(f, w - 7, 5, '#c42a1a', 2); P(f, w - 7, 5, '#ff6a58', 1);
+    if (!D) { t5(f, 'IN ATTESA DELL AUTO', 5, 30, '#9aa2ae', 0.7); return; }
+    const dl = (v, dec, unit, buonoSeNeg, y, px) => { if (!A || Math.abs(v) < Math.pow(10, -dec) / 2) return; const ok = buonoSeNeg ? v < 0 : v > 0;
+      const s = (v > 0 ? '+' : '-') + Math.abs(v).toFixed(dec).replace('.', ',') + unit; t5(f, s, w - 5 - tw5(s, px), y, ok ? '#5dff8a' : '#ff6a5a', px); };
+    t5(f, D.nome, 5, 13.5, '#f4f8ff', 1.1);
+    t5(f, D.cv + ' CV', 5, 23, '#ffb000', 1.5, '#5a3a00');
+    t5(f, 'A ' + D.rpmCv + ' GIRI', 5, 35, '#c88a1a', 0.7); if (A) dl(A.dcv, Math.abs(A.dcv) < 5 ? 1 : 0, ' CV', false, 33.5, 0.9);
+    t5(f, D.nm + ' NM', 5, 42, '#2ee6ff', 1.1, '#0a3a48');
+    t5(f, 'A ' + D.rpmNm + ' GIRI', 5, 51.5, '#1aa0b4', 0.7); if (A) dl(A.dnm, Math.abs(A.dnm) < 5 ? 1 : 0, ' NM', false, 50.5, 0.9);
+    t5(f, 'LIMITATORE ' + D.lim + ' GIRI', 5, 59, '#c8ccd4', 0.7);
+    t5(f, D.turbo, 5, 65.5, '#e0b8ff', 0.7);
+    t5(f, D.kg + ' KG  ' + D.kgcv + ' KG/CV', 5, 72, '#c8ccd4', 0.7);
+    if (A) { const kgcv0 = (D.kg + 75) / Math.max(10, D.cvRaw), kgcv1 = (D.kg + 75) / Math.max(10, D.cvRaw + A.dcv); dl(kgcv1 - kgcv0, 2, '', true, 71.5, 0.8); }
+    t5(f, '400 M  ' + D.et.toFixed(1).replace('.', ',') + ' S', 5, 79, '#ffffff', 0.9, '#303844'); if (A) dl(A.det, 2, ' S', true, 78.5, 0.9);
+    // curve di CV e Nm sui giri
+    const n = D.c.length, cx0 = 4.5, cw = w - 9, cy0 = h - 5.5, ch = 17;
+    for (let k = 0; k <= 4; k++) R(f, cx0, cy0 - k * ch / 4, cw, 0.5, '#16283a');
+    for (let k = 0; k <= 6; k++) R(f, cx0 + k * cw / 6, cy0 - ch, 0.5, ch, '#101e2c');
+    const linea = (arr, col, k) => { f.strokeStyle = col; f.lineWidth = 0.9; f.beginPath(); for (let i = 0; i < n; i++) { const x = cx0 + i / (n - 1) * cw, y = cy0 - arr[i] * ch * k; if (i) f.lineTo(x, y); else f.moveTo(x, y); } f.stroke(); };
+    linea(D.n, '#2ee6ff', 0.88); linea(D.c, '#ffb000', 1);
+    t5(f, 'CV', w - 24, 86.5, '#ffb000', 0.5); t5(f, 'NM', w - 14, 86.5, '#2ee6ff', 0.5);
+    for (let y = 12; y < h - 3; y += 2) R(f, 2.5, y, w - 5, 0.5, 'rgba(0,0,0,.16)');                // le righe dello schermo
+  }
+
   HD.shop = {
     ss: SS, focus: 300, amb: 'shop', grade: '255,176,0', gradeA: 0.05,
     static(g, r, S) {
+      // muro di mattoni scuri, sporco in basso, fascia gialla e nera
       R(g, 0, 0, W, 240, '#262930'); for (let y = 0, row = 0; y < 240; y += 16, row++) for (let x = -(row % 2) * 16; x < W; x += 32) { const c = mix('#30333a', r() < 0.5 ? '#000000' : '#ffffff', r() * 0.06); R(g, x + 0.5, y + 0.5, 31, 15, c); R(g, x + 0.5, y + 0.5, 31, 0.5, mix(c, '#ffffff', 0.12)); }
       smooth(g, 0, 0, W, 240, [[0, 'rgba(6,6,10,.5)'], [0.5, 'rgba(6,6,10,.05)'], [1, 'rgba(6,6,10,.25)']]);
+      smooth(g, 0, 190, W, 50, [[0, 'rgba(6,6,10,0)'], [1, 'rgba(6,6,10,.4)']]);
       R(g, 0, 118, W, 7, '#ffb000'); for (let x = 0; x < W; x += 14) { g.fillStyle = '#1a1a1a'; g.beginPath(); g.moveTo(x, 118); g.lineTo(x + 7, 118); g.lineTo(x + 2, 125); g.lineTo(x - 5, 125); g.fill(); }
-      // pannello forato con gli attrezzi (sagome disegnate)
-      R(g, 18, 18, 174, 94, INK); R(g, 20, 20, 170, 90, '#9a7a52'); for (let y = 24; y < 108; y += 5) for (let x = 24; x < 188; x += 5) P(g, x, y, '#5a4a3a', 1);
-      const tools = [[30, 30, 5, 60, '#c8ccd4'], [42, 34, 4, 52, '#c42a1a'], [54, 30, 12, 26, '#c8ccd4'], [74, 30, 4, 58, '#ffb000'], [88, 40, 22, 8, '#c8ccd4'], [114, 30, 6, 48, '#2a6ad8'], [128, 32, 30, 10, '#c8ccd4'], [128, 52, 26, 8, '#c42a1a'], [164, 30, 8, 62, '#c8ccd4']];
-      for (const [x, y, w, h, c] of tools) { R(g, x - 0.5, y - 0.5, w + 1, h + 1, '#3a2a1a'); R(g, x, y, w, h, c); R(g, x, y, 1, h, '#ffffff'); R(g, x + w - 1, y, 1, h, mix(c, '#000000', 0.4)); }
-      // schermo del banco prova (v0.160 spostato a sinistra, sopra il pannello degli attrezzi: col pannello del negozio
-      // aperto a destra prima restava coperto, ora porta CV, Nm, kg/CV e 400 m al posto del riquadro dell'officina)
-      g.save(); g.translate(SHOP_MON.dx, SHOP_MON.dy);
-      R(g, 468, 28, 154, 84, INK); R(g, 470, 30, 150, 80, '#14161c'); R(g, 474, 34, 142, 72, '#0a1018'); for (let k = 0; k < 6; k++) R(g, 474, 40 + k * 12, 142, 0.5, '#1a2a3a');
-      g.restore();
-      // rastrelliera delle gomme
-      R(g, 520, 150, 4, 92, '#5a5e66'); R(g, 618, 150, 4, 92, '#5a5e66'); for (let k = 0; k < 3; k++) { R(g, 520, 170 + k * 26, 102, 2, '#8a8f9e'); for (let q = 0; q < 4; q++) { ell(g, 534 + q * 24, 162 + k * 26, 10, 10, INK); ell(g, 534 + q * 24, 162 + k * 26, 9, 9, '#1a1c22'); ell(g, 534 + q * 24, 162 + k * 26, 5, 5, ['#c8ccd4', '#ffb000', '#1a1a1a', '#c42a1a'][(q + k) % 4]); } }
-      // pavimento di resina lucido, ponte sollevatore
+      // ---- l'insegna: pannello scuro con la cornice di metallo e le lampadine (si accendono in dyn), le scritte al neon sono in cache
+      { const b = SH.ins, h2 = (v) => Math.round(v * 2) / 2;
+        R(g, b.x - 1, b.y - 1, b.w + 2, b.h + 2, INK); R(g, b.x, b.y, b.w, b.h, '#4a4e5a'); R(g, b.x, b.y, b.w, 1, '#8a90a0'); R(g, b.x, b.y + b.h - 1, b.w, 1, '#2a2d36');
+        smooth(g, b.x + 3, b.y + 3, b.w - 6, b.h - 6, [[0, '#1c1630'], [0.5, '#0b0912'], [1, '#150f2a']]); R(g, b.x + 3, b.y + 3, b.w - 6, 0.5, '#3a3050');
+        poly(g, [[b.x + 40, b.y + 3], [b.x + 62, b.y + 3], [b.x + 44, b.y + b.h - 3], [b.x + 22, b.y + b.h - 3]], 'rgba(255,255,255,.035)'); poly(g, [[b.x + 68, b.y + 3], [b.x + 74, b.y + 3], [b.x + 56, b.y + b.h - 3], [b.x + 50, b.y + b.h - 3]], 'rgba(255,255,255,.03)');
+        for (const [vx, vy] of [[b.x + 4.5, b.y + 4.5], [b.x + b.w - 5.5, b.y + 4.5], [b.x + 4.5, b.y + b.h - 5.5], [b.x + b.w - 5.5, b.y + b.h - 5.5]]) { P(g, vx, vy, '#9aa0b0', 1); P(g, vx + 0.5, vy + 0.5, INK, 0.5); }
+        const bp = [new Path2D(), new Path2D(), new Path2D()]; let bi = 0; const bul = (x, y) => bp[bi++ % 3].rect(h2(x), h2(y), 1, 1);
+        for (let x = b.x + 5; x <= b.x + b.w - 5; x += 7) { bul(x, b.y + 1); bul(x, b.y + b.h - 2); }
+        for (let y = b.y + 8; y < b.y + b.h - 6; y += 7) { bul(b.x + 1, y); bul(b.x + b.w - 2, y); }
+        S.bul = bp;
+        // cornice di neon: tubo azzurro con gli angoli smussati rosa, e le doppie freccette ai lati (si animano in dyn)
+        const fx0 = 7, fy0 = 4.5, fx1 = b.w - 7, fy1 = b.h - 4, c = 5;
+        S.nFrame = mini(b.w, b.h, (f) => { neonTubo(f, '46,230,255', (q) => { q.moveTo(fx0 + c + 3, fy0); q.lineTo(fx1 - c - 3, fy0); q.moveTo(fx1, fy0 + c + 3); q.lineTo(fx1, fy1 - c - 3); q.moveTo(fx1 - c - 3, fy1); q.lineTo(fx0 + c + 3, fy1); q.moveTo(fx0, fy1 - c - 3); q.lineTo(fx0, fy0 + c + 3); });
+          neonTubo(f, '255,60,170', (q) => { q.moveTo(fx0 + c + 3, fy0); q.lineTo(fx0, fy0 + c + 3); q.moveTo(fx1 - c - 3, fy0); q.lineTo(fx1, fy0 + c + 3); q.moveTo(fx1, fy1 - c - 3); q.lineTo(fx1 - c - 3, fy1); q.moveTo(fx0 + c + 3, fy1); q.lineTo(fx0, fy1 - c - 3); }); });
+        S.nChev = [['46,230,255', 0], ['255,60,170', 1]].map(([rgb]) => mini(16, 26, (f) => neonTubo(f, rgb, (q) => { q.moveTo(5, 5); q.lineTo(11, 13); q.lineTo(5, 21); }, 1.4)));
+        const px = 2.8, full = tw5('LUCA GARAGE', px);
+        S.nLuca = neonTela('LUCA', px, '255,176,0'); S.nGarage = neonTela('GARAGE', px, '255,110,40'); S.nBoost = neonTela('BOOST', 1.3, '255,60,170');
+        S.nUnder = { m: 4, w: full + 8, h: 9, c: mini(full + 8, 9, (f) => { neonTubo(f, '255,60,170', (q) => { q.moveTo(4 + 8, 4.5); q.lineTo(4 + full - 8, 4.5); }, 1.1); for (const dx of [4 + 3, 4 + full - 3]) { poly(f, [[dx, 2.4], [dx + 2, 4.5], [dx, 6.6], [dx - 2, 4.5]], '#ff8ad0'); } }) };
+        const sub = 'TUNING · PERFORMANCE · 1998', sw = tw5(sub, 0.8), sx = (full - sw) / 2;
+        S.nSub = { m: 4, w: full + 8, h: 14 }; S.nSub.c = mini(full + 8, 14, (f) => { f.save(); f.translate(sx, 0); neonTxt(f, sub, 4, 0.8, '46,230,255'); f.restore();
+          neonTubo(f, '46,230,255', (q) => { q.moveTo(4 + 4, 4 + 2.8); q.lineTo(4 + sx - 5, 4 + 2.8); q.moveTo(4 + sx + sw + 5, 4 + 2.8); q.lineTo(4 + full - 4, 4 + 2.8); }, 0.9); }); }
+      // striscione degli sponsor (nomi inventati) con il bordo a scacchi
+      { const x = 222, y = 50, w = 168, h = 13, s = 'TURBO · SCARICHI · CENTRALINE';
+        R(g, x - 0.5, y - 0.5, w + 1, h + 1, INK); R(g, x, y, w, h, '#b8201a'); R(g, x, y, w, 1, '#e8503a'); R(g, x, y + h - 1.5, w, 1.5, '#7a1410');
+        for (let k = 0; k < w; k += 2) R(g, x + k, y + h, 2, 2, (k / 2) % 2 ? '#f4f1e6' : INK);
+        t5(g, s, x + (w - tw5(s, 0.8)) / 2, y + 3.6, '#fff6e0', 0.8, 'rgba(0,0,0,.45)');
+        for (const gx of [x + 2, x + w - 3]) { P(g, gx, y + 1.5, '#d8dce4', 1); P(g, gx, y + 1.5, INK, 0.5); } }
+      // poster di una macchina al tramonto
+      { const x = 398, y = 48, w = 28, h = 24;
+        R(g, x - 1, y - 1, w + 2, h + 2, INK); smooth(g, x, y, w, h, [[0, '#2a1a5a'], [0.55, '#b8306a'], [1, '#ff9a3a']]); ell(g, x + 20, y + 14, 6, 6, '#ffd070');
+        R(g, x, y + 17, w, 8, '#14101e'); R(g, x + 3, y + 14, 18, 4, '#0a0810'); R(g, x + 7, y + 11.5, 9, 3, '#0a0810'); ell(g, x + 7, y + 19, 2.4, 2.4, '#0a0810'); ell(g, x + 18, y + 19, 2.4, 2.4, '#0a0810');
+        t5(g, 'DRIFT', x + 3, y + 2, '#fff2c8', 0.55); }
+      // pannello forato con gli attrezzi, a destra
+      { const x = 462, y = 66, w = 69, h = 50;
+        R(g, x - 1, y - 1, w + 2, h + 2, INK); R(g, x, y, w, h, '#3a5a58'); for (let yy = y + 4; yy < y + h - 2; yy += 5) for (let xx = x + 4; xx < x + w - 2; xx += 5) P(g, xx, yy, '#1e302e', 1);
+        const tools = [[4, 4, 3, 30, '#c8ccd4'], [10, 6, 3, 26, '#c42a1a'], [17, 5, 7, 15, '#c42a1a'], [28, 5, 2.5, 30, '#8a6a42'], [24.5, 4, 10, 5, '#8a8f9e'], [38, 6, 2, 20, '#ffb000'], [42, 6, 2, 20, '#2a6ad8'], [46, 6, 2, 20, '#2a9a4a'], [52, 5, 12, 4, '#c8ccd4'], [52, 12, 12, 4, '#c42a1a'], [52, 19, 12, 4, '#c8ccd4'], [18, 26, 14, 8, '#c8ccd4'], [38, 32, 24, 3, '#8a8f9e']];
+        for (const [tx, ty, tw, th, c] of tools) { R(g, x + tx + 1, y + ty + 1, tw, th, 'rgba(0,0,0,.4)'); R(g, x + tx, y + ty, tw, th, c); R(g, x + tx, y + ty, 1, th, mix(c, '#ffffff', 0.5)); }
+        R(g, x - 1, y + h - 8, w + 2, 2.5, '#5a5e6a'); R(g, x - 1, y + h - 8, w + 2, 0.5, '#9aa0b0'); }
+      // scaffale a sinistra: bombolette (sbloccante, spray per i freni, catena...), latte e flaconi d'olio, tanica, pistola del grasso, oliatore (nomi inventati)
+      { const sx = 58, sw = 78, ys = [156, 190, 224];
+        for (const px2 of [sx, sx + sw - 3]) { R(g, px2 - 0.5, 150, 4, 150, INK); R(g, px2, 150, 3, 150, '#4a5a7a'); R(g, px2, 150, 1, 150, '#8a9aba'); }
+        const lat = [{ body: '#2a5ac8', band: '#f2c81a', cap: '#c42a1a', straw: '#d8281a', l1: 'VD', l2: '44', tc: '#1a2a6a', h: 24 },
+          { body: '#2a2c34', band: '#ff7a1a', cap: '#ffb000', straw: '#ffb000', l1: 'SVI', l2: 'TA', tc: INK, h: 22 },
+          { body: '#e8e4da', band: '#2a9a4a', cap: '#2a9a4a', l1: 'GRA', l2: 'SSO', tc: '#f4f8ff', h: 23 },
+          { body: '#c42a1a', band: '#f4f1e6', cap: '#2a2d34', straw: '#2a2d34', l1: 'FRE', l2: 'NI', tc: '#8a1a10', h: 24 },
+          { body: '#aab0bc', band: '#2a64d0', cap: '#2a64d0', l1: 'CAT', l2: 'ENA', tc: '#f4f8ff', h: 22 }];
+        lat.forEach((o, q) => bomboletta(g, sx + 4 + q * 11.4, ys[0], o));
+        lattaOlio(g, sx + 4, ys[1], 18, 21, '#e8a010'); flacone(g, sx + 27, ys[1], 11, 22, '#3a3e48', '#ffd23f', { l1: '5W', l2: '30', lab: '#ffd23f', tc: INK }); flacone(g, sx + 48, ys[1], 14, 18, '#2a9a4a', '#f4f1e6', { l1: 'ANTI', l2: 'GELO', tc: '#1a4a2a' });
+        tanica(g, sx + 4, ys[2], 14, 19, '#c42a1a'); pistolaGrasso(g, sx + 21, ys[2]); oliatore(g, sx + 52, ys[2]);
+        for (const by of ys) { R(g, sx, by, sw, 3, '#4a5a7a'); R(g, sx, by, sw, 1, '#8a9aba'); R(g, sx, by + 2, sw, 1, '#2a3550'); } }
+      // orologio da parete sopra la testa di Luca
+      ell(g, 182, 139, 8.5, 8.5, INK); ell(g, 182, 139, 7.5, 7.5, '#c42a1a'); ell(g, 182, 139, 6, 6, '#f4f1e6'); for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; R(g, 182 + Math.sin(a) * 5 - 0.25, 139 - Math.cos(a) * 5 - 0.25, 0.5, 0.5, INK); }
+      // pila di gomme sotto lo scaffale
+      pila(g, 64, 298, 4, 40);
+      // pavimento di resina lucido, righe gialle del ponte, macchie d'olio, caditoia
       R(g, 0, 240, W, 120, '#3a3e48'); smooth(g, 0, 240, W, 120, [[0, '#2e323a'], [1, '#444854']]); for (let k = 0; k < 40; k++) R(g, r() * W, 244 + r() * 110, 20 + r() * 40, 0.5, 'rgba(255,255,255,.06)');
       R(g, 0, 240, W, 1.5, '#5a5e6e');
-      for (const x of [198, 448]) { R(g, x - 0.5, 118, 13, 162, INK); R(g, x, 118, 12, 162, '#c42a1a'); R(g, x, 118, 3, 162, '#ff5a4a'); R(g, x + 9, 118, 3, 162, '#8a1a10'); R(g, x - 4, 276, 20, 6, '#3a3e48'); }
+      g.strokeStyle = 'rgba(214,170,30,.75)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(182, 256); g.lineTo(474, 256); g.lineTo(486, 338); g.lineTo(170, 338); g.closePath(); g.stroke();
+      ell(g, 372, 324, 22, 3.5, 'rgba(8,6,12,.5)'); ell(g, 372, 324, 14, 2, 'rgba(120,70,220,.2)'); ell(g, 380, 324.5, 8, 1.2, 'rgba(40,200,200,.14)'); ell(g, 262, 332, 9, 2, 'rgba(8,6,12,.45)');
+      R(g, 296, 326, 32, 7, INK); R(g, 297, 327, 30, 5, '#23262d'); for (let k = 0; k < 10; k++) R(g, 298 + k * 3, 327, 1, 5, '#5a5e6a');
+      // i due montanti rosso del ponte e il loro riflesso sul pavimento
+      for (const x of [198, 448]) { R(g, x - 0.5, 118, 13, 162, INK); R(g, x, 118, 12, 162, '#c42a1a'); R(g, x, 118, 3, 162, '#ff5a4a'); R(g, x + 9, 118, 3, 162, '#8a1a10'); R(g, x - 4, 276, 20, 6, '#3a3e48'); R(g, x, 283, 12, 44, 'rgba(255,70,50,.10)'); }
+      // gru con il motore appeso: l'albero è fuori campo a destra, si vedono il braccio, il pistone e il basamento
+      { g.fillStyle = INK; g.beginPath(); g.moveTo(542, 129); g.lineTo(495, 142); g.lineTo(495, 150); g.lineTo(542, 140); g.fill();
+        g.fillStyle = '#2a5ac8'; g.beginPath(); g.moveTo(542, 131); g.lineTo(496, 143.5); g.lineTo(496, 148.5); g.lineTo(542, 138.5); g.fill();
+        g.fillStyle = '#6a8ae8'; g.beginPath(); g.moveTo(542, 131); g.lineTo(496, 143.5); g.lineTo(496, 145); g.lineTo(542, 132.5); g.fill();
+        g.strokeStyle = INK; g.lineWidth = 3.5; g.beginPath(); g.moveTo(540, 300); g.lineTo(507, 148); g.stroke(); g.strokeStyle = '#9aa0b0'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(540, 300); g.lineTo(507, 148); g.stroke();
+        g.strokeStyle = '#d8dce4'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(539, 296); g.lineTo(506.4, 148); g.stroke();
+        R(g, 483, 315.5, 60, 5.5, INK); R(g, 484, 316.5, 59, 3.5, '#2a5ac8'); R(g, 484, 316.5, 59, 1, '#6a8ae8');
+        for (const cx of [488, 524]) { ell(g, cx, 322, 2.4, 2.4, INK); ell(g, cx, 322, 1.3, 1.3, '#9a9eaa'); } }
+      // sotto il ponte: un solo motore rosso sul cavalletto e il cassettone degli attrezzi
+      cavalletto(g, 248, 284); motoreV8(g, 248, 284);
+      cassettone(g, 352, 306, 50);
+      // il motore appeso alla gru (in cache: in dyn dondola appena)
+      S.mot = mini(70, 56, (f) => { f.strokeStyle = '#aab0be'; f.lineWidth = 1; f.setLineDash([1.6, 1]); f.beginPath(); f.moveTo(35, 2); f.lineTo(17, 15); f.moveTo(35, 2); f.lineTo(53, 15); f.stroke(); f.setLineDash([]);
+        R(f, 33, 0, 4, 3.5, '#3a3e48'); R(f, 33, 0, 4, 1, '#8a90a0'); motoreV(f, 4, 56, '#8a3ad8', '#d8b030'); });
       S.carK = 2.3; S.car = carPic(2.3);
       frontCache(S, (f, rr) => {
-        R(f, 0, 298, 232, 12, '#5a5e6e'); R(f, 0, 298, 232, 1.5, '#a8acb8'); R(f, 0, 310, 232, 50, '#2a2d34'); for (let k = 0; k < 3; k++) { R(f, 10 + k * 74, 318, 64, 16, '#3a3e48'); R(f, 10 + k * 74, 318, 64, 1, '#6a6e7a'); R(f, 36 + k * 74, 325, 12, 2, '#c8ccd4'); }
-        // il turbo sul banco: chiocciola, girante, flangia
-        ell(f, 80, 282, 21, 21, INK); ell(f, 80, 282, 19, 19, '#b8bec8'); ell(f, 77, 279, 13, 13, '#d8dce4'); ell(f, 80, 282, 10, 10, '#7a8290'); ell(f, 80, 282, 4, 4, '#3a3e46');
-        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; f.strokeStyle = '#c8ccd4'; f.lineWidth = 0.8; f.beginPath(); f.moveTo(80, 282); f.lineTo(80 + Math.cos(a) * 9, 282 + Math.sin(a) * 9); f.stroke(); }
-        R(f, 96, 272, 30, 12, '#b8bec8'); R(f, 96, 272, 30, 2, '#e8ecf2'); R(f, 124, 270, 4, 16, '#8a8f9e');
-        for (let k = 0; k < 3; k++) { R(f, 140 + k * 26, 280, 20, 18, '#5a5e6e'); R(f, 144 + k * 26, 284, 12, 12, '#1a1c22'); t5(f, ['HKS', 'BOV', 'ECU'][k], 144 + k * 26, 299, '#ffb000', 0.45); }
+        // banco da lavoro: piano di legno con le assi e le macchie, fronte d'acciaio coi cassetti, serratura e maniglie, scritta stampata
+        R(f, 0, 299, 238, 5, '#8a6a42'); R(f, 0, 299, 238, 1, '#c8a070'); R(f, 0, 304, 238, 2, '#4a3624');
+        for (const gx of [34, 71, 118, 150, 197]) R(f, gx, 299, 0.5, 5, '#5a3a1a');
+        for (let k = 0; k < 14; k++) R(f, 4 + k * 17 + (k % 3) * 3, 300.5 + (k % 2) * 1.5, 7 + (k % 4) * 3, 0.5, 'rgba(60,36,16,.35)');
+        ell(f, 124, 302, 9, 1, 'rgba(20,14,8,.45)'); ell(f, 40, 301.6, 5, 0.8, 'rgba(20,14,8,.4)');
+        R(f, 0, 306, 238, 54, '#2a2d34'); R(f, 0, 306, 238, 1, '#4a4e5a');
+        for (let k = 0; k < 3; k++) { const dx = 60 + k * 66, dw = Math.min(62, 232 - dx);
+          R(f, dx - 0.5, 311.5, dw + 1, 19, INK); R(f, dx, 312, dw, 18, '#454a56'); R(f, dx, 312, dw, 1.2, '#7a808e'); R(f, dx, 312, 1, 18, '#5a606c'); R(f, dx, 328.8, dw, 1.2, '#1a1c22'); R(f, dx + dw - 1, 312, 1, 18, '#2a2d34');
+          const hx = dx + dw / 2 - 10; R(f, hx, 317.5, 1.2, 4, '#5a606e'); R(f, hx + 18.8, 317.5, 1.2, 4, '#5a606e'); R(f, hx, 318, 20, 2.2, '#c8ccd4'); R(f, hx, 318, 20, 0.6, '#ffffff'); R(f, hx, 319.7, 20, 0.5, '#7a808e');
+          ell(f, dx + dw - 6, 324, 1.7, 1.7, '#9aa0ae'); ell(f, dx + dw - 6.3, 323.7, 0.8, 0.8, '#e8ecf2'); R(f, dx + dw - 6.2, 323, 0.5, 2, INK);
+          R(f, dx + 4, 314, 12, 4, '#c8ccd4'); R(f, dx + 4.8, 314.8, 10.4, 2.4, '#f4f1e6'); R(f, dx + 5.6, 315.6, 5, 0.5, '#8a8472'); R(f, dx + 5.6, 316.6, 7, 0.5, '#8a8472'); }
+        R(f, 0, 352, 238, 8, '#1a1c22'); for (let x = 0; x < 238; x += 10) { f.fillStyle = '#e0a010'; f.beginPath(); f.moveTo(x, 352); f.lineTo(x + 4, 352); f.lineTo(x - 1, 360); f.lineTo(x - 5, 360); f.fill(); }
+        // sopra il banco: turbo, filtro a cono, valvola di sfiato e centralina
+        turbo2(f, 101, 283, 0.78); filtroCono(f, 160, 299); bov(f, 192, 299); centralina(f, 206, 299, 27);
+        // a destra, in primo piano: un fusto dell'olio e una pila di gomme
+        fusto(f, 448, 348, 26, 36, '#2a5ac8'); pila(f, 480, 356, 4, 48);
       });
     },
     dyn(g, t, S) {
       if (S.car) { const y = 152 - S.car.height / SS + Math.sin(t * 0.6) * 0.5, x = 330 - S.car.width / SS / 2; g.drawImage(S.car, x, y, S.car.width / SS, S.car.height / SS); R(g, 210, 153, 240, 4, '#8a8f9e'); R(g, 210, 153, 240, 1, '#d8dce4'); shopFiamme(g, t, S, x, y); }
-      glow(g, 330, 162, 160, '255,190,110', 0.12, 0.4);
-      // lo schermo del banco prova: i dati veri dell'auto che hai adesso (pezzi montati compresi) e le sue curve di CV e Nm
-      g.save(); g.translate(SHOP_MON.dx, SHOP_MON.dy);
-      R(g, 474, 34, 142, 72, '#0a1018'); for (let k = 0; k < 6; k++) R(g, 474, 40 + k * 12, 142, 0.5, '#1a2a3a');
-      const D = dynoDati();
-      if (D) {
-        // tutto in una colonna a sinistra: col pannello del negozio aperto la parte destra dello schermo resta coperta
-        t5(g, 'BANCO PROVA  ' + D.nome, 477, 36, '#9aa2ae', 0.45);
-        t5(g, D.cv + ' CV', 477, 42, '#ffb000', 0.8); t5(g, 'A ' + D.rpmCv + ' GIRI', 477 + tw5(D.cv + ' CV', 0.8) + 3, 44.5, '#ffb000', 0.45);
-        t5(g, D.nm + ' NM A ' + D.rpmNm + ' GIRI', 477, 50.5, '#2ee6ff', 0.45);
-        t5(g, 'LIMITATORE ' + D.lim + ' GIRI', 477, 55.5, '#c8ccd4', 0.45);
-        t5(g, D.turbo, 477, 60.5, '#c8ccd4', 0.45);
-        t5(g, D.kg + ' KG  ' + D.kgcv + ' KG/CV', 477, 65.5, '#c8ccd4', 0.45);
-        t5(g, '400 M  ' + D.et.toFixed(1).replace('.', ',') + ' S', 477, 70.5, '#c8ccd4', 0.45);
-        // anteprima del pezzo sotto il puntatore o toccato in officina (officina.js): la differenza accanto a ogni numero
-        const A = window.NightOfficina && NightOfficina.anteprima;
-        if (A) {
-          const dl = (v, dec, unit, buonoSeNeg, x, y) => { if (Math.abs(v) < Math.pow(10, -dec) / 2) { t5(g, '=', x, y, '#8a92a0', 0.45); return; } const ok = buonoSeNeg ? v < 0 : v > 0;
-            t5(g, (v > 0 ? '+' : '-') + Math.abs(v).toFixed(dec).replace('.', ',') + unit, x, y, ok ? '#5dff8a' : '#ff6a5a', 0.5); };
-          const kgcv0 = (D.kg + 75) / Math.max(10, D.cvRaw), kgcv1 = (D.kg + 75) / Math.max(10, D.cvRaw + A.dcv);
-          dl(A.dcv, Math.abs(A.dcv) < 5 ? 1 : 0, ' CV', false, 477 + tw5(D.cv + ' CV', 0.8) + tw5('A ' + D.rpmCv + ' GIRI', 0.45) + 6, 44.5);
-          dl(A.dnm, Math.abs(A.dnm) < 5 ? 1 : 0, ' NM', false, 477 + tw5(D.nm + ' NM A ' + D.rpmNm + ' GIRI', 0.45) + 3, 50.5);
-          dl(kgcv1 - kgcv0, 2, '', true, 477 + tw5(D.kg + ' KG  ' + D.kgcv + ' KG/CV', 0.45) + 3, 65.5);
-          dl(A.det, 2, ' S', true, 477 + tw5('400 M  ' + D.et.toFixed(1).replace('.', ',') + ' S', 0.45) + 3, 70.5);
-        }
-        const n = D.c.length, x0 = 476, w = 138, yb = 104, hh = 30;
-        for (let i = 0; i < n; i++) { const x = x0 + i / (n - 1) * w; R(g, x, yb - D.c[i] * hh, 0.5, 0.5, '#ffb000'); R(g, x, yb - D.n[i] * hh * 0.85, 0.5, 0.5, '#2ee6ff'); }
-        const cx = x0 + ((t * 0.12) % 1) * w; R(g, cx, 72, 0.5, 32, 'rgba(255,255,255,.18)');      // il cursore che scorre i giri
-      } else t5(g, 'BANCO PROVA', 477, 36, '#9aa2ae', 0.45);
-      g.restore();
-      const fl = Math.sin(t * 11) * Math.sin(t * 4.3) > 0.8 ? 0.15 : 1; { const wl = tw5('LUCA', 3), wt = tw5('TUNING', 1.8), x0 = 330 - (wl + 8 + wt) / 2; neon5(g, 'LUCA', x0, 16, '255,176,0', 3, fl); neon5(g, 'TUNING', x0 + wl + 8, 24, '255,90,40', 1.8, 1); }
-      pg(g, 150, 330, 1.9, LOOK.luca, t, { seed: 5.5, pose: Math.floor(t / 7) % 3 === 1 ? 'pockets' : 'idle' });
+      // luce: calda sul ponte, viola e azzurra sul pavimento sotto il telaio (neon da tuning)
+      glow(g, 330, 162, 160, '255,190,110', 0.12, 0.4); glow(g, 330, 292, 170, '150,70,255', 0.13, 0.22); glow(g, 262, 304, 70, '46,230,255', 0.08, 0.25);
+      // il motore appeso alla gru dondola appena
+      if (S.mot) { g.save(); g.translate(497, 146); g.rotate(Math.sin(t * 0.7) * 0.022 + Math.sin(t * 1.9) * 0.005); g.drawImage(S.mot, -35, 0, 70, 56); g.restore(); }
+      // il cartello dei dati dell'auto: i numeri veri (pezzi montati compresi), le curve e, sopra un pezzo, la differenza
+      { const sc = SH.sch, D = dynoDati(), A = window.NightOfficina && NightOfficina.anteprima, ak = A ? A.dcv + '|' + A.dnm + '|' + A.det : '';
+        if (!S.scr || S.scrD !== D || S.scrK !== ak) { S.scrD = D; S.scrK = ak; S.scr = mini(sc.w, sc.h, (f) => schedaDisegna(f, sc.w, sc.h, D, A)); }
+        g.drawImage(S.scr, sc.x, sc.y, sc.w, sc.h); glow(g, sc.x + sc.w / 2, sc.y + sc.h / 2, 96, '70,170,255', 0.07, 0.9);
+        if (D) R(g, sc.x + 4.5 + ((t * 0.12) % 1) * (sc.w - 9), sc.y + sc.h - 22.5, 0.5, 17, 'rgba(255,255,255,.25)'); }   // il cursore che scorre i giri
+      // l'insegna: lampadine che corrono, cornice di neon che pulsa, freccette che inseguono, LUCA sempre acceso, GARAGE che ogni tanto sfarfalla
+      { const b = SH.ins, px = 2.8, fl = Math.sin(t * 11) * Math.sin(t * 4.3) > 0.8 ? 0.2 : 1, ph = Math.floor(t * 7) % 3, ch = Math.floor(t * 4) % 4;
+        const wA = 5 * 6 * px, full = tw5('LUCA GARAGE', px), x0 = b.x + (b.w - full) / 2, y0 = b.y + 7.5, A = S.nLuca, B = S.nGarage, cy = b.y + b.h / 2 - 2;
+        for (let c = 0; c < 3; c++) { g.fillStyle = (c + ph) % 3 !== 0 ? '#ffe9a0' : '#5a4a2a'; g.fill(S.bul[c]); }
+        glow(g, b.x + b.w / 2, b.y + b.h / 2, 150, '90,60,200', 0.1, 0.5);
+        g.save(); g.globalAlpha = 0.82 + 0.18 * Math.sin(t * 2.2); g.drawImage(S.nFrame, b.x, b.y, b.w, b.h); g.restore();
+        for (let k = 0; k < 2; k++) { const a = ch === k || ch === k + 1 ? 1 : 0.28; g.save(); g.globalAlpha = a; g.drawImage(S.nChev[k], b.x + 12 + k * 7 - 4, cy - 13, 16, 26);
+          g.translate(b.x + b.w - 12 - k * 7, 0); g.scale(-1, 1); g.drawImage(S.nChev[1 - k], -4, cy - 13, 16, 26); g.restore(); }
+        glow(g, x0 + tw5('LUCA', px) / 2, y0 + px * 3.5, 62, '255,176,0', 0.28, 0.55); glow(g, x0 + wA + tw5('GARAGE', px) / 2, y0 + px * 3.5, 84, '255,110,40', 0.3 * fl, 0.55);
+        g.drawImage(A.c, x0 - A.m, y0 - A.m, A.w, A.h); g.save(); g.globalAlpha = fl; g.drawImage(B.c, x0 + wA - B.m, y0 - B.m, B.w, B.h); g.restore();
+        g.drawImage(S.nUnder.c, x0 - 4, y0 + 7 * px + 1.8 - 4.5, S.nUnder.w, S.nUnder.h);
+        g.drawImage(S.nSub.c, x0 - 4, y0 + 7 * px + 3.6 - 4, S.nSub.w, S.nSub.h);
+        // BOOST al neon sulla parete destra, sopra gli attrezzi
+        const N = S.nBoost, fb = Math.sin(t * 5.1 + 1) > 0.93 ? 0.3 : 1; glow(g, 484, 52, 34, '255,60,170', 0.22 * fb, 0.6); g.save(); g.globalAlpha = fb; g.drawImage(N.c, 466 - N.m, 48 - N.m, N.w, N.h); g.restore(); }
+      { const mm = (t / 60) * Math.PI * 2 * 12 + 1.2, hh = mm / 12; g.strokeStyle = INK; g.lineWidth = 0.7; g.beginPath(); g.moveTo(182, 139); g.lineTo(182 + Math.sin(mm) * 5, 139 - Math.cos(mm) * 5); g.moveTo(182, 139); g.lineTo(182 + Math.sin(hh) * 3.2, 139 - Math.cos(hh) * 3.2); g.stroke(); }
+      pg(g, 156, 330, 1.9, LOOK.luca, t, { seed: 5.5, pose: Math.floor(t / 7) % 3 === 1 ? 'pockets' : 'idle' });
       g.drawImage(S.front, 0, 0, W, H);
       for (const lx of [110, 330, 540]) tube(g, lx - 50, 2, 100);
-      glow(g, 80, 272, 60, '255,210,150', 0.2);
+      glow(g, 104, 282, 60, '255,210,150', 0.2);
     },
-    hot: [{ x: 200, y: 60, w: 260, h: 100, label: 'La tua auto', go: 'top' }, { x: 470 + SHOP_MON.dx, y: 30 + SHOP_MON.dy, w: 150, h: 80, label: 'Banco prova', go: 'top' }, { x: 0, y: 260, w: 230, h: 100, label: 'Pezzi', go: 'top' }],
+    hot: [{ x: 210, y: 60, w: 236, h: 100, label: 'La tua auto', go: 'top' }, { x: SH.sch.x, y: SH.sch.y, w: SH.sch.w, h: SH.sch.h, label: 'Banco prova', go: 'top' }, { x: 440, y: 150, w: 90, h: 70, label: 'Swap motore', go: 'top' }, { x: 58, y: 296, w: 180, h: 64, label: 'Pezzi', go: 'top' }],
   };
 
   // ---------------------------------------------------------------- RUSSIAN KUSTOM: cabina di verniciatura, cerchi, vinile, l'artista con l'aerografo
