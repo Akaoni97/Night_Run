@@ -91,7 +91,7 @@
   S._scenaCorpo = function (g, E, P, p, ph, s) {
     const t = this.st.t, k = E.k, SS = this.SS || 1, u1 = 1 / SS, rq = (v) => Math.round(v * SS) / SS, fr = Math.floor(t * 30), rx = E.rx, exY = E.exY + p.dy * k;
     const vel = E.v || 0, vento = 1 / (1 + vel / 9);                                                      // la corsa schiaccia la fiamma all'indietro: sale meno, si allunga di più
-    const Lfull = p.len * k * (1 + Math.min(0.3, vel / 80)), Lc = Lfull * ease(ph / p.grow);
+    const Lfull = p.len * k * (1 + Math.min(0.12, vel / 200)), Lc = Lfull * ease(ph / p.grow);
     const tail = ph > p.detach ? Lc * Math.pow((ph - p.detach) / (1 - p.detach), 1.15) * 0.92 : 0;      // il pezzo vicino alla bocca si spegne: la fiamma si stacca
     if (Lc - tail < 2 * u1) return null;
     const fade = ph > 0.62 ? Math.max(0, 1 - Math.pow((ph - 0.62) / 0.38, 1.4)) : 1;

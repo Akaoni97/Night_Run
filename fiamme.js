@@ -104,9 +104,9 @@ const FIAMME_KIT = [
   { id: 'botto', stile: 'strada', nome: 'Botto', prezzo: 900, w: [0, 0.1, 0.9, 0], scala: 0.95, pref: { tuner: ['colpo', 'sparata'] }, testo: 'Un colpo secco dal tubo: palla di fuoco corta e larga con un lampo che illumina la strada, come il backfire di un\'auto che sputa.',
     mom: { lift: { race: 0.5, tuner: 0.5 }, liftHigh: { race: 0.7, tuner: 0.3 }, limiter: { race: 0.6, tuner: 0.4 } } },
   // ---- Tuner
-  { id: 'media', stile: 'tuner', nome: 'Fiammata media', prezzo: 1300, w: [0.04, 0.8, 0.12, 0.04], scala: 1, testo: 'Fiammate arancio e gialle di mezzo metro, a raffiche brevi: l\'auto da strada ben fatta che sputa al rilascio.',
+  { id: 'media', stile: 'tuner', nome: 'Fiammata media', prezzo: 1300, w: [0.04, 0.8, 0.12, 0.04], scala: 1, testo: 'Fiammate arancio e gialle, a raffiche brevi: l\'auto da strada ben fatta che sputa al rilascio.',
     mom: { lift: { tuner: 0.6, rally: 0.2, burble: 0.2 }, liftHigh: { tuner: 0.4, rally: 0.3, race: 0.3 }, limiter: { tuner: 0.45, race: 0.35, drag: 0.2 }, shift: { tuner: 0.4, drag: 0.6 } } },
-  { id: 'grossa', stile: 'tuner', nome: 'Fiammata grossa', prezzo: 2000, w: [0.05, 0.25, 0.1, 0.6], scala: 1.3, testo: 'Fiammata piena e larga, un metro e passa, con scintille e pezzi di fuoco: la fiammata da officina che fa girare la gente.',
+  { id: 'grossa', stile: 'tuner', nome: 'Fiammata grossa', prezzo: 2000, w: [0.05, 0.25, 0.1, 0.6], scala: 1.3, testo: 'Fiammata piena e larga, con scintille e pezzi di fuoco: la fiammata da officina che fa girare la gente.',
     mom: { lift: { tuner: 0.3, rally: 0.4, race: 0.3 }, liftHigh: { rally: 0.45, race: 0.35, drag: 0.2 }, limiter: { race: 0.4, rally: 0.3, drag: 0.3 }, shift: { drag: 0.6, tuner: 0.2, race: 0.2 } } },
   { id: 'spinta', stile: 'tuner', nome: 'Fiammata spinta', prezzo: 2800, w: [0.4, 0.2, 0.1, 0.3], scala: 1.15, rate: 1.25, testo: 'Quella delle auto da 600 CV: foglio lungo di cambiata con i diamanti, anti-lag, ossidrica blu e botti secchi al limitatore.',
     mom: { lift: { tuner: 0.2, rally: 0.45, race: 0.2, torch: 0.15 }, liftHigh: { rally: 0.4, drag: 0.15, race: 0.25, torch: 0.2 }, limiter: { rally: 0.15, drag: 0.35, race: 0.2, torch: 0.3 }, shift: { tuner: 0.15, drag: 0.65, torch: 0.2 } } },
@@ -118,7 +118,7 @@ const FIAMME_KIT = [
   // ---- Drift
   { id: 'drift', stile: 'drift', nome: 'Ritmo da drift', prezzo: 2300, scala: 1.1, rate: 1.3, testo: 'Miscela grassa e limitatore a ritmo: fuoco arancio, grosso e sfrangiato, che pulsa a ogni taglio come un\'auto che va di traverso in curva.',
     mom: { limiter: { drift: 1 }, lift: { drift: 0.6, tuner: 0.4 }, liftHigh: { drift: 0.85, tuner: 0.15 } } },
-  { id: 'driftpro', stile: 'drift', nome: 'Drift da gara', prezzo: 3100, scala: 1.3, rate: 1.2, pref: { drift: ['ondata', 'lingua', 'ritmo'] }, testo: 'Fiamme da un metro e mezzo che crescono battuta dopo battuta e salgono in lingue: lo spettacolo alla fine della curva, col fumo e i pezzi incandescenti.',
+  { id: 'driftpro', stile: 'drift', nome: 'Drift da gara', prezzo: 3100, scala: 1.3, rate: 1.2, pref: { drift: ['ondata', 'lingua', 'ritmo'] }, testo: 'Fiamme che crescono battuta dopo battuta e salgono in lingue: lo spettacolo alla fine della curva, col fumo e i pezzi incandescenti.',
     mom: { limiter: { drift: 1 }, lift: { drift: 1 }, liftHigh: { drift: 1 } } },
   // ---- Drag
   { id: 'drag', stile: 'drag', nome: 'Cambiata da drag', prezzo: 2200, w: [0.3, 0.2, 0.1, 0.4], scala: 1.1, testo: 'Foglio lungo e sottile, blu alla radice e arancio in punta, coi diamanti: la fiammata di cambiata e di 2-step. Non spara al rilascio: la dragster il gas lo tiene aperto.',
@@ -359,11 +359,32 @@ const FIAMMA_POP = { t: 0, d: 0.15, len: 20, th: 3, ang: 0, dy: 0, ph0: 0, bulb:
 // la scena: { tipo, v (la variante), dur, cool (secondi prima della prossima), pops: [...] }. rn() = numeri a caso in [0,1) (nei test, un generatore con seme).
 // Ogni carattere ha più varianti (v0.170): la stessa preparazione non rifà due volte di fila la stessa fiammata.
 const FIAMMA_SCALA = { len: 1.25, th: 1.2 };                                      // misura generale: le fiamme della v0.169 erano troppo piccole sull'auto
+// Lunghezze (v0.230, Luca): il metro di tutte le fiamme è il Borbottio dello stile Strada da Luca Tuning. FIAMMA_REF è la sua fiammata più lunga
+// (a misura 1, in unità di strada: 30 = un metro) e ogni carattere ha il suo tetto in multipli di quella (FIAMMA_LUNG): nessuno la supera di più
+// del 15 %, tranne il Lanciafiamme dello stile Show (`drago`), che arriva al triplo e non oltre. FIAMMA_LK porta le lunghezze grezze dei copioni
+// (scritte per fiamme molto più lunghe) sotto il tetto senza cambiare le proporzioni tra le varianti; sotto il 70 % del tetto la lunghezza è libera,
+// sopra si schiaccia piano contro il tetto (`fiammaMolla`), così le più lunghe non diventano tutte uguali. Il resto è forma, non lunghezza: ogni scena
+// può essere aderente al tubo, normale o slanciata (`FIAMMA_ZL`) e ricca o spoglia di pezzi incandescenti (`FIAMMA_RICCA`).
+const FIAMMA_REF = 45;
+const FIAMMA_LUNG = { burble: 0.75, tuner: 1, jdm: 0.95, super: 0.85, race: 0.9, muscle: 0.95, drift: 1, rally: 1.05, drag: 1.1, nitro: 0.9, mitraglia: 0.5, drago: 3 };
+const FIAMMA_LK = { burble: 1, tuner: 1, jdm: 0.7, super: 0.75, race: 0.7, muscle: 0.68, drift: 0.38, rally: 0.37, drag: 0.34, nitro: 0.42, mitraglia: 1, drago: 0.72 };
+const FIAMMA_ZL = { burble: [1, 1], mitraglia: [1, 1], tuner: [0.8, 1], _: [0.62, 1.1] };      // quanto può cambiare la lunghezza di una scena rispetto alla sua misura (sotto 0,75: aderente al tubo)
+const FIAMMA_RICCA = { burble: 0, mitraglia: 0, super: 0.15, tuner: 0.4, jdm: 0.4, race: 0.6, drag: 0.5, muscle: 0.7, drift: 0.8, nitro: 0.8, rally: 0.9, drago: 1 };   // quanti pezzi incandescenti e lingue in più può avere
+const FIAMMA_COLPO_SOLO = ['colpo', 'sparata', 'cannone', 'esplosione', 'lingua', 'foglio', 'pennacchio', 'palla', 'ruggito', 'sbuffata', 'gola', 'torri', 'getto', 'rotolo', 'cono', 'lampo', 'flat', 'lancio', 'crack', 'ondata'];   // le varianti a colpo singolo: solo a loro si aggiunge una seconda lingua (quelle a battuta, come il ritmo del drift o il lope del V8, tengono il loro ritmo)
+function fiammaMolla(L, tetto) { const k = tetto * 0.7; return L <= k ? L : k + (tetto - k) * (1 - Math.exp(-(L - k) / (tetto - k))); }
 // opt = { kind: il momento (lift, liftHigh, limiter, shift, shiftDown), pref: varianti preferite del tipo montato }: i caratteri nuovi (v0.199) scelgono la variante
 // secondo il momento (la flat-shift alla cambiata, il popcorn al limitatore, il crescendo del drift...), i vecchi la tirano a sorte tra quelle preferite
 function fiammaCopione(tipo, tier, rn, scala, opt) {
   const sk = scala || 1, kind = (opt && opt.kind) || '', pf = opt && opt.pref && opt.pref.length ? opt.pref : null;                                                         // la misura del tipo scelto (kit.scala: media 1, grossa 1,3...) per i giri del motore
-  const pop = (t, o) => { const q = Object.assign({}, FIAMMA_POP, { t }, o); q.len *= FIAMMA_SCALA.len * sk; q.th *= FIAMMA_SCALA.th * (0.5 + 0.5 * sk); return q; };
+  // lunghezza: grezza × misura del tipo e dell'evento (a potenza 0,75: la forza dell'evento e il tipo grosso contano, ma non stirano più la fiamma) × forma della scena,
+  // poi il tetto del carattere. Lo spessore segue la misura piena. Una scena aderente (zl < 0,75) resta attaccata al tubo e sale poco.
+  const zr = rn(), zv = FIAMMA_ZL[tipo] || FIAMMA_ZL._, zl = zv[0] + (zv[1] - zv[0]) * zr, lk = FIAMMA_LK[tipo] || 1, tetto = FIAMMA_REF * (FIAMMA_LUNG[tipo] || 1), skL = Math.pow(sk, 0.75);
+  const pop = (t, o) => {
+    const q = Object.assign({}, FIAMMA_POP, { t }, o);
+    q.len = Math.max(3.4, fiammaMolla(q.len * lk * FIAMMA_SCALA.len * skL * zl, tetto)); q.th *= FIAMMA_SCALA.th * (0.5 + 0.5 * sk);
+    if (zl < 0.75) { q.detach = Math.max(q.detach, 0.78); q.curl *= 0.6; }
+    return q;
+  };
   const pops = []; let cool = 0.2, t = 0, v = '';
   const fine = () => pops.reduce((m, p) => Math.max(m, p.t + p.d), 0);
   const pick = (a) => { const b = pf ? a.filter((x) => pf.includes(x)) : a, c = b.length ? b : a; return c[Math.min(c.length - 1, Math.floor(rn() * c.length))]; };
@@ -557,6 +578,15 @@ function fiammaCopione(tipo, tier, rn, scala, opt) {
     }
     cool = fine() * 0.5 + 0.1;
   } else return null;
+  // Pezzi incandescenti (v0.230): a volte la fiammata ne lancia tanti (grumi e scintille), a volte pochi o nessuno; a volte ha una seconda lingua
+  // più corta e storta. La lunghezza resta la stessa: cambia la forma.
+  const ri = FIAMMA_RICCA[tipo] || 0;
+  if (ri && pops.length) {
+    const m = pops.reduce((a, p) => (p.len > a.len ? p : a), pops[0]), x = rn();
+    if (x < 0.3 * ri + 0.1) { m.clumps += 2 + Math.floor(rn() * 4); m.sparks += 3 + Math.floor(rn() * 5); m.sparkV = Math.max(m.sparkV, 1.2); }
+    else if (x > 0.78) { m.clumps = Math.max(0, m.clumps - 2); m.sparks = Math.max(0, m.sparks - 2); }
+    if (FIAMMA_COLPO_SOLO.includes(v) && rn() < 0.35 * ri) pops.push(Object.assign({}, m, { t: m.t + 0.04 + 0.07 * rn(), d: m.d * 0.7, len: m.len * (0.35 + 0.25 * rn()), th: m.th * 0.55, ang: ang(0.7), dy: ang(2.4), ph0: m.ph0 + 3, sparks: 2, clumps: 1, soot: 0, star: 0, luce: m.luce * 0.7 }));
+  }
   // Una fiammata vera ha un prima e un dopo, e sono i fotogrammi che la fanno sembrare viva: PRIMA una scintilla blu-bianca alla bocca (la candela,
   // il gas che prende), POI la coda: fiammelle sempre più piccole che si spengono dopo il colpo, il fuoco che non muore di colpo (v0.175).
   const conAccensione = ['rally', 'race', 'drag', 'drago', 'nitro', 'muscle'].includes(tipo) || (tipo === 'tuner' && (v === 'colpo' || v === 'sparata')) || (tipo === 'jdm' && (v === 'flat' || v === 'lingua'))

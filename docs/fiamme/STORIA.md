@@ -12,6 +12,7 @@ Una voce per intervento, dalla più vecchia. Si aggiunge in fondo. Le versioni s
 | v0.200 | 29/11 | cognato | Tre lunghezze delle fiamme salvate per auto con anteprima dal vivo. |
 | v0.203 | 29/11 | cognato | **Fiamme per ogni stile di tuning**: 9 stili e 21 tipi, 5 caratteri nuovi (`jdm`, `drift`, `super`, `muscle`, `nitro`), miscela per momento (`mom`), requisiti (turbo, 6 cilindri, diesel), «Quando escono», bagliore, scheda per stili. PR 41. |
 | v0.209 | 29/11 | cognato | **Fiamme a eventi** dal pacchetto «Fiamme Research» (`ricerca_v0207/`): rilascio dal pedale e non dal DFCO, `afterfire.js`, evento unico con ID, suono e scena dallo stesso istante, di serie niente fuoco, telemetria e CSV in Sviluppatori. PR 42, merge `225ef34`. 25 test nuovi. |
+| v0.230 | 02/12 | cognato | **Fiamme più corte**: metro = Borbottio dello stile Strada (`FIAMMA_REF`), tetto per carattere (`FIAMMA_LUNG`, ≤ 1,15 volte il Borbottio), Lanciafiamme fino al triplo; forma variabile (aderente/slanciata, pezzi incandescenti, seconda lingua); ossidrica e allungamento in velocità ridotti. Perché: rally, drift, drag e Lanciafiamme superavano le 150 unità. |
 
 ## Decisioni prese (da non rimettere in discussione senza motivo)
 - **Il momento conta più del numero di fiamme** (v0.209): non si chiede più fuoco dappertutto, si chiede causalità.

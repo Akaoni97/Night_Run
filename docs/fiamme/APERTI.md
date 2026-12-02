@@ -1,12 +1,14 @@
 # Fiamme: aperti, approssimati, da decidere, idee
 
-Ultimo aggiornamento: v0.225 (29/11/2026). **Chi chiude o apre qualcosa lo scrive qui.** Le voci attive per il controllo della
+Ultimo aggiornamento: v0.230 (02/12/2026). **Chi chiude o apre qualcosa lo scrive qui.** Le voci attive per il controllo della
 sera stanno in `SOSPESI.md` (n. 40 e 41): qui il dettaglio tecnico.
 
 ## Da provare (nessuno l'ha fatto ancora)
 - [ ] **Sul PC a 60 fps, ad orecchio**: V40, 205, E36, Supra e un diesel; mollare il gas a 3.000-5.000 giri di serie, con scarico sportivo, con mappa pop & bang, con decat. Sembra troppo severo o troppo generoso? Il test è stato fatto solo in browser senza scheda audio vera (latenza stimata 42 ms, delta fiamma-botto ~8 ms).
 - [ ] Cambiata JDM (flat-shift a gas pieno), scalata supercar, drift al limitatore, V8 (6 cilindri), nitro, rally e drag con la nuova logica a eventi.
 - [ ] Fiamme in officina da Luca e sui rulli con `nr_fiamme_ev` acceso e spento.
+- [ ] **Lunghezze v0.230 a 60 fps sul PC**: strada e rulli di Luca, di giorno e di notte, con Borbottio, Fiammata grossa, Drift da gara, Gruppo B, Nitro e Lanciafiamme. Troppo corte? Le manopole sono `FIAMMA_LUNG`, `FIAMMA_LK` (lunghezza per carattere) e `FIAMMA_ZL`, `FIAMMA_RICCA` (forma) in `fiamme.js`. Provato solo il disegno su un foglio di confronto.
+- [ ] **«Lunga» (×1,3) e il tetto**: la regolazione per auto sta sopra il tetto (Lanciafiamme ~3,9 volte il Borbottio): va limitata?
 
 ## Approssimato (parametri di gioco, non mappe vere)
 - `FE.mappa` (oem 0, remap/standalone/haltech/link 0,42, popbang 0,78), `FE.cat`, `FE.scarico`, soglie `udibile` 0,10 e `visibile` 0,21, ritardo del primo evento 0,04-0,09 s, numero dei colpi per rilascio, calore con inerzia 3,5 s su / 11 s giù.

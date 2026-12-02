@@ -200,7 +200,7 @@ test('fiamme: ogni carattere ha una scena con più spari ordinati nel tempo, div
 test('fiamme: i caratteri hanno forme davvero diverse (lunghezza, spessore, raffica)', () => {
   const med = (tipo, f) => { let s = 0; for (let i = 0; i < 40; i++) s += f(C.fiammaCopione(tipo, 1, C.fiammaRnd(i + 1))); return s / 40; };
   const lungo = (c) => Math.max(...c.pops.map((p) => p.len)), n = (c) => c.pops.length;
-  assert.ok(med('drag', lungo) > med('rally', lungo) && med('drag', lungo) > 70, 'il drag è un foglio lungo');
+  assert.ok(med('drag', lungo) > med('rally', lungo) && med('drag', lungo) > 25, 'il drag è il foglio più lungo dei caratteri da strada (ma sotto il tetto, v0.230)');
   assert.ok(med('drago', lungo) > med('drag', lungo), 'il lanciafiamme è più lungo di tutti');
   assert.ok(med('tuner', n) >= 2.5 && med('burble', n) >= 3.5 && med('mitraglia', n) >= 7, 'rafficata di scoppietti');
   assert.ok(med('tuner', lungo) < 40 && med('mitraglia', lungo) < 26, 'i botti sono piccoli');
@@ -245,7 +245,7 @@ test('fiamme: ogni carattere ha più varianti e la stessa preparazione non rifà
 
 test('fiamme: la misura del tipo scelto cambia davvero la fiamma (grossa > media > botto)', () => {
   const lun = (sc) => { let t = 0; for (let i = 0; i < 40; i++) { const c = C.fiammaCopione('rally', 1, C.fiammaRnd(i + 1), sc); t += Math.max(...c.pops.map((p) => p.len)); } return t / 40; };
-  assert.ok(lun(1.3) > lun(1) * 1.2 && lun(1) > lun(0.95) && lun(0.95) > lun(0.7), 'più grande col tipo più grosso');
+  assert.ok(lun(1.3) > lun(1) * 1.08 && lun(1) > lun(0.95) && lun(0.95) > lun(0.7), 'più grande col tipo più grosso (la misura conta a potenza 0,75, v0.230)');
   const th = (sc) => C.fiammaCopione('drag', 1, C.fiammaRnd(3), sc).pops[0].th;
   assert.ok(th(1.3) > th(1), 'anche lo spessore');
 });
@@ -417,4 +417,42 @@ test('fiamme: i colori dei caratteri nuovi (giallo JDM, miscela grassa del V8 e 
   const rosso = G.FIAMME_COLORI.find((c) => c.id === 'rosso'); assert.ok(rosso && rosso.pal === 'ricca' && rosso.prezzo > 0);
   // la tavolozza esiste davvero nel disegno
   const fx = readFileSync(new URL('effetti2d.js', dir), 'utf8'); assert.match(fx, /ricca: \{ b: \[/);
+});
+
+test('fiamme: lunghezze (v0.230): il metro è il Borbottio, tutti i caratteri restano sotto il suo tetto, il Lanciafiamme al triplo e non oltre', () => {
+  const R = new Function(src + ';return { FIAMMA_REF, FIAMMA_LUNG, FIAMME_TIPI, fiammaCopione, fiammaRnd, fiammaMolla };')();
+  // la molla: libera sotto il 70 % del tetto, poi si schiaccia senza mai superarlo
+  assert.equal(R.fiammaMolla(20, 100), 20);
+  assert.ok(R.fiammaMolla(90, 100) < 90 && R.fiammaMolla(90, 100) > 70 && R.fiammaMolla(1e6, 100) <= 100);
+  const max = {}, med = {};
+  for (const tipo of R.FIAMME_TIPI.filter((t) => t !== 'torch')) {
+    let m = 0, tot = 0, n = 0;
+    for (let i = 0; i < 250; i++) for (const kind of ['lift', 'limiter', 'shift']) {
+      for (const sk of [0.55, 1, 1.625]) {                                  // misura dell'evento × misura del tipo, dal più piccolo al più grosso (grossa × forza massima)
+        const c = R.fiammaCopione(tipo, 2, R.fiammaRnd(i * 31 + 7), sk, { kind });
+        for (const p of c.pops) { m = Math.max(m, p.len); }
+        tot += Math.max(...c.pops.map((p) => p.len)); n++;
+      }
+    }
+    max[tipo] = m; med[tipo] = tot / n;
+    assert.ok(m <= R.FIAMMA_REF * R.FIAMMA_LUNG[tipo] + 1e-9, `${tipo}: ${m.toFixed(1)} sotto il tetto ${R.FIAMMA_REF * R.FIAMMA_LUNG[tipo]}`);
+    if (tipo !== 'drago') assert.ok(m <= R.FIAMMA_REF * 1.15 + 1e-9, `${tipo}: non supera il Borbottio di più del 15 %`);
+  }
+  assert.ok(max.drago > R.FIAMMA_REF * 2 && max.drago <= R.FIAMMA_REF * 3, 'il Lanciafiamme arriva a più del doppio ma non oltre il triplo');
+  assert.ok(med.drago > med.drag * 2, 'e in media è molto più lungo degli altri');
+  assert.ok(med.rally < R.FIAMMA_REF && med.drift < R.FIAMMA_REF && med.drag < R.FIAMMA_REF, 'in media le fiamme grosse stanno ben sotto il tetto');
+});
+
+test('fiamme: la forma cambia più della lunghezza (aderenti, slanciate, ricche o spoglie di pezzi incandescenti)', () => {
+  const R = new Function(src + ';return { fiammaCopione, fiammaRnd };')();
+  const lung = new Set(), grumi = new Set(), stacco = new Set(); let lingue = 0;
+  for (let i = 0; i < 200; i++) {
+    const c = R.fiammaCopione('rally', 2, R.fiammaRnd(i + 1), 1, { kind: 'lift' }), m = c.pops.reduce((a, p) => (p.len > a.len ? p : a), c.pops[0]);
+    lung.add(Math.round(m.len / 3)); grumi.add(m.clumps); stacco.add(m.detach >= 0.78);
+    if (c.pops.length > 3) lingue++;
+  }
+  assert.ok(lung.size >= 6, 'lunghezze diverse a ogni scena');
+  assert.ok(grumi.size >= 5, 'a volte tanti pezzi incandescenti, a volte pochi');
+  assert.ok(stacco.has(true) && stacco.has(false), 'a volte aderente al tubo, a volte si stacca');
+  assert.ok(lingue > 20, 'a volte una seconda lingua');
 });
