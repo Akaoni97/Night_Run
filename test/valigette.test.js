@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 const dir = new URL('../', import.meta.url);
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'cars.js', 'samples.js', 'game.js', 'viaggio.js', 'strada.js', 'missioni.js', 'valigette.js']
   .map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const { SupraSim, StreetGame, CASE_TYPES, CASE_RAR, CASE_PITY, VG, tuning, CARS, VG_SHOP, GAME_TRAFFIC, CASE_SLITTA } =
-  new Function(src + ';return { SupraSim, StreetGame, CASE_TYPES, CASE_RAR, CASE_PITY, VG, tuning: () => TUNING, CARS, VG_SHOP, GAME_TRAFFIC, CASE_SLITTA };')();
+const { SupraSim, StreetGame, CASE_TYPES, CASE_RAR, CASE_PITY, VG, tuning, CARS, VG_SHOP, GAME_TRAFFIC, CASE_SLITTA, CASE_BRASIL } =
+  new Function(src + ';return { SupraSim, StreetGame, CASE_TYPES, CASE_RAR, CASE_PITY, VG, tuning: () => TUNING, CARS, VG_SHOP, GAME_TRAFFIC, CASE_SLITTA, CASE_BRASIL };')();
 
 const trip = () => { const sim = new SupraSim(), game = new StreetGame(sim, () => 0.5); game.startTrip(); return { sim, game }; };
 // generatore ripetibile
@@ -95,6 +95,23 @@ test('valigette: l\'auto di Babbo Natale (Datsun 510 station, id slitta) esce so
   presa.game.cases().own.push({ type: 'oro' });
   const di_nuovo = presa.game.caseOpen(0, () => 0.999);
   assert.notEqual(di_nuovo.car, 'slitta');
+});
+
+test('valigette: la Punto 75 Brasil (id puntobr) è un\'edizione limitata: esce solo dal leggendario e non si compra; al salone resta la Punto 75 rossa di serie', () => {
+  assert.ok(CARS.puntobr && CARS.puntobr.sprite, 'la Brasil c\'è tra le auto');
+  assert.ok(!VG_SHOP.some((q) => q.id === 'puntobr'), 'niente salone, usato né sfascio');
+  assert.ok(VG_SHOP.some((q) => q.id === 'punto1'), 'al salone c\'è la Punto 75 normale');
+  let presa = null;
+  for (let k = 0; k < 4000 && !presa; k++) {
+    const { game } = trip(); game.cases().own.push({ type: 'oro' });
+    const pz = game.caseOpen(0, lcg(k * 7 + 3));
+    if (pz.car === 'puntobr') presa = { game, pz };
+  }
+  assert.ok(presa, 'in 4000 valigette d\'oro la Brasil non è mai uscita');
+  assert.equal(presa.pz.rar, 5); assert.ok(presa.game.s.vg.garage.includes('puntobr'));
+  presa.game.cases().own.push({ type: 'oro' });
+  assert.notEqual(presa.game.caseOpen(0, () => 0.9999).car, 'puntobr');
+  assert.ok(CASE_BRASIL > CASE_SLITTA, 'più facile della slitta');
 });
 
 test('valigette: mai un turbo tra i pezzi regalati', () => {

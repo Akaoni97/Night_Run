@@ -1,3 +1,8 @@
+## 02/12/2026 · cognato (Luca) · v0.232 (**Punto Brasil da valigetta, valigette nuove**)
+- Fatto: la **Punto 75 Brasil** non si vende più (niente salone, usato, sfascio): esce solo dal **leggendario** delle valigette (`CASE_BRASIL` 0,3, molto più facile della slitta; se ce l'hai già esce un'altra auto). Nel traffico di Rio resta. Al salone c'è la **Punto 75 di serie**, ora **rossa**, senza livrea (`img/punto1*.png` ricolorati con la maschera della vernice, in tutte e due le risoluzioni; vale anche nel traffico).
+- Fatto: **valigette ridisegnate** (`drawCase`) nello stile del gioco: filo di neon del colore del livello (arancio, azzurro, oro), alone sotto come i sottoscocca di Russian Kùstòm, targa NR, fascia gialla e nera di pericolo, rivetti, piedini, bandierina a scacchi sul coperchio, texture diversa (pelle bulinata, alluminio zigrinato, carbonio); le schede del negozio hanno il bordo al neon. Test: `test/valigette.test.js`.
+- Aperto: guardare la scena d'apertura e le schede nel telefono sul PC; il rosso della Punto è un ricolore a codice, se Nico la vuole di un altro rosso si cambia in `img/punto1*.png`.
+
 ## 02/12/2026 · cognato (Luca) · v0.231 (**Peugeot 106 Rallye 1.3**)
 - Prima serie dal disegno fornito, con interasse di 2,385 m, pneumatici 175/60 R14, ruote animate e maschera vernice separata dalla livrea. Terminale singolo, dischi anteriori e tamburi posteriori. In vendita a € 8.500 dal km 25 nella categoria Sportive e presente nel traffico.
 - TU2J2 aspirato con 98 CV a 7200 giri e 106 Nm a 5400. Cambio MA e finale 59/13 dalla [fiche FIA 5505](https://historicdb.fia.com/node/320550); misure, assetto e prestazioni stradali dal [Club Storico Peugeot](https://www.clubstorico.it/la-peugeot-106-rallye-compie-30-anni/).

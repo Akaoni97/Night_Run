@@ -27,6 +27,8 @@ const CASE_TYPES = {
 };
 // peso dell'auto di Babbo Natale (Datsun 510 station natalizia, id «slitta») nel leggendario (l'auto qualunque pesa 1): ~1 leggendario su 9, ~1 valigetta d'oro su 330
 const CASE_SLITTA = 0.12;
+// peso della Punto 75 Brasil (edizione limitata, id «puntobr»): solo qui, nel leggendario, molto più facile della slitta (~1 leggendario su 4)
+const CASE_BRASIL = 0.3;
 const CASE_PITY = { raro: 10, epico: 40 };            // garanzia: entro tante aperture almeno un raro / un epico
 const CASE_MOD_MAX = 5000;
 let CASE_GIVE = null;                                 // i premi, riusati dalla ruota giornaliera                            // valore massimo del pezzo che si prende col ticket modifica
@@ -95,6 +97,13 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
     v.garage.push('slitta'); v.owned.slitta = true; g.carState('slitta');
     return { icon: 'auto', car: 'slitta', name: CARS.slitta.name, text: 'Dentro c\'era un campanellino e un biglietto: «Grazie per i biscotti». Ti aspetta nel parcheggio del Motel 4Ever.' };
   };
+  // (v0.232) la Punto 75 Brasil: edizione limitata, esce solo dal leggendario. Se ce l'hai già, un'auto qualunque come sempre
+  const brasil = (g) => {
+    const v = g.s.vg; if (!v || !CARS.puntobr) return null;
+    if (v.garage.includes('puntobr')) return car(g);
+    v.garage.push('puntobr'); v.owned.puntobr = true; g.carState('puntobr');
+    return { icon: 'auto', car: 'puntobr', name: CARS.puntobr.name, text: 'Edizione limitata: le chiavi erano dentro, con un nastro verde e giallo. Ti aspetta nel parcheggio del Motel 4Ever.' };
+  };
   const perm = (g) => {
     const C = g.cases(); C.perm[g.car] = Math.round(((C.perm[g.car] || 0) + 0.03) * 1000) / 1000;
     return { icon: 'motore', name: 'Testata lavorata a mano', text: `+3 % di potenza per sempre sulla ${CARS[g.car].short || CARS[g.car].name} (in tutto +${Math.round(C.perm[g.car] * 100)} %).` };
@@ -108,7 +117,7 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
     [{ w: 2, give: ticket('mod') }, { w: 2, give: boost(0.08, 50, 'Centralina mappata') }, { w: 1, give: money(4500, 5500) }],
     [{ w: 2, give: part(midParts) }, { w: 2, give: boost(0.15, 100, 'Mappa da pista') }],
     [{ w: 1, give: part(topPart) }, { w: 1, give: money(25000, 25000) }, { w: 1, give: perm }],
-    [{ w: 1, give: car }, { w: CASE_SLITTA, give: slitta }],
+    [{ w: 1, give: car }, { w: CASE_SLITTA, give: slitta }, { w: CASE_BRASIL, give: brasil }],
   ];
   const FALLBACK = [money(500, 900), money(2000, 3000), money(5000, 6000), money(9000, 11000), money(25000, 25000), money(60000, 60000)];
   if (typeof window !== 'undefined') window.CASE_PRIZES = CASE_PRIZES;
@@ -181,9 +190,9 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
   // ---------------------------------------------------------------- la valigetta in pixel art (120×110)
   // open: 0 chiusa → 1 coperchio ribaltato all'indietro · latch: serrature aperte (0, 1, 2) · leak: luce dalla fessura
   const SKIN = {
-    bronzo: { body: '#6b3f1f', hi: '#8f5a2e', lo: '#4a2a12', stitch: '#c58a52', metal: '#c98a3a', mhi: '#ffd08a', mlo: '#7a4a1a', handle: '#3a200e', lining: '#5a1420' },
-    argento: { body: '#9aa3b2', hi: '#dfe4ec', lo: '#6b7382', stitch: '#7d8696', metal: '#e8ecf2', mhi: '#ffffff', mlo: '#8a929e', handle: '#1a1c22', lining: '#14223a', ribs: 1 },
-    oro: { body: '#17171d', hi: '#2c2c36', lo: '#0a0a0e', stitch: '#d4a830', metal: '#f0c040', mhi: '#fff2a8', mlo: '#9a7414', handle: '#0e0e12', lining: '#2a0a12', gold: 1 },
+    bronzo: { body: '#6b3f1f', hi: '#8f5a2e', lo: '#4a2a12', stitch: '#c58a52', metal: '#c98a3a', mhi: '#ffd08a', mlo: '#7a4a1a', handle: '#3a200e', lining: '#5a1420', neon: '255,150,40', mid: '#7c4a25', tex: 'pelle' },
+    argento: { body: '#9aa3b2', hi: '#dfe4ec', lo: '#6b7382', stitch: '#7d8696', metal: '#e8ecf2', mhi: '#ffffff', mlo: '#8a929e', handle: '#1a1c22', lining: '#14223a', ribs: 1, neon: '70,190,255', mid: '#b4bccb', tex: 'alu' },
+    oro: { body: '#17171d', hi: '#2c2c36', lo: '#0a0a0e', stitch: '#d4a830', metal: '#f0c040', mhi: '#fff2a8', mlo: '#9a7414', handle: '#0e0e12', lining: '#2a0a12', gold: 1, neon: '255,200,60', mid: '#22222c', tex: 'carbonio' },
   };
   function drawCase(x, type, o = {}) {
     const K = SKIN[type] || SKIN.bronzo, ink = '#07070a';
@@ -191,7 +200,10 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
     const open = o.open || 0, L = o.latch || 0;
     const X0 = 12, X1 = 108, HY = 34, SEAM = 52, BOT = 96;          // bordi, cerniera (alto del coperchio), fessura, fondo
     // ombra a terra
-    x.fillStyle = 'rgba(0,0,0,.45)'; x.beginPath(); x.ellipse(60, BOT + 5, 52, 5, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(0,0,0,.5)'; x.beginPath(); x.ellipse(60, BOT + 5, 52, 5, 0, 0, Math.PI * 2); x.fill();
+    { x.save(); x.translate(60, BOT + 5); x.scale(1, 0.2); const ug = x.createRadialGradient(0, 0, 4, 0, 0, 58); ug.addColorStop(0, `rgba(${K.neon},.55)`); ug.addColorStop(1, `rgba(${K.neon},0)`); x.fillStyle = ug; x.beginPath(); x.arc(0, 0, 58, 0, Math.PI * 2); x.fill(); x.restore(); }
+    // piedini in gomma
+    px(ink, X0 + 5, BOT - 1, 16, 5); px(K.handle, X0 + 6, BOT - 1, 14, 3); px(ink, X1 - 21, BOT - 1, 16, 5); px(K.handle, X1 - 20, BOT - 1, 14, 3);
     // ---- corpo (base)
     px(ink, X0 - 1, SEAM - 1, X1 - X0 + 2, BOT - SEAM + 2);
     px(K.body, X0, SEAM, X1 - X0, BOT - SEAM);
@@ -199,6 +211,20 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
     if (K.ribs) for (let y = SEAM + 6; y < BOT - 4; y += 4) { px(K.lo, X0 + 2, y, X1 - X0 - 4, 1); px(K.hi, X0 + 2, y + 1, X1 - X0 - 4, 1); }
     else for (let xx = X0 + 4; xx < X1 - 4; xx += 3) { px(K.stitch, xx, BOT - 6, 2, 1); }   // cucitura
     if (K.gold) { px(K.stitch, X0 + 3, SEAM + 4, X1 - X0 - 6, 1); px(K.stitch, X0 + 3, BOT - 5, X1 - X0 - 6, 1); }
+    // texture secondo la valigetta: pelle bulinata, alluminio zigrinato, carbonio intrecciato
+    if (K.tex === 'pelle') { for (let yy = SEAM + 4; yy < BOT - 12; yy += 3) for (let xx = X0 + 2 + ((yy >> 1) % 3); xx < X1 - 2; xx += 5) px(K.lo, xx, yy, 1, 1); }
+    else if (K.tex === 'carbonio') { for (let yy = SEAM + 3; yy < BOT - 11; yy += 2) for (let xx = X0 + 2; xx < X1 - 2; xx += 2) px(((xx + yy) >> 1) % 2 ? K.hi : K.lo, xx, yy, 2, 2); }
+    // filo di neon sotto la fessura e rivetti
+    x.fillStyle = `rgba(${K.neon},.25)`; x.fillRect(X0 + 3, SEAM + 6, X1 - X0 - 6, 3);
+    x.fillStyle = `rgba(${K.neon},.95)`; x.fillRect(X0 + 3, SEAM + 5, X1 - X0 - 6, 1);
+    for (let xx = X0 + 6; xx < X1 - 4; xx += 14) { px(ink, xx - 1, SEAM + 11, 4, 4); px(K.mhi, xx, SEAM + 12, 2, 1); px(K.mlo, xx, SEAM + 13, 2, 1); }
+    // targa NR al centro, con la cornice al neon
+    { const bx = 44, by = 66; px(ink, bx - 1, by - 1, 34, 20); px('#14141b', bx, by, 32, 18); px(`rgba(${K.neon},1)`, bx + 1, by + 1, 30, 1); px(`rgba(${K.neon},1)`, bx + 1, by + 16, 30, 1);
+      x.fillStyle = `rgba(${K.neon},.18)`; x.fillRect(bx + 1, by + 2, 30, 14);
+      const GL = { N: ['X..X', 'XX.X', 'X.XX', 'X..X', 'X..X'], R: ['XXX.', 'X..X', 'XXX.', 'X.X.', 'X..X'] };
+      let gx = bx + 9; for (const ch of 'NR') { GL[ch].forEach((row, r) => { for (let c = 0; c < 4; c++) if (row[c] === 'X') { px(ink, gx + c * 2 + 1, by + 4 + r * 2 + 1, 2, 2); px(K.mhi, gx + c * 2, by + 4 + r * 2, 2, 2); } }); gx += 12; } }
+    // fascia di pericolo gialla e nera sul fondo
+    for (let xx = X0 + 3; xx < X1 - 3; xx++) { const on = ((xx >> 1) % 3) === 0; for (let yy = 0; yy < 4; yy++) if (((xx + yy) >> 1) % 3 === 0) px('#ffc63a', xx, BOT - 11 + yy, 1, 1); else px('#16161c', xx, BOT - 11 + yy, 1, 1); }
     // angoli in metallo
     const corner = (cx, cy, fx, fy) => { px(ink, cx - 1, cy - 1, 9, 9); px(K.metal, cx, cy, 7, 7); px(K.mhi, cx + (fx ? 4 : 1), cy + (fy ? 4 : 1), 2, 2); px(K.mlo, cx + (fx ? 0 : 5), cy + (fy ? 0 : 5), 2, 2); };
     corner(X0 - 2, BOT - 6, 0, 1); corner(X1 - 5, BOT - 6, 1, 1);
@@ -229,6 +255,8 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
       px(K.body, X0, top, X1 - X0, fh);
       px(K.hi, X0, top, X1 - X0, Math.min(2, fh)); if (fh > 4) px(K.lo, X0, bot - 2, X1 - X0, 2);
       if (K.ribs) for (let y = top + 4; y < bot - 3; y += 4) { px(K.lo, X0 + 2, y, X1 - X0 - 4, 1); px(K.hi, X0 + 2, y + 1, X1 - X0 - 4, 1); }
+      if (fh > 6) { x.fillStyle = `rgba(${K.neon},.95)`; x.fillRect(X0 + 3, bot - 4, X1 - X0 - 6, 1); x.fillStyle = `rgba(${K.neon},.25)`; x.fillRect(X0 + 3, bot - 3, X1 - X0 - 6, 2); }
+      if (fh > 14 && open < 0.2) { px(ink, X0 + 5, top + 3, 14, 10); for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) px((r + c) % 2 ? '#f2f2f2' : '#101014', X0 + 6 + c * 2, top + 4 + r * 2, 2, 2); }
       if (K.gold && fh > 8) {                                       // stemma a rombo
         const cx = 60, cy = top + fh / 2; for (let k = 0; k < 5; k++) px(K.metal, cx - k, cy - 4 + k, 1 + k * 2, 1); for (let k = 0; k < 4; k++) px(K.metal, cx - 3 + k, cy + 1 + k, 7 - k * 2, 1);
         px(K.mhi, cx - 1, cy - 2, 2, 2);
@@ -541,7 +569,7 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
   const UI = { tab: 0, msg: '' };
   const CSS = `
 .vgl-hd{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font:600 12px system-ui;color:var(--t2)}.vgl-hd b{color:var(--grn);font:700 15px system-ui}
-.vgl-case{position:relative;display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;background:linear-gradient(135deg,var(--c1),var(--c2));border-radius:18px;padding:10px 12px;margin-bottom:10px;box-shadow:inset 0 0 0 1px #ffffff1a,0 6px 16px #0007;overflow:hidden}
+.vgl-case{position:relative;display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;background:linear-gradient(135deg,var(--c1),var(--c2));border-radius:18px;padding:10px 12px;margin-bottom:10px;box-shadow:inset 0 0 0 1px #ffffff1a,inset 0 0 22px rgba(var(--n),.22),0 0 0 1px rgba(var(--n),.55),0 6px 16px #0007;overflow:hidden}
 .vgl-case::after{content:"";position:absolute;inset:-40%;background:linear-gradient(110deg,transparent 40%,#ffffff22 50%,transparent 60%);animation:vglshine 4.5s ease-in-out infinite;pointer-events:none}
 @keyframes vglshine{0%,60%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
 .vgl-case img{width:86px;image-rendering:pixelated;filter:drop-shadow(0 4px 6px #000a);animation:vglbob 3s ease-in-out infinite}
@@ -568,7 +596,7 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
       body = Object.entries(CASE_TYPES).map(([k, T]) => {
         const bars = T.odds.map((p, i) => p > 0 ? `<i style="width:${Math.max(p, 1.5)}%;background:${CASE_RAR[i].col}"></i>` : '').join('');
         const leg = T.odds.map((p, i) => p > 0 ? `<span style="--k:${CASE_RAR[i].col}">${CASE_RAR[i].name} ${String(p).replace('.', ',')} %</span>` : '').join('');
-        return `<div class="vgl-case" style="--c1:${BG[k][0]};--c2:${BG[k][1]}"><img src="${thumb(k)}" alt=""><div><h4>${T.name}</h4><p>${T.note}</p><div class="vgl-odds">${bars}</div><div class="vgl-leg">${leg}</div><button class="vgl-buy" data-x="buy" data-t="${k}" ${money < T.price ? 'disabled' : ''}>Compra · € ${fmt(T.price)}</button></div></div>`;
+        return `<div class="vgl-case" style="--c1:${BG[k][0]};--c2:${BG[k][1]};--n:${SKIN[k].neon}"><img src="${thumb(k)}" alt=""><div><h4>${T.name}</h4><p>${T.note}</p><div class="vgl-odds">${bars}</div><div class="vgl-leg">${leg}</div><button class="vgl-buy" data-x="buy" data-t="${k}" ${money < T.price ? 'disabled' : ''}>Compra · € ${fmt(T.price)}</button></div></div>`;
       }).join('') + `<p class="cen" style="font-size:11px">Garanzia: almeno un raro ogni ${CASE_PITY.raro} valigette, un epico ogni ${CASE_PITY.epico}. Si comprano solo coi soldi del viaggio.</p>`;
     } else if (UI.tab === 1) {
       body = own.length ? own.map((c, i) => `<div class="vgl-row"><img src="${thumb(c.type)}" alt=""><span class="tx"><b>${CASE_TYPES[c.type].name}</b><small>${c.why === 'comprata' ? 'comprata' : 'ricompensa: ' + esc(c.why)}</small></span><button class="vgl-open" data-x="open" data-i="${i}">Apri</button></div>`).join('')
@@ -635,4 +663,4 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
     demo(type = 'oro', rar = 5, icon = 'soldi') { return play({ type, rar, icon, name: 'Prova', text: 'Solo una prova della scena.' }); },
   };
 })();
-if (typeof window !== 'undefined') Object.assign(window, { CASE_RAR, CASE_TYPES, CASE_PITY, CASE_MOD_MAX, CASE_SLITTA });
+if (typeof window !== 'undefined') Object.assign(window, { CASE_RAR, CASE_TYPES, CASE_PITY, CASE_MOD_MAX, CASE_SLITTA, CASE_BRASIL });

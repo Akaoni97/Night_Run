@@ -717,6 +717,13 @@ for (const q of GEN_NEW) {
   });
 }
 
+// (2/12, v0.232) la Punto 75 Brasil è un'edizione limitata: esce solo dalle valigette (leggendario, CASE_BRASIL in valigette.js). Al salone resta
+// la Punto 75 di serie (`punto1`, ora rossa, senza livrea). Nel traffico di Rio la si vede ancora.
+{
+  const br = GEN_CARS.find((c) => c.id === 'puntobr');
+  if (br) Object.assign(br, { buy: null, soloValigette: true, valore: 16000, tag: 'Punto 75 Brasil · 1.2 Fire a etanolo · 84 CV · due posti · edizione limitata, solo nelle valigette' });
+}
+
 // (29/11, v0.204-v0.205) l'auto di Babbo Natale non si compra: niente salone, usato né sfascio (VG_SHOP si fa da buy); il valore per rivenderla è a parte
 {
   const sl = GEN_CARS.find((c) => c.id === 'slitta');
