@@ -539,6 +539,14 @@ Object.assign(GEN_DATA, {"uno": {"tq": [], "sprite": {"w": 162, "h": 72, "wy": 5
 Object.assign(GEN_DATA, {"puntobr": {"tq": [], "sprite": {"w": 167, "h": 74, "wy": 60.2, "wr": 13.5, "ax": [27.8, 135.6], "head": [157, 46], "tail": [11, 23, 5, 5], "ex": [4, 65], "hx": 95, "hy": 3, "refL": 63.3, "slots": {"st_door": [91, 48, 25, 10], "st_rear": [27, 39, 18, 9], "st_glass": [49, 17, 18, 6]}, "ws": 15, "fixed": 1, "hd": 2}}});   // (30/11, v0.222) la Punto 75 in versione brasiliana
 Object.assign(GEN_DATA, {"slitta": {"tq": [], "sprite": {"w": 175, "h": 79, "wy": 65.9, "wr": 13.2, "ax": [41.3, 147.8], "head": [169, 53], "tail": [10, 37, 5, 5], "ex": [7, 67], "hx": 79, "hy": 14, "refL": 42.0, "slots": {"st_door": [96, 54, 26, 10], "st_rear": [41, 45, 18, 9], "st_glass": [45, 28, 18, 5]}, "ws": 15, "fixed": 1, "hd": 2}}});
 
+// Peugeot 106 Rallye prima serie: sprite a 44 px/m, ruote 175/60 R14 disegnate a parte.
+GEN_DATA.p106 = { tq: [], sprite: {
+  w: 159, h: 64, wy: 50, wr: 12.44, ax: [26, 130.94], ws: 14, fixed: 1, hd: 2,
+  head: [151, 36], tail: [5, 28, 7, 7], ex: [5.1, 53.35], hx: 84, hy: 0, refL: 219,
+  slots: { st_door: [83, 40, 22, 8], st_rear: [28, 29, 13, 6], st_glass: [40, 14, 14, 4] },
+  brakes: { front: 247, rearDrum: 180 },
+} };
+
 // coppia indicata da potenza e coppia vere (le perdite interne del modello si aggiungono, così i numeri netti tornano)
 function genTq(hp, rpmHp, nm, rpmNm, lim) {
   const fr = (r) => 16 + 0.0035 * r + 0.9e-6 * r * r, nHp = hp * 7023 / rpmHp, out = [];
@@ -563,6 +571,7 @@ const GEN_NEW = [
   ['punto', 'Fiat Grande Punto 1.4', 'Punto', 'Fiat', '1.4 8V', 1100, true, 4, 77, 6000, 115, 3000, 6500, 800, G5, 3.9, 0.29, 0.33, 2.1, 14000, 0],
   ['golf', 'Volkswagen Golf GTI', 'Golf GTI', 'Volkswagen', '1.8 GTI', 860, true, 4, 112, 5800, 157, 3500, 6800, 850, G5, 3.9, 0.28, 0.42, 1.8, 15000, 80],
   ['corsa', 'Opel Corsa 1.2', 'Corsa', 'Opel', '1.2 16V', 1100, true, 4, 70, 5600, 115, 4000, 6400, 800, G5, 3.9, 0.29, 0.33, 2.1, 15500, 0],
+  ['p106', 'Peugeot 106 Rallye 1.3', '106 Rallye', 'Peugeot', 'TU2J2 1.3 8V aspirato', 810, true, 4, 98, 7200, 106, 5400, 7400, 900, G5, 59 / 13, 0.274, 0.34, 1.77, 8500, 25],
   ['p205', 'Peugeot 205 GTI 1.9', '205 GTI', 'Peugeot', '1.9 GTI', 880, true, 4, 130, 6000, 164, 4750, 6900, 850, G5, 4.06, 0.28, 0.35, 1.75, 19000, 120],
   ['p206', 'Peugeot 206 GTI 2.0', '206 GTI', 'Peugeot', '2.0 16V', 1100, true, 4, 136, 6000, 190, 4100, 6800, 800, G5, 4.0, 0.30, 0.33, 2.0, 6500, 40],
   ['p308', 'Peugeot 308 1.2 PureTech', '308', 'Peugeot', '1.2 PureTech turbo (3 cilindri)', 1200, true, 3, 130, 5500, 230, 1750, 6000, 750, G6, 3.6, 0.31, 0.29, 2.2, 25000, 60],
@@ -603,6 +612,7 @@ const GEN_TELAIO = {
   doblo: { wb: 2.755, cgH: 0.66, dw: 0.59, mu: 0.94, mw: 16 }, panda: { wb: 2.30, cgH: 0.58, dw: 0.61, mu: 0.96, mw: 13 },
   punto: { wb: 2.51, cgH: 0.54, dw: 0.62, mu: 0.97, mw: 14 }, golf: { wb: 2.40, cgH: 0.50, dw: 0.62, mu: 0.95, mw: 12.5 },
   corsa: { wb: 2.51, cgH: 0.54, dw: 0.62, mu: 0.96, mw: 14 }, p205: { wb: 2.42, cgH: 0.49, dw: 0.61, mu: 0.98, mw: 13 },
+  p106: { wb: 2.385, cgH: 0.49, dw: 0.62, mu: 0.96, mw: 11 },
   p206: { wb: 2.44, cgH: 0.51, dw: 0.63, mu: 1.0, mw: 15 }, p308: { wb: 2.62, cgH: 0.53, dw: 0.62, mu: 1.0, mw: 17 },
   clio: { wb: 2.59, cgH: 0.53, dw: 0.62, mu: 0.97, mw: 14 }, williams: { wb: 2.47, cgH: 0.49, dw: 0.62, mu: 1.0, mw: 14 },
   taxi: { wb: 2.68, cgH: 0.55, dw: 0.61, mu: 0.98, mw: 17 }, v850: { wb: 2.665, cgH: 0.54, dw: 0.63, mu: 1.03, mw: 20 },
@@ -626,6 +636,8 @@ const GEN_CAMBI = {
   panda141: { g: [3.909, 2.056, 1.344, 0.978, 0.837], fd: 3.867, gomma: '135/80 R13' },         // finale 15×58
   polo: { g: [3.769, 1.955, 1.212, 0.881, 0.74], fd: 4.929, gomma: '185/65 R15' },              // 0DF SND (MQ200), finale 14×69
   twingo: { g: [3.364, 1.864, 1.321, 0.967, 0.756], fd: 3.733, gomma: '155/70 R13' },           // JB1-132, finale 15×56
+  // FIA 5505, trasmissione di serie: denti del condotto / conduttore.
+  p106: { g: [41 / 12, 39 / 20, 38 / 28, 39 / 37, 35 / 41], fd: 59 / 13, gomma: '175/60 R14' },
   p206: { g: [3.455, 1.87, 1.36, 1.051, 0.86], fd: 3.789, gomma: '195/55 R15' },                // BE4/5S, finale 19×72 (media)
   p308: { g: [2.875, 1.92, 1.219, 0.861, 0.702, 0.596], fd: 4.177, gomma: '205/55 R16' },       // MCM/6H (media)
   a3: { g: [3.778, 2.118, 1.36, 1.029, 0.857, 0.733], fd: 3.647, gomma: '205/55 R16' },         // 02S RMH (MQ250), finale 17×62
@@ -676,6 +688,20 @@ for (const q of GEN_NEW) {
       KIT_T('turbo', 'Garrett', 'GT2871R Street Spool (0,9 bar)', 0.9, 2600, 3800, Math.round(4000 + price * 0.15), 45, 'Il kit turbo completo: collettore, turbo e tubi. Servono centralina e intercooler.', 'TURBO')],
     diff0: { name: 'Aperto', note: 'Di serie.', diff: 'open' }, priceK: heavy ? 3 : 1,
   });
+}
+
+// La 106 Rallye ha un assetto sportivo stradale. Il beccheggio è tarato per il modello a due assi.
+{
+  const rallye = GEN_CARS.find((c) => c.id === 'p106');
+  rallye.pitch = 0.86;
+  rallye.suspNote = 'McPherson davanti, bracci tirati e barre di torsione da 22 mm dietro. Barre antirollio da 19 mm su entrambi gli assi.';
+  rallye.ecuBrand = 'Magneti Marelli';
+  // Coppia indicata, prima degli attriti interni: picco netto a 5400 e 98 CV a 7200.
+  GEN_DATA.p106.tq = [[0, 74], [1000, 88], [2000, 103], [3000, 122], [3500, 132], [4000, 141],
+    [4500, 150], [5000, 161], [5400, 167.1], [6000, 173], [6500, 177], [7000, 181],
+    [7200, 183.5], [7400, 180], [7600, 175]];
+
+  Object.assign(rallye.P, { tank: 45, rev: -43 / 12 });
 }
 
 // (25/11, v0.164) l'Uno Turbo i.e. ha il turbo vero, come R5 e 2002 Turbo: la curva di GEN_DATA è quella senza pressione,
@@ -746,7 +772,7 @@ for (const c of GEN_CARS) {
   const C = CARS[c.id], tuning = C.body.kit && C.body.kit.items.find((it) => it.id === 'tuning');
   C.body = Object.assign({}, C.body, {
     wheels: { label: 'Cerchi', items: [
-      { id: 'none', name: 'Cerchi di serie', price: 0 },
+      { id: 'none', name: c.id === 'p106' ? 'Lamiera bianca 5,5 × 14″' : 'Cerchi di serie', price: 0 },
       { id: 'a5', name: 'Lega 5 razze', price: 550 },
       { id: 'mesh', name: 'Lega a raggi', price: 900 } ] },
     kit: { label: 'Kit carrozzeria', items: [
@@ -790,6 +816,7 @@ const CAR_BRAKES = {
   a80: { abs: true, bk: 1.0, bf: 0.68 }, a3: { abs: true, bk: 1.15, bf: 0.7 }, a112: { abs: false, bk: 0.9, bf: 0.7, cl: 0.2 },
   bus: { abs: true, bk: 0.62, bf: 0.55, cl: 0 }, doblo: { abs: true, bk: 1.0, bf: 0.7 }, panda: { abs: true, bk: 1.0, bf: 0.72 },
   punto: { abs: true, bk: 1.05, bf: 0.7 }, golf: { abs: false, bk: 0.98, bf: 0.72, cl: 0.18 }, corsa: { abs: true, bk: 1.0, bf: 0.7 },
+  p106: { abs: false, bk: 0.96, bf: 0.72, cl: 0.16 },
   p205: { abs: false, bk: 1.0, bf: 0.7, cl: 0.15 }, p206: { abs: true, bk: 1.08, bf: 0.7 }, p308: { abs: true, bk: 1.12, bf: 0.7 },
   clio: { abs: true, bk: 1.08, bf: 0.7 }, williams: { abs: false, bk: 1.04, bf: 0.7 }, taxi: { abs: true, bk: 1.05, bf: 0.68 },
   v850: { abs: true, bk: 1.1, bf: 0.68 }, polo: { abs: true, bk: 1.02, bf: 0.7 }, van: { abs: true, bk: 0.95, bf: 0.66 },
@@ -801,6 +828,7 @@ for (const id of CAR_IDS) if (id !== 'supra' && CARS[id].P) Object.assign(CARS[i
 // glow: luce notturna dei numeri · lcd: colore dei display · tachMid: contagiri al centro (Toyota) · m: strisce M · varRed: zona rossa che segue l'olio (E36)
 const CLUSTERS = {
   supra: { hud: 'supra', brand: 'TOYOTA', model: '2JZ-GTE · 24V DOHC TWIN TURBO', speed: 180, tach: 9, red: 7, tachMid: true, face: ['#101114', '#050506'], num: '#f2f2ee', needle: '#ff5a1e', glow: 'rgba(255,255,255,.18)', lcd: '#ff7a3a', bez: ['#3a3b40', '#121316', '#26272c'], aux: 'BOOST', font: '"Russo One", "Arial Black", sans-serif' },
+  p106: { brand: 'PEUGEOT', model: '106 RALLYE · TU2J2', speed: 220, tach: 8, red: 7.2, face: ['#161719', '#08090b'], num: '#f0eee7', needle: '#e65e35', glow: 'rgba(255,154,90,.18)', lcd: '#ffb476', bez: ['#303032', '#0a0a0c', '#1d1d1f'] },
   v40: { hud: 'v40', brand: 'VOLVO', model: 'B4204S · 16V', speed: 240, tach: 7, red: 6.5, face: ['#121417', '#07080a'], num: '#eef3f0', needle: '#ff3b1f', glow: 'rgba(160,255,200,.12)', lcd: '#9fffc8', bez: ['#4a4c52', '#16171a', '#2c2e33'], aux: 'TEMP', font: '"Barlow Semi Condensed", "Arial Narrow", sans-serif' },
   r5: { brand: 'JAEGER', model: 'RENAULT 5 TURBO', speed: 240, tach: 8, red: 6.5, face: ['#0c0d0f', '#040405'], num: '#f4f1e4', needle: '#ff8a1a', glow: 'rgba(120,255,150,.22)', lcd: '#7dff9a', bez: ['#26272a', '#0c0c0d', '#1a1a1c'], aux: 'TURBO', font: '"Saira Stencil One", "Arial Black", sans-serif' },
   b2002: { brand: 'BMW', model: '2002 TURBO · KUGELFISCHER', speed: 240, tach: 8, red: 6.4, face: ['#0e0e0f', '#050505'], num: '#f4efe0', needle: '#f4efe0', glow: 'rgba(255,170,90,.2)', lcd: '#ffb060', bez: ['#9aa0a8', '#2a2c30', '#5a5e66'], aux: 'LADEDRUCK', font: '"Barlow Semi Condensed", "Arial Narrow", sans-serif', chrome: true },

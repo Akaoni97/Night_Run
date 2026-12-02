@@ -23,7 +23,7 @@ const DL = {
   deal: 0.15,           // sconto dell'occasione
   v40: 4000,            // valore a nuovo della V40 (non è in vendita)
 };
-const DL_SPORT = ['supra', 'r5', 'e34', 'e30', 'e36', 'williams', 'b2002', 'v850', 'p205', 'golf'];
+const DL_SPORT = ['supra', 'r5', 'e34', 'e30', 'e36', 'williams', 'b2002', 'v850', 'p106', 'p205', 'golf'];
 const DL_WORK = ['bus', 'van', 'doblo', 'ambulanza', 'polizia', 'taxi'];
 const DL_CAT = (id) => (DL_WORK.includes(id) ? 'lavoro' : DL_SPORT.includes(id) ? 'sportive' : 'citta');
 const DL_CATS = [['sportive', 'Sportive'], ['citta', 'Da tutti i giorni'], ['lavoro', 'Da lavoro']];
