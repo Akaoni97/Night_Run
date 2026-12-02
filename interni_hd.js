@@ -644,78 +644,221 @@
     if (scalata) g.restore();
   }
 
-  // ---------------------------------------------------------------- DA LUCA TUNING (Luca)
-  const SHOP_MON = { dx: -348, dy: -24 };   // dove sta lo schermo del banco rispetto al disegno originale (a destra, x 468)
+  // ---------------------------------------------------------------- LUCA GARAGE (Da Luca Tuning, v0.232): un'officina vera,
+  // con l'aria di un negozio di tuning dei primi anni 2000. A computer si vede x ≈ 57-531 (il pannello copre il resto): in alto
+  // a sinistra il cartello coi dati dell'auto, al centro l'insegna LUCA GARAGE a lampadine e neon, sotto il ponte i motori su
+  // cavalletto e un cassettone, a destra la gru con un motore appeso, a sinistra il banco con il turbo e lo scaffale.
+  const SH = { sch: { x: 62, y: 3, w: 140, h: 112 }, ins: { x: 206, y: 3, w: 248, h: 38 } };
+  // tela piccola (si disegna una volta e si copia): w e h in unità della scena
+  const mini = (w, h, fn) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * SS); c.height = Math.ceil(h * SS); const f = c.getContext('2d'); f.setTransform(SS, 0, 0, SS, 0, 0); f.imageSmoothingEnabled = false; fn(f); return c; };
+  // scritta al neon già pronta (tubo colorato, anima chiara): { c, w, h, m } con un margine m per l'alone
+  const neonTela = (s, px, rgb) => { const m = 2, w = tw5(s, px) + m * 2 + px, h = 7 * px + m * 2 + px;
+    return { m, w, h, c: mini(w, h, (f) => { t5(f, s, m + px * 0.5, m + px * 0.5, 'rgba(0,0,0,.55)', px); t5(f, s, m, m, `rgb(${rgb})`, px); f.globalAlpha = 0.42; t5(f, s, m, m, '#ffffff', px); }) }; };
+  // chiocciola del turbo con girante e flangia (s = scala)
+  function turboPic(g, cx, cy, s = 1) {
+    ell(g, cx, cy, 21 * s, 21 * s, INK); ell(g, cx, cy, 19 * s, 19 * s, '#b8bec8'); ell(g, cx - 3 * s, cy - 3 * s, 13 * s, 13 * s, '#d8dce4'); ell(g, cx, cy, 10 * s, 10 * s, '#7a8290'); ell(g, cx, cy, 4 * s, 4 * s, '#3a3e46');
+    g.strokeStyle = '#c8ccd4'; g.lineWidth = 0.8 * s; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 9 * s, cy + Math.sin(a) * 9 * s); g.stroke(); }
+    R(g, cx + 16 * s, cy - 10 * s, 30 * s, 12 * s, '#b8bec8'); R(g, cx + 16 * s, cy - 10 * s, 30 * s, 2 * s, '#e8ecf2'); R(g, cx + 44 * s, cy - 12 * s, 4 * s, 16 * s, '#8a8f9e');
+    R(g, cx + 30 * s, cy - 10 * s, 9 * s, 12 * s, 'rgba(255,110,40,.35)');   // il metallo che ha preso colore col calore
+  }
+  // motore di profilo (coperchio punterie colorato, collettore, cinghia, campana): (x, y) = angolo in basso a sinistra, largo 63, alto 41
+  function motoreV(g, x, y, cop, alu) {
+    const C = ramp(cop), A = ramp(alu);
+    g.fillStyle = '#23262d'; g.beginPath(); g.moveTo(x + 9, y - 6); g.lineTo(x + 49, y - 6); g.lineTo(x + 44, y); g.lineTo(x + 15, y); g.fill(); R(g, x + 10, y - 6, 38, 1, '#5a6070'); R(g, x + 22, y - 0.5, 10, 0.5, '#8a90a0'); R(g, x + 46, y - 4, 7, 3, '#23262d');       // coppa dell'olio (tappo di scarico)
+    R(g, x + 6, y - 27, 48, 22, '#3a3e48'); R(g, x + 6, y - 27, 48, 1.5, '#7a808e'); R(g, x + 6, y - 7, 48, 2, '#1e2128');       // blocco
+    for (let k = 0; k < 7; k++) R(g, x + 9 + k * 6.5, y - 25, 0.5, 17, '#2a2d34');
+    R(g, x + 8, y - 34, 44, 8, C.b); R(g, x + 8, y - 34, 44, 1.5, C.l); R(g, x + 8, y - 27.5, 44, 1.5, C.dd);                    // coperchio punterie
+    for (let k = 0; k < 8; k++) R(g, x + 11 + k * 5.3, y - 33, 0.5, 5.5, C.d);
+    for (const bx of [10, 31, 50]) P(g, x + bx, y - 31, '#d8dce4', 1);
+    R(g, x + 14, y - 41, 30, 7.5, A.b); R(g, x + 14, y - 41, 30, 1.5, A.ll); R(g, x + 14, y - 35, 30, 1.5, A.dd);                // collettore d'aspirazione
+    for (let k = 0; k < 4; k++) R(g, x + 17 + k * 7, y - 34, 3, 2, A.d);
+    R(g, x + 44, y - 40, 8, 5, A.b); ell(g, x + 52.5, y - 37.5, 1.6, 2.6, '#14161a');                                           // corpo farfallato
+    ell(g, x + 4, y - 14, 5.5, 5.5, '#14161a'); ell(g, x + 4, y - 14, 4.2, 4.2, '#6a6e7a'); ell(g, x + 4, y - 14, 1.5, 1.5, '#14161a');   // puleggia
+    ell(g, x + 8, y - 31, 3.4, 3.4, '#14161a'); ell(g, x + 8, y - 31, 2.6, 2.6, '#8a8f9e');                                     // alternatore
+    g.strokeStyle = '#14161a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 0.5, y - 14); g.lineTo(x + 5, y - 31.5); g.lineTo(x + 11, y - 31); g.stroke();
+    for (let k = 0; k < 4; k++) { R(g, x + 15 + k * 7, y - 22 + (k % 2), 2.5, 9 - (k % 2), '#8a4a22'); R(g, x + 15 + k * 7, y - 22 + (k % 2), 0.8, 9 - (k % 2), '#d89a5a'); }   // collettori di scarico: tubi arrugginiti dal calore
+    R(g, x + 13, y - 13, 33, 3, '#b86a30'); R(g, x + 13, y - 13, 33, 1, '#e8a868'); R(g, x + 44, y - 13, 4, 12, '#8a4a22'); R(g, x + 44, y - 13, 1, 12, '#d89a5a');
+    R(g, x + 31, y - 9.5, 6, 7.5, '#2a5ac8'); R(g, x + 31, y - 9.5, 6, 1.5, '#6a8ae8'); R(g, x + 31, y - 3, 6, 1, '#1a3a8a');      // filtro dell'olio
+    for (let k = 0; k < 4; k++) R(g, x + 12 + k * 11, y - 36, 0.8, 3, '#14161a');      // candele e fili
+    g.strokeStyle = '#14161a'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x + 54, y - 38); g.quadraticCurveTo(x + 60, y - 30, x + 56, y - 22); g.stroke();      // manicotto dell'acqua
+    R(g, x + 54, y - 26, 9, 21, '#4a4e58'); R(g, x + 54, y - 26, 9, 1.5, '#8a90a0'); R(g, x + 61, y - 24, 2, 17, '#2a2d34');   // campana del cambio
+  }
+  // cavalletto da motore (pavimento in y, largo w, montante alto h)
+  function cavalletto(g, x, y, w, h) {
+    R(g, x, y - 4, w, 2.5, '#c42a1a'); R(g, x, y - 4, w, 0.5, '#ff6a58');
+    R(g, x + w - 8, y - h, 5, h - 3, '#a82014'); R(g, x + w - 8, y - h, 1.5, h - 3, '#e84a38'); R(g, x + w - 14, y - h, 13, 3, '#8a8f9e');
+    for (const cx of [x + 3, x + w - 3]) { ell(g, cx, y - 1.2, 1.8, 1.8, INK); ell(g, cx, y - 1.2, 1, 1, '#9a9eaa'); }
+  }
+  // cassettone rosso su ruote, con il piano cromato, gli adesivi e le maniglie
+  function cassettone(g, x, y, w, h, r) {
+    const top = y - h;
+    R(g, x - 0.5, top - 0.5, w + 1, h - 1, INK); R(g, x - 1, top - 3, w + 2, 3, '#d8dce4'); R(g, x - 1, top - 3, w + 2, 0.5, '#ffffff'); R(g, x - 1, top - 0.5, w + 2, 0.5, '#8a90a0');
+    R(g, x, top, w, h - 5, '#b82a1c'); R(g, x, top, 2, h - 5, '#e8503a'); R(g, x + w - 2, top, 2, h - 5, '#7a1410');
+    const n = 5, dh = (h - 7) / n, SC = ['#ffe24a', '#2ee6ff', '#ff4aa0', '#f4f1e6', '#5dff8a'];
+    for (let k = 0; k < n; k++) { const yy = top + 1 + k * dh; R(g, x + 3, yy, w - 6, dh - 1, '#a02418'); R(g, x + 3, yy, w - 6, 0.5, '#e8603a'); R(g, x + w / 2 - 6, yy + dh / 2 - 0.5, 12, 1.5, '#d8dce4');
+      if (r() < 0.6) R(g, x + 4 + Math.floor(r() * (w - 16)), yy + 1, 4 + Math.floor(r() * 4), 2.5, SC[Math.floor(r() * SC.length)]); }          // adesivi
+    for (const cx of [x + 4, x + w - 4]) { ell(g, cx, y - 2, 2.4, 2.4, INK); ell(g, cx, y - 2, 1.3, 1.3, '#8a8f9e'); }
+    R(g, x + 4, top - 7, 3, 4, '#ffb000'); R(g, x + 4, top - 7, 3, 1, '#ffe08a'); R(g, x + 10, top - 5, 14, 2, '#c8ccd4'); R(g, x + 11, top - 6, 4, 1, '#c8ccd4');   // latta d'olio e chiavi sul piano
+  }
+  // pila di gomme (n pneumatici da 8 unità), vista di lato
+  function pila(g, x, y, n, w) {
+    for (let i = 0; i < n; i++) { const yy = y - (i + 1) * 8, dx = (i % 3 - 1) * 1.5;
+      R(g, x + dx + 3, yy - 0.5, w - 6, 9, INK); ell(g, x + dx + 3.5, yy + 4, 3.5, 4.5, INK); ell(g, x + dx + w - 3.5, yy + 4, 3.5, 4.5, INK);
+      R(g, x + dx + 3, yy, w - 6, 8, '#1e2026'); R(g, x + dx + 3, yy, w - 6, 1, '#3a3e48'); R(g, x + dx + 3, yy + 7, w - 6, 1, '#0e0f12');
+      ell(g, x + dx + 3.5, yy + 4, 2.6, 3.6, '#2a2d34'); ell(g, x + dx + w - 3.5, yy + 4, 2.6, 3.6, '#2a2d34');
+      for (let k = 0; k < w - 12; k += 3) R(g, x + dx + 7 + k, yy + 1.5, 1, 5, '#14161a');
+      if (i % 2 === 0) R(g, x + dx + 10, yy + 3, 10, 1, '#d8d8d0'); }
+  }
+  // fusto dell'olio con gli anelli e l'etichetta
+  function fusto(g, x, y, w, h, col) {
+    R(g, x - 0.5, y - h - 0.5, w + 1, h + 1, INK); R(g, x, y - h, w, h, col); R(g, x, y - h, 2.5, h, mix(col, '#ffffff', 0.35)); R(g, x + w - 3, y - h, 3, h, mix(col, '#000000', 0.4));
+    for (const k of [0.18, 0.5, 0.82]) R(g, x, y - h + h * k, w, 1.2, mix(col, '#000000', 0.35));
+    ell(g, x + w / 2, y - h, w / 2, 2.2, mix(col, '#ffffff', 0.2)); ell(g, x + w / 2, y - h, w / 2 - 2, 1.2, mix(col, '#000000', 0.3));
+    R(g, x + 4, y - h * 0.68, w - 8, h * 0.2, '#f4f1e6'); t5(g, 'OLIO', x + (w - tw5('OLIO', 0.4)) / 2, y - h * 0.68 + 1.2, INK, 0.4);
+  }
+  // il cartello dei dati dell'auto (banco prova), già disegnato in una tela: si rifà solo quando cambiano i numeri
+  function schedaDisegna(f, w, h, D, A) {
+    R(f, 0, 0, w, h, INK); R(f, 1, 1, w - 2, h - 2, '#5a5e6e'); R(f, 1, 1, w - 2, 1, '#9aa0b0'); R(f, 2.5, 2.5, w - 5, h - 5, '#0a1018');
+    R(f, 2.5, 2.5, w - 5, 8, '#ffb000'); R(f, 2.5, 2.5, w - 5, 1, '#ffe08a'); R(f, 2.5, 9.5, w - 5, 1, '#b87800');
+    t5(f, 'LUCA GARAGE · BANCO PROVA', 5, 4.2, '#1a1208', 0.55); P(f, w - 7, 5, '#c42a1a', 2); P(f, w - 7, 5, '#ff6a58', 1);
+    if (!D) { t5(f, 'IN ATTESA DELL AUTO', 5, 30, '#9aa2ae', 0.7); return; }
+    const dl = (v, dec, unit, buonoSeNeg, y, px) => { if (!A || Math.abs(v) < Math.pow(10, -dec) / 2) return; const ok = buonoSeNeg ? v < 0 : v > 0;
+      const s = (v > 0 ? '+' : '-') + Math.abs(v).toFixed(dec).replace('.', ',') + unit; t5(f, s, w - 5 - tw5(s, px), y, ok ? '#5dff8a' : '#ff6a5a', px); };
+    t5(f, D.nome, 5, 13.5, '#f4f8ff', 1.1);
+    t5(f, D.cv + ' CV', 5, 23, '#ffb000', 1.5, '#5a3a00');
+    t5(f, 'A ' + D.rpmCv + ' GIRI', 5, 35, '#c88a1a', 0.7); if (A) dl(A.dcv, Math.abs(A.dcv) < 5 ? 1 : 0, ' CV', false, 33.5, 0.9);
+    t5(f, D.nm + ' NM', 5, 42, '#2ee6ff', 1.1, '#0a3a48');
+    t5(f, 'A ' + D.rpmNm + ' GIRI', 5, 51.5, '#1aa0b4', 0.7); if (A) dl(A.dnm, Math.abs(A.dnm) < 5 ? 1 : 0, ' NM', false, 50.5, 0.9);
+    t5(f, 'LIMITATORE ' + D.lim + ' GIRI', 5, 59, '#c8ccd4', 0.7);
+    t5(f, D.turbo, 5, 65.5, '#e0b8ff', 0.7);
+    t5(f, D.kg + ' KG  ' + D.kgcv + ' KG/CV', 5, 72, '#c8ccd4', 0.7);
+    if (A) { const kgcv0 = (D.kg + 75) / Math.max(10, D.cvRaw), kgcv1 = (D.kg + 75) / Math.max(10, D.cvRaw + A.dcv); dl(kgcv1 - kgcv0, 2, '', true, 71.5, 0.8); }
+    t5(f, '400 M  ' + D.et.toFixed(1).replace('.', ',') + ' S', 5, 79, '#ffffff', 0.9, '#303844'); if (A) dl(A.det, 2, ' S', true, 78.5, 0.9);
+    // curve di CV e Nm sui giri
+    const n = D.c.length, cx0 = 4.5, cw = w - 9, cy0 = h - 5.5, ch = 17;
+    for (let k = 0; k <= 4; k++) R(f, cx0, cy0 - k * ch / 4, cw, 0.5, '#16283a');
+    for (let k = 0; k <= 6; k++) R(f, cx0 + k * cw / 6, cy0 - ch, 0.5, ch, '#101e2c');
+    const linea = (arr, col, k) => { f.strokeStyle = col; f.lineWidth = 0.9; f.beginPath(); for (let i = 0; i < n; i++) { const x = cx0 + i / (n - 1) * cw, y = cy0 - arr[i] * ch * k; if (i) f.lineTo(x, y); else f.moveTo(x, y); } f.stroke(); };
+    linea(D.n, '#2ee6ff', 0.88); linea(D.c, '#ffb000', 1);
+    t5(f, 'CV', w - 24, 86.5, '#ffb000', 0.5); t5(f, 'NM', w - 14, 86.5, '#2ee6ff', 0.5);
+    for (let y = 12; y < h - 3; y += 2) R(f, 2.5, y, w - 5, 0.5, 'rgba(0,0,0,.16)');                // le righe dello schermo
+  }
+
   HD.shop = {
     ss: SS, focus: 300, amb: 'shop', grade: '255,176,0', gradeA: 0.05,
     static(g, r, S) {
+      // muro di mattoni scuri, sporco in basso, fascia gialla e nera
       R(g, 0, 0, W, 240, '#262930'); for (let y = 0, row = 0; y < 240; y += 16, row++) for (let x = -(row % 2) * 16; x < W; x += 32) { const c = mix('#30333a', r() < 0.5 ? '#000000' : '#ffffff', r() * 0.06); R(g, x + 0.5, y + 0.5, 31, 15, c); R(g, x + 0.5, y + 0.5, 31, 0.5, mix(c, '#ffffff', 0.12)); }
       smooth(g, 0, 0, W, 240, [[0, 'rgba(6,6,10,.5)'], [0.5, 'rgba(6,6,10,.05)'], [1, 'rgba(6,6,10,.25)']]);
+      smooth(g, 0, 190, W, 50, [[0, 'rgba(6,6,10,0)'], [1, 'rgba(6,6,10,.4)']]);
       R(g, 0, 118, W, 7, '#ffb000'); for (let x = 0; x < W; x += 14) { g.fillStyle = '#1a1a1a'; g.beginPath(); g.moveTo(x, 118); g.lineTo(x + 7, 118); g.lineTo(x + 2, 125); g.lineTo(x - 5, 125); g.fill(); }
-      // pannello forato con gli attrezzi (sagome disegnate)
-      R(g, 18, 18, 174, 94, INK); R(g, 20, 20, 170, 90, '#9a7a52'); for (let y = 24; y < 108; y += 5) for (let x = 24; x < 188; x += 5) P(g, x, y, '#5a4a3a', 1);
-      const tools = [[30, 30, 5, 60, '#c8ccd4'], [42, 34, 4, 52, '#c42a1a'], [54, 30, 12, 26, '#c8ccd4'], [74, 30, 4, 58, '#ffb000'], [88, 40, 22, 8, '#c8ccd4'], [114, 30, 6, 48, '#2a6ad8'], [128, 32, 30, 10, '#c8ccd4'], [128, 52, 26, 8, '#c42a1a'], [164, 30, 8, 62, '#c8ccd4']];
-      for (const [x, y, w, h, c] of tools) { R(g, x - 0.5, y - 0.5, w + 1, h + 1, '#3a2a1a'); R(g, x, y, w, h, c); R(g, x, y, 1, h, '#ffffff'); R(g, x + w - 1, y, 1, h, mix(c, '#000000', 0.4)); }
-      // schermo del banco prova (v0.160 spostato a sinistra, sopra il pannello degli attrezzi: col pannello del negozio
-      // aperto a destra prima restava coperto, ora porta CV, Nm, kg/CV e 400 m al posto del riquadro dell'officina)
-      g.save(); g.translate(SHOP_MON.dx, SHOP_MON.dy);
-      R(g, 468, 28, 154, 84, INK); R(g, 470, 30, 150, 80, '#14161c'); R(g, 474, 34, 142, 72, '#0a1018'); for (let k = 0; k < 6; k++) R(g, 474, 40 + k * 12, 142, 0.5, '#1a2a3a');
-      g.restore();
-      // rastrelliera delle gomme
-      R(g, 520, 150, 4, 92, '#5a5e66'); R(g, 618, 150, 4, 92, '#5a5e66'); for (let k = 0; k < 3; k++) { R(g, 520, 170 + k * 26, 102, 2, '#8a8f9e'); for (let q = 0; q < 4; q++) { ell(g, 534 + q * 24, 162 + k * 26, 10, 10, INK); ell(g, 534 + q * 24, 162 + k * 26, 9, 9, '#1a1c22'); ell(g, 534 + q * 24, 162 + k * 26, 5, 5, ['#c8ccd4', '#ffb000', '#1a1a1a', '#c42a1a'][(q + k) % 4]); } }
-      // pavimento di resina lucido, ponte sollevatore
+      // ---- l'insegna: pannello scuro con la cornice di metallo e le lampadine (si accendono in dyn), le scritte al neon sono in cache
+      { const b = SH.ins, h2 = (v) => Math.round(v * 2) / 2;
+        R(g, b.x - 1, b.y - 1, b.w + 2, b.h + 2, INK); R(g, b.x, b.y, b.w, b.h, '#4a4e5a'); R(g, b.x, b.y, b.w, 1, '#8a90a0'); R(g, b.x, b.y + b.h - 1, b.w, 1, '#2a2d36');
+        R(g, b.x + 3, b.y + 3, b.w - 6, b.h - 6, '#120f1a'); R(g, b.x + 3, b.y + 3, b.w - 6, 0.5, '#2a2438');
+        g.strokeStyle = 'rgba(255,176,0,.3)'; g.lineWidth = 0.5; g.strokeRect(b.x + 4.75, b.y + 4.75, b.w - 9.5, b.h - 9.5);
+        const bp = [new Path2D(), new Path2D(), new Path2D()]; let bi = 0; const bul = (x, y) => bp[bi++ % 3].rect(h2(x), h2(y), 1, 1);
+        for (let x = b.x + 5; x <= b.x + b.w - 5; x += 7) { bul(x, b.y + 1); bul(x, b.y + b.h - 2); }
+        for (let y = b.y + 8; y < b.y + b.h - 6; y += 7) { bul(b.x + 1, y); bul(b.x + b.w - 2, y); }
+        S.bul = bp;
+        S.nLuca = neonTela('LUCA', 2.8, '255,176,0'); S.nGarage = neonTela('GARAGE', 2.8, '255,110,40'); S.nSub = neonTela('TUNING · TURBO · SCARICHI', 0.7, '46,230,255'); S.nBoost = neonTela('BOOST', 1.3, '255,60,170'); }
+      // striscione degli sponsor (nomi inventati) con il bordo a scacchi
+      { const x = 222, y = 47, w = 168, h = 13, s = 'TURBO · SCARICHI · CENTRALINE';
+        R(g, x - 0.5, y - 0.5, w + 1, h + 1, INK); R(g, x, y, w, h, '#b8201a'); R(g, x, y, w, 1, '#e8503a'); R(g, x, y + h - 1.5, w, 1.5, '#7a1410');
+        for (let k = 0; k < w; k += 2) R(g, x + k, y + h, 2, 2, (k / 2) % 2 ? '#f4f1e6' : INK);
+        t5(g, s, x + (w - tw5(s, 0.8)) / 2, y + 3.6, '#fff6e0', 0.8, 'rgba(0,0,0,.45)');
+        for (const gx of [x + 2, x + w - 3]) { P(g, gx, y + 1.5, '#d8dce4', 1); P(g, gx, y + 1.5, INK, 0.5); } }
+      // poster di una macchina al tramonto
+      { const x = 398, y = 42, w = 28, h = 25;
+        R(g, x - 1, y - 1, w + 2, h + 2, INK); smooth(g, x, y, w, h, [[0, '#2a1a5a'], [0.55, '#b8306a'], [1, '#ff9a3a']]); ell(g, x + 20, y + 14, 6, 6, '#ffd070');
+        R(g, x, y + 17, w, 8, '#14101e'); R(g, x + 3, y + 14, 18, 4, '#0a0810'); R(g, x + 7, y + 11.5, 9, 3, '#0a0810'); ell(g, x + 7, y + 19, 2.4, 2.4, '#0a0810'); ell(g, x + 18, y + 19, 2.4, 2.4, '#0a0810');
+        t5(g, 'DRIFT', x + 3, y + 2, '#fff2c8', 0.55); }
+      // pannello forato con gli attrezzi, a destra
+      { const x = 462, y = 66, w = 69, h = 50;
+        R(g, x - 1, y - 1, w + 2, h + 2, INK); R(g, x, y, w, h, '#3a5a58'); for (let yy = y + 4; yy < y + h - 2; yy += 5) for (let xx = x + 4; xx < x + w - 2; xx += 5) P(g, xx, yy, '#1e302e', 1);
+        const tools = [[4, 4, 3, 30, '#c8ccd4'], [10, 6, 3, 26, '#c42a1a'], [17, 5, 7, 15, '#c42a1a'], [28, 5, 2.5, 30, '#8a6a42'], [24.5, 4, 10, 5, '#8a8f9e'], [38, 6, 2, 20, '#ffb000'], [42, 6, 2, 20, '#2a6ad8'], [46, 6, 2, 20, '#2a9a4a'], [52, 5, 12, 4, '#c8ccd4'], [52, 12, 12, 4, '#c42a1a'], [52, 19, 12, 4, '#c8ccd4'], [18, 26, 14, 8, '#c8ccd4'], [38, 32, 24, 3, '#8a8f9e']];
+        for (const [tx, ty, tw, th, c] of tools) { R(g, x + tx + 1, y + ty + 1, tw, th, 'rgba(0,0,0,.4)'); R(g, x + tx, y + ty, tw, th, c); R(g, x + tx, y + ty, 1, th, mix(c, '#ffffff', 0.5)); }
+        R(g, x - 1, y + h - 8, w + 2, 2.5, '#5a5e6a'); R(g, x - 1, y + h - 8, w + 2, 0.5, '#9aa0b0'); }
+      // scaffale a sinistra con olio, scatole e cerchi
+      { const sx = 58, sw = 56, ys = [156, 190, 224, 258];
+        for (const px2 of [sx, sx + sw - 3]) { R(g, px2 - 0.5, 150, 4, 150, INK); R(g, px2, 150, 3, 150, '#4a5a7a'); R(g, px2, 150, 1, 150, '#8a9aba'); }
+        for (const by of ys) { let xx = sx + 5;
+          while (xx < sx + sw - 12) { const k = r();
+            if (k < 0.4) { const c = ['#c42a1a', '#2a6ad8', '#e8b030', '#2a9a4a'][Math.floor(r() * 4)], hh = 9 + Math.floor(r() * 4); R(g, xx - 0.5, by - hh - 0.5, 6, hh + 0.5, INK); R(g, xx, by - hh, 5, hh, c); R(g, xx, by - hh, 1.5, hh, mix(c, '#ffffff', 0.35)); R(g, xx + 1, by - hh * 0.6, 3, 3, '#f4f1e6'); R(g, xx + 1, by - hh - 1.5, 3, 1.5, '#f4f1e6'); xx += 7; }
+            else if (k < 0.72) { const bw = 11 + Math.floor(r() * 5), hh = 9 + Math.floor(r() * 5); R(g, xx - 0.5, by - hh - 0.5, bw + 1, hh + 0.5, INK); R(g, xx, by - hh, bw, hh, '#9a7a52'); R(g, xx, by - hh, bw, 1, '#c8a070'); R(g, xx + 2, by - hh * 0.65, bw - 4, 3, '#f4f1e6'); xx += bw + 2; }
+            else { ell(g, xx + 7, by - 7, 7.5, 7.5, INK); ell(g, xx + 7, by - 7, 6.5, 6.5, '#2a2d34'); ell(g, xx + 7, by - 7, 5, 5, '#c8ccd4'); ell(g, xx + 7, by - 7, 1.6, 1.6, '#3a3e46');
+              g.strokeStyle = '#7a808e'; g.lineWidth = 0.7; for (let q = 0; q < 5; q++) { const a = q * Math.PI * 2 / 5 + 0.3; g.beginPath(); g.moveTo(xx + 7, by - 7); g.lineTo(xx + 7 + Math.cos(a) * 5, by - 7 + Math.sin(a) * 5); g.stroke(); } xx += 16; } }
+          R(g, sx, by, sw, 3, '#4a5a7a'); R(g, sx, by, sw, 1, '#8a9aba'); R(g, sx, by + 2, sw, 1, '#2a3550'); } }
+      // orologio da parete sopra la testa di Luca
+      ell(g, 182, 139, 8.5, 8.5, INK); ell(g, 182, 139, 7.5, 7.5, '#c42a1a'); ell(g, 182, 139, 6, 6, '#f4f1e6'); for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; R(g, 182 + Math.sin(a) * 5 - 0.25, 139 - Math.cos(a) * 5 - 0.25, 0.5, 0.5, INK); }
+      // pila di gomme sotto lo scaffale
+      pila(g, 64, 298, 4, 40);
+      // pavimento di resina lucido, righe gialle del ponte, macchie d'olio, caditoia
       R(g, 0, 240, W, 120, '#3a3e48'); smooth(g, 0, 240, W, 120, [[0, '#2e323a'], [1, '#444854']]); for (let k = 0; k < 40; k++) R(g, r() * W, 244 + r() * 110, 20 + r() * 40, 0.5, 'rgba(255,255,255,.06)');
       R(g, 0, 240, W, 1.5, '#5a5e6e');
-      for (const x of [198, 448]) { R(g, x - 0.5, 118, 13, 162, INK); R(g, x, 118, 12, 162, '#c42a1a'); R(g, x, 118, 3, 162, '#ff5a4a'); R(g, x + 9, 118, 3, 162, '#8a1a10'); R(g, x - 4, 276, 20, 6, '#3a3e48'); }
+      g.strokeStyle = 'rgba(214,170,30,.75)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(182, 256); g.lineTo(474, 256); g.lineTo(486, 338); g.lineTo(170, 338); g.closePath(); g.stroke();
+      ell(g, 372, 324, 22, 3.5, 'rgba(8,6,12,.5)'); ell(g, 372, 324, 14, 2, 'rgba(120,70,220,.2)'); ell(g, 380, 324.5, 8, 1.2, 'rgba(40,200,200,.14)'); ell(g, 262, 332, 9, 2, 'rgba(8,6,12,.45)');
+      R(g, 296, 326, 32, 7, INK); R(g, 297, 327, 30, 5, '#23262d'); for (let k = 0; k < 10; k++) R(g, 298 + k * 3, 327, 1, 5, '#5a5e6a');
+      // i due montanti rosso del ponte e il loro riflesso sul pavimento
+      for (const x of [198, 448]) { R(g, x - 0.5, 118, 13, 162, INK); R(g, x, 118, 12, 162, '#c42a1a'); R(g, x, 118, 3, 162, '#ff5a4a'); R(g, x + 9, 118, 3, 162, '#8a1a10'); R(g, x - 4, 276, 20, 6, '#3a3e48'); R(g, x, 283, 12, 44, 'rgba(255,70,50,.10)'); }
+      // gru con il motore appeso: l'albero è fuori campo a destra, si vedono il braccio, il pistone e il basamento
+      { g.fillStyle = INK; g.beginPath(); g.moveTo(542, 129); g.lineTo(495, 142); g.lineTo(495, 150); g.lineTo(542, 140); g.fill();
+        g.fillStyle = '#2a5ac8'; g.beginPath(); g.moveTo(542, 131); g.lineTo(496, 143.5); g.lineTo(496, 148.5); g.lineTo(542, 138.5); g.fill();
+        g.fillStyle = '#6a8ae8'; g.beginPath(); g.moveTo(542, 131); g.lineTo(496, 143.5); g.lineTo(496, 145); g.lineTo(542, 132.5); g.fill();
+        g.strokeStyle = INK; g.lineWidth = 3.5; g.beginPath(); g.moveTo(540, 300); g.lineTo(507, 148); g.stroke(); g.strokeStyle = '#9aa0b0'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(540, 300); g.lineTo(507, 148); g.stroke();
+        g.strokeStyle = '#d8dce4'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(539, 296); g.lineTo(506.4, 148); g.stroke();
+        R(g, 483, 315.5, 60, 5.5, INK); R(g, 484, 316.5, 59, 3.5, '#2a5ac8'); R(g, 484, 316.5, 59, 1, '#6a8ae8');
+        for (const cx of [488, 524]) { ell(g, cx, 322, 2.4, 2.4, INK); ell(g, cx, 322, 1.3, 1.3, '#9a9eaa'); } }
+      // motori in giro: un V8 sul cavalletto e un quattro cilindri col turbo su un bancale, sotto il ponte; sul cassettone rosso
+      cavalletto(g, 232, 306, 62, 24); motoreV(g, 232, 306 - 24 + 6, '#c42a1a', '#b8bec8');
+      cassettone(g, 316, 302, 38, 50, r);
+      R(g, 368, 303, 62, 5, '#8a6a3a'); R(g, 368, 303, 62, 1, '#b8924e'); for (const px2 of [372, 396, 420]) R(g, px2, 308, 6, 3, '#6a4a2a'); for (let k = 0; k < 5; k++) R(g, 368 + k * 12.5, 303, 0.5, 5, '#5a3a1a');
+      motoreV(g, 370, 303, '#2a5ac8', '#2a2d34'); turboPic(g, 392, 291, 0.28);
+      // il motore appeso alla gru (in cache: in dyn dondola appena)
+      S.mot = mini(70, 56, (f) => { f.strokeStyle = '#aab0be'; f.lineWidth = 1; f.setLineDash([1.6, 1]); f.beginPath(); f.moveTo(35, 2); f.lineTo(17, 15); f.moveTo(35, 2); f.lineTo(53, 15); f.stroke(); f.setLineDash([]);
+        R(f, 33, 0, 4, 3.5, '#3a3e48'); R(f, 33, 0, 4, 1, '#8a90a0'); motoreV(f, 4, 56, '#8a3ad8', '#d8b030'); });
       S.carK = 2.3; S.car = carPic(2.3);
       frontCache(S, (f, rr) => {
-        R(f, 0, 298, 232, 12, '#5a5e6e'); R(f, 0, 298, 232, 1.5, '#a8acb8'); R(f, 0, 310, 232, 50, '#2a2d34'); for (let k = 0; k < 3; k++) { R(f, 10 + k * 74, 318, 64, 16, '#3a3e48'); R(f, 10 + k * 74, 318, 64, 1, '#6a6e7a'); R(f, 36 + k * 74, 325, 12, 2, '#c8ccd4'); }
-        // il turbo sul banco: chiocciola, girante, flangia
-        ell(f, 80, 282, 21, 21, INK); ell(f, 80, 282, 19, 19, '#b8bec8'); ell(f, 77, 279, 13, 13, '#d8dce4'); ell(f, 80, 282, 10, 10, '#7a8290'); ell(f, 80, 282, 4, 4, '#3a3e46');
-        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; f.strokeStyle = '#c8ccd4'; f.lineWidth = 0.8; f.beginPath(); f.moveTo(80, 282); f.lineTo(80 + Math.cos(a) * 9, 282 + Math.sin(a) * 9); f.stroke(); }
-        R(f, 96, 272, 30, 12, '#b8bec8'); R(f, 96, 272, 30, 2, '#e8ecf2'); R(f, 124, 270, 4, 16, '#8a8f9e');
-        for (let k = 0; k < 3; k++) { R(f, 140 + k * 26, 280, 20, 18, '#5a5e6e'); R(f, 144 + k * 26, 284, 12, 12, '#1a1c22'); t5(f, ['HKS', 'BOV', 'ECU'][k], 144 + k * 26, 299, '#ffb000', 0.45); }
+        // banco da lavoro: piano di legno, fronte d'acciaio coi cassetti, scritta stampata; sopra il turbo, una testata, scatole, una latta
+        R(f, 0, 299, 238, 5, '#8a6a42'); R(f, 0, 299, 238, 1, '#c8a070'); R(f, 0, 304, 238, 2, '#4a3624'); R(f, 0, 306, 238, 54, '#2a2d34'); R(f, 0, 306, 238, 1, '#4a4e5a');
+        for (let k = 0; k < 3; k++) { const dx = 60 + k * 66, dw = Math.min(62, 232 - dx); R(f, dx, 312, dw, 18, '#3a3e48'); R(f, dx, 312, dw, 1, '#6a6e7a'); R(f, dx, 329, dw, 1, '#1a1c22'); R(f, dx + dw / 2 - 7, 319, 14, 2, '#c8ccd4'); }
+        t5(f, 'LUCA GARAGE', 64, 338, '#1a1c22', 1.1); t5(f, 'LUCA GARAGE', 63, 337, '#8a90a0', 1.1);
+        R(f, 0, 352, 238, 8, '#1a1c22'); for (let x = 0; x < 238; x += 10) { f.fillStyle = '#e0a010'; f.beginPath(); f.moveTo(x, 352); f.lineTo(x + 4, 352); f.lineTo(x - 1, 360); f.lineTo(x - 5, 360); f.fill(); }
+        turboPic(f, 104, 279, 1);
+        R(f, 150, 288, 44, 12, '#8a909e'); R(f, 150, 288, 44, 2, '#c8ccd4'); R(f, 150, 298, 44, 2, '#5a606e'); for (let k = 0; k < 4; k++) { ell(f, 158 + k * 10, 294, 2.6, 3, '#14161a'); P(f, 155 + k * 10, 290, '#5a606e', 1); }
+        R(f, 200, 283, 20, 16.5, '#9a7a52'); R(f, 200, 283, 20, 1, '#c8a070'); t5(f, 'BOV', 205, 288, '#1a1208', 0.65); R(f, 204, 270, 16, 13, '#8a6a42'); R(f, 204, 270, 16, 1, '#c8a070'); t5(f, 'ECU', 207, 275, '#1a1208', 0.6);
+        R(f, 64, 288, 9, 11.5, INK); R(f, 64.5, 288.5, 8, 11, '#c42a1a'); R(f, 64.5, 288.5, 2, 11, '#ff6a58'); R(f, 73, 291, 5, 1.5, '#c8ccd4'); R(f, 66, 285, 4, 3, '#c8ccd4');
+        // a destra, in primo piano: un fusto dell'olio e una pila di gomme
+        fusto(f, 448, 348, 26, 36, '#2a5ac8'); pila(f, 480, 356, 4, 48);
       });
     },
     dyn(g, t, S) {
       if (S.car) { const y = 152 - S.car.height / SS + Math.sin(t * 0.6) * 0.5, x = 330 - S.car.width / SS / 2; g.drawImage(S.car, x, y, S.car.width / SS, S.car.height / SS); R(g, 210, 153, 240, 4, '#8a8f9e'); R(g, 210, 153, 240, 1, '#d8dce4'); shopFiamme(g, t, S, x, y); }
-      glow(g, 330, 162, 160, '255,190,110', 0.12, 0.4);
-      // lo schermo del banco prova: i dati veri dell'auto che hai adesso (pezzi montati compresi) e le sue curve di CV e Nm
-      g.save(); g.translate(SHOP_MON.dx, SHOP_MON.dy);
-      R(g, 474, 34, 142, 72, '#0a1018'); for (let k = 0; k < 6; k++) R(g, 474, 40 + k * 12, 142, 0.5, '#1a2a3a');
-      const D = dynoDati();
-      if (D) {
-        // tutto in una colonna a sinistra: col pannello del negozio aperto la parte destra dello schermo resta coperta
-        t5(g, 'BANCO PROVA  ' + D.nome, 477, 36, '#9aa2ae', 0.45);
-        t5(g, D.cv + ' CV', 477, 42, '#ffb000', 0.8); t5(g, 'A ' + D.rpmCv + ' GIRI', 477 + tw5(D.cv + ' CV', 0.8) + 3, 44.5, '#ffb000', 0.45);
-        t5(g, D.nm + ' NM A ' + D.rpmNm + ' GIRI', 477, 50.5, '#2ee6ff', 0.45);
-        t5(g, 'LIMITATORE ' + D.lim + ' GIRI', 477, 55.5, '#c8ccd4', 0.45);
-        t5(g, D.turbo, 477, 60.5, '#c8ccd4', 0.45);
-        t5(g, D.kg + ' KG  ' + D.kgcv + ' KG/CV', 477, 65.5, '#c8ccd4', 0.45);
-        t5(g, '400 M  ' + D.et.toFixed(1).replace('.', ',') + ' S', 477, 70.5, '#c8ccd4', 0.45);
-        // anteprima del pezzo sotto il puntatore o toccato in officina (officina.js): la differenza accanto a ogni numero
-        const A = window.NightOfficina && NightOfficina.anteprima;
-        if (A) {
-          const dl = (v, dec, unit, buonoSeNeg, x, y) => { if (Math.abs(v) < Math.pow(10, -dec) / 2) { t5(g, '=', x, y, '#8a92a0', 0.45); return; } const ok = buonoSeNeg ? v < 0 : v > 0;
-            t5(g, (v > 0 ? '+' : '-') + Math.abs(v).toFixed(dec).replace('.', ',') + unit, x, y, ok ? '#5dff8a' : '#ff6a5a', 0.5); };
-          const kgcv0 = (D.kg + 75) / Math.max(10, D.cvRaw), kgcv1 = (D.kg + 75) / Math.max(10, D.cvRaw + A.dcv);
-          dl(A.dcv, Math.abs(A.dcv) < 5 ? 1 : 0, ' CV', false, 477 + tw5(D.cv + ' CV', 0.8) + tw5('A ' + D.rpmCv + ' GIRI', 0.45) + 6, 44.5);
-          dl(A.dnm, Math.abs(A.dnm) < 5 ? 1 : 0, ' NM', false, 477 + tw5(D.nm + ' NM A ' + D.rpmNm + ' GIRI', 0.45) + 3, 50.5);
-          dl(kgcv1 - kgcv0, 2, '', true, 477 + tw5(D.kg + ' KG  ' + D.kgcv + ' KG/CV', 0.45) + 3, 65.5);
-          dl(A.det, 2, ' S', true, 477 + tw5('400 M  ' + D.et.toFixed(1).replace('.', ',') + ' S', 0.45) + 3, 70.5);
-        }
-        const n = D.c.length, x0 = 476, w = 138, yb = 104, hh = 30;
-        for (let i = 0; i < n; i++) { const x = x0 + i / (n - 1) * w; R(g, x, yb - D.c[i] * hh, 0.5, 0.5, '#ffb000'); R(g, x, yb - D.n[i] * hh * 0.85, 0.5, 0.5, '#2ee6ff'); }
-        const cx = x0 + ((t * 0.12) % 1) * w; R(g, cx, 72, 0.5, 32, 'rgba(255,255,255,.18)');      // il cursore che scorre i giri
-      } else t5(g, 'BANCO PROVA', 477, 36, '#9aa2ae', 0.45);
-      g.restore();
-      const fl = Math.sin(t * 11) * Math.sin(t * 4.3) > 0.8 ? 0.15 : 1; { const wl = tw5('LUCA', 3), wt = tw5('TUNING', 1.8), x0 = 330 - (wl + 8 + wt) / 2; neon5(g, 'LUCA', x0, 16, '255,176,0', 3, fl); neon5(g, 'TUNING', x0 + wl + 8, 24, '255,90,40', 1.8, 1); }
+      // luce: calda sul ponte, viola e azzurra sul pavimento sotto il telaio (neon da tuning)
+      glow(g, 330, 162, 160, '255,190,110', 0.12, 0.4); glow(g, 330, 292, 170, '150,70,255', 0.13, 0.22); glow(g, 262, 304, 70, '46,230,255', 0.08, 0.25);
+      // il motore appeso alla gru dondola appena
+      if (S.mot) { g.save(); g.translate(497, 146); g.rotate(Math.sin(t * 0.7) * 0.022 + Math.sin(t * 1.9) * 0.005); g.drawImage(S.mot, -35, 0, 70, 56); g.restore(); }
+      // il cartello dei dati dell'auto: i numeri veri (pezzi montati compresi), le curve e, sopra un pezzo, la differenza
+      { const sc = SH.sch, D = dynoDati(), A = window.NightOfficina && NightOfficina.anteprima, ak = A ? A.dcv + '|' + A.dnm + '|' + A.det : '';
+        if (!S.scr || S.scrD !== D || S.scrK !== ak) { S.scrD = D; S.scrK = ak; S.scr = mini(sc.w, sc.h, (f) => schedaDisegna(f, sc.w, sc.h, D, A)); }
+        g.drawImage(S.scr, sc.x, sc.y, sc.w, sc.h); glow(g, sc.x + sc.w / 2, sc.y + sc.h / 2, 96, '70,170,255', 0.07, 0.9);
+        if (D) R(g, sc.x + 4.5 + ((t * 0.12) % 1) * (sc.w - 9), sc.y + sc.h - 22.5, 0.5, 17, 'rgba(255,255,255,.25)'); }   // il cursore che scorre i giri
+      // l'insegna: lampadine che corrono, LUCA sempre acceso, GARAGE che ogni tanto sfarfalla, sotto la riga azzurra
+      { const b = SH.ins, px = 2.8, fl = Math.sin(t * 11) * Math.sin(t * 4.3) > 0.8 ? 0.2 : 1, ph = Math.floor(t * 7) % 3;
+        const wA = 5 * 6 * px, full = tw5('LUCA GARAGE', px), x0 = b.x + (b.w - full) / 2, y0 = b.y + 5.5, A = S.nLuca, B = S.nGarage, C = S.nSub;
+        for (let c = 0; c < 3; c++) { g.fillStyle = (c + ph) % 3 !== 0 ? '#ffe9a0' : '#5a4a2a'; g.fill(S.bul[c]); }
+        glow(g, x0 + tw5('LUCA', px) / 2, y0 + px * 3.5, 62, '255,176,0', 0.28, 0.55); glow(g, x0 + wA + tw5('GARAGE', px) / 2, y0 + px * 3.5, 84, '255,110,40', 0.3 * fl, 0.55);
+        g.drawImage(A.c, x0 - A.m, y0 - A.m, A.w, A.h); g.save(); g.globalAlpha = fl; g.drawImage(B.c, x0 + wA - B.m, y0 - B.m, B.w, B.h); g.restore();
+        g.drawImage(C.c, b.x + (b.w - tw5('TUNING · TURBO · SCARICHI', 0.7)) / 2 - C.m, y0 + 7 * px + 3 - C.m, C.w, C.h);
+        // BOOST al neon sulla parete destra, sopra gli attrezzi
+        const N = S.nBoost, fb = Math.sin(t * 5.1 + 1) > 0.93 ? 0.3 : 1; glow(g, 484, 52, 34, '255,60,170', 0.22 * fb, 0.6); g.save(); g.globalAlpha = fb; g.drawImage(N.c, 466 - N.m, 48 - N.m, N.w, N.h); g.restore(); }
+      { const mm = (t / 60) * Math.PI * 2 * 12 + 1.2, hh = mm / 12; g.strokeStyle = INK; g.lineWidth = 0.7; g.beginPath(); g.moveTo(182, 139); g.lineTo(182 + Math.sin(mm) * 5, 139 - Math.cos(mm) * 5); g.moveTo(182, 139); g.lineTo(182 + Math.sin(hh) * 3.2, 139 - Math.cos(hh) * 3.2); g.stroke(); }
       pg(g, 150, 330, 1.9, LOOK.luca, t, { seed: 5.5, pose: Math.floor(t / 7) % 3 === 1 ? 'pockets' : 'idle' });
       g.drawImage(S.front, 0, 0, W, H);
       for (const lx of [110, 330, 540]) tube(g, lx - 50, 2, 100);
-      glow(g, 80, 272, 60, '255,210,150', 0.2);
+      glow(g, 104, 282, 60, '255,210,150', 0.2);
     },
-    hot: [{ x: 200, y: 60, w: 260, h: 100, label: 'La tua auto', go: 'top' }, { x: 470 + SHOP_MON.dx, y: 30 + SHOP_MON.dy, w: 150, h: 80, label: 'Banco prova', go: 'top' }, { x: 0, y: 260, w: 230, h: 100, label: 'Pezzi', go: 'top' }],
+    hot: [{ x: 210, y: 60, w: 236, h: 100, label: 'La tua auto', go: 'top' }, { x: SH.sch.x, y: SH.sch.y, w: SH.sch.w, h: SH.sch.h, label: 'Banco prova', go: 'top' }, { x: 440, y: 150, w: 90, h: 70, label: 'Swap motore', go: 'top' }, { x: 58, y: 296, w: 180, h: 64, label: 'Pezzi', go: 'top' }],
   };
 
   // ---------------------------------------------------------------- RUSSIAN KUSTOM: cabina di verniciatura, cerchi, vinile, l'artista con l'aerografo
