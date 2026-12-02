@@ -476,7 +476,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
   }
   // l'anteprima: le scene vere (fiamme2d.js) dietro un paraurti. Ogni carta passa in rassegna i momenti in cui QUEL tipo spara (cambiata, scalata, rilascio,
   // limitatore) e lo scrive in alto: la flat-shift si vede alla cambiata, il popcorn al limitatore, il crepitio della supercar alla scalata.
-  const PK_ANT = { nitro: 0.7, muscle: 0.8, blower: 0.7, driftpro: 0.8, drift: 0.9, lancia: 0.7, gruppob: 0.85, grossa: 0.9, hyper: 0.95 };   // i kit più grossi si vedono interi nell'anteprima
+  const PK_ANT = { lancia: 0.55 };   // il solo Lanciafiamme (fino al triplo delle altre, v0.230) si rimpicciolisce per stare intero nell'anteprima
   const MOM_ANT = { shift: 'CAMBIATA', shiftDown: 'SCALATA', liftHigh: 'RILASCIO', lift: 'RILASCIO', limiter: 'LIMITATORE' };
   function fiammeAnima(box, colFn, car, scalaFn) {
     if (typeof Street2D === 'undefined' || !Street2D.prototype.scenaNuova || typeof fiammaTipo !== 'function') return;

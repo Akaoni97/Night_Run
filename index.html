@@ -340,7 +340,13 @@ body.inplace .lanebtn { display: none; }
 .hud-col > .hud-l { position: static; }
 .hud-col > .dash { position: static; width: 100%; display: flex; flex-direction: column; gap: 6px; }
 .hud-col > .dash #hudP { order: 2; }   /* v0.166: il quadro sotto i pulsanti (proposta di Luca) */
-.hud-col > .dash { position: relative; }
+/* v0.220: .dash di base è posizionato (left 12, bottom 72): dentro la colonna il relative lo spostava su di 72 px e a destra di 12, sopra il riquadro del viaggio. */
+.hud-col > .dash { position: relative; left: 0; top: auto; bottom: auto; }
+/* le tessere del riquadro del viaggio riempiono tutte la stessa larghezza (prima 260 e 283: i bisogni uscivano dal bordo) */
+.hud-col > .hud-l { grid-template-columns: minmax(0, 1fr); }
+.hud-col > .hud-l > .hud-tag { max-width: none; min-width: 0; box-sizing: border-box; }
+.hud-col .vgbars { gap: 4px; }
+.hud-col .vgbars i { flex: 1 1 0; min-width: 0; width: auto; text-align: center; }
 .hud-col.qgrande { width: auto; }
 .hud-col.qgrande > .hud-l, .hud-col.qgrande > .dash .dash-btns { width: 280px; }
 .hud-col.qgrande > .dash #hudP { width: 560px; }

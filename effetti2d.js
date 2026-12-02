@@ -293,7 +293,7 @@
   // OSSIDRICA: getto sottile e dritto, velocissimo, blu con cuore bianco e i «diamanti» luminosi lungo il getto; la punta ogni tanto vira all'arancio
   S.fxTorch = function (g, rx, exY, k, f, y0, gola = Infinity) {
     const t = this.st.t, SS = this.SS || 1, u1 = 1 / SS, rq = (v) => Math.round(v * SS) / SS, fr = Math.floor(t * 70);
-    const L = Math.round((20 + Math.min(1.4, f) * 30) * k * (0.78 + 0.44 * rnd(fr * 1.3))), th = 1.25 * k;
+    const L = Math.round((14 + Math.min(1.4, f) * 20) * k * (0.8 + 0.4 * rnd(fr * 1.3))), th = 1.25 * k;       // v0.230: il getto arriva al massimo a ~50 unità, come il tetto del drag (fiamme.js, FIAMMA_REF)
     const rows = (x, yc, half, col) => { const y1 = rq(yc - half), y2 = rq(yc + half); g.fillStyle = col; g.fillRect(x, y1, u1, Math.max(u1, y2 - y1)); };
     for (let i = 0; i < L; i += u1) {
       const u = i / L, env = (u < 0.07 ? 0.55 + u / 0.07 * 0.45 : 1) * Math.pow(1 - u, 0.5), x = rx - u1 - i;

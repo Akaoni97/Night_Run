@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: fiamma: rilascio da 4100 RPM con mappa pop + scarico aperto produce evento dopo il gas, non prima
+ok 1 - fiamma: rilascio da 4100 RPM con mappa pop + scarico aperto produce evento dopo il gas, non prima
+  ---
+  duration_ms: 6.253486
+  type: 'test'
+  ...
+# Subtest: fiamma: DFCO di serie a 4100 giri NON produce fiamme continue
+ok 2 - fiamma: DFCO di serie a 4100 giri NON produce fiamme continue
+  ---
+  duration_ms: 1.397268
+  type: 'test'
+  ...
+# Subtest: fiamma: catalizzatore di serie taglia la fiammata visibile anche con mappa
+ok 3 - fiamma: catalizzatore di serie taglia la fiammata visibile anche con mappa
+  ---
+  duration_ms: 0.521182
+  type: 'test'
+  ...
+# Subtest: fiamma: gas parziale continuo non crea raffiche senza un evento di rilascio
+ok 4 - fiamma: gas parziale continuo non crea raffiche senza un evento di rilascio
+  ---
+  duration_ms: 0.992358
+  type: 'test'
+  ...
+# Subtest: fiamma: a 1700 RPM non compare uno show gratuito
+ok 5 - fiamma: a 1700 RPM non compare uno show gratuito
+  ---
+  duration_ms: 0.693766
+  type: 'test'
+  ...
+# Subtest: fiamma: il kit show è un caso a parte e funziona anche per diesel
+ok 6 - fiamma: il kit show è un caso a parte e funziona anche per diesel
+  ---
+  duration_ms: 0.644184
+  type: 'test'
+  ...
+# Subtest: fiamma: diesel senza kit show rimane spento
+ok 7 - fiamma: diesel senza kit show rimane spento
+  ---
+  duration_ms: 3.697719
+  type: 'test'
+  ...
+# Subtest: fiamma: valve chiusa blocca eventi e pulisce la coda senza perdite al riavvio
+ok 8 - fiamma: valve chiusa blocca eventi e pulisce la coda senza perdite al riavvio
+  ---
+  duration_ms: 0.215899
+  type: 'test'
+  ...
+# Subtest: fiamma: doppio rilascio separato produce due famiglie di eventi
+ok 9 - fiamma: doppio rilascio separato produce due famiglie di eventi
+  ---
+  duration_ms: 3.532014
+  type: 'test'
+  ...
+# Subtest: fiamma: limitatore a taglio carburante non produce fiamma, a taglio accensione sì
+ok 10 - fiamma: limitatore a taglio carburante non produce fiamma, a taglio accensione sì
+  ---
+  duration_ms: 0.941926
+  type: 'test'
+  ...
+# Subtest: fiamma: niente 30 fiamme in 30 fotogrammi mentre si resta al limitatore
+ok 11 - fiamma: niente 30 fiamme in 30 fotogrammi mentre si resta al limitatore
+  ---
+  duration_ms: 0.513521
+  type: 'test'
+  ...
+# Subtest: fiamma: cambiata innesca solo con taglio accensione/flat shift
+ok 12 - fiamma: cambiata innesca solo con taglio accensione/flat shift
+  ---
+  duration_ms: 0.355256
+  type: 'test'
+  ...
+# Subtest: fiamma: non viene perso l’evento in caso di frame lento da 180 ms
+ok 13 - fiamma: non viene perso l’evento in caso di frame lento da 180 ms
+  ---
+  duration_ms: 0.415784
+  type: 'test'
+  ...
+# Subtest: fiamma: lo switch per evento spegne soltanto il rilascio
+ok 14 - fiamma: lo switch per evento spegne soltanto il rilascio
+  ---
+  duration_ms: 0.15855
+  type: 'test'
+  ...
+# Subtest: fiamma: nessun evento se il motore è spento
+ok 15 - fiamma: nessun evento se il motore è spento
+  ---
+  duration_ms: 0.261873
+  type: 'test'
+  ...
+# Subtest: fiamma: temporizzazione indipendente dalla frequenza di aggiornamento
+ok 16 - fiamma: temporizzazione indipendente dalla frequenza di aggiornamento
+  ---
+  duration_ms: 0.690293
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 155.999111
