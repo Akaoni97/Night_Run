@@ -964,6 +964,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <link rel="stylesheet" href="img/nottolino/nottolino.css">
 <link rel="stylesheet" href="titolo_regia.css">
 <link rel="stylesheet" href="interfaccia_stili.css">
+<link rel="stylesheet" href="menu_garage.css">
 <script src="leggero.js"></script>   <!-- niente scritture inutili sulla pagina (prestazioni) -->
 <script src="sigla.js"></script>     <!-- sigla di Duo Maniacs Studio prima della schermata iniziale -->
 <script src="premium.js"></script>
@@ -1165,7 +1166,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   </section>
 
   <section class="panel tuning cutbox" aria-labelledby="tuneTitle">
-    <h2 id="tuneTitle">Officina <em id="tuneSum">—</em></h2>
+    <h2 id="tuneTitle">Condizioni dell’auto <em id="tuneSum">-</em></h2>
     <div class="stats" id="stats"></div>
     <div class="services">
       <div class="svc"><b>Carrozzeria</b><span id="svcBody">nessun danno</span><div class="bar"><i id="svcBodyBar"></i></div><button class="kbtn" type="button" id="btnRepair">Carrozziere</button></div>
@@ -1181,8 +1182,9 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   </section>
 
   <section class="panel trunk cutbox" id="trunkPanel" aria-labelledby="trunkTitle">
-    <h2 id="trunkTitle">Bagagliaio <em id="trunkSum">—</em></h2>
+    <h2 id="trunkTitle">Carico <em id="trunkSum">-</em></h2>
     <div class="trunk-grid" id="trunkGrid"></div>
+    <p class="gm-bag-vuoto" id="trunkEmpty" hidden>Bagagliaio vuoto.</p>
     <div class="trunk-act">
       <p class="hint" id="trunkInfo">Tocca un oggetto per vederlo. Il peso conta: più carico, più lenta in accelerazione.</p>
       <button class="kbtn" type="button" id="itemUse" disabled>Usa</button>
@@ -2339,6 +2341,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   let selItem = -1;
   function renderTrunk() {
     const items = game.s.trunk || [], grid = $('trunkGrid');
+    $('trunkEmpty').hidden = items.length > 0;
     $('trunkSum').textContent = `${fmt(game.trunkKg())} / ${TRUNK_KG} kg · ${items.length} / ${TRUNK_SLOTS} posti · in marcia ${fmt(Math.round(sim.massNow() + (sim.trailerKg || 0)))} kg con pilota e benzina`;
     grid.innerHTML = '';
     for (let i = 0; i < TRUNK_SLOTS; i++) {

@@ -63,12 +63,23 @@
       const sum = document.createElement('div'); sum.className = 'gm-summary'; sum.id = 'gmSummary';
       const box = document.createElement('div'); box.className = 'panel top-moved';
       const h = document.createElement('h2'); h.textContent = 'Modalità e auto'; box.appendChild(h);
-      for (const el of [q('.carsel'), $('modeSw'), $('btnNew'), $('audioState')]) if (el) box.appendChild(el);
-      const tag = $('carTag'); if (tag) { const p = document.createElement('p'); p.className = 'hint'; p.appendChild(tag); box.appendChild(p); }
+      const azioni = document.createElement('div'); azioni.className = 'gm-azioni';
+      const auto = q('.carsel');
+      if (auto) auto.querySelector('b').textContent = 'Cambia auto';
+      for (const el of [$('modeSw'), auto]) if (el) azioni.appendChild(el);
+      box.appendChild(azioni);
+      const note = document.createElement('div'); note.className = 'gm-note';
+      for (const el of [$('btnNew'), $('audioState')]) if (el) note.appendChild(el);
+      const tag = $('carTag'); if (tag) { const p = document.createElement('p'); p.className = 'hint'; p.appendChild(tag); note.appendChild(p); }
+      box.appendChild(note);
+      const saves = window.NightSalvataggi && NightSalvataggi.panel();
+      if (saves) saves.classList.add('gm-saves');
+      const stats = document.createElement('details'); stats.className = 'gm-statistiche';
+      stats.innerHTML = '<summary>Statistiche</summary><div class="gs-nums"></div>';
       // colore della carrozzeria e strumenti (mappa, schermo intero, foto, replay): prima stavano nella scheda Vista
       const tools = panel('Colore e strumenti', [$('swatches'), $('mapBtn'), $('fsBtn2'), $('photoBtn'), $('replayBtn')], 'gm-row');
       const how = [...document.querySelectorAll('section.extras > .panel')].find((p) => /Come si gioca/.test(p.textContent));
-      return [sum, box, window.NightSalvataggi && NightSalvataggi.panel(), tools, how, window.NightAggiorna && NightAggiorna.panel()];
+      return [sum, box, saves, stats, tools, how, window.NightAggiorna && NightAggiorna.panel()];
     }],
     ['garage', 'Officina', 'Manutenzione, rapporti, chilometri', '#ff7a3a', () => { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'I pezzi e lo swap del motore si fanno da Luca Tuning (sulla mappa, tasto L): un clic e sono montati.'; return [p, q('section.tuning')]; }],
     ['bagagliaio', 'Bagagliaio', 'Quello che porti con te', '#2ee6ff', () => [$('trunkPanel')]],
@@ -95,7 +106,7 @@
   const menu = document.createElement('div'); menu.className = 'gamemenu'; menu.id = 'gameMenu'; menu.hidden = true;
   menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-modal', 'true'); menu.setAttribute('aria-labelledby', 'gmTitle');
   menu.innerHTML = '<div class="gm-shell"><aside class="gm-rail"><div class="gm-logo">Night <em>Run</em><small>in pausa</small></div><nav class="gm-tabs" role="tablist" aria-label="Sezioni"></nav>'
-    + '<button type="button" class="gm-back" id="gmClose"><b>Torna in strada</b><kbd>Tab</kbd><kbd>Esc</kbd></button></aside>'
+    + '<button type="button" class="gm-back" id="gmClose"><b>Riprendi</b><kbd>Tab</kbd><kbd>Esc</kbd></button></aside>'
     + '<main class="gm-main"><header class="gm-head"><h2 id="gmTitle">Partita</h2><p id="gmSub"></p><i class="gm-mark" aria-hidden="true"></i></header><div class="gm-body"></div></main></div>';
   document.body.appendChild(menu);
   const nav = menu.querySelector('.gm-tabs'), body = menu.querySelector('.gm-body'), pages = {};
@@ -115,6 +126,7 @@
   function show(id) {
     if (!pages[id] || pages[id].b.hidden) id = Object.keys(pages)[0];
     last = id;
+    menu.dataset.page = id;
     for (const k in pages) { const on = k === id; pages[k].pg.hidden = !on; pages[k].b.setAttribute('aria-selected', on ? 'true' : 'false'); }
     menu.style.setProperty('--acc', pages[id].col);
     if (window.NightPremium) menu.style.setProperty('--menu-px', NightPremium.url(PIXEL_TABS[id]));
@@ -133,19 +145,39 @@
     const g = NR.game, v2 = NR.view2d, s = g.s, vg = s.vg, car = (typeof CARS !== 'undefined' && CARS[g.car]) || { name: g.car };
     const goal = g.vgGoal ? g.vgGoal() : null;
     const stat = (k, v, cls = '') => `<div class="gs-stat ${cls}"><small>${k}</small><b>${v}</b></div>`;
-    el.innerHTML = `<div class="gs-car"><canvas width="10" height="10" aria-hidden="true"></canvas><div><small>${vg ? 'Il Viaggio' : g.mode === 'free' ? 'Città libera' : 'Città'}</small><b>${car.name}</b><span>${car.engine || ''}</span></div></div>`
+    el.innerHTML = `<div class="gs-car"><div class="gs-intro"><small class="gs-kicker" aria-hidden="true">Partita</small><b>${car.name}</b><span>${car.engine || ''}</span><small class="gs-mode">${vg ? 'Il Viaggio' : g.mode === 'free' ? 'Città libera' : 'Città'}</small></div><canvas width="10" height="10" aria-hidden="true"></canvas></div>`
       + '<div class="gs-stats">' + stat('Contanti', '€ ' + fmt(s.money), 'money') + stat(vg ? 'Km del viaggio' : 'Km', fmt((s.dist || 0) / 1000, 1))
       + (vg ? stat('Lavori fatti', fmt(vg.jobs)) + stat('Guadagnato', '€ ' + fmt(vg.earned)) : '') + '</div>'
-      + (goal ? `<div class="gs-goal"><small>${goal.title}</small><b>${goal.text}</b><span>${goal.left > 0.05 ? 'tra ' + fmt(goal.left, 1) + ' km · ' : ''}paga € ${fmt(goal.pay)}${goal.note ? ' · ' + goal.note : ''}</span></div>` : '')
-      + (g.statList ? '<div class="gs-nums"><h3>Statistiche</h3>' + g.statList().map((x) => stat(x.nome, x.testo)).join('') + '</div>' : '');
-    // l'auto: lo stesso disegno della strada, ingrandito a pixel netti
+      + (goal ? `<div class="gs-goal"><small>${goal.title}</small><b>${goal.text}</b><span>${goal.left > 0.05 ? 'tra ' + fmt(goal.left, 1) + ' km · ' : ''}paga € ${fmt(goal.pay)}${goal.note ? ' · ' + goal.note : ''}</span></div>` : '');
+    const stats = menu.querySelector('.gm-statistiche');
+    stats.hidden = !g.statList;
+    stats.querySelector('.gs-nums').innerHTML = g.statList ? g.statList().map((x) => stat(x.nome, x.testo)).join('') : '';
+    // Profilo completo: il canvas della carrozzeria non contiene le ruote che girano sulla strada.
     const cv = el.querySelector('canvas');
     try {
       const spr = v2 && v2.carSprite ? v2.carSprite(1) : null, src = spr && (spr.hd || spr);
-      if (src && src.width) { cv.width = src.width; cv.height = src.height; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(src, 0, 0); }
-      else cv.hidden = true;
+      if (!src || !src.width) { cv.hidden = true; return; }
+      const geo = v2.geo(), scale = 2, pad = 2;
+      cv.width = (spr.width + pad * 2) * scale;
+      cv.height = (Math.max(spr.height, Math.ceil(geo.wy + geo.wr)) + pad * 2) * scale;
+      const ctx = cv.getContext('2d');
+      ctx.scale(scale, scale); ctx.translate(pad, pad);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(spr.hd2 || src, 0, 0, spr.width, spr.height);
+      if (spr.img) {
+        const ruota = v2.wheelFn();
+        geo.ax.forEach((ax, i) => ruota(ctx, ax, geo.wy, 1, 0, 0, i === 0));
+      } else {
+        geo.ax.forEach((ax) => v2.wheel(ctx, ax + 1, geo.wy, geo.wr, 0, 0));
+      }
     } catch (e) { cv.hidden = true; }
   }
+
+  const aggiornaPartita = () => {
+    if (!menu.hidden && last === 'partita') requestAnimationFrame(() => { if (!menu.hidden && last === 'partita') summary(); });
+  };
+  $('carSw')?.addEventListener('change', aggiornaPartita);
+  $('modeSw')?.addEventListener('click', aggiornaPartita);
 
   function close() { menu.hidden = true; window.dispatchEvent(new Event('resize')); }
   menu.addEventListener('click', (e) => { if (e.target === menu) close(); });

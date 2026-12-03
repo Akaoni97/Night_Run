@@ -1,3 +1,6 @@
+## 03/12/2026 · proprietario (Nico) · v0.237 (**Garage Notturno**)
+- Menu di pausa con profilo completo dell'auto, scena del garage, modalità e salvataggi riordinati e statistiche espandibili. Le pagine condividono la navigazione a icone e le testate illustrate. Nel Bagagliaio gli oggetti occupati si leggono per riga, con peso e capacità.
+
 ## 02/12/2026 · cognato (Luca) · v0.236 (**Inseguimenti col ritmo**)
 - Luca: «con una macchina lenta la volante mi supera, mi fa da tappo e prima o poi mi prende; con una potente basta tenere giù il gas». Prima il tappo era una fase che copiava ogni tuo cambio di corsia, ripetuta da tutte le volanti a turno: contava solo la velocità.
 - **Mossa con inizio e fine** (`polizia.js`, `polChase`): pressione da dietro (`segue`) e tentativo da davanti: `avvicina` → `preavviso` (~1 s, frecce + luce freno + corsia evidenziata sul radar) → `azione` (~2 s, resta nella corsia scelta, non ti copia) → `chiusa` → **recupero condiviso** 5-10 s (`ep.rec`) in cui nessun'altra volante rifà il tappo (rinforzi compresi). Parte solo con un varco vero e una risposta praticabile: il traffico civile conta (`varco`, `scappatoia`), se il varco si chiude la mossa si annulla (`tentAnnulla`). Il posto di blocco già previsto dal gioco resta una cosa separata.

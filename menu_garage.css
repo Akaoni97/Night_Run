@@ -1,0 +1,474 @@
+/* Garage Notturno: una superficie comune per il menu di pausa e le sue sette pagine. */
+:root:not(.classico) #gameMenu {
+  --gn-base: #0c1119;
+  --gn-panel: #111922;
+  --gn-line: #2c3742;
+  --gn-fg: #f3f5f8;
+  --gn-muted: #a7b3c1;
+  --gn-amber: #ffb84e;
+  --gn-title: "Russo One", system-ui, sans-serif;
+  --gn-body: "Barlow Semi Condensed", system-ui, sans-serif;
+  --gn-cut: polygon(13px 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%, 0 13px);
+  color: var(--gn-fg);
+  background: #070b11ed;
+}
+
+.gm-azioni, .gm-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; width: 100%; }
+.gs-kicker { display: none !important; }
+.gm-statistiche > summary { cursor: pointer; }
+.gm-statistiche > .gs-nums { margin-top: 10px; }
+.gm-bag-vuoto { display: none; }
+
+:root:not(.classico) #gameMenu .gm-shell {
+  width: min(1780px, 100%);
+  grid-template-columns: clamp(200px, 16vw, 270px) minmax(0, 1fr);
+  gap: 0;
+}
+:root:not(.classico) #gameMenu :is(.gm-rail, .gm-main) {
+  background: var(--gn-base);
+  border: 1px solid var(--gn-line);
+  box-shadow: none;
+}
+:root:not(.classico) #gameMenu .gm-rail {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: clamp(10px, 1.1vw, 20px);
+  gap: 16px;
+  border-radius: 12px 0 0 12px;
+  border-right: 0;
+}
+:root:not(.classico) #gameMenu .gm-main { border-radius: 0 12px 12px 0; }
+:root:not(.classico) #gameMenu .gm-logo {
+  padding: 8px 0 18px;
+  font-size: clamp(20px, 1.65vw, 29px);
+  border-color: var(--gn-line);
+  text-shadow: none;
+  font-family: var(--gn-title);
+  background: none;
+}
+:root:not(.classico) #gameMenu .gm-logo small { background: none; font-family: var(--gn-body); }
+:root:not(.classico) #gameMenu .gm-logo::after { content: none; }
+:root:not(.classico) #gameMenu .gm-logo em { color: var(--gn-amber); }
+:root:not(.classico) #gameMenu .gm-logo::before { background: var(--gn-amber); }
+:root:not(.classico) #gameMenu .gm-tabs { gap: 3px; padding: 2px 0; }
+:root:not(.classico) #gameMenu .gm-tabs button {
+  grid-template-columns: 31px minmax(0, 1fr);
+  min-height: 43px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+}
+:root:not(.classico) #gameMenu .gm-tabs button:hover { background: #ffffff0b; }
+:root:not(.classico) #gameMenu .gm-tabs button b { font: 400 clamp(14px, 1.16vw, 19px)/1.12 var(--gn-title); letter-spacing: .025em; }
+:root:not(.classico) #gameMenu .gm-tabs button small { display: none; }
+:root:not(.classico) #gameMenu .gm-tabs button .gm-px { width: 29px; height: 29px; background: none; box-shadow: none; color: var(--tc); }
+:root:not(.classico) #gameMenu .gm-tabs button .gm-px::before { width: 24px; height: 24px; }
+:root:not(.classico) #gameMenu .gm-tabs [data-tab="bagagliaio"] .gm-px::before { mask-image: var(--mp-car); }
+:root:not(.classico) #gameMenu .gm-tabs button[aria-selected="true"] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 24%, #121822), #111822 90%);
+  box-shadow: inset 3px 0 var(--tc);
+}
+:root:not(.classico) #gameMenu .gm-tabs button[aria-selected="true"] b { color: var(--tc); }
+:root:not(.classico) #gameMenu .gm-back {
+  color: var(--gn-amber);
+  background: none;
+  box-shadow: none;
+  padding: 12px 8px 4px;
+  border: 0;
+  border-top: 1px solid var(--gn-line);
+  clip-path: none;
+}
+:root:not(.classico) #gameMenu .gm-back kbd { color: inherit; background: #ffb84e13; border-color: #ffb84e36; }
+:root:not(.classico) #gameMenu :is(button, select, summary):focus-visible {
+  outline: 2px solid var(--gn-amber);
+  outline-offset: -2px;
+}
+
+:root:not(.classico) #gameMenu .gm-body { padding: clamp(11px, 1.25vw, 24px); scrollbar-width: thin; }
+:root:not(.classico) #gameMenu .gm-page { gap: 10px; }
+:root:not(.classico) #gameMenu .gm-head {
+  min-height: 88px;
+  padding: 17px 91px 18px 22px;
+  background: linear-gradient(90deg, #121b26, #0c1119a8), url("img/garage-notte.webp") right 42% / cover;
+  border-bottom: 1px solid var(--gn-line);
+}
+:root:not(.classico) #gameMenu .gm-head::before { content: none; }
+:root:not(.classico) #gameMenu .gm-head::after { left: 22px; bottom: 0; height: 2px; box-shadow: none; }
+:root:not(.classico) #gameMenu .gm-head h2 { font: 400 clamp(27px, 3vw, 42px)/1 var(--gn-title); text-shadow: none; }
+:root:not(.classico) #gameMenu .gm-head .gm-mark {
+  background: none;
+  box-shadow: none;
+  color: var(--acc);
+  clip-path: none;
+}
+:root:not(.classico) #gameMenu .gm-head .gm-mark::before { background: currentColor; }
+:root:not(.classico) #gameMenu .gm-head p { margin-top: 5px; font: 500 15px/1.2 var(--gn-body); }
+/* Il titolo resta disponibile come nome del dialogo anche nel banner integrato. */
+:root:not(.classico) #gameMenu[data-page="partita"] .gm-main { grid-template-rows: minmax(0, 1fr); }
+:root:not(.classico) #gameMenu[data-page="partita"] .gm-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root:not(.classico) #gameMenu .gm-summary {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  gap: 10px;
+  overflow: visible;
+}
+:root:not(.classico) #gameMenu .gs-car {
+  grid-area: 1 / 1;
+  height: clamp(260px, 45vh, 526px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+  gap: 5px;
+  padding: clamp(15px, 2vw, 35px) clamp(17px, 2.8vw, 52px) 57px;
+  border-color: #4a433a;
+  border-radius: 0 10px 0 10px;
+  clip-path: var(--gn-cut);
+}
+:root:not(.classico) #gameMenu .gs-car::before { background-position: center 66%; }
+:root:not(.classico) #gameMenu .gs-car::after {
+  background: linear-gradient(0deg, #080d15f2, #0b11186b 21%, transparent 65%),
+    linear-gradient(100deg, #0a101be8, #0a101b45 63%, transparent);
+}
+:root:not(.classico) #gameMenu .gs-intro { position: relative; z-index: 1; }
+:root:not(.classico) #gameMenu .gs-kicker {
+  display: inline-block !important;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  color: var(--gn-amber);
+  font-weight: 700;
+  letter-spacing: .17em;
+  border-bottom: 2px solid currentColor;
+  font-family: var(--gn-title);
+}
+:root:not(.classico) #gameMenu .gs-intro b {
+  margin: 0;
+  font: 400 clamp(29px, 4vw, 63px)/.96 var(--gn-title);
+  letter-spacing: .02em;
+}
+:root:not(.classico) #gameMenu .gs-intro span { margin-top: 7px; color: #d3dae2; font: 500 clamp(13px, 1.27vw, 18px)/1.12 var(--gn-body); }
+:root:not(.classico) #gameMenu .gs-mode {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: #fdd29a;
+  text-shadow: 0 1px 5px #000;
+}
+:root:not(.classico) #gameMenu .gs-car canvas {
+  width: min(82%, 770px);
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 7px 4px #020508d9);
+}
+:root:not(.classico) #gameMenu .gs-stats {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  min-width: 0;
+  max-width: calc(100% - 22px);
+  gap: 0;
+  margin-bottom: 11px;
+  padding: 3px 6px;
+  border: 1px solid #bc8447a6;
+  border-radius: 6px;
+  background: #0c1219f5;
+}
+:root:not(.classico) #gameMenu .gs-stat {
+  grid-template-columns: auto;
+  gap: 2px 7px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+  padding: 4px clamp(8px, 1.1vw, 19px);
+}
+:root:not(.classico) #gameMenu .gs-stat + .gs-stat { border-left: 1px solid var(--gn-line); }
+:root:not(.classico) #gameMenu .gs-stat small { grid-column: auto; color: var(--gn-muted); font: 600 12px/1.05 var(--gn-body); letter-spacing: .06em; }
+:root:not(.classico) #gameMenu .gs-stat b { grid-column: auto; margin: 0; font: 400 clamp(16px, 1.65vw, 26px)/1.15 var(--f-data); }
+:root:not(.classico) #gameMenu .gs-stats .gs-stat > .mpi { display: none; }
+:root:not(.classico) #gameMenu .gs-goal {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 0;
+  padding: 9px 13px;
+  background: #101f28;
+  border-radius: 6px;
+  box-shadow: inset 2px 0 #77ced4;
+  clip-path: none;
+}
+:root:not(.classico) #gameMenu .gs-goal::before { content: none; }
+:root:not(.classico) #gameMenu .gs-goal > * { margin: 0; font: 500 14px/1.2 var(--gn-body); }
+:root:not(.classico) #gameMenu .gs-goal b { font-weight: 700; }
+
+:root:not(.classico) #gameMenu .gm-page .panel,
+:root:not(.classico) #gameMenu .gm-page .cluster {
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 8px;
+  clip-path: none;
+  background: var(--gn-panel);
+  box-shadow: inset 0 0 0 1px #25303a;
+}
+:root:not(.classico) #gameMenu .gm-page .panel > h2 {
+  font: 400 clamp(15px, 1.35vw, 22px)/1.15 var(--gn-title);
+  letter-spacing: .03em;
+  background: none;
+  box-shadow: none;
+  text-shadow: none;
+  border-color: var(--gn-line);
+}
+:root:not(.classico) #gameMenu .gm-page .panel > h2::after { content: none; }
+:root:not(.classico) #gameMenu .gm-page .panel > h2 > .mpi.mp-h { background: none; box-shadow: none; width: 22px; height: 22px; }
+:root:not(.classico) #gameMenu .gm-page .panel > h2 > .mpi.mp-h::after { inset: 2px; background: var(--acc); }
+:root:not(.classico) #gameMenu .gm-page :is(.top-moved,.gm-saves) {
+  background: none;
+  box-shadow: none;
+  padding: 0 1px 5px;
+}
+:root:not(.classico) #gameMenu .top-moved > h2 { display: none; }
+:root:not(.classico) #gameMenu .gm-azioni { display: grid; grid-template-columns: minmax(0, 1fr) minmax(185px, .42fr); align-items: stretch; }
+:root:not(.classico) #gameMenu .gm-azioni .modesw {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+}
+:root:not(.classico) #gameMenu .gm-azioni .mode-sep { display: none; }
+:root:not(.classico) #gameMenu .gm-azioni .modesw button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px;
+  border: 1px solid #4d4a47;
+  border-radius: 7px;
+  box-shadow: none;
+  background: #141c25;
+  color: var(--gn-fg);
+  font: 400 clamp(12px, 1.4vw, 19px)/1.1 var(--gn-title);
+}
+:root:not(.classico) #gameMenu .gm-azioni .modesw button::before {
+  content: "";
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  background: var(--gn-amber);
+  mask: var(--pi-road) center / contain no-repeat;
+}
+:root:not(.classico) #gameMenu .gm-azioni .modesw button[data-m="free"]::before { mask-image: var(--pi-map); }
+:root:not(.classico) #gameMenu .gm-azioni .modesw button[aria-pressed="true"] {
+  border-color: var(--gn-amber);
+  color: #ffe2b7;
+  background: #302215;
+  box-shadow: inset 0 -2px #c78436;
+}
+:root:not(.classico) #gameMenu .gm-azioni .modesw button:hover { border-color: var(--gn-amber); }
+:root:not(.classico) #gameMenu .gm-azioni .carsel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  padding: 0 0 0 9px;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #4b453c;
+  border-radius: 7px;
+  background: #131b24;
+  box-shadow: none;
+  clip-path: none;
+}
+:root:not(.classico) #gameMenu .gm-azioni .carsel b { color: var(--gn-amber); white-space: nowrap; }
+:root:not(.classico) #gameMenu .gm-azioni #carSw {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 100%;
+  padding: 7px 23px 7px 7px;
+  appearance: auto;
+  font-size: clamp(11px, 1.1vw, 15px);
+  border: 0;
+  box-shadow: none;
+  clip-path: none;
+  color: var(--gn-fg);
+  background: #131b24;
+}
+:root:not(.classico) #gameMenu .gm-note { display: contents; }
+:root:not(.classico) #gameMenu .gm-note .hint { order: 4; flex: 1 1 165px; margin: 0; color: var(--gn-muted); font: 500 13px/1.2 var(--gn-body); }
+:root:not(.classico) #gameMenu .gm-saves {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 7px 15px;
+  border-bottom: 1px solid var(--gn-line);
+}
+:root:not(.classico) #gameMenu .gm-saves > h2 { margin: 0; }
+:root:not(.classico) #gameMenu .gm-saves > .hint { grid-column: 2; margin: 0 0 3px; color: var(--gn-muted); font-size: 12px; }
+:root:not(.classico) #gameMenu .gm-saves .nr-slots { margin: 0; }
+:root:not(.classico) #gameMenu .gm-saves .nr-slot {
+  padding: 8px 10px;
+  border-radius: 6px;
+  clip-path: none;
+  background: #141d26;
+  border: 1px solid #38424d;
+  box-shadow: none;
+}
+:root:not(.classico) #gameMenu .gm-saves .nr-slot.on { background: #302215; border-color: var(--gn-amber); }
+:root:not(.classico) #gameMenu .gm-saves .nr-slot.on b { color: #ffd498; }
+:root:not(.classico) #gameMenu .gm-saves .nr-slot b { font: 400 14px/1.15 var(--gn-title); }
+:root:not(.classico) #gameMenu .gm-statistiche > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 13px;
+  color: var(--gn-fg);
+  background: #151d27;
+  border-radius: 6px;
+  font: 400 15px/1.2 var(--gn-title);
+  text-transform: uppercase;
+}
+:root:not(.classico) #gameMenu .gm-statistiche > summary::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: solid var(--gn-amber);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+:root:not(.classico) #gameMenu .gm-statistiche[open] > summary::after { transform: rotate(225deg); }
+:root:not(.classico) #gameMenu .gs-nums { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 9px 0; }
+:root:not(.classico) #gameMenu .gs-nums .gs-stat { border-left: 1px solid var(--gn-line); }
+
+:root:not(.classico) #gameMenu .gm-page .svc,
+:root:not(.classico) #gameMenu .gm-page .tele .t,
+:root:not(.classico) #gameMenu .gm-page .st {
+  border: 0;
+  border-bottom: 1px solid var(--gn-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  clip-path: none;
+}
+:root:not(.classico) #gameMenu .gm-page .svc .bar,
+:root:not(.classico) #gameMenu .gm-page .st .sb { border-radius: 5px; transform: none; }
+:root:not(.classico) #gameMenu .gm-page .svc .bar i {
+  background: repeating-linear-gradient(110deg, transparent 0 21px, #141922 21px 23px), var(--acc);
+}
+:root:not(.classico) #gameMenu #trunkGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; }
+@media (min-width: 1000px) {
+  :root:not(.classico) #gameMenu #trunkGrid:has(.full:nth-child(6)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+:root:not(.classico) #gameMenu #trunkGrid .slot:not(.full) { display: none; }
+:root:not(.classico) #gameMenu #trunkGrid .slot.full {
+  display: grid;
+  grid-template-columns: 39px minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  gap: 9px;
+  min-height: 55px;
+  padding: 6px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--gn-line);
+  border-radius: 0;
+  clip-path: none;
+  background: none;
+  box-shadow: none;
+}
+:root:not(.classico) #gameMenu #trunkGrid .slot:is(:hover, .sel) { background: #182b36; }
+:root:not(.classico) #gameMenu #trunkGrid .slot.sel { box-shadow: inset 2px 0 var(--acc); }
+:root:not(.classico) #gameMenu #trunkGrid .slot canvas { width: 36px; height: 36px; filter: drop-shadow(0 3px 3px #0009); }
+:root:not(.classico) #gameMenu #trunkGrid .slot b { text-align: left; font: 600 17px/1.1 var(--gn-body); }
+:root:not(.classico) #gameMenu #trunkGrid .slot small { color: var(--gn-muted); font: 500 14px/1 var(--gn-body); }
+:root:not(.classico) #gameMenu .gm-bag-vuoto:not([hidden]) { display: block; color: var(--gn-muted); margin: 10px 0; }
+:root:not(.classico) #gameMenu .gm-page :is(#trunkSum, #tuneSum) {
+  padding: 4px 8px;
+  border: 1px solid var(--gn-line);
+  border-radius: 4px;
+  color: #d3dee9;
+  background: #0e151d;
+  box-shadow: none;
+  font: 600 13px/1.2 var(--gn-body);
+}
+:root:not(.classico) #gameMenu .gm-page .gm-subs { gap: 5px; padding: 4px 0 7px; background: var(--gn-base); border-bottom: 1px solid var(--gn-line); }
+:root:not(.classico) #gameMenu .gm-page .gm-subs button { border-radius: 5px; clip-path: none; box-shadow: none; }
+:root:not(.classico) #gameMenu .gm-page .gm-subs button[aria-selected="true"] { box-shadow: inset 0 -2px currentColor; }
+:root:not(.classico) #gameMenu .gm-page .kbtn {
+  border-radius: 5px;
+  border: 1px solid #46515e;
+  color: var(--gn-fg);
+  background: #161f29;
+  box-shadow: none;
+  clip-path: none;
+}
+:root:not(.classico) #gameMenu .gm-page .kbtn:hover:not(:disabled) { border-color: var(--acc); }
+:root:not(.classico) #gameMenu .gm-page .kbtn[aria-pressed="true"] { border-color: var(--acc); }
+
+@media (max-width: 770px), (max-height: 520px) {
+  :root:not(.classico) #gameMenu .gm-shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 6px; }
+  :root:not(.classico) #gameMenu .gm-rail {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 3px 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--gn-line);
+    border-bottom: 0;
+    border-radius: 9px 9px 0 0;
+  }
+  :root:not(.classico) #gameMenu .gm-main { border-radius: 0 0 9px 9px; }
+  :root:not(.classico) #gameMenu .gm-tabs {
+    grid-area: 2 / 1 / 3 / -1;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  :root:not(.classico) #gameMenu .gm-tabs button {
+    grid-template-columns: 1fr;
+    min-width: 0;
+    min-height: 38px;
+    justify-items: center;
+    padding: 2px;
+  }
+  :root:not(.classico) #gameMenu .gm-tabs button span { display: none; }
+  :root:not(.classico) #gameMenu .gm-tabs button[aria-selected="true"] { box-shadow: inset 0 -2px var(--tc); }
+  :root:not(.classico) #gameMenu .gm-logo { border: 0; padding: 0; }
+  :root:not(.classico) #gameMenu .gm-logo small { display: none; }
+  :root:not(.classico) #gameMenu .gm-back { grid-area: 1 / 2; border: 0; padding: 2px; }
+  :root:not(.classico) #gameMenu .gm-head { min-height: 56px; padding: 11px 61px 11px 13px; }
+  :root:not(.classico) #gameMenu .gm-azioni { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  :root:not(.classico) #gameMenu .gm-saves { grid-template-columns: minmax(0, 1fr); }
+  :root:not(.classico) #gameMenu .gm-saves > .hint { grid-column: 1; }
+}
+@media (max-width: 500px) {
+  :root:not(.classico) #gameMenu .gs-car { height: 248px; padding: 12px 12px 57px; }
+  :root:not(.classico) #gameMenu .gm-summary:has(.gs-stat:nth-child(3)) .gs-car { height: 287px; padding-bottom: 92px; }
+  :root:not(.classico) #gameMenu .gs-mode { font-size: 11px !important; }
+  :root:not(.classico) #gameMenu .gs-car canvas { width: 92%; }
+  :root:not(.classico) #gameMenu .gs-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root:not(.classico) #gameMenu .gs-stat:nth-child(3) { border-left: 0; }
+  :root:not(.classico) #gameMenu .gs-stat:nth-child(n + 3) { border-top: 1px solid var(--gn-line); }
+  :root:not(.classico) #gameMenu .gm-saves .nr-slots { grid-template-columns: minmax(0, 1fr); }
+  :root:not(.classico) #gameMenu .gm-page .panel { padding: 11px; }
+  :root:not(.classico) #gameMenu .gm-note .hint { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.classico) #gameMenu :is(.gm-rail, .gm-page) { animation: none; }
+}

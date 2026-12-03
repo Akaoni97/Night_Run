@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.236**
+**Versione attuale: v0.237**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -261,3 +261,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.234 · 02/12/2026 · cognato · **Da Luca Tuning: un solo LUCA, nell’insegna**: l’insegna interna è rifatta più premium (pannello lucido, cornice di neon azzurra con gli angoli rosa, freccette che inseguono, LUCA e GARAGE a tubo con alone, linea rosa e sottotitolo con lineette); il nome sparisce dal bancone, dal coperchio del motore e dal cartello dei dati.
 - v0.233 · 02/12/2026 · cognato · **Da Luca Tuning, secondo giro**: sotto il ponte un solo V8 rosso sul cavalletto e un cassettone degli attrezzi più dettagliato; sul banco turbo rifatto e filtro dell’aria a cono; scaffale con bombolette, latte e flaconi d’olio, tanica, oliatore e pistola del grasso (nomi dei prodotti inventati).
 - v0.232 · 02/12/2026 · cognato · **Punto Brasil solo nelle valigette, Punto 75 rossa al salone, valigette ridisegnate**: la Brasil è un'edizione limitata (leggendario, `CASE_BRASIL`), non si compra più; la Punto 75 di serie è ora rossa, senza livrea; valigette di bronzo, argento e oro con neon, targa NR, fascia di pericolo, texture (pelle, alluminio, carbonio) e alone da sottoscocca.
+- v0.237 · 03/12/2026 · proprietario · **Garage Notturno**: nuova pagina Partita e nuova veste per le sette pagine del menu di pausa.
