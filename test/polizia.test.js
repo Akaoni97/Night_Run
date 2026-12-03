@@ -1,4 +1,5 @@
 // Prove della polizia (polizia.js): fermo con documenti, contestazione, fuga, autovelox e Tutor, pattuglia in coda, etilometro.
+// Il ritmo dell'inseguimento (mossa a fasi, recupero, ricerca, presa) è provato in inseguimento.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -60,42 +61,46 @@ test('polizia: scappando sei ricercato; con l\'auto veloce la volante sparisce m
   assert.ok(game.s.heat >= 3, 'ricercato: ' + game.s.heat);
 });
 
-test('polizia: con l\'auto lenta la volante ti supera, ti taglia la strada, inchioda e ti prende: multone e fuga finita', () => {
-  const { game } = trip(() => 0.9);
+test('polizia: con l\'auto lenta la volante ti supera, ti fa il blocco davanti (con preavviso) e se resti dietro ti prende: multone e fuga finita', () => {
+  const { game } = trip(() => 0.9); game.autoLane = false;
   game.polStop(null, 'speed', { kmh: 150, sf: { over: 13, fine: 173 } }); game.ap.onStop(); game.answer(2);
-  const e = game.pol.ch.e; let tagliato = false, dentro = 0;
-  for (let t = 0; t < 40 && !game.pol.stop; t += 1 / 30) {
+  const e = game.pol.ch.e, fasi = []; let dentro = 0;
+  for (let t = 0; t < 90 && !game.pol.stop; t += 1 / 30) {
     if (!game.ap) game.sim.v = Math.min(game.sim.v + 3 / 30, 120 / 3.6);   // un'auto scassata: arriva a 120 e basta
-    if (game.pol.ch && game.pol.ch.fase === 'taglia') { tagliato = true; if (e.lane === game.lane) game.sim.v = Math.min(game.sim.v, e.v); }   // frena dietro di lei
+    const C = game.pol.ch;
+    if (C) {
+      if (fasi[fasi.length - 1] !== C.fase) fasi.push(C.fase);
+      if ((C.fase === 'azione' || C.fase === 'chiusa') && e.lane === game.lane) game.sim.v = Math.min(game.sim.v, e.v);   // frena dietro di lei
+    }
     if (game.ents.includes(e) && e.x > game.s.dist) dentro++;
     game.update(1 / 30); if (game.prompt && game.prompt.kind !== 'police') game.answer(0);
   }
-  assert.ok(tagliato, 'ti ha tagliato la strada'); assert.ok(dentro > 0, 'è passata davanti');
+  const mossa = fasi.filter((f) => ['avvicina', 'preavviso', 'azione', 'chiusa'].includes(f));
+  assert.deepEqual(mossa.slice(0, 4), ['avvicina', 'preavviso', 'azione', 'chiusa'], 'mossa con inizio e preavviso: ' + fasi.join(','));
+  assert.ok(dentro > 0, 'è passata davanti');
   assert.ok(game.pol.stop && game.pol.stop.why === 'fuga', 'presa'); assert.ok(game.pol.stop.e.x > game.s.dist, 'resta davanti');
   game.ap.onStop(); assert.deepEqual(game.prompt.options.length, 1, 'solo Paga');
   const m = game.s.money; game.answer(0);
   assert.ok(m - game.s.money >= POL.fuga.multa, 'multone'); assert.equal(game.polState().fuga, false, 'fuga finita');
 });
 
-test('polizia: tre volanti davanti fanno muro; ogni volante in più alza la multa', () => {
-  const { game } = trip(() => 0.9);
+test('polizia: con tre volanti la pressione è più fitta ma la mossa è una alla volta (niente muro di tre); ogni volante in più alza la multa', () => {
+  const { game } = trip(() => 0.9); game.autoLane = false;
   game.polStop(null, 'speed', { kmh: 150, sf: { over: 13, fine: 173 } }); game.ap.onStop(); game.answer(2);
   game.pol.rinfT = 1e9;
   for (let i = 0; i < 2; i++) { const e = { id: 900 + i, kind: 'police', lane: 1 + i, x: game.s.dist - 30, v: 30 }; game.ents.push(e); game.polJoin(e, 30, 0); }
   assert.equal(game.pol.cs.length, 3);
-  let muro = false; game.autoLane = false;                       // vorrebbe andare a 120 e scansa le volanti cambiando corsia
-  for (let t = 0; t < 60 && !game.pol.stop; t += 1 / 30) {
+  let contemporanee = 0, mosse = 0;
+  for (let t = 0; t < 90 && !game.pol.stop; t += 1 / 30) {
     if (!game.ap) {
       game.sim.v = Math.min(game.sim.v + 3 / 30, 120 / 3.6);
-      const avanti = (L) => game.pol.cs.some((C) => C.e.lane === L && -C.gap > 0 && -C.gap < 30);
-      if (avanti(game.lane)) { const L = [1, 2, 3].find((q) => !avanti(q)); if (L) game.lane = L; }   // prova a scansarle
       for (const C of game.pol.cs) if (C.e.lane === game.lane && -C.gap > 0 && -C.gap < 20) game.sim.v = Math.min(game.sim.v, C.e.v);   // frena dietro chi ha davanti
     }
-    const davanti = game.pol.cs.filter((C) => C.fase === 'taglia').map((C) => C.e.lane);
-    if (new Set(davanti).size === 3) muro = true;
+    const att = game.pol.cs.filter((C) => ['preavviso', 'azione', 'chiusa'].includes(C.fase)).length;
+    contemporanee = Math.max(contemporanee, att); if (att) mosse++;
     game.update(1 / 30); if (game.prompt && game.prompt.kind !== 'police') game.answer(0);
   }
-  assert.ok(muro, 'tre volanti davanti, una per corsia');
+  assert.ok(mosse > 0 && contemporanee === 1, 'una mossa alla volta: ' + contemporanee);
   assert.ok(game.pol.stop && game.pol.stop.why === 'fuga', 'preso');
   assert.equal(game.pol.stop.data.n, 3);
   game.ap.onStop(); assert.match(game.prompt.options[0].label, /Paga/);

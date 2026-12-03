@@ -146,6 +146,13 @@ function radColore(rel, ev, myV) {
     cx.fillStyle = 'rgba(255,176,60,.18)'; cx.fillRect(Math.round(mx(0)), ry0, 1, ry1 - ry0);
     // la corsia dove stai andando, appena illuminata
     cx.fillStyle = 'rgba(184,255,58,.07)'; cx.fillRect(rx0, ly(zOf(game.lane)) - laneH / 2, rx1 - rx0, laneH);
+    // inseguimento (polizia.js, v0.236): la corsia che la volante sta puntando, rossa e lampeggiante da dove è lei fino a te
+    const mossa = game.pol && game.pol.mossa;
+    if (mossa && mossa.lane >= 1 && mossa.lane <= 3) {
+      const xe = mx(mossa.e.x - dist), x0 = Math.round(mx(0)), blink = Math.floor(t * (mossa.fase === 'preavviso' ? 6 : 10)) % 2;
+      cx.fillStyle = `rgba(255,46,77,${(mossa.fase === 'preavviso' ? 0.12 : 0.26) + (blink ? 0.12 : 0)})`;
+      cx.fillRect(Math.min(x0, xe), ly(zOf(mossa.lane)) - laneH / 2, Math.abs(xe - x0) + 6, laneH);
+    }
     // veicoli
     const pxm = (rx1 - rx0) / (A - DA), vh = Math.max(5, Math.round(laneH * 0.5));
     for (const e of ents) {
@@ -206,7 +213,9 @@ function radColore(rel, ev, myV) {
     cx.textAlign = 'right';
     if (now - lampoNo < 1400) { cx.fillStyle = COL.rosso; cx.fillText('ANGOLO CIECO!', w - pad, yi); }
     else if (liv === 2) { cx.fillStyle = Math.floor(t * 8) % 2 ? COL.rosso : '#fff'; cx.fillText(`FRENA · ${Math.round(T.gap)} m`, w - pad, yi); }
-    else if (cs && cs.length) { cx.fillStyle = ph ? '#ff2e4d' : '#ffd23f'; cx.fillText('VOLANTI ' + cs.length, w - pad, yi); }
+    else if (mossa && mossa.lane) { cx.fillStyle = Math.floor(t * 8) % 2 ? COL.rosso : '#fff'; cx.fillText(game.pol.presaK > 0.05 ? `PRESA ${Math.round(game.pol.presaK * 100)}% · ESCI!` : `BLOCCO · CORSIA ${mossa.lane}`, w - pad, yi); }
+    else if (cs && cs.length) { cx.fillStyle = ph ? '#ff2e4d' : '#ffd23f'; cx.fillText((cs.every((C) => C.fase === 'perso') ? 'RICERCA · ' : '') + 'VOLANTI ' + cs.length, w - pad, yi); }
+    else if (game.polState && game.polState().fuga) { cx.fillStyle = ph ? '#ff2e4d' : '#ffd23f'; cx.fillText('RICERCATO', w - pad, yi); }
     else if (game.blocked) { cx.fillStyle = COL.giallo; cx.fillText('CODA', w - pad, yi); }
     else if (T) {
       const dk = Math.round(-T.dv * 3.6), segno = dk > 0 ? '+' : dk < 0 ? '−' : '±';
