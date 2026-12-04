@@ -1,3 +1,8 @@
+## 04/12/2026 · proprietario (Nico) · v0.238 (**Menu di pausa**)
+- Tolto il selettore della carrozzeria da Partita. Mappa del mondo, Schermo intero, Foto e Replay vanno in Impostazioni → Tasti e mostrano le assegnazioni attive.
+- Come si gioca e Aggiornamenti hanno una voce ciascuno nel menu laterale. Il programma Windows conserva il controllo degli aggiornamenti, mentre la versione web mostra il collegamento alle versioni pubblicate.
+- Il font scelto in Impostazioni → Grafica viene ricordato e si applica ai menu, al telefono, all’HUD e ai dati del quadro, mantenendo il marchio Night Run.
+
 ## 03/12/2026 · proprietario (Nico) · v0.237 (**Garage Notturno**)
 - Menu di pausa con profilo completo dell'auto, scena del garage, modalità e salvataggi riordinati e statistiche espandibili. Le pagine condividono la navigazione a icone e le testate illustrate. Nel Bagagliaio gli oggetti occupati si leggono per riga, con peso e capacità.
 

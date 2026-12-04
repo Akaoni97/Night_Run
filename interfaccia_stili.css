@@ -26,12 +26,24 @@
   --nr-dati: "Share Tech Mono", monospace;
   --nr-numeri: "Share Tech Mono", monospace;
 }
+:root[data-nr-font="pixel"] { --nr-famiglia: "Pixelify Sans", sans-serif; }
+:root[data-nr-font="russo"] { --nr-famiglia: "Russo One", sans-serif; }
+:root[data-nr-font="barlow"] { --nr-famiglia: "Barlow Semi Condensed", sans-serif; }
+:root[data-nr-font="mono"] { --nr-famiglia: "Share Tech Mono", monospace; }
+:root[data-nr-font="sistema"] { --nr-famiglia: system-ui, sans-serif; }
+:root:is([data-nr-font="pixel"], [data-nr-font="russo"], [data-nr-font="barlow"], [data-nr-font="mono"], [data-nr-font="sistema"]) {
+  --nr-titolo: var(--nr-famiglia);
+  --nr-testo: var(--nr-famiglia);
+  --nr-dati: var(--nr-famiglia);
+  --nr-numeri: var(--nr-famiglia);
+}
+:root[data-nr-font-scelto] { --nr-font-quadrante: var(--nr-numeri); }
 
 :root[data-nr-font] {
   --f-body: var(--nr-testo);
   --f-data: var(--nr-dati);
 }
-:root[data-nr-font] :is(.gamemenu, .place, .wrap) { --f-display: var(--nr-titolo); }
+:root[data-nr-font] :is(.gm-main, .place) { --f-display: var(--nr-titolo); }
 :root[data-nr-font]:not(.classico) {
   --p-f-title: var(--nr-titolo);
   --p-f-ui: var(--nr-testo);
@@ -43,8 +55,7 @@
   --px-f-lab: var(--nr-dati);
   --px-f-num: var(--nr-numeri);
 }
-:root[data-nr-font][data-nr-stile].game h1,
-:root[data-nr-font][data-nr-stile] :is(.gm-head h2, .gm-logo, .gm-tabs button b, .gm-page .panel h2, .gs-car b,
+:root[data-nr-font][data-nr-stile] :is(.gm-head h2, .gm-tabs button b, .gm-page .panel h2, .gs-car b,
                        .place-head h3, .prompt h3, .p-loc b, .trg-pop b, .prima-guida b) {
   font-family: var(--nr-titolo);
   font-style: normal;
@@ -55,6 +66,27 @@
   font-family: var(--nr-numeri);
   font-style: normal;
   font-variant-numeric: tabular-nums;
+}
+
+/* Il marchio della barra conserva i caratteri dei rispettivi stili. */
+:root:not(.classico) .brand h1 {
+  --p-f-title: "Russo One", "Arial Black", Impact, sans-serif;
+  --p-f-ui: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --px-f-title: "Pixelify Sans", "Russo One", sans-serif;
+  --px-f-lab: "Silkscreen", "Share Tech Mono", monospace;
+}
+
+/* La scelta esplicita vale anche per le schermate che usano un carattere proprio. */
+:root[data-nr-font-scelto] :where(body, body *):not(:where(.brand h1, .brand h1 *, .gm-logo, .gm-logo em,
+    .intro-title :is(.t1, .t2, .nt-studio), .intro-title :is(.t1, .t2, .nt-studio) *)) {
+  font-family: var(--nr-testo) !important;
+}
+:root[data-nr-font-scelto] :where(h1, h2, h3, h4, summary, .gm-tabs button b, .gs-intro b, .gm-azioni button,
+    .gm-saves .nr-slot b):not(:where(.brand h1, .intro-title .t1)) {
+  font-family: var(--nr-titolo) !important;
+}
+:root[data-nr-font-scelto] :where(kbd, .gs-stat b, .chip span, .tele .t > span, .lg-g b) {
+  font-family: var(--nr-numeri) !important;
 }
 
 /* Entrambi gli stili usano i colori e le icone del tipo di notifica. */

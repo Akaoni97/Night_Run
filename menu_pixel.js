@@ -41,12 +41,12 @@ const MP_PIXEL = {
 // quale icona per quale cosa: parole all'inizio del testo (minuscole) → nome; i nomi senza voce qui sopra vengono da premium.js (--pi-)
 const MP_TITOLI = [
   ['qualità', 'monitor'], ['scritte', 'bubble'], ['prestazioni', 'gauge'], ['interfaccia', 'monitor'], ['volumi', 'speaker'],
-  ['tasti', 'keys'], ['joystick', 'pad'], ['aiuti', 'wheel'], ['modalità', 'car'], ['salvataggi', 'disk'], ['colore', 'paint'],
+  ['tasti', 'keys'], ['scorciatoie', 'keys'], ['joystick', 'pad'], ['aiuti', 'wheel'], ['modalità', 'car'], ['salvataggi', 'disk'], ['colore', 'paint'],
   ['come si gioca', 'info'], ['officina', 'wrench'], ['bagagliaio', 'box'], ['guida', 'wheel'], ['comandi', 'power'],
   ['limitatore', 'launch'], ['sviluppatori', 'code'], ['suoni', 'speaker'], ['campioni', 'speaker'], ['aggiornamenti', 'info'],
   ['statistiche', 'bars'], ['quadro', 'gauge'], ['rapporti', 'gear'], ['soldi', 'coin'], ['polizia', 'siren'], ['meteo', 'weather'],
 ];
-const MP_SOTTO = { grafica: 'monitor', audio: 'speaker', comandi: 'keys', guida: 'wheel' };
+const MP_SOTTO = { grafica: 'monitor', audio: 'speaker', tasti: 'keys', guida: 'wheel' };
 const MP_IMPOSTA = {
   q3d: 'sun', hudModeSel: 'monitor', leg_tach: 'gauge', leg_btn: 'buttons', leg_radio: 'radio', leg_barra: 'topbar', leg_scala: 'radar',
   clockSel: 'clock', meteoSel: 'weather', pausaSel: 'pause', fpsSel: 'bars', animeSel: 'bubble', reaSel: 'bubble', pensSel: 'cloud',

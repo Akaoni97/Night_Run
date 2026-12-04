@@ -69,6 +69,7 @@ function radColore(rel, ev, myV) {
   const COL = { lento: '#5cc8ff', pari: '#a3abc2', veloce: '#ff9a3c', camion: '#d8cfb6', taxi: '#f2c23c', fondo: 'rgba(9,9,15,.78)', bordo: 'rgba(255,176,60,.34)',
     corsia: '#1a1e2c', corsia2: '#20253a', riga: 'rgba(240,236,220,.8)', tratt: 'rgba(240,236,220,.5)', emerg: '#12141c', testo: '#e9dccb', fioco: '#9a8f86', verde: '#7dff9a', rosso: '#ff4d4d', giallo: '#ffb43c' };
   let cv = null, cx = null, W = 0, H = 0, dpr = 1, fitT = 0, ultimo = 0, lampoNo = 0, lampoLato = 0, laneOld = 0, scuro = 0, vDa = RAD.da, vA = RAD.a;
+  let fontUtente = '';
   const zOf = (l) => (typeof GAME_LANE_Z !== 'undefined' ? GAME_LANE_Z[l] ?? 0 : 0);
 
   function monta() {
@@ -81,6 +82,7 @@ function radColore(rel, ev, myV) {
   function misura() {
     const radio = document.getElementById('radioBtn'), hud = radio && radio.parentElement, fs = document.getElementById('fsBtn');   // la radio dice dove (il suo bordo destro) e quanto largo
     if (!hud || !radio) return;
+    fontUtente = getComputedStyle(document.documentElement).getPropertyValue('--nr-font-quadrante').trim();
     const h = hud.getBoundingClientRect(), r = radio.getBoundingClientRect(), f = fs && fs.offsetParent ? fs.getBoundingClientRect() : null;
     const tocco = matchMedia && matchMedia('(pointer: coarse)').matches;
     // v0.193: largo come la radio intera (non come la radio rimpicciolita: leggibilita.js), per la grandezza scelta
@@ -95,7 +97,10 @@ function radColore(rel, ev, myV) {
   }
   // stile Racing pixel (v0.211, html.pixel di premium.js): angoli vivi e il carattere VT323 dei display, un po' più grande
   const pix = () => document.documentElement.classList.contains('pixel') && !document.documentElement.classList.contains('classico');
-  const fnt = (w, px) => (pix() ? `400 ${Math.round(px * 1.35)}px "VT323", "Share Tech Mono", monospace` : `${w} ${px}px "Share Tech Mono", monospace`);
+  const fnt = (w, px) => {
+    if (fontUtente) return `${w} ${px}px ${fontUtente}`;
+    return pix() ? `400 ${Math.round(px * 1.35)}px "VT323", "Share Tech Mono", monospace` : `${w} ${px}px "Share Tech Mono", monospace`;
+  };
   const rr = (x, y, w, h, r) => { if (pix()) r = 0; cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); };
 
   function disegna(game, dist, t, paint) {

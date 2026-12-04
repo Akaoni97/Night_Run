@@ -109,6 +109,7 @@ const PI_PIXEL = {
   fuel:   '.######... .#++++#.#. .#++++#.## .######..# .##..##..# .##..##### .##..##... .##..##... #######... ..........',
   coin:   '...####... ..##++##.. .##..+###. .#..##++#. .#.##...#. .#..##..#. .##..+###. ..##++##.. ...####... ..........',
   info:   '...####... ..##++##.. .##+##+##. .#+....+#. .#+.##.+#. .#+.##.+#. .##+##+##. ..######.. ...####... ..........',
+  download: '....##.... ....##.... ....##.... .#..##..#. .###++###. ..######.. #..####..# #...##...# ########## ..........',
   alert:  '....##.... ...####... ...####... ..##..##.. ..##..##.. .###..###. .########. ####..#### ########## ..........',
   bag:    '...####... ..##..##.. ..##..##.. .########. .##++++##. .##++++##. .##++++##. .##++++##. .########. ..........',
   pin:    '...####... ..######.. .##....##. .##....##. .##....##. ..######.. ..######.. ...####... ....##.... ..........',
@@ -175,6 +176,11 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
     ['arcade', 'Arcade'],
     ['street', 'Street'],
     ['gt', 'GT Notturno'],
+    ['pixel', 'Pixelify Sans'],
+    ['russo', 'Russo One'],
+    ['barlow', 'Barlow Semi Condensed'],
+    ['mono', 'Share Tech Mono'],
+    ['sistema', 'Carattere di sistema'],
   ];
   const carattereOf = (v) => caratteri.some(([id]) => id === v) ? v : 'tema';
   let carattere = 'tema';
@@ -183,6 +189,7 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
     const delTema = stile === 'street-premium' ? 'street' : stile === 'gt' ? 'gt' : '';
     const effettivo = carattere === 'tema' ? delTema : carattere;
     if (effettivo) root.dataset.nrFont = effettivo; else delete root.dataset.nrFont;
+    root.toggleAttribute('data-nr-font-scelto', carattere !== 'tema');
   };
   const applicaStile = () => {
     root.classList.toggle('classico', stile === 'classico');
@@ -199,7 +206,11 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
     const p = on();
     document.querySelectorAll('.p-stile button[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === stile)));
     const selettore = document.getElementById('nrFont'); if (selettore) selettore.value = carattere;
-    const host = document.getElementById('telefonoHost'); if (host) host.classList.toggle('prem', p);
+    const host = document.getElementById('telefonoHost');
+    if (host) {
+      host.classList.toggle('prem', p);
+      host.toggleAttribute('data-nr-font-scelto', carattere !== 'tema');
+    }
     if (!p) document.querySelectorAll('.p-loc').forEach((el) => el.remove());
   }
   function set(v) {
@@ -214,6 +225,7 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
     applicaCarattere();
     try { if (carattere === 'tema') localStorage.removeItem('nr_font'); else localStorage.setItem('nr_font', carattere); } catch (e) { /* niente memoria */ }
     sync(); window.dispatchEvent(new Event('resize'));
+    document.fonts?.ready.then(() => window.dispatchEvent(new Event('resize')));
   }
 
   // ---------------------------------------------------------------- banner del quartiere e della capitale
@@ -244,13 +256,15 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
       const fonts = document.createElement('div'); fonts.className = 'field p-font';
       fonts.innerHTML = '<label for="nrFont">Font dell’interfaccia</label><select id="nrFont">'
         + caratteri.map(([id, nome]) => `<option value="${id}">${nome}</option>`).join('') + '</select>'
-        + '<p class="hint">Cambia i caratteri di menu, pannelli e banner. «Del tema» usa i caratteri già abbinati allo stile.</p>';
+        + '<p class="hint">Vale per menu, strumenti, pannelli, HUD e telefono. Il logo Night Run conserva il suo carattere. «Del tema» ripristina i caratteri dello stile.</p>';
       const h = sec.querySelector('h2'); if (h) h.after(f, fonts); else sec.prepend(f, fonts);
       f.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) set(b.dataset.v); });
       fonts.querySelector('select').addEventListener('change', (e) => setCarattere(e.target.value));
     }
     // telefono: le icone lucide (CSS nell'ombra del telefono, valgono solo con la classe prem sull'ospite)
-    if (window.telefono && window.telefono.addCss) window.telefono.addCss(premPhoneCss());
+    if (window.telefono && window.telefono.addCss) window.telefono.addCss(premPhoneCss()
+      + ':host([data-nr-font-scelto]) :where(*){font-family:var(--nr-testo)!important}'
+      + ':host([data-nr-font-scelto]) :where(h1,h2,h3,kbd){font-family:var(--nr-titolo)!important}');
     // qualità leggera o bassa: niente sfocature dietro i vetri (costano sul telefono)
     const q = document.getElementById('q3d');
     if (q) { const lite = () => root.classList.toggle('p-lite', q.value === 'leggera' || q.value === 'bassa'); q.addEventListener('change', lite); lite(); }

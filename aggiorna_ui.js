@@ -1,10 +1,7 @@
-// Aggiornamenti del programma Windows (prima di menu.js): il pannello «Aggiornamenti» della scheda Partita.
-// Esiste solo nel guscio Electron (desktop/): lì il preload mette a disposizione `window.nightUpdate`. Sul sito
-// nel browser non c'è e il pannello non compare. Controllo, download e installazione partono solo da un clic.
+// Scheda Aggiornamenti del menu. Il preload Windows espone le azioni dell'updater.
 (function () {
   'use strict';
   const api = window.nightUpdate;
-  if (!api) { window.NightAggiorna = { panel: () => null }; return; }
   let stato = { fase: 'inattivo', versione: '', commit: null, nuova: null, percentuale: 0, messaggio: '', portatile: false, pagina: '' };
   let piuTardi = false, errore = '', occupato = false, box = null;
 
@@ -44,7 +41,7 @@
       box.appendChild(el('p', 'hint', s.percentuale + '% · puoi continuare a giocare'));
     }
     const riga = el('div', 'gm-row');
-    const bottone = (txt, fn, off) => { const b = el('button', '', txt); b.type = 'button'; b.disabled = !!off || occupato; b.addEventListener('click', fn); riga.appendChild(b); return b; };
+    const bottone = (txt, fn, off) => { const b = el('button', 'kbtn', txt); b.type = 'button'; b.disabled = !!off || occupato; b.addEventListener('click', fn); riga.appendChild(b); return b; };
     if (s.fase === 'non-supportato') { /* niente pulsanti: solo il messaggio */ }
     else if (s.fase === 'pronto' && !s.portatile) {
       bottone('Installa e riavvia', installa);
@@ -64,12 +61,22 @@
   }
 
   // Lo stato arriva anche dal processo principale (avanzamento del download, fine del controllo).
-  api.onStato((s) => { stato = s; if (s.fase !== 'pronto') piuTardi = false; disegna(); });
-  api.stato().then((s) => { stato = s; disegna(); }).catch(() => {});
+  if (api) {
+    api.onStato((s) => { stato = s; if (s.fase !== 'pronto') piuTardi = false; disegna(); });
+    api.stato().then((s) => { stato = s; disegna(); }).catch(() => {});
+  }
 
   function panel() {
     if (box) return box;
     box = el('div', 'panel agg');
+    if (!api) {
+      const link = el('a', 'kbtn', 'Vedi le versioni pubblicate');
+      link.href = 'https://github.com/Akaoni97/Night_Run/releases';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      box.append(el('h2', '', 'Versione web'), el('p', 'hint', 'Riapri il gioco per caricare gli aggiornamenti pubblicati online.'), link);
+      return box;
+    }
     const css = document.createElement('style');
     css.textContent = '.agg .agg-stato{margin:6px 0;font-weight:600}.agg .agg-fallito,.agg .agg-offline{color:#ff9a7a}.agg .agg-aggiornato,.agg .agg-pronto{color:#9dff8a}'
       + '.agg .agg-nuova{margin:8px 0;padding:8px 10px;border-left:3px solid var(--acc,#7fd3ff);background:rgba(255,255,255,.04)}'

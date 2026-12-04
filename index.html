@@ -403,11 +403,8 @@ body.fs .hud { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-a
 .roadbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--panel); }
 .roadbar .kbtn { padding: 8px 12px; font-size: 12.5px; }
 .roadbar .hint { margin-left: auto; }
-.swatches { display: flex; gap: 6px; }
 .seg.look { flex: 0 0 auto; }
 .seg.look button { flex: 0 0 auto; padding: 6px 10px; font-size: 13px; }
-.swatches button { width: 24px; height: 24px; border: 2px solid #3a3329; padding: 0; transform: skewX(-12deg); }
-.swatches button[aria-pressed="true"] { border-color: var(--fg); box-shadow: 0 0 0 2px var(--amber); }
 .file { position: relative; overflow: hidden; }
 .file input, .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
@@ -1087,7 +1084,6 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       <div class="place-body" id="placeBody"></div>
     </div>
     <div class="roadbar">
-      <div class="swatches" id="swatches" role="group" aria-label="Colore carrozzeria"></div>
       <button class="kbtn" type="button" id="mapBtn">Mappa del mondo<small>T</small></button>
       <button class="kbtn" type="button" id="fsBtn2">Schermo intero<small>Z</small></button>
       <button class="kbtn" type="button" id="photoBtn">Foto<small>X</small></button>
@@ -1219,7 +1215,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       </div>
       <p class="hint">I campioni vengono intonati sui giri e sfumati tra loro. I file restano nel tuo browser.</p>
     </div>
-    <div class="panel">
+    <div class="panel" id="comeSiGioca">
       <h2>Come si gioca</h2>
       <ul>
         <li>Sei in viaggio sull'autostrada, di notte, con l'auto che hai ereditato. Lungo la strada ci sono le tappe: bar, benzinaio, autogrill, Motel 4Ever, officine, Autosalone, Sfascio. Rallenta, fermati davanti e premi <kbd>U</kbd> per entrare.</li>
@@ -1917,7 +1913,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   const css = getComputedStyle(document.documentElement);
   const C = (n) => css.getPropertyValue(n).trim();
   const COL = { dial: C('--dial'), needle: C('--needle'), crit: C('--crit'), amber: C('--amber'), muted: C('--muted'), info: C('--info'), ok: C('--ok') };
-  let FD = C('--f-display'); const FM = C('--f-data');
+  let FD = C('--f-display'), FM = C('--f-data'), fontQuadrante = C('--nr-font-quadrante');
 
   function gaugeDefs(compact) {
     const cl = TH.g.cl;   // quadro originale dell'auto (stile "Originale")
@@ -1937,6 +1933,9 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     return [Object.assign(tach, { x: W / 2, y: Rt + W * 0.03, R: Rt }), Object.assign(speed, { x: W * 0.25, y: Rt * 2 + W * 0.04 + Rs * 0.92, R: Rs }), Object.assign(boost, { x: W * 0.75, y: Rt * 2 + W * 0.04 + Rs * 0.92, R: Rs })];
   }
   function layout() {
+    fontQuadrante = C('--nr-font-quadrante');
+    FM = C('--f-data');
+    FD = fontQuadrante || C('--f-display');
     DPR = Math.min(2.5, window.devicePixelRatio || 1);
     W = cv.clientWidth;
     const compact = W < 640;
@@ -2034,7 +2033,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       c.stroke();
     }
     c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = `400 ${Math.round(R * (g.id === 'tach' ? 0.18 : 0.14))}px ${T.cl ? T.cl.font : FD}`;
+    c.font = `400 ${Math.round(R * (g.id === 'tach' ? 0.18 : 0.14))}px ${fontQuadrante || (T.cl ? T.cl.font : FD)}`;
     const every = g.labelEvery || g.major, m = Math.round((g.max - g.min) / every);
     for (let i = 0; i <= m; i++) {
       const v = +(g.min + i * every).toFixed(3), a = ang(g, v), rr = R * (g.id === 'tach' ? 0.64 : 0.63);
@@ -2096,7 +2095,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     document.body.className = document.body.className.replace(/\bui-\S+/g, '').trim() + ' ui-' + S.ui;
     const css2 = getComputedStyle(root), C2 = (n) => css2.getPropertyValue(n).trim();
     Object.assign(COL, { dial: C2('--dial'), needle: C2('--needle'), crit: C2('--crit'), amber: C2('--amber'), muted: C2('--muted'), ok: C2('--ok') });
-    FD = C2('--f-display');
+    FD = fontQuadrante || C2('--f-display');
     faceCache.clear(); if (W) G = gaugeDefs(W < 640);
     document.querySelectorAll('#uiThemes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ui === S.ui)));
     try { localStorage.setItem('banco2jz', JSON.stringify(S)); } catch (e) { /* ignora */ }
@@ -2504,14 +2503,6 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   // vernice: ogni auto ha la sua (la Supra usa S.paint come prima)
   function carPaint() { return game.car === 'supra' ? S.paint : ((S.paints || {})[game.car] || CARS[game.car].paint0 || '#2a4b57'); }
   function setCarPaint(hex) { if (game.car === 'supra') S.paint = hex; else { S.paints = S.paints || {}; S.paints[game.car] = hex; } }
-  const sw = $('swatches');
-  PAINTS.forEach(([hex, name]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.title = name; b.setAttribute('aria-label', 'Colore ' + name);
-    b.style.background = hex;
-    b.addEventListener('click', () => { setCarPaint(hex); applySettings(); sw.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
-    b.setAttribute('aria-pressed', String(hex === S.paint));
-    sw.appendChild(b);
-  });
 
   // ---------------------------------------------------------------- luoghi in città (2D): mappa, ingresso, interni
   // Benzinaio, officina e ricambi estetici sono edifici veri lungo la strada: ci si ferma davanti e si entra con la Supra.
@@ -2606,6 +2597,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   function toggleWorldMap(force) {
     const box = $('worldMap'), open = force !== undefined ? force : box.hidden;
     if (open && game.track !== 'city') { flash('La mappa del mondo è per la strada in città: in montagna c\'è il percorso 3D', 2.4); return; }
+    if (open && window.gameMenu?.isOpen) window.gameMenu.close();
     box.hidden = !open;
     if (open) { const L = game.loc || GAME_LOCS[0]; wm.sel = wm.sel || L.id; wm.view = wm.view || (L.lon > 120 ? 'giappone' : L.lon < -60 ? 'usa' : 'italia'); wmRender(); }
   }
@@ -3475,11 +3467,9 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     const r = game.switchCar(e.target.value);
     if (!r.ok) { e.target.value = game.car; if (r.why) flash(r.why, 2.2); return; }
     applySettings(); renderServices(); renderTrunk(); saveGame();
-    sw.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.style.background && carPaint() === rgbHex(x.style.background))));
     const C = CARS[game.car];
     flash(`${C.name}: ${C.engine}. Potenziala da Luca!`, 2.6);
   });
-  const rgbHex = (c) => '#' + (c.match(/\d+/g) || []).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
   $('modeSw').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.m === 'trip') { switchTrip(true); flash(game.s.vg && vgKm(game) > 0.1 ? `Il viaggio riprende dal km ${fmt(vgKm(game), 1)}` : 'Il viaggio comincia: km 0, sotto casa', 2.4); return; }
@@ -3914,6 +3904,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       if (street2d) url = street2d.canvas.toDataURL('image/png');
     } catch (e) { url = null; }
     if (!url) { flash('Foto non disponibile', 1.5); return; }
+    if (window.gameMenu?.isOpen) window.gameMenu.close();
     $('photoImg').src = url; $('photoBox').hidden = false; flash('Click!', 0.6);
   }
   $('photoBtn').addEventListener('click', takePhoto);
@@ -3930,6 +3921,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   }
   function startReplay() {
     if (rp.on || rp.buf.length < 20) { if (!rp.on) flash('Guida ancora qualche secondo prima del replay', 1.8); return; }
+    if (window.gameMenu?.isOpen) window.gameMenu.close();
     rp.on = true; rp.i = 0; rp.t = 0;
     $('replayTag').hidden = false; game.prompt = null;
   }

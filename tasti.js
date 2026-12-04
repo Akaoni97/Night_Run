@@ -114,10 +114,11 @@ const TASTI_FISSI = [['Frecce', 'Gas, freno, marcia su e giù'], ['1 - 6', 'Risp
       else if (b.classList.contains('ok')) close();
     });
   }
-  // le etichette dei pulsanti MENU e TELEFONO mostrano il tasto vero
+  // Le etichette delle scorciatoie seguono le assegnazioni del giocatore.
   function labels() {
-    const set = (bid, id) => { const k = document.querySelector(`#${bid} kbd`); if (k) k.textContent = show(keyOf(id)); };
+    const set = (bid, id) => { const k = document.querySelector(`#${bid} :is(kbd, small)`); if (k) k.textContent = show(keyOf(id)); };
     set('menuBtn', 'menu'); set('telBtn', 'telefono'); set('tastiBtn', 'tasti');
+    set('mapBtn', 'mappa'); set('fsBtn2', 'schermo'); set('photoBtn', 'foto'); set('replayBtn', 'replay');
   }
   function addBtn() {
     const top = document.querySelector('header.top'); if (!top || btn) return;

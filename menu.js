@@ -20,9 +20,11 @@
     guida: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.6 10.5h6.2M14.2 10.5h6.2M12 14.2V20.5"/>',
     quadro: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1.3"/>',
     svil: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+    aiuto: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 3 3v2m0 3h.01"/>',
+    aggiornamenti: '<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>',
     imp: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   };
-  const PIXEL_TABS = { partita: 'flag', garage: 'wrench', bagagliaio: 'box', guida: 'wheel', quadro: 'gauge', imp: 'settings', svil: 'code' };
+  const PIXEL_TABS = { partita: 'flag', garage: 'wrench', bagagliaio: 'box', guida: 'wheel', quadro: 'gauge', imp: 'settings', aiuto: 'info', aggiornamenti: 'download', svil: 'code' };
   // pezzi della pagina che si spostano: un riquadro col titolo, e il blocco (.field) che contiene un controllo
   const panel = (title, els, cls = '') => { const box = document.createElement('div'); box.className = 'panel ' + cls; const h = document.createElement('h2'); h.textContent = title; box.appendChild(h); for (const el of els) if (el) box.appendChild(el); return box; };
   const fieldOf = (id) => { const el = $(id); return el ? el.closest('.field') || el : null; };
@@ -43,7 +45,8 @@
     const SUBS = [
       ['grafica', 'Grafica', [panel('Qualità, ora e meteo', [labelOf('q3d'), labelOf('hudModeSel'), labelOf('clockSel'), labelOf('meteoSel'), labelOf('pausaSel'), labelOf('fpsSel')], 'gm-row'), panel('Scritte sulla strada', [labelOf('animeSel'), labelOf('reaSel'), labelOf('pensSel')], 'gm-row'), window.NightPrest ? panel('Prestazioni', [NightPrest.panel()]) : null, q('section.uiprefs')]],
       ['audio', 'Audio', [panel('Volumi e ascolto', [fieldOf('vol'), fieldOf('radioVol'), q('.seg[data-k="view"]') && q('.seg[data-k="view"]').closest('.field')]), q('section.extras .samples')]],
-      ['comandi', 'Comandi', [panel('Tasti', [tasti, tastiP]), panel('Joystick e volante', [joy, joyP]), keysPanel]],
+      ['comandi', 'Tasti', [panel('Tasti', [tasti, tastiP]),
+        panel('Scorciatoie', ['mapBtn', 'fsBtn2', 'photoBtn', 'replayBtn'].map($), 'gm-row'), panel('Joystick e volante', [joy, joyP]), keysPanel]],
       ['guida', 'Guida', [panel('Aiuti alla guida', [q('section.deck .setup .toggles'), labelOf('suggSel')])]],
     ];
     const pagesI = {};
@@ -76,16 +79,15 @@
       if (saves) saves.classList.add('gm-saves');
       const stats = document.createElement('details'); stats.className = 'gm-statistiche';
       stats.innerHTML = '<summary>Statistiche</summary><div class="gs-nums"></div>';
-      // colore della carrozzeria e strumenti (mappa, schermo intero, foto, replay): prima stavano nella scheda Vista
-      const tools = panel('Colore e strumenti', [$('swatches'), $('mapBtn'), $('fsBtn2'), $('photoBtn'), $('replayBtn')], 'gm-row');
-      const how = [...document.querySelectorAll('section.extras > .panel')].find((p) => /Come si gioca/.test(p.textContent));
-      return [sum, box, saves, stats, tools, how, window.NightAggiorna && NightAggiorna.panel()];
+      return [sum, box, saves, stats];
     }],
     ['garage', 'Officina', 'Manutenzione, rapporti, chilometri', '#ff7a3a', () => { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'I pezzi e lo swap del motore si fanno da Luca Tuning (sulla mappa, tasto L): un clic e sono montati.'; return [p, q('section.tuning')]; }],
     ['bagagliaio', 'Bagagliaio', 'Quello che porti con te', '#2ee6ff', () => [$('trunkPanel')]],
     ['guida', 'Guida', 'Avviamento, comandi dell\'auto, cambio, limitatore', '#b8ff3a', () => [q('section.deck')]],
     ['quadro', 'Quadro e dati', 'Strumenti grandi e telemetria', '#b07bff', () => [$('cluster'), q('section.tele')]],
     ['imp', 'Impostazioni', 'Grafica, audio, comandi, aiuti alla guida', '#7fd3ff', () => [impostazioni()]],
+    ['aiuto', 'Come si gioca', 'Regole, tappe e primi passi', '#ffd082', () => [$('comeSiGioca')]],
+    ['aggiornamenti', 'Aggiornamenti', 'Versione e aggiornamenti del gioco', '#8fe8a6', () => [window.NightAggiorna && NightAggiorna.panel()]],
     ['svil', 'Sviluppatori', 'Soldi e modifiche sbloccate', '#ff6a8a', () => [window.NightDev && NightDev.panel()]],
   ];
   // stile delle sottoschede delle Impostazioni
