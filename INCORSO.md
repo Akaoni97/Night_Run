@@ -10,3 +10,4 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
+| Claude (per Luca) | Centralina programmabile: mappa motore, limitatore a ritmo, acquisto centraline (aspetto la scheda Centralina di Nico per agganciarla) | `centralina.js` (nuovo), `sim.js` (limitatore a sequenza, battito), `bang.js`; poi `officina.js`/`index.html` dopo Nico | 05/12 23:00 |
