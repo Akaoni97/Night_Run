@@ -722,8 +722,10 @@ const PRO_NOTAIO_LOOK = { pelle: 1, capelli: 'corti', capCol: 5, testa: 'niente'
   const hint = (t) => root.appendChild(el(`<div class="hint">${t}</div>`));
   function showCaption(a, b) { const c = el(`<div class="cap"><b>${a}</b><span>${b}</span></div>`); root.appendChild(c); setTimeout(() => c.classList.add('on'), 900); setTimeout(() => c.classList.remove('on'), 9500); }
 
+  // con un'altra lingua la frase si traduce prima di batterla, così non si vede l'italiano mentre scrive (lingua.js)
+  const T = (s) => (window.NightLingua && window.NightLingua.tr ? window.NightLingua.tr(s) : s);
   function type(node, text, cb) {      // macchina da scrivere: tocca di nuovo per finire subito
-    clearInterval(typer); let i = 0; node.textContent = ''; canNext = false; let fin = false;
+    text = T(text); clearInterval(typer); let i = 0; node.textContent = ''; canNext = false; let fin = false;
     const end = () => { if (fin) return; fin = true; clearInterval(typer); node.textContent = text; canNext = true; cb && cb(); };
     typer = setInterval(() => { i += 2; node.textContent = text.slice(0, i); if (i >= text.length) end(); }, 28);
     node._finish = end;
@@ -734,7 +736,7 @@ const PRO_NOTAIO_LOOK = { pelle: 1, capelli: 'corti', capCol: 5, testa: 'niente'
     if (sc.enter) sc.enter();
     if (name === 'lettera') {
       // intestazione e firma non si battono a macchina: la carta intestata c'è già, la firma arriva alla fine
-      const head = PRO_LETTERA.slice(0, 2), body = PRO_LETTERA.slice(3, -1).join('\n'), sig = PRO_LETTERA[PRO_LETTERA.length - 1];
+      const head = PRO_LETTERA.slice(0, 2), body = PRO_LETTERA.slice(3, -1).map(T).join('\n'), sig = PRO_LETTERA[PRO_LETTERA.length - 1];
       const L = el(`<div class="letter"><div class="stamp">STUDIO<br>NOTARILE<br>FERRI</div><div class="lh"><b>${head[0]}</b><span>${head[1]}</span></div><div class="lb"></div><div class="sig">${sig}</div></div>`);
       root.appendChild(L); type(L.querySelector('.lb'), body, () => { L.querySelector('.sig').classList.add('on'); hint('CLIC PER CONTINUARE'); });
     } else if (name === 'studio') speak(0);

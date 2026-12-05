@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.242**
+**Versione attuale: v0.243**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -266,4 +266,5 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.240 · 05/12/2026 · proprietario · **Street Racing torna lo stile di serie**: dalla v0.211 l'interfaccia di serie era Racing pixel; ora `nr_stile` vuoto = Street Racing (`premium.js`), Racing pixel si sceglie in Impostazioni → Grafica → Interfaccia (`nr_stile = 'pixel'`). Chi aveva Racing pixel di serie (chiave vuota) passa a Street Racing.
 - v0.239 · 05/12/2026 · proprietario · **Caratteri leggibili nel Racing pixel**: Pixelify Sans aveva la C che sembrava una O, la Z un 2 e il € un 8 («DA LUOA TUNING», «OASINÒ»). Titoli e pulsanti ora in Silkscreen normale senza spaziatura extra (`--px-f-title`, peso `--px-w-title`), frasi, paragrafi e nomi dei pezzi in Barlow Semi Condensed (`--px-f-text`); titolo dei locali a 21 px; il marchio NIGHT RUN resta in Pixelify. Con un carattere scelto nel menu vale quello (peso 700).
 - v0.241 · 05/12/2026 · proprietario · **Lingue: italiano, inglese e portoghese (prima fase)**: alla prima apertura si sceglie la lingua (`lingua.js`, dizionari `lingue/en.js` e `lingue/pt.js`), poi si cambia dal pulsante ◍ del titolo o da Impostazioni → Grafica → Lingua. Tradotti titolo, menu, impostazioni, quadro, avvisi, officina, locali e scritte degli interni; telefono, missioni, storia e chat nelle prossime fasi (intanto restano in italiano).
+- v0.243 · 05/12/2026 · proprietario · **Lingue, terza fase**: in inglese e portoghese anche la storia: tutte le chat del telefono (1.786 frasi), il prologo con la lettera e il notaio (tradotti prima della macchina da scrivere), le incursioni, l'ultima porta e i finali, la storia di Jeshka e Luca, i pensieri del protagonista, gli arrivi nelle capitali e le loro anomalie (circa 2.250 frasi in più). Traduzioni fatte da Claude, da rileggere (Luca).
 - v0.242 · 05/12/2026 · proprietario · **Lingue, seconda fase**: in inglese e portoghese anche telefono e app (lavori, valigette, traguardi, ruota, garage, documenti, soccorso, annunci, diario, classifiche), missioni, viaggio (autostoppisti, bisogni, bagno, consegne, eventi strani), polizia, forature e cambio gomma, pompa, lavaggio, compressore, bar, gratta e vinci, Autosalone, sfascio e Casinò (circa 1.100 frasi in più). In `lingua.js` un `{t}` in fondo alla frase può essere vuoto e un filtro rapido evita le espressioni inutili. Storia e chat nella terza fase.

@@ -1,3 +1,9 @@
+## 05/12/2026 · proprietario (Nico) · v0.243 (**Lingue: terza fase, storia e chat**)
+- Chiesto da Nico: terza fase delle traduzioni. In inglese e portoghese ora c'è anche la storia: tutte le chat del telefono (Elena, Dario, Rosa, Livia, zio Claudio, la presenza), il prologo (lettera del notaio e colloquio: `prologo.js` traduce la frase prima di batterla a macchina), incursioni, ultima porta e finali, «Ti tengo compagnia» (Jeshka e Luca), i pensieri, le capitali con i pensieri dei tratti e le anomalie, la barra di confidenza e i gusti. Circa 2.250 frasi in più in `lingue/en.js` e `lingue/pt.js`, trama invariata.
+- **Da fare per Luca**: rileggere le traduzioni della storia (sono mie, fedeli all'italiano; i blocchi sono segnati «v0.243, terza fase» in fondo ai due file). Nomi di strade e di locali lasciati come sono.
+- Restano in italiano: la radio che disturba, i nomi dei pezzi con la marca, le frasi a caso dei baristi e qualche frase composta a pezzi.
+- Provato: 552 test verdi, nel browser in portoghese e in inglese prologo (lettera e notaio), notifica e conversazione di Elena con barra di confidenza; nessun errore in console. **Non provato**: le incursioni e i finali a schermo, sul PC vero e al telefono vero.
+
 ## 05/12/2026 · proprietario (Nico) · v0.242 (**Lingue: seconda fase, telefono e missioni**)
 - Chiesto da Nico: seconda fase delle traduzioni. In inglese e portoghese adesso ci sono anche il telefono con tutte le app, le missioni e i lavori, il viaggio (autostoppisti, bisogni e bagno, consegne, eventi strani), polizia e multe, forature e cambio gomma, pompa, lavaggio, compressore e bar, gratta e vinci, Autosalone, sfascio e Casinò: circa 1.100 frasi in più in `lingue/en.js` e `lingue/pt.js`.
 - `lingua.js`: un `{t}` in fondo alla frase può essere vuoto (frasi come «danni al 14 %» che a volte hanno un pezzo in più) e un filtro rapido salta le frasi che non possono combaciare.
