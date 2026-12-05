@@ -72,14 +72,15 @@
     let v = esatte.get(k);
     if (v != null) return v;
     if (k.length > 1 && k === k.toUpperCase() && /[A-Z]/.test(k)) { v = maiusc.get(k); if (v != null) return v; }
-    const t = conTesto(k); if (t != null) return t;
-    if (!/\d/.test(k)) return null;
-    const nums = []; let i = 0;
-    const mod = k.replace(NUM, (m) => { nums.push(m); return '{' + (i++) + '}'; });
-    v = modelli.get(mod);
-    if (v == null && mod === mod.toUpperCase()) v = maiusc.get(mod);
-    if (v == null) return null;
-    return v.replace(/\{(\d+)\}/g, (m, n) => nums[+n] != null ? nums[+n] : m);
+    // prima la frase coi soli numeri (più precisa), poi i modelli con {t}
+    if (/\d/.test(k)) {
+      const nums = []; let i = 0;
+      const mod = k.replace(NUM, (m) => { nums.push(m); return '{' + (i++) + '}'; });
+      v = modelli.get(mod);
+      if (v == null && mod === mod.toUpperCase()) v = maiusc.get(mod);
+      if (v != null) return v.replace(/\{(\d+)\}/g, (m, n) => nums[+n] != null ? nums[+n] : m);
+    }
+    return conTesto(k);
   }
   function conTesto(k) {
     for (const [re, kk, v, lit] of testi) {
@@ -89,7 +90,9 @@
       const tt = [], nn = {};
       ord.forEach((o, i) => { if (o === 't') tt.push(m[i + 1]); else nn[o] = m[i + 1]; });
       let j = 0;
-      return v.replace(/\{(t|\d+)\}/g, (x, o) => { if (o !== 't') return nn[o] != null ? nn[o] : x; const p = tt[j++]; if (!p) return ''; const c = cerca(p); return c != null ? c : p; });
+      const r = v.replace(/\{(t|\d+)\}/g, (x, o) => { if (o !== 't') return nn[o] != null ? nn[o] : x; const p = tt[j++]; if (!p) return ''; const c = cerca(p); return c != null ? c : p; });
+      if (r === k) continue;   // non ha tradotto niente: magari un altro modello sì
+      return r;
     }
     return null;
   }

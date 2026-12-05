@@ -209,6 +209,8 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
 (function officina() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const E = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // con un'altra lingua il nome del pezzo si traduce da solo (la marca davanti resta com'è, lingua.js)
+  const trNome = (t) => (window.NightLingua && window.NightLingua.tr ? window.NightLingua.tr(t) : t);
   const fmt = (n) => Math.round(n).toLocaleString('it-IT');
   const css = `
 .of { margin: 12px 0 16px; color: #ece6d6; font: 14px/1.4 system-ui, sans-serif; }
@@ -548,11 +550,11 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
         const isCur = i === ci, owned = g.owns(k, it.id), lock = g.partLocked(k, it.id), price = g.price(k, it.id);
         const st = isCur ? 'montato' : owned ? 'MONTA' : lock ? `🔒 ${fmt(g.partKm(k, it.id))} km` : `COMPRA € ${fmt(price)}`;
         const buy = !isCur && !owned && !lock, sel = pick && pick.k === k && pick.id === it.id, cls = ['of-chip', sel ? 'sel' : '', isCur ? 'cur' : '', !isCur && owned ? 'own' : '', lock ? 'lock' : '', buy ? 'buy' : '', buy && career && price > money ? 'poor' : ''].filter(Boolean).join(' ');   // pallino verde = montato, grigio = tuo ma smontato, rosso = da comprare o bloccato
-        return `<button type="button" class="${cls}" data-k="${k}" data-id="${E(it.id)}" title="${E((it.brand || '') + ' ' + it.name)}" ${lock ? 'aria-disabled="true"' : ''}><span class="of-lv"><i class="of-dot ${isCur ? 'on' : owned ? 'own' : 'off'}"></i>${E(shortName(it, i))}</span><small>${E(st)}</small></button>`;
+        return `<button type="button" class="${cls}" data-k="${k}" data-id="${E(it.id)}" title="${E((it.brand || '') + ' ' + trNome(it.name))}" ${lock ? 'aria-disabled="true"' : ''}><span class="of-lv"><i class="of-dot ${isCur ? 'on' : owned ? 'own' : 'off'}"></i>${E(shortName(it, i))}</span><small>${E(st)}</small></button>`;
       }).join('');
       const c = cat.items[ci];
       let info = '';
-      if (open[k]) info = '<div class="of-info">' + cat.items.map((it, i) => `<p><b>${i === 0 ? 'Serie' : 'Liv. ' + i}${i === ci ? ' · montato' : ''}</b> · ${E(it.brand && !['Su misura', '—', 'Integrata'].includes(it.brand) ? it.brand + ' ' : '')}${E(it.name)} — ${E(it.note || '')}</p>`).join('') + '</div>';
+      if (open[k]) info = '<div class="of-info">' + cat.items.map((it, i) => `<p><b>${i === 0 ? 'Serie' : 'Liv. ' + i}${i === ci ? ' · montato' : ''}</b> · ${E(it.brand && !['Su misura', '—', 'Integrata'].includes(it.brand) ? it.brand + ' ' : '')}${E(trNome(it.name))} — ${E(trNome(it.note || ''))}</p>`).join('') + '</div>';
       const pi = pick && pick.k === k ? cat.items.findIndex((x) => x.id === pick.id) : -1;
       const card = pi >= 0 ? pezzoCard(ctx, k, cat.items[pi], pi, ci, career, money) : '';
       h += `<div class="of-row${ci > 0 ? ' mod' : ''}"><div class="of-head">${typeof compHTML === 'function' ? compHTML(k, c.id, 'comp-mini') : ''}<span><b>${E(cat.label)}</b><em>${E(c.name || '')}</em></span><button type="button" class="of-i" data-i="${k}" aria-expanded="${!!open[k]}" aria-label="Cosa fa" title="Cosa fa">i</button></div><div class="of-chips">${chips}</div>${card}${info}</div>`;
@@ -590,7 +592,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     else if (lock) { label = `Si sblocca a ${fmt(g.partKm(k, it.id))} km`; dis = true; }
     else if (career && price > money) { label = `Mancano € ${fmt(price - money)}`; dis = true; }
     else label = `Compra e monta · € ${fmt(price)}`;
-    return `<div class="of-card">${typeof compHTML === 'function' ? compHTML(k, it.id) : ''}<b class="ttl">${E(brand + (it.name || ''))}</b>${car ? `<p class="car">${E(car)}</p>` : ''}${it.note ? `<p>${E(it.note)}</p>` : ''}${solo}${dl}<button type="button" class="of-go" data-go="${k}" data-id="${E(it.id)}" ${dis ? 'disabled' : ''}>${E(label)}</button></div>`;
+    return `<div class="of-card">${typeof compHTML === 'function' ? compHTML(k, it.id) : ''}<b class="ttl">${E(brand + trNome(it.name || ''))}</b>${car ? `<p class="car">${E(car)}</p>` : ''}${it.note ? `<p>${E(it.note)}</p>` : ''}${solo}${dl}<button type="button" class="of-go" data-go="${k}" data-id="${E(it.id)}" ${dis ? 'disabled' : ''}>${E(label)}</button></div>`;
   }
 
   // altezza da terra e rigidità delle molle (assetto a livelli, tuning.js): gratis, da fermi e da Luca; il livello 0 non si regola
