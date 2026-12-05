@@ -10,3 +10,4 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
+| Claude (per Luca) | Progetto bang: libreria nuova dei botti dello scarico | `bang.js`, `audio/bang/`, `docs/bang/`, `strumenti/bang/`, `dsp.js` (solo mute dei botti), `campioni.js`, `index.html` (aggancio) | 05/12 22:10 |
