@@ -1,3 +1,7 @@
+## 05/12/2026 · cognato (Luca) · v0.254 (**Sviluppatori rifatta**)
+- Luca: la scheda Sviluppatori era diventata una lista a caso, la voleva premium. Ora è una «zona test»: stato in alto (contanti, auto, km, cosa è acceso), quattro sezioni a schede colorate, interruttori a levetta, meteo e ora che mostrano la scelta, risultato in una barra in fondo. Nuova scheda **Botti · progetto bang** (libreria accesa/spenta e ▶ per ascoltare i cinque botti). Stessi id e stesse funzioni di prima.
+- Provato: test verdi, foto su PC (Street Racing, Racing pixel, inglese) e telefono, nessun errore in console. **Da vedere (Luca)**: se il layout ti gasa.
+
 ## 05/12/2026 · cognato (Luca) · v0.253 (**Progetto bang**)
 - Luca: il bang è sporco, troppo eco, troppo alto, gratta. Nuova libreria dei botti (`audio/bang/`, `bang.js`, fascicolo `docs/bang/` come per le fiamme): cinque botti puliti fatti a codice (pieno, secco, cannone, schiocco, Pa-BAM), già montati sugli scarichi al posto dei botti sintetizzati di `dsp.js` (che ora li conta soltanto, la fiamma esce uguale) e dei botti dei campioni di centralina e limitatore. Più bassi e mai più di un botto ogni 90-160 ms.
 - Provato: test verdi (5 nuovi), nel browser i botti partono e i file si caricano senza errori; WAV prima/dopo su V40, Golf e Supra con `ascolta.mjs BANG=1`. **Da sentire sul PC (Luca)**: carattere e volume dei cinque botti. Torna a prima con `localStorage.nr_bang = '0'`.
