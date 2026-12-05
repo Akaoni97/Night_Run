@@ -239,9 +239,10 @@
 <div class="dk-grid">
   <div class="dk-card" style="--c:#ff5c8a">
     <div class="dk-h"><span class="dk-ic">${IC.bang}</span><b>Botti · progetto bang</b><em>Nuovo</em></div>
-    <label class="dk-sw"><input type="checkbox" id="devBang"><span class="lv"></span><span>Botti dalla libreria nuova</span></label>
+    <label class="dk-sw"><input type="checkbox" id="devPulito"><span class="lv"></span><span>Botto pulito (senza eco né saturazione)</span></label>
+    <label class="dk-sw"><input type="checkbox" id="devBang"><span class="lv"></span><span>Libreria di file (prova)</span></label>
     <div class="dk-row" id="devBangAsc"></div>
-    <p class="dk-p">Spento tornano i botti di prima (sintetizzati). ▶ fa sentire un botto: serve l'audio acceso (motore avviato).</p>
+    <p class="dk-p">Di serie il botto pulito. Spento torna quello di prima, col tubo che risuona e l'eco della città. La libreria di file è una prova, spenta di serie. ▶ fa sentire un botto della libreria: serve l'audio acceso (motore avviato).</p>
   </div>
   <div class="dk-card" style="--c:#ffa040">
     <div class="dk-h"><span class="dk-ic">${IC.wheel}</span><b>Impennata</b><em>In prova</em></div>
@@ -265,7 +266,7 @@
       $('devSKm').textContent = ((g.s.dist || 0) / 1000).toFixed(1).replace('.', ',');
       const on = [[dev.bisogni, 'Bisogni ∞'], [dev.indistruttibile, 'Indistruttibile'], [typeof POL !== 'undefined' && POL.off, 'Polizia off'], [typeof IMP !== 'undefined' && IMP.on, 'Impennata']].filter((x) => x[0]);
       const bang = window.NightBang ? NightBang.on : null;
-      const html = (on.length ? on.map((x) => `<span class="dk-flag">${x[1]}</span>`).join('') : '<span class="dk-flag ok">Tutto di serie</span>') + (bang ? '<span class="dk-flag ok">Bang nuovi</span>' : '');
+      const html = (on.length ? on.map((x) => `<span class="dk-flag">${x[1]}</span>`).join('') : '<span class="dk-flag ok">Tutto di serie</span>') + (bang ? '<span class="dk-flag">Libreria botti</span>' : '');
       if ($('devFlags').innerHTML !== html) $('devFlags').innerHTML = html;
       for (const [box2, sel] of [['devMeteo', 'meteoSel'], ['devOra', 'clockSel']]) { const el = document.getElementById(sel), v = el ? el.value : ''; for (const b of $(box2).querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === v); }
       if (window.NightBang && $('devBang').checked !== NightBang.on) $('devBang').checked = NightBang.on;
@@ -293,6 +294,9 @@
     $('devUnlock').addEventListener('click', () => { const g = G(), n = unlock(); say(`${n ? n + ' modifiche sbloccate' : 'Era già tutto sbloccato'} per ${g && g.car ? g.car : "quest'auto"}.`); });
     $('devUnlockAll').addEventListener('click', () => { const n = unlockAll(); say(n ? `${n} modifiche sbloccate in tutto il garage.` : 'Era già tutto sbloccato.'); });
     // progetto bang (v0.253): libreria nuova dei botti accesa o spenta, e un botto da ascoltare (docs/bang/)
+    const vecchi = () => { try { return localStorage.getItem('nr_botti_vecchi') === '1'; } catch (er) { return false; } };
+    $('devPulito').checked = !vecchi();
+    $('devPulito').addEventListener('change', (e) => { try { localStorage.setItem('nr_botti_vecchi', e.target.checked ? '0' : '1'); } catch (er) { /* niente localStorage */ } if (window.nightRun && nightRun.audioCfg) nightRun.audioCfg(); say(e.target.checked ? 'Botto pulito: niente eco, niente saturazione.' : 'Botto di prima: tubo che risuona ed eco della città.'); });
     $('devBang').checked = !!(window.NightBang && NightBang.on);
     $('devBang').addEventListener('change', (e) => { if (!window.NightBang) { e.target.checked = false; say('Libreria dei botti non caricata.'); return; } NightBang.acceso(e.target.checked); upd(); say(e.target.checked ? 'Botti dalla libreria nuova.' : 'Botti di prima (sintetizzati).'); });
     $('devBangAsc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; say(window.NightBang && NightBang.suona(b.dataset.b) ? b.textContent.replace('▶ ', '') + ': ' + BANG_LIB[b.dataset.b].nota : "Prima accendi il motore: l'audio parte col primo gesto."); });

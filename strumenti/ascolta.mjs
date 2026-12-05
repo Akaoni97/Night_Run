@@ -2,7 +2,7 @@
 // fuori dal browser, salva un file WAV da ascoltare e stampa i numeri che contano (volume, picchi, saturazione,
 // giri e frequenza degli scoppi). Serve agli assistenti, che nel browser di prova non hanno l'audio.
 //
-// BANG=1: i botti dalla libreria audio/bang/ come nel gioco (bang.js); BANG=<id> forza un botto.
+// BANG=1: i botti dalla libreria audio/bang/ come nel gioco (bang.js); BANG=<id> forza un botto. PULITO=1: il botto pulito (come nel gioco dalla v0.262).
 // Uso (dalla radice del repository):
 //   node strumenti/ascolta.mjs <auto> <copione> <file.wav> [vista] [ambiente]
 //   auto:     id di CARS (supra, v40, e30, panda...)
@@ -36,7 +36,7 @@ const sim = new SupraSim();
 sim.setCar(id === 'supra' ? null : Object.assign({}, c.P));
 sim.setTune(tp.sim); sim.P.mass = c.mass; sim.P.fwd = c.fwd; sim.P.rearW = c.driveW;
 const dsp = new EngineDSP(SR);
-dsp.msg({ cfg: { tune: tp.dsp, view: +vista, vol: 1, pops: process.env.POPS ? 1 : 0, fx: process.env.BANG ? { bang: 1 } : {} } }); sim.cfg.pops = !!process.env.POPS; dsp.msg({ env: +amb });
+dsp.msg({ cfg: { tune: tp.dsp, view: +vista, vol: 1, pops: process.env.POPS ? 1 : 0, fx: Object.assign(process.env.BANG ? { bang: 1 } : {}, process.env.PULITO ? { popClean: 1 } : {}) } });   // PULITO=1: il botto pulito del gioco (v0.262) sim.cfg.pops = !!process.env.POPS; dsp.msg({ env: +amb });
 
 // RITMO=<id> (centralina.js, v0.260): limitatore a ritmo con una melodia pronta; con BANG=1 un botto della libreria a ogni taglio (come gli eventi di after-fire nel gioco)
 let ritmoN = 0;

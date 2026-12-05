@@ -24,13 +24,14 @@ const CMP = {
   // livello di ogni componente (i file sono normalizzati a -1 dB sul più forte del kit)
   g: { valvola: 1.1, turbo: 0.5,  compressore: 0.36, wastegate: 0.42, aspirazione: 0.45, scarico: 0.55, mappa: 0.6, limitatore: 0.65, cambio: 0.24, spurgo: 0.5,
     chatter: 0.33, innesto: 0.4, aria: 0.22 },
-  bus: { valvola: 'motore', turbo: 'motore', compressore: 'motore', wastegate: 'scarico', aspirazione: 'motore', scarico: 'scarico', mappa: 'scarico', limitatore: 'scarico', cambio: 'trasm', spurgo: 'motore' },
+  bus: { valvola: 'motore', turbo: 'motore', compressore: 'motore', wastegate: 'scarico', aspirazione: 'motore', scarico: 'scarico', mappa: 'botti', limitatore: 'botti', cambio: 'trasm', spurgo: 'motore' },   // botti (v0.262): asciutti, senza riverbero né eco
   rilascioRpm: 2200,                       // il borbottio parte solo se molli sopra questi giri
   popRpm: 2500,
 };
 // per punto d'ascolto (0 abitacolo, 1 fuori, 2 cofano aperto): quanto arriva ogni gruppo e quanto è filtrato
 const CMP_VISTA = {
   scarico: { g: [0.55, 1.0, 0.4], lp: [1700, 16000, 2600] },
+  botti: { g: [0.55, 1.0, 0.4], lp: [2400, 16000, 2600] },        // i botti della centralina e del limitatore: come lo scarico, ma senza riverbero
   motore: { g: [0.6, 0.7, 1.0], lp: [5500, 12000, 16000] },     // v0.106: in abitacolo valvola e fischio si sentono, ovattati (prima 0,45 e 3.200 Hz: sparivano)
   trasm: { g: [1.0, 0.3, 0.5], lp: [7000, 4500, 7000] },
 };
@@ -174,7 +175,7 @@ function cmpAuto(slot, x) {
       if (!['terminale', 'catback'].includes(x.exId) && x.exLv >= 2) return 'scarico/scoppiettio';   // terminale e catback hanno la voce della famiglia (cinque livelli di scarico dalla v0.80)
       return x.cyl >= 6 ? 'scarico/gorgoglio' : x.cyl === 5 ? 'scarico/cupo' : 'scarico/borbottio';
     }
-    case 'mappa': return x.ecuPops ? 'mappa/crackle' : null;
+    case 'mappa': return x.ecuPops ? 'mappa/pop_bang' : null;   // v0.262: botti separati (pa-BAM) invece del crepitio fitto, che «grattava»
     case 'limitatore': return { msd: 'limitatore/colpi', '2step': 'limitatore/due_step', '3step': 'limitatore/fucilata', stutter: 'limitatore/stutter' }[x.limId] || null;
     case 'cambio':
       if (x.gbId === 'race') return 'cambio/sequenziale';           // cambio da corsa a innesti frontali (v0.91)
@@ -295,10 +296,10 @@ class CampioniPlayer {
     this.rev.connect(this.revG); this.revG.connect(this.out);
     this.env = -1; this.irs = {};
     this.bus = {};
-    for (const b of ['scarico', 'motore', 'trasm']) {
+    for (const b of ['scarico', 'motore', 'trasm', 'botti']) {
       const g = ctx.createGain(), f = ctx.createBiquadFilter(), s = ctx.createGain();
       f.type = 'lowpass'; f.frequency.value = 16000; f.Q.value = 0.5;
-      g.connect(f); f.connect(this.out); f.connect(s); s.connect(this.rev);
+      g.connect(f); f.connect(this.out); if (b !== 'botti') { f.connect(s); s.connect(this.rev); }   // i botti non vanno nel riverbero (v0.262, Luca: «niente eco»)
       this.bus[b] = { g, f, s };
     }
     this.buf = {}; this.wait = {};
@@ -409,7 +410,7 @@ class CampioniPlayer {
     this.out.gain.setTargetAtTime(this.master, t, 0.05);
     for (const b in this.bus) {
       const B = this.bus[b], V = CMP_VISTA[b];
-      B.g.gain.setTargetAtTime(V.g[view] * (b === 'scarico' ? (o.exh || 1) : 1), t, 0.08);
+      B.g.gain.setTargetAtTime(V.g[view] * (b === 'scarico' || b === 'botti' ? (o.exh || 1) : 1), t, 0.08);
       B.f.frequency.setTargetAtTime(V.lp[view], t, 0.08);
     }
     if ((o.env | 0) !== this.env || this._view !== view) { this._view = view; this.setEnv(o.env | 0, view); }

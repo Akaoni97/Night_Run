@@ -10,7 +10,7 @@
 //  · Scelta pura: bangScegli(info, momento) con info = cmpInfo(...) di campioni.js. Provata in test/bang.test.js.
 //  · Agganci in index.html: NightBang.attach(ctx, uscita) in ensureAudio, NightBang.sync(info, {vol, view}) in dspCfg
 //    (dà il flag fx.bang che zittisce i botti sintetizzati in dsp.js), NightBang.pop(msg) quando il motore audio manda un botto.
-//  · Interruttore: localStorage nr_bang = '0' torna ai botti di prima (sintetizzati e campioni dei pezzi). Anche
+//  · Interruttore (v0.262: SPENTA di serie, si accende con localStorage nr_bang = '1' o da Sviluppatori; di serie il botto è quello pulito di dsp.js). Anche
 //    NightBang.acceso(false) dalla console o da Sviluppatori.
 //  · BANG_FORZA: localStorage nr_bang_forza = '<id>' fa suonare sempre quel botto (per provarli uno per uno).
 // ============================================================================
@@ -49,8 +49,8 @@ function bangGain(a, big) {
 }
 
 const NightBang = (() => {
-  let ctx = null, out = null, lp = null, on = true, info = null, vol = 0.8, view = 1, last = 0, wait = 0, ritmo = false, voci = [];
-  try { on = localStorage.getItem('nr_bang') !== '0'; } catch (e) { /* niente localStorage */ }
+  let ctx = null, out = null, lp = null, on = false, info = null, vol = 0.8, view = 1, last = 0, wait = 0, ritmo = false, voci = [];
+  try { on = localStorage.getItem('nr_bang') === '1'; } catch (e) { on = false; }   // v0.262: spenta di serie (Luca: «non si sentono»); il botto pulito lo fa dsp.js
   const buf = {};                            // 'id/n' → AudioBuffer (o una promessa mentre scarica)
   const forza = () => { try { const f = localStorage.getItem('nr_bang_forza'); return f && BANG_LIB[f] ? f : null; } catch (e) { return null; } };
 

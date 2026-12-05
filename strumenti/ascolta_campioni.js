@@ -7,6 +7,7 @@
 //   copioni: giro (minimo, gas a fondo tre marce, rilascio lungo, un colpo di gas, rilascio), launch (2-step da fermo,
 //            partenza, cambiate, rilascio), limitatore (in folle contro il limitatore, poi rilascio)
 //   nei pezzi: "__pops":1 accende la mappa pop & bang, "__launch":1 il launch; "__kit":{"valvola":"valvola/gufo"} forza dei kit
+//   PULITO=1 il botto pulito di dsp.js (di serie nel gioco dalla v0.262)
 // Esempio:
 //   node strumenti/ascolta_campioni.js v40 '{"turbo":"td04","exhaust":"turboback","ecu":"standalone","__pops":1}' giro /tmp/v40.wav
 'use strict';
@@ -36,7 +37,7 @@ async function rendi(o) {
   const info = cmpInfo(TUNING, sel, TP, car), res = cmpRisolvi({ mode: 'free', s: {} }, car, info);
   Object.assign(res, pezzi.__kit || {});
   const dsp = new EngineDSP(SR);
-  dsp.msg({ cfg: { tune: TP.dsp, view: o.view, vol: 0.8, pops: sim.cfg.pops ? 1 : 0, fx: cmpFx(res) } }); dsp.msg({ env: o.env });
+  dsp.msg({ cfg: { tune: TP.dsp, view: o.view, vol: 0.8, pops: sim.cfg.pops ? 1 : 0, fx: Object.assign(cmpFx(res), o.pulito ? { popClean: 1 } : {}) } }); dsp.msg({ env: o.env });   // PULITO=1: il botto pulito come nel gioco (v0.262)
   // avviamento (non registrato)
   sim.setIgnition(true); sim.setStarter(true);
   const tmp = new Float32Array(Math.ceil(SR * dt) + 2), tmp2 = new Float32Array(tmp.length);
@@ -108,7 +109,7 @@ async function rendi(o) {
   const page = await b.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await page.goto(`http://127.0.0.1:${server.address().port}/__ascolta__`);
-  const r = await page.evaluate(rendi, { car, pezzi: JSON.parse(pezziJ), copione, view: +vista, env: +amb });
+  const r = await page.evaluate(rendi, { car, pezzi: JSON.parse(pezziJ), copione, view: +vista, env: +amb, pulito: process.env.PULITO === '1' });
   const data = Buffer.from(r.b64, 'base64'), h = Buffer.alloc(44);
   h.write('RIFF', 0); h.writeUInt32LE(36 + data.length, 4); h.write('WAVE', 8); h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(2, 22);
   h.writeUInt32LE(r.SR, 24); h.writeUInt32LE(r.SR * 4, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(data.length, 40);
