@@ -17,11 +17,11 @@
   --mp-well: #0a0818;      /* pozzetto incavato (tendine, piste, caselle vuote) */
   --mp-txt: #f6f3ff;
   --mp-dim: #b9b1e0;       /* testi secondari: chiari abbastanza da leggersi bene */
-  --mp-lab: 700 13px/1.15 var(--px-f-title);
+  --mp-lab: var(--px-w-title) 13px/1.15 var(--px-f-title);
   --mp-raise: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3b3478, inset 0 -3px 0 0 #0c0a20;
   --mp-sink: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #03020a, inset 0 -2px 0 0 #2a2458;
   --mp-acc-ink: #0b0814;
-  font-family: var(--px-f-title);
+  font-family: var(--px-f-text);
   background: radial-gradient(ellipse at 50% 0%, rgba(80, 60, 170, .25), transparent 60%), rgba(5, 4, 12, .9);
 }
 :root.pixel:not(.classico) .gamemenu .mpi {
@@ -30,12 +30,12 @@
 }
 
 /* ---------------------------------------------------------------- testi */
-:root.pixel:not(.classico) .gamemenu .gm-body { font: 400 15px/1.45 var(--px-f-title); color: var(--mp-txt); scrollbar-width: auto; scrollbar-color: var(--acc) var(--mp-well); }
+:root.pixel:not(.classico) .gamemenu .gm-body { font: 400 15px/1.45 var(--px-f-text); color: var(--mp-txt); scrollbar-width: auto; scrollbar-color: var(--acc) var(--mp-well); }
 :root.pixel:not(.classico) .gamemenu .gm-body::-webkit-scrollbar { width: 14px; }
 :root.pixel:not(.classico) .gamemenu .gm-body::-webkit-scrollbar-track { background: var(--mp-well); box-shadow: inset 2px 0 0 var(--px-ink); }
 :root.pixel:not(.classico) .gamemenu .gm-body::-webkit-scrollbar-thumb { background: var(--acc); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 rgba(255, 255, 255, .45), inset 0 -3px 0 0 rgba(0, 0, 0, .35); }
 :root.pixel:not(.classico) .gamemenu .hint,
-:root.pixel:not(.classico) .gamemenu .gm-page p { font: 400 15px/1.45 var(--px-f-title); color: var(--mp-dim); letter-spacing: .01em; }
+:root.pixel:not(.classico) .gamemenu .gm-page p { font: 400 15px/1.45 var(--px-f-text); color: var(--mp-dim); letter-spacing: .01em; }
 :root.pixel:not(.classico) .gamemenu .hint b, :root.pixel:not(.classico) .gamemenu .hint strong { color: var(--px-yel); font-weight: 700; }
 :root.pixel:not(.classico) .gamemenu .gm-page > p.hint {
   padding: 10px 12px 10px 40px; position: relative; clip-path: var(--px-cut); background: var(--px-dither), #15122e; box-shadow: inset 0 0 0 2px var(--px-ink), inset 4px 0 0 0 var(--acc);
@@ -48,7 +48,7 @@
 /* ---------------------------------------------------------------- intestazione della pagina: titolo grande con le strisce da corsa */
 :root.pixel:not(.classico) .gamemenu .gm-head { padding-right: 120px; }
 :root.pixel:not(.classico) .gamemenu .gm-head h2 { font-size: clamp(36px, 4.4vw, 56px); color: #fff; text-shadow: 3px 3px 0 var(--px-ink), 6px 6px 0 color-mix(in srgb, var(--acc) 35%, transparent); }
-:root.pixel:not(.classico) .gamemenu .gm-head p { font: 400 17px/1.2 var(--px-f-title); color: var(--mp-dim); margin-top: 10px; }
+:root.pixel:not(.classico) .gamemenu .gm-head p { font: 400 17px/1.2 var(--px-f-text); color: var(--mp-dim); margin-top: 10px; }
 :root.pixel:not(.classico) .gamemenu .gm-head::before {
   content: ""; position: absolute; right: 96px; top: 16px; bottom: 30px; width: 150px; pointer-events: none;
   background: repeating-linear-gradient(-60deg, color-mix(in srgb, var(--acc) 55%, transparent) 0 8px, transparent 8px 20px);
@@ -62,7 +62,7 @@
 :root.pixel:not(.classico) .gamemenu .gm-page .panel:has(> h2) { padding-top: 0; }
 :root.pixel:not(.classico) .gamemenu .gm-page .panel > h2 {
   margin: 0 -16px 2px; padding: 11px 16px 11px 14px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 48px;
-  font: 700 20px/1.1 var(--px-f-title); letter-spacing: .04em; color: #fff; text-shadow: 2px 2px 0 var(--px-ink);
+  font: var(--px-w-title) 20px/1.1 var(--px-f-title); letter-spacing: 0; color: #fff; text-shadow: 2px 2px 0 var(--px-ink);
   background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 30%, #1d1940) 0, #1d1940 55%, #17143a 100%);
   box-shadow: inset 0 -3px 0 0 var(--acc), inset 0 -5px 0 0 var(--px-ink), inset 0 2px 0 0 rgba(255, 255, 255, .08);
   position: relative;
@@ -89,7 +89,7 @@
 :root.pixel:not(.classico) .gamemenu .gm-subs { top: -16px; margin-top: -16px !important; gap: 6px; padding: 24px 0 0; box-shadow: inset 0 -3px 0 0 var(--acc), 0 6px 0 0 #0f0c20; background: var(--px-dither), #0f0c20; border: 0; margin-bottom: 14px; z-index: 3; }
 :root.pixel:not(.classico) .gamemenu .gm-subs button {
   display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px 12px; border: 0; clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% 100%, 0 100%);
-  font: 700 17px/1 var(--px-f-title); letter-spacing: .05em; text-transform: uppercase; color: var(--mp-dim);
+  font: var(--px-w-title) 17px/1 var(--px-f-title); letter-spacing: 0; text-transform: uppercase; color: var(--mp-dim);
   background: #191538; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #2f2966;
 }
 :root.pixel:not(.classico) .gamemenu .gm-subs button:hover { color: #fff; background: #241f4c; }
@@ -103,7 +103,7 @@
 :root.pixel:not(.classico) .gamemenu label.qsel {
   display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(150px, 52%); align-items: center; gap: 10px;
   min-height: 52px; padding: 7px 8px 7px 12px; margin: 0; border: 0; clip-path: var(--px-cut); cursor: default;
-  font: 700 16px/1.15 var(--px-f-title); letter-spacing: .02em; text-transform: none; color: var(--mp-txt); text-align: left;
+  font: var(--px-w-title) 16px/1.15 var(--px-f-title); letter-spacing: 0; text-transform: none; color: var(--mp-txt); text-align: left;
   background: var(--mp-card); box-shadow: var(--mp-raise);
 }
 :root.pixel:not(.classico) .gamemenu label.qsel:hover { background: var(--mp-card2); }
@@ -114,18 +114,18 @@
 /* tendine: pozzetto incavato con la freccia a pixel */
 :root.pixel:not(.classico) .gamemenu select {
   -webkit-appearance: none; appearance: none; min-height: 38px; padding: 6px 34px 6px 10px; border: 0; border-radius: 0; cursor: pointer;
-  font: 400 16px/1.2 var(--px-f-title); letter-spacing: .01em; text-transform: none; color: var(--mp-txt);
+  font: 400 16px/1.2 var(--px-f-text); letter-spacing: .01em; text-transform: none; color: var(--mp-txt);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffd23f' d='M0 0h10v2H8v2H6v2H4V4H2V2H0z'/%3E%3C/svg%3E") right 11px center / 12px 8px no-repeat, var(--mp-well);
   box-shadow: var(--mp-sink); text-overflow: ellipsis;
 }
 :root.pixel:not(.classico) .gamemenu select:hover { box-shadow: var(--mp-sink), inset 0 0 0 2px color-mix(in srgb, var(--acc) 70%, transparent); }
 :root.pixel:not(.classico) .gamemenu select:focus-visible { outline: 2px solid var(--px-yel); outline-offset: 1px; }
-:root.pixel:not(.classico) .gamemenu select option { font: 400 15px var(--px-f-title); color: var(--mp-txt); background: #120f26; }
+:root.pixel:not(.classico) .gamemenu select option { font: 400 15px var(--px-f-text); color: var(--mp-txt); background: #120f26; }
 /* la tendina dell'auto: in evidenza, nel colore della scheda */
 :root.pixel:not(.classico) .gamemenu .carsel { padding: 4px 4px 4px 12px; gap: 10px; border: 0; clip-path: var(--px-cut); background: var(--mp-card); box-shadow: var(--mp-raise); }
 :root.pixel:not(.classico) .gamemenu .carsel b { font: var(--mp-lab); letter-spacing: .08em; text-transform: uppercase; color: var(--mp-dim); }
 :root.pixel:not(.classico) .gamemenu .carsel select {
-  min-width: 260px; font: 700 17px/1.2 var(--px-f-title); text-transform: uppercase; color: var(--mp-acc-ink);
+  min-width: 260px; font: var(--px-w-title) 17px/1.2 var(--px-f-title); text-transform: uppercase; color: var(--mp-acc-ink);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0814' d='M0 0h10v2H8v2H6v2H4V4H2V2H0z'/%3E%3C/svg%3E") right 11px center / 12px 8px no-repeat, var(--acc);
   box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 rgba(255, 255, 255, .45), inset 0 -3px 0 0 rgba(0, 0, 0, .3);
 }
@@ -156,7 +156,7 @@
 :root.pixel:not(.classico) .gamemenu .field > span { font: var(--mp-lab); letter-spacing: .08em; text-transform: uppercase; color: var(--mp-dim); }
 
 /* interruttori: scatola nera con la scritta OFF / ON e il blocco che si sposta */
-:root.pixel:not(.classico) .gamemenu .tg { gap: 12px; font: 400 16px/1.25 var(--px-f-title); color: var(--mp-txt); padding: 5px 0; }
+:root.pixel:not(.classico) .gamemenu .tg { gap: 12px; font: 400 16px/1.25 var(--px-f-text); color: var(--mp-txt); padding: 5px 0; }
 :root.pixel:not(.classico) .gamemenu .tg input {
   width: 58px; height: 26px; transform: none; border-radius: 0; flex: none;
   background: var(--mp-well); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 3px #2a2458;
@@ -175,7 +175,7 @@
 /* tasti: in rilievo, si abbassano quando li premi */
 :root.pixel:not(.classico) .gamemenu .gm-page .kbtn:not(.qsel), :root.pixel:not(.classico) .gamemenu .gm-page .big {
   border: 0; border-radius: 0; clip-path: var(--px-cut); padding: 10px 16px; transform: none;
-  font: 700 16px/1.1 var(--px-f-title); letter-spacing: .05em; text-transform: uppercase; color: #fff;
+  font: var(--px-w-title) 16px/1.1 var(--px-f-title); letter-spacing: 0; text-transform: uppercase; color: #fff;
   background: #2b2560; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 #4c44a0, inset 0 -4px 0 0 #120e30;
 }
 :root.pixel:not(.classico) .gamemenu .gm-page .kbtn:not(.qsel):hover, :root.pixel:not(.classico) .gamemenu .gm-page .big:hover { background: #3a3280; }
@@ -187,13 +187,13 @@
 :root.pixel:not(.classico) .gamemenu .gm-page .kbtn[aria-pressed="true"] small { color: #20182e; }
 :root.pixel:not(.classico) .gamemenu .gm-page .kbtn.start { color: #fff; background: #8c1a2e; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 #d2405a, inset 0 -4px 0 0 #4a0a16; }
 :root.pixel:not(.classico) .gamemenu .gm-page .kbtn:disabled { opacity: .45; cursor: not-allowed; }
-:root.pixel:not(.classico) .gamemenu .linkbtn { font: 700 15px/1.2 var(--px-f-title); color: var(--px-yel); text-decoration: underline 2px; text-underline-offset: 4px; }
+:root.pixel:not(.classico) .gamemenu .linkbtn { font: var(--px-w-title) 15px/1.2 var(--px-f-title); color: var(--px-yel); text-decoration: underline 2px; text-underline-offset: 4px; }
 :root.pixel:not(.classico) .gamemenu .keyrow { gap: 8px; }
 
 /* scelte a più tasti */
 :root.pixel:not(.classico) .gamemenu .seg, :root.pixel:not(.classico) .gamemenu .modesw { gap: 4px; padding: 4px; border: 0; border-radius: 0; clip-path: var(--px-cut); background: var(--mp-well); box-shadow: var(--mp-sink); }
 :root.pixel:not(.classico) .gamemenu .seg button, :root.pixel:not(.classico) .gamemenu .modesw button {
-  border-radius: 0; padding: 9px 14px; font: 700 16px/1.1 var(--px-f-title); letter-spacing: .04em; color: var(--mp-dim); background: transparent;
+  border-radius: 0; padding: 9px 14px; font: var(--px-w-title) 16px/1.1 var(--px-f-title); letter-spacing: 0; color: var(--mp-dim); background: transparent;
 }
 :root.pixel:not(.classico) .gamemenu .seg button:hover, :root.pixel:not(.classico) .gamemenu .modesw button:hover { color: #fff; background: #1d1940; }
 :root.pixel:not(.classico) .gamemenu .seg button[aria-pressed="true"], :root.pixel:not(.classico) .gamemenu .modesw button[aria-pressed="true"] {
@@ -214,23 +214,23 @@
 :root.pixel:not(.classico) .gamemenu .gs-stat b { grid-column: 2; }
 :root.pixel:not(.classico) .gamemenu .gs-nums { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 :root.pixel:not(.classico) .gamemenu .gs-nums h3 {
-  display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; font: 700 20px/1.1 var(--px-f-title); letter-spacing: .05em; color: #fff; text-shadow: 2px 2px 0 var(--px-ink);
+  display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; font: var(--px-w-title) 20px/1.1 var(--px-f-title); letter-spacing: 0; color: #fff; text-shadow: 2px 2px 0 var(--px-ink);
 }
 :root.pixel:not(.classico) .gamemenu .gs-nums h3::after { content: ""; flex: 1; height: 8px; background: var(--px-check) 0 0 / 8px 8px; opacity: .35; }
 :root.pixel:not(.classico) .gamemenu .gs-nums .gs-stat b { font-size: 30px; }
 :root.pixel:not(.classico) .gamemenu .gs-car small { font: var(--mp-lab); letter-spacing: .12em; }
-:root.pixel:not(.classico) .gamemenu .gs-car span { font: 400 17px/1.2 var(--px-f-title); color: #e4dfff; }
+:root.pixel:not(.classico) .gamemenu .gs-car span { font: 400 17px/1.2 var(--px-f-text); color: #e4dfff; }
 :root.pixel:not(.classico) .gamemenu .gs-goal small { font: var(--mp-lab); letter-spacing: .08em; }
-:root.pixel:not(.classico) .gamemenu .gs-goal b { font: 700 18px/1.2 var(--px-f-title); }
-:root.pixel:not(.classico) .gamemenu .gs-goal span { font: 400 16px/1.3 var(--px-f-title); color: var(--mp-dim); }
+:root.pixel:not(.classico) .gamemenu .gs-goal b { font: var(--px-w-title) 18px/1.2 var(--px-f-title); }
+:root.pixel:not(.classico) .gamemenu .gs-goal span { font: 400 16px/1.3 var(--px-f-text); color: var(--mp-dim); }
 
 /* salvataggi: tre cartucce */
 :root.pixel:not(.classico) .gamemenu .nr-slots { gap: 10px; }
 :root.pixel:not(.classico) .gamemenu .nr-slot {
-  padding: 12px 14px 12px; gap: 4px; border-radius: 0; clip-path: var(--px-cut); font: 400 15px/1.3 var(--px-f-title); color: var(--mp-dim);
+  padding: 12px 14px 12px; gap: 4px; border-radius: 0; clip-path: var(--px-cut); font: 400 15px/1.3 var(--px-f-text); color: var(--mp-dim);
   background: var(--px-dither), var(--mp-card); box-shadow: var(--mp-raise);
 }
-:root.pixel:not(.classico) .gamemenu .nr-slot b { font: 700 18px/1.1 var(--px-f-title); letter-spacing: .04em; color: #fff; }
+:root.pixel:not(.classico) .gamemenu .nr-slot b { font: var(--px-w-title) 18px/1.1 var(--px-f-title); letter-spacing: 0; color: #fff; }
 :root.pixel:not(.classico) .gamemenu .nr-slot:hover, :root.pixel:not(.classico) .gamemenu .nr-slot:focus-visible { background: var(--px-dither), var(--mp-card2); box-shadow: var(--mp-raise), inset 0 0 0 3px var(--px-yel); }
 :root.pixel:not(.classico) .gamemenu .nr-slot.on { background: var(--px-dither), color-mix(in srgb, var(--acc) 20%, #1d1940); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 4px var(--acc), inset 0 -6px 0 0 #0c0a20; }
 :root.pixel:not(.classico) .gamemenu .nr-slot.on b { color: var(--acc); }
@@ -238,7 +238,7 @@
 
 /* come si gioca */
 :root.pixel:not(.classico) .gamemenu .gm-page ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-:root.pixel:not(.classico) .gamemenu .gm-page ul li { position: relative; padding-left: 22px; font: 400 16px/1.45 var(--px-f-title); color: #e4dfff; }
+:root.pixel:not(.classico) .gamemenu .gm-page ul li { position: relative; padding-left: 22px; font: 400 16px/1.45 var(--px-f-text); color: #e4dfff; }
 :root.pixel:not(.classico) .gamemenu .gm-page ul li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 8px; height: 8px; background: var(--acc); box-shadow: 2px 2px 0 var(--px-ink); }
 
 /* ---------------------------------------------------------------- officina: dati, servizi, rapporti, chilometri */
@@ -261,13 +261,13 @@
 }
 :root.pixel:not(.classico) .gamemenu .svc > .mpi { grid-column: 1; grid-row: 1 / span 3; width: 28px; height: 28px; color: var(--acc); align-self: center; }
 :root.pixel:not(.classico) .gamemenu .svc b { grid-column: 2; font: var(--mp-lab); letter-spacing: .07em; color: var(--mp-dim); }
-:root.pixel:not(.classico) .gamemenu .svc span { grid-column: 2; font: 400 17px/1.3 var(--px-f-title); color: #fff; }
+:root.pixel:not(.classico) .gamemenu .svc span { grid-column: 2; font: 400 17px/1.3 var(--px-f-text); color: #fff; }
 :root.pixel:not(.classico) .gamemenu .svc .bar { grid-column: 2; }
 :root.pixel:not(.classico) .gamemenu .svc .kbtn { grid-column: 3; grid-row: 1 / span 3; min-width: 120px; padding: 10px 14px; }
 :root.pixel:not(.classico) .gamemenu .gearbox, :root.pixel:not(.classico) .gamemenu .kmbox {
   border: 0; border-radius: 0; clip-path: var(--px-cut); padding: 14px; background: var(--px-dither), #0f0c22; box-shadow: var(--mp-sink);
 }
-:root.pixel:not(.classico) .gamemenu .gearbox h4, :root.pixel:not(.classico) .gamemenu .km-head b { font: 700 19px/1.1 var(--px-f-title); letter-spacing: .05em; color: var(--acc); text-shadow: 2px 2px 0 var(--px-ink); }
+:root.pixel:not(.classico) .gamemenu .gearbox h4, :root.pixel:not(.classico) .gamemenu .km-head b { font: var(--px-w-title) 19px/1.1 var(--px-f-title); letter-spacing: 0; color: var(--acc); text-shadow: 2px 2px 0 var(--px-ink); }
 :root.pixel:not(.classico) .gamemenu .gearbox, :root.pixel:not(.classico) .gamemenu .gr, :root.pixel:not(.classico) .gamemenu .km-head { font-family: var(--px-f-num); font-size: 20px; }
 :root.pixel:not(.classico) .gamemenu .gr i, :root.pixel:not(.classico) .gamemenu .gr > span > i { border-radius: 0; }
 :root.pixel:not(.classico) .gamemenu .km-perks span { padding: 5px 10px 3px; font: 400 19px/1 var(--px-f-num); clip-path: var(--px-cut); color: var(--mp-dim); background: var(--mp-card); box-shadow: inset 0 0 0 2px var(--px-ink); }
@@ -283,7 +283,7 @@
 :root.pixel:not(.classico) .gamemenu .slot.full:hover { background: var(--px-dither), radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--acc) 34%, transparent), transparent 58%), var(--mp-card2); }
 :root.pixel:not(.classico) .gamemenu .slot.sel { box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 5px var(--px-yel), inset 0 -8px 0 0 #0c0a20; }
 :root.pixel:not(.classico) .gamemenu .slot canvas { width: 56px; height: 56px; filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, .6)); }
-:root.pixel:not(.classico) .gamemenu .slot b { font: 700 16px/1.15 var(--px-f-title); color: #fff; }
+:root.pixel:not(.classico) .gamemenu .slot b { font: var(--px-w-title) 16px/1.15 var(--px-f-title); color: #fff; }
 :root.pixel:not(.classico) .gamemenu .slot small { font: 400 18px/1 var(--px-f-num); color: var(--mp-dim); }
 :root.pixel:not(.classico) .gamemenu .shop { gap: 8px; align-items: center; }
 :root.pixel:not(.classico) .gamemenu .shop .kbtn { padding: 9px 14px; }
@@ -302,31 +302,31 @@
 :root.pixel:not(.classico) .gamemenu .uith { border: 0; clip-path: var(--px-cut); padding: 12px 14px; background: var(--px-dither), var(--mp-card); box-shadow: var(--mp-raise); }
 :root.pixel:not(.classico) .gamemenu .uith:hover { background: var(--px-dither), var(--mp-card2); }
 :root.pixel:not(.classico) .gamemenu .uith[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 4px var(--acc), inset 0 -6px 0 0 #0c0a20; }
-:root.pixel:not(.classico) .gamemenu .uith small { font: 400 15px/1.3 var(--px-f-title); color: var(--mp-dim); }
-:root.pixel:not(.classico) .gamemenu .keys { font: 400 16px/1.4 var(--px-f-title); color: #e4dfff; gap: 9px 14px; }
+:root.pixel:not(.classico) .gamemenu .uith small { font: 400 15px/1.3 var(--px-f-text); color: var(--mp-dim); }
+:root.pixel:not(.classico) .gamemenu .keys { font: 400 16px/1.4 var(--px-f-text); color: #e4dfff; gap: 9px 14px; }
 :root.pixel:not(.classico) .gamemenu kbd { font-size: 18px; padding: 2px 6px 1px; }
 :root.pixel:not(.classico) .gamemenu .smp-list input, :root.pixel:not(.classico) .gamemenu .smp-list select,
 :root.pixel:not(.classico) .gamemenu input[type=text], :root.pixel:not(.classico) .gamemenu input[type=number] {
   border: 0; border-radius: 0; padding: 6px 8px; font: 400 18px/1.1 var(--px-f-num); color: var(--mp-txt); background: var(--mp-well); box-shadow: var(--mp-sink);
 }
 :root.pixel:not(.classico) .gamemenu .drop { border-radius: 0; border: 2px dashed var(--acc); background: var(--mp-well); }
-:root.pixel:not(.classico) .gamemenu .dvck, :root.pixel:not(.classico) .gamemenu .dv label { font: 400 16px/1.3 var(--px-f-title); }
+:root.pixel:not(.classico) .gamemenu .dvck, :root.pixel:not(.classico) .gamemenu .dv label { font: 400 16px/1.3 var(--px-f-text); }
 :root.pixel:not(.classico) .gamemenu .cash b, :root.pixel:not(.classico) .gamemenu pre.res, :root.pixel:not(.classico) .gamemenu p.res { font-family: var(--px-f-num); font-size: 19px; }
 
 :root.pixel:not(.classico) .gamemenu .dev h3 {
-  display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; font: 700 17px/1.1 var(--px-f-title); letter-spacing: .05em; color: var(--acc); text-shadow: 2px 2px 0 var(--px-ink);
+  display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; font: var(--px-w-title) 17px/1.1 var(--px-f-title); letter-spacing: 0; color: var(--acc); text-shadow: 2px 2px 0 var(--px-ink);
 }
 :root.pixel:not(.classico) .gamemenu .dev h3::after { content: ""; flex: 1; height: 6px; background: var(--px-check) 0 0 / 6px 6px; opacity: .25; }
 :root.pixel:not(.classico) .gamemenu .dev .cash { font: 400 40px/1 var(--px-f-num); color: var(--px-lcd); text-shadow: 0 0 8px rgba(184, 255, 58, .35); }
 :root.pixel:not(.classico) .gamemenu .dev .dv input { width: 170px; border: 0; border-radius: 0; padding: 7px 10px; font: 400 21px/1 var(--px-f-num); color: var(--mp-txt); background: var(--mp-well); box-shadow: var(--mp-sink); }
 :root.pixel:not(.classico) .gamemenu .dev .dv button:not(.big) {
-  border: 0; border-radius: 0; clip-path: var(--px-cut); padding: 8px 12px; font: 700 15px/1 var(--px-f-title); letter-spacing: .02em; color: #fff;
+  border: 0; border-radius: 0; clip-path: var(--px-cut); padding: 8px 12px; font: var(--px-w-title) 15px/1 var(--px-f-title); letter-spacing: 0; color: #fff;
   background: #241f4c; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a;
 }
 :root.pixel:not(.classico) .gamemenu .dev .dv button:not(.big):hover { color: var(--mp-acc-ink); background: var(--acc); }
 :root.pixel:not(.classico) .gamemenu .gm-page .big { color: var(--mp-acc-ink); background: var(--acc); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 rgba(255, 255, 255, .45), inset 0 -4px 0 0 rgba(0, 0, 0, .3); }
 :root.pixel:not(.classico) .gamemenu .gm-page .big:hover { background: var(--px-yel); }
-:root.pixel:not(.classico) .gamemenu .dev .dvck { font: 400 16px/1.3 var(--px-f-title); }
+:root.pixel:not(.classico) .gamemenu .dev .dvck { font: 400 16px/1.3 var(--px-f-text); }
 /* caselle di spunta a pixel (quelle che non sono interruttori) */
 :root.pixel:not(.classico) .gamemenu .gm-page input[type=checkbox]:not(.tg input) {
   -webkit-appearance: none; appearance: none; flex: none; width: 24px; height: 24px; margin: 0; cursor: pointer; position: relative;
@@ -343,7 +343,7 @@
 :root.pixel:not(.classico) .gamemenu .gm-tabs { gap: 6px; }
 :root.pixel:not(.classico) .gamemenu .gm-tabs button { min-height: 58px; }
 :root.pixel:not(.classico) .gamemenu .gm-tabs button b { font-size: 18px; }
-:root.pixel:not(.classico) .gamemenu .gm-tabs button small { font: 400 14px/1.2 var(--px-f-title); color: #a9a1d4; }
+:root.pixel:not(.classico) .gamemenu .gm-tabs button small { font: 400 14px/1.2 var(--px-f-text); color: #a9a1d4; }
 :root.pixel:not(.classico) .gamemenu .gm-tabs button[aria-selected="true"] b { color: #fff; }
 :root.pixel:not(.classico) .gamemenu .gm-tabs button[aria-selected="true"] small { color: #e4dfff; }
 

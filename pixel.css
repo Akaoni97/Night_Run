@@ -26,7 +26,9 @@
   --px-cy: #3ee6ff;
   --px-lime: #a8ff3e;
   --px-lcd: #b8ff3a;
-  --px-f-title: "Pixelify Sans", "Russo One", sans-serif;
+  --px-f-title: "Silkscreen", "Pixelify Sans", monospace;   /* titoli e pulsanti: Pixelify ha la C che sembra una O e la Z un 2 (v0.239) */
+  --px-w-title: 400;   /* Silkscreen in grassetto è troppo largo: i titoli vanno a capo */
+  --px-f-text: "Barlow Semi Condensed", "Arial Narrow", sans-serif;   /* frasi e paragrafi */
   --px-f-lab: "Silkscreen", "Share Tech Mono", monospace;
   --px-f-num: "VT323", "Share Tech Mono", monospace;
   /* angoli a gradino di 2 px */
@@ -54,7 +56,7 @@
   box-shadow: inset 0 0 0 2px var(--px-ink);
 }
 :root.pixel:not(.classico).game h1 {
-  font: 700 24px/1 var(--px-f-title); letter-spacing: .04em; text-transform: uppercase; color: var(--px-txt);
+  font: var(--px-w-title) 24px/1 var(--px-f-title); letter-spacing: 0; text-transform: uppercase; color: var(--px-txt);
   text-shadow: 2px 2px 0 var(--px-ink), 0 0 0 transparent;
 }
 :root.pixel:not(.classico).game h1 span { color: var(--px-or); background: none; -webkit-background-clip: border-box; background-clip: border-box; text-shadow: 2px 2px 0 #6a1d00; }
@@ -74,7 +76,7 @@
 
 :root.pixel:not(.classico) .menubtn {
   height: 34px; padding: 0 10px 0 9px; gap: 7px; clip-path: var(--px-cut);
-  font: 600 15px/1 var(--px-f-title); letter-spacing: .06em; color: var(--px-txt);
+  font: var(--px-w-title) 15px/1 var(--px-f-title); letter-spacing: 0; color: var(--px-txt);
   background: var(--px-dither), #262052; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 #4b4296, inset 0 -4px 0 0 #120d2c;
   transition: none;
 }
@@ -102,7 +104,7 @@
 }
 :root.pixel:not(.classico) .hud-tag {
   padding: 7px 10px 7px 34px; clip-path: var(--px-cut);
-  font: 500 15px/1.2 var(--px-f-title); letter-spacing: .01em; color: var(--px-txt);
+  font: 500 15px/1.2 var(--px-f-text); letter-spacing: .01em; color: var(--px-txt);
   background: #0c0a1c; box-shadow: inset 0 0 0 1px #2a2450, inset 4px 0 0 0 var(--tc);
 }
 :root.pixel:not(.classico) .hud-tag::before { left: 12px; top: 8px; }
@@ -110,7 +112,7 @@
 :root.pixel:not(.classico) .hud-tag:has(> #hudClock) span, :root.pixel:not(.classico) #hudClock { font: 400 22px/.8 var(--px-f-num); color: var(--px-lcd); }
 :root.pixel:not(.classico) #hudGoal, :root.pixel:not(.classico) #hudNext { background: #0c0a1c; box-shadow: inset 0 0 0 1px #2a2450, inset 4px 0 0 0 var(--tc); }
 :root.pixel:not(.classico) #hudGoal b, :root.pixel:not(.classico) #hudNext b { color: var(--tc); }
-:root.pixel:not(.classico) #hudGoal span, :root.pixel:not(.classico) #hudNext span { font: 500 14px/1.2 var(--px-f-title); }
+:root.pixel:not(.classico) #hudGoal span, :root.pixel:not(.classico) #hudNext span { font: 500 14px/1.2 var(--px-f-text); }
 :root.pixel:not(.classico) #hudGoal em, :root.pixel:not(.classico) #hudNext em { font: 400 17px/1 var(--px-f-num); color: var(--px-yel); }
 /* bisogni: tessere a pixel e barra a tacche */
 :root.pixel:not(.classico) .vgbars i { border-radius: 0; clip-path: var(--px-cut); background: #0c0a1c; box-shadow: inset 0 0 0 1px #2a2450; }
@@ -141,7 +143,7 @@
 :root.pixel:not(.classico):not(.tdash) .dash-btns button:disabled { opacity: .35; }
 /* al tocco: finestrelle e barra in basso */
 :root.pixel:not(.classico).tdash .tpan, :root.pixel:not(.classico).game.tdash .dash { border-radius: 0; clip-path: var(--px-cut); background: var(--px-dither), var(--px-bg); box-shadow: var(--px-frame); }
-:root.pixel:not(.classico).tdash .tbar button { border-radius: 0; clip-path: var(--px-cut); font: 600 13px/1 var(--px-f-title); background: #241f4a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a; }
+:root.pixel:not(.classico).tdash .tbar button { border-radius: 0; clip-path: var(--px-cut); font: var(--px-w-title) 13px/1 var(--px-f-title); background: #241f4a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a; }
 :root.pixel:not(.classico).tdash .tpan-h b { font-family: var(--px-f-title); }
 
 /* ---------------------------------------------------------------- strada in basso: barra delle tappe, ENTRA, frecce, schermo intero */
@@ -153,10 +155,10 @@
 :root.pixel:not(.classico) .mm-you { border-radius: 0; background: #fff; box-shadow: 0 0 0 2px var(--px-ink); }
 :root.pixel:not(.classico) .mm-pin { border-radius: 0; clip-path: var(--px-cut); font: 400 15px/1 var(--px-f-num); box-shadow: inset 0 0 0 1px var(--px-ink); }
 :root.pixel:not(.classico) .mm-goal { border-radius: 0; }
-:root.pixel:not(.classico) .mm-next { font: 600 14px/1.2 var(--px-f-title); text-shadow: 2px 2px 0 var(--px-ink); }
+:root.pixel:not(.classico) .mm-next { font: var(--px-w-title) 14px/1.2 var(--px-f-title); text-shadow: 2px 2px 0 var(--px-ink); }
 
 :root.pixel:not(.classico) .enterbtn {
-  border-radius: 0; clip-path: var(--px-cut); font: 700 16px/1 var(--px-f-title); letter-spacing: .06em; color: var(--px-ink);
+  border-radius: 0; clip-path: var(--px-cut); font: var(--px-w-title) 16px/1 var(--px-f-title); letter-spacing: 0; color: var(--px-ink);
   background: var(--px-or); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 #ffc07a, inset 0 -4px 0 0 #b8520a;
   -webkit-backdrop-filter: none; backdrop-filter: none; animation: pxEnter 1s steps(2) infinite;
 }
@@ -185,7 +187,7 @@
 :root.pixel:not(.classico) .lg-v b { font: 400 calc(52px * var(--lg-k, 1))/.72 var(--px-f-num); color: var(--px-lcd); text-shadow: 0 0 8px rgba(184, 255, 58, .3); }
 :root.pixel:not(.classico) .lg-v small, :root.pixel:not(.classico) .lg-g small { font: 400 calc(10px * var(--lg-k, 1))/1 var(--px-f-lab); color: #6fa36a; letter-spacing: .1em; }
 :root.pixel:not(.classico) .lg-g { border-left: 2px solid #1f3a22; }
-:root.pixel:not(.classico) .lg-g b { font: 700 calc(34px * var(--lg-k, 1))/.9 var(--px-f-title); color: var(--px-or); text-shadow: 2px 2px 0 #4a1d00; }
+:root.pixel:not(.classico) .lg-g b { font: var(--px-w-title) calc(34px * var(--lg-k, 1))/.9 var(--px-f-title); color: var(--px-or); text-shadow: 2px 2px 0 #4a1d00; }
 :root.pixel:not(.classico) .lg-rpm { height: calc(5px * var(--lg-k, 1)); border-radius: 0; background: #14201a; }
 :root.pixel:not(.classico) .lg-rpm i { border-radius: 0; -webkit-mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px); mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px); }
 :root.pixel:not(.classico) .lg-lim { font-family: var(--px-f-num); font-size: calc(19px * var(--lg-k, 1)); font-weight: 400; }
@@ -193,7 +195,7 @@
 /* ---------------------------------------------------------------- avvisi sulla strada: strisce di pericolo e frecce */
 :root.pixel:not(.classico) .msg {
   padding: 9px 14px 10px 50px; clip-path: var(--px-cut);
-  font: 500 16px/1.25 var(--px-f-title); letter-spacing: .01em; color: var(--px-txt);
+  font: 500 16px/1.25 var(--px-f-text); letter-spacing: .01em; color: var(--px-txt);
   background: var(--px-hazard) 2px 2px / 12px calc(100% - 4px) no-repeat, var(--px-dither), #110e22;
   box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 -4px 0 0 var(--notice);
 }
@@ -203,7 +205,7 @@
 
 :root.pixel:not(.classico) .toast {
   padding: 7px 11px 10px 44px; clip-path: var(--px-cut);
-  font: 500 15px/1.2 var(--px-f-title); color: var(--px-txt);
+  font: 500 15px/1.2 var(--px-f-text); color: var(--px-txt);
   background: linear-gradient(var(--tc), var(--tc)) 2px calc(100% - 2px) / calc(100% - 4px) 3px no-repeat, var(--px-dither), #110e22;
   box-shadow: inset 0 0 0 2px var(--px-ink), inset 34px 0 0 0 color-mix(in srgb, var(--tc) 22%, #110e22);
   animation: pxToastIn .2s steps(4) both, pxToastTime var(--toast-life, 5.2s) steps(24) both;
@@ -224,10 +226,10 @@
   padding: 14px 16px 12px; clip-path: var(--px-cut4);
   background: var(--px-dither), #120f24; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 4px var(--p-acc), inset 0 0 0 6px var(--px-ink);
 }
-:root.pixel:not(.classico) .prompt h3 { font: 700 21px/1.05 var(--px-f-title); letter-spacing: .03em; text-transform: uppercase; text-shadow: 2px 2px 0 var(--px-ink); }
-:root.pixel:not(.classico) .prompt p { font: 500 16px/1.35 var(--px-f-title); color: #e9e3ff; }
+:root.pixel:not(.classico) .prompt h3 { font: var(--px-w-title) 21px/1.05 var(--px-f-title); letter-spacing: 0; text-transform: uppercase; text-shadow: 2px 2px 0 var(--px-ink); }
+:root.pixel:not(.classico) .prompt p { font: 500 16px/1.35 var(--px-f-text); color: #e9e3ff; }
 :root.pixel:not(.classico) .prompt .opts button {
-  clip-path: var(--px-cut); font: 600 15px/1 var(--px-f-title); letter-spacing: .03em; color: var(--px-txt);
+  clip-path: var(--px-cut); font: var(--px-w-title) 15px/1 var(--px-f-title); letter-spacing: 0; color: var(--px-txt);
   background: #241f4a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a; transition: none;
 }
 :root.pixel:not(.classico) .prompt .opts button:hover { background: #2e2860; }
@@ -238,13 +240,13 @@
 
 /* ---------------------------------------------------------------- POLIZIA, telefono, traguardo, prima guida */
 :root.pixel:not(.classico) .radar {
-  border-radius: 0; clip-path: var(--px-cut); font: 700 16px/1 var(--px-f-title); letter-spacing: .14em;
+  border-radius: 0; clip-path: var(--px-cut); font: var(--px-w-title) 16px/1 var(--px-f-title); letter-spacing: 0;
   background: linear-gradient(90deg, var(--px-red) 0 24px, #0b0918 24px calc(100% - 24px), #2f6bff calc(100% - 24px));
   box-shadow: inset 0 0 0 2px var(--px-ink); animation: pxSiren .5s steps(1) infinite;
 }
 @keyframes pxSiren { 50% { background: linear-gradient(90deg, #2f6bff 0 24px, #0b0918 24px calc(100% - 24px), var(--px-red) calc(100% - 24px)); } }
 :root.pixel:not(.classico) .tel-toast {
-  border-radius: 0 !important; clip-path: var(--px-cut); font: 500 15px/1.3 var(--px-f-title) !important;
+  border-radius: 0 !important; clip-path: var(--px-cut); font: 500 15px/1.3 var(--px-f-text) !important;
   background: var(--px-dither), #120f24 !important; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 var(--px-hi), inset 0 -4px 0 0 var(--px-lo) !important;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
@@ -253,16 +255,16 @@
 :root.pixel:not(.classico) .trg-pop { border: 0; clip-path: var(--px-cut4); background: var(--px-dither), #1d1608; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 4px var(--px-yel), inset 0 0 0 6px var(--px-ink); }
 :root.pixel:not(.classico) .trg-pop .cup { border: 0; clip-path: var(--px-cut); background: #3a2a08; box-shadow: inset 0 0 0 2px var(--px-ink); }
 :root.pixel:not(.classico) .trg-pop small { font: 400 10px/1 var(--px-f-lab); color: var(--px-yel); }
-:root.pixel:not(.classico) .trg-pop b { font: 700 24px/1 var(--px-f-title); color: #fff6d8; text-shadow: 2px 2px 0 var(--px-ink); }
-:root.pixel:not(.classico) .trg-pop span { font: 500 15px/1.25 var(--px-f-title); }
+:root.pixel:not(.classico) .trg-pop b { font: var(--px-w-title) 24px/1 var(--px-f-title); color: #fff6d8; text-shadow: 2px 2px 0 var(--px-ink); }
+:root.pixel:not(.classico) .trg-pop span { font: 500 15px/1.25 var(--px-f-text); }
 :root.pixel:not(.classico) .prima-guida {
   border: 0; border-radius: 0; clip-path: var(--px-cut); color: var(--px-txt);
   background: var(--px-dither), #120f24; box-shadow: inset 0 0 0 2px var(--px-ink), inset 4px 0 0 2px var(--px-or), inset 0 -3px 0 0 var(--px-lo);
 }
 :root.pixel:not(.classico) .prima-guida-head span { font: 400 10px/1.4 var(--px-f-lab); color: var(--px-or2); letter-spacing: .1em; }
-:root.pixel:not(.classico) .prima-guida b { font: 700 20px/1.1 var(--px-f-title); }
-:root.pixel:not(.classico) .prima-guida p { font: 500 15px/1.25 var(--px-f-title); }
-:root.pixel:not(.classico) .prima-guida button { border: 0; border-radius: 0; clip-path: var(--px-cut); font: 600 13px/1 var(--px-f-title); background: #241f4a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a; }
+:root.pixel:not(.classico) .prima-guida b { font: var(--px-w-title) 20px/1.1 var(--px-f-title); }
+:root.pixel:not(.classico) .prima-guida p { font: 500 15px/1.25 var(--px-f-text); }
+:root.pixel:not(.classico) .prima-guida button { border: 0; border-radius: 0; clip-path: var(--px-cut); font: var(--px-w-title) 13px/1 var(--px-f-title); background: #241f4a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a; }
 
 /* ---------------------------------------------------------------- banner dei quartieri e delle capitali: bandiera a scacchi */
 :root.pixel:not(.classico) .p-loc {
@@ -271,8 +273,8 @@
   box-shadow: inset 0 0 0 2px var(--px-ink), inset 6px 0 0 0 var(--c);
 }
 :root.pixel:not(.classico) .p-loc .k { font: 400 10px/1.3 var(--px-f-lab); letter-spacing: .12em; color: var(--c); }
-:root.pixel:not(.classico) .p-loc b { font: 700 clamp(26px, 3.6vw, 44px)/1 var(--px-f-title); letter-spacing: .02em; color: #fff; text-shadow: 3px 3px 0 var(--px-ink), 3px 3px 0 var(--px-ink); }
-:root.pixel:not(.classico) .p-loc .s { font: 500 15px/1.1 var(--px-f-title); color: var(--px-dim); }
+:root.pixel:not(.classico) .p-loc b { font: var(--px-w-title) clamp(26px, 3.6vw, 44px)/1 var(--px-f-title); letter-spacing: 0; color: #fff; text-shadow: 3px 3px 0 var(--px-ink), 3px 3px 0 var(--px-ink); }
+:root.pixel:not(.classico) .p-loc .s { font: 500 15px/1.1 var(--px-f-text); color: var(--px-dim); }
 :root.pixel:not(.classico) .p-loc i { left: 16px; width: 32px; height: 32px; background: var(--c); }
 :root.pixel:not(.classico) .p-loc.p-cap b { color: var(--px-yel); text-shadow: 3px 3px 0 #5a3a00; }
 :root.pixel:not(.classico) .p-loc { animation-timing-function: steps(18); }
@@ -281,16 +283,16 @@
 :root.pixel:not(.classico) .place { border-radius: 0; background: var(--px-dither), #0f0c20; box-shadow: -8px 0 0 var(--px-ink), inset 4px 0 0 var(--pc), inset 6px 0 0 var(--px-ink); }
 :root.pixel:not(.classico) .place-head { background: var(--px-dither), #161230; border-bottom: 0; box-shadow: inset 0 -4px 0 var(--px-ink), inset 0 -6px 0 var(--pc); -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root.pixel:not(.classico) .place-head::before { border-radius: 0; clip-path: var(--px-cut); background: color-mix(in srgb, var(--pc) 22%, #0b0918); box-shadow: inset 0 0 0 2px var(--px-ink); }
-:root.pixel:not(.classico) .place-head h3 { font: 700 26px/1 var(--px-f-title); letter-spacing: .03em; text-transform: uppercase; text-shadow: 2px 2px 0 var(--px-ink); }
+:root.pixel:not(.classico) .place-head h3 { font: var(--px-w-title) 21px/1.05 var(--px-f-title); letter-spacing: 0; text-transform: uppercase; text-shadow: 2px 2px 0 var(--px-ink); }
 :root.pixel:not(.classico) .place-cash { border-radius: 0; clip-path: var(--px-cut); font: 400 22px/.8 var(--px-f-num); color: var(--px-lcd); background: #06110a; box-shadow: inset 0 0 0 1px #1f3a22; }
-:root.pixel:not(.classico) .place-head .go { border-radius: 0; clip-path: var(--px-cut); font: 600 14px/1 var(--px-f-title); background: #241f4a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a; }
-:root.pixel:not(.classico) .place .hint { font: 500 15px/1.35 var(--px-f-title); color: #c4bce4; }
+:root.pixel:not(.classico) .place-head .go { border-radius: 0; clip-path: var(--px-cut); font: var(--px-w-title) 14px/1 var(--px-f-title); background: #241f4a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a; }
+:root.pixel:not(.classico) .place .hint { font: 500 15px/1.35 var(--px-f-text); color: #c4bce4; }
 :root.pixel:not(.classico) .vg-group { border-radius: 0; clip-path: var(--px-cut); background: var(--px-dither), #141130; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #2a2458; }
 :root.pixel:not(.classico) .vg-group h4 { font: 400 10px/1.2 var(--px-f-lab); letter-spacing: .12em; }
 :root.pixel:not(.classico) .vg-group h4::before { border-radius: 0; box-shadow: none; }
 :root.pixel:not(.classico) .vg-group h4::after { height: 2px; background: repeating-linear-gradient(90deg, var(--pc, var(--px-or)) 0 4px, transparent 4px 8px); opacity: .6; }
 :root.pixel:not(.classico) .place .kbtn {
-  border-radius: 0; clip-path: var(--px-cut); font: 600 15px/1.15 var(--px-f-title); letter-spacing: .02em;
+  border-radius: 0; clip-path: var(--px-cut); font: var(--px-w-title) 15px/1.15 var(--px-f-title); letter-spacing: 0;
   background: #241f4a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a; transition: none;
 }
 :root.pixel:not(.classico) .place .kbtn:hover { transform: none; background: #2e2860; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 color-mix(in srgb, var(--pc) 70%, #3f3780), inset 0 -3px 0 0 #110d2a; }
@@ -304,15 +306,15 @@
 :root.pixel:not(.classico) .gm-rail, :root.pixel:not(.classico) .gm-main {
   border: 0; clip-path: var(--px-cut4); background: var(--px-dither), #0f0c20; box-shadow: var(--px-frame);
 }
-:root.pixel:not(.classico) .gm-logo { font: 700 24px/1 var(--px-f-title); font-style: normal; letter-spacing: .04em; text-transform: uppercase; text-shadow: 2px 2px 0 var(--px-ink); border-bottom: 0; background: var(--px-check) 0 100% / 8px 8px repeat-x; padding-bottom: 12px; }
+:root.pixel:not(.classico) .gm-logo { font: var(--px-w-title) 24px/1 var(--px-f-title); font-style: normal; letter-spacing: 0; text-transform: uppercase; text-shadow: 2px 2px 0 var(--px-ink); border-bottom: 0; background: var(--px-check) 0 100% / 8px 8px repeat-x; padding-bottom: 12px; }
 :root.pixel:not(.classico) .gm-logo small { font: 400 10px/1.4 var(--px-f-lab); letter-spacing: .12em; color: var(--px-dim); }
 :root.pixel:not(.classico) .gm-tabs button {
   border: 0; clip-path: var(--px-cut); color: var(--px-txt); background: #1b1736;
   box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #322b66, inset 0 -3px 0 0 #0d0a22;
 }
 :root.pixel:not(.classico) .gm-tabs button:hover { background: #241f4a; }
-:root.pixel:not(.classico) .gm-tabs button b { font: 700 17px/1.05 var(--px-f-title); letter-spacing: .03em; text-transform: uppercase; }
-:root.pixel:not(.classico) .gm-tabs button small { font: 500 13px/1.15 var(--px-f-title); color: var(--px-dim); }
+:root.pixel:not(.classico) .gm-tabs button b { font: var(--px-w-title) 17px/1.05 var(--px-f-title); letter-spacing: 0; text-transform: uppercase; }
+:root.pixel:not(.classico) .gm-tabs button small { font: 500 13px/1.15 var(--px-f-text); color: var(--px-dim); }
 :root.pixel:not(.classico) .gm-px { clip-path: var(--px-cut); background: var(--px-ink); box-shadow: inset 0 0 0 1px #2a2450; image-rendering: pixelated; }
 :root.pixel:not(.classico) .gm-tabs button[aria-selected="true"] {
   border: 0; padding-left: 8px; background: color-mix(in srgb, var(--tc) 18%, #1b1736);
@@ -320,20 +322,20 @@
 }
 :root.pixel:not(.classico) .gm-tabs button[aria-selected="true"] .gm-px { background: var(--tc); box-shadow: inset 0 0 0 2px var(--px-ink); color: var(--px-ink); }
 :root.pixel:not(.classico) .gm-back { clip-path: var(--px-cut); color: var(--px-ink); background: var(--px-or); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 #ffc07a, inset 0 -4px 0 0 #b8520a; }
-:root.pixel:not(.classico) .gm-back b { font: 700 18px/1 var(--px-f-title); font-style: normal; text-transform: uppercase; }
+:root.pixel:not(.classico) .gm-back b { font: var(--px-w-title) 18px/1 var(--px-f-title); font-style: normal; text-transform: uppercase; }
 :root.pixel:not(.classico) .gm-back:hover { filter: none; background: var(--px-yel); }
 :root.pixel:not(.classico) .gm-head { border-bottom: 0; background: var(--px-check) 0 100% / 8px 8px repeat-x, var(--px-dither), #161230; padding-bottom: 22px; }
 :root.pixel:not(.classico) .gm-head::before { content: none; }
 :root.pixel:not(.classico) .gm-head::after { bottom: 10px; height: 4px; background: var(--acc); box-shadow: none; }
-:root.pixel:not(.classico) .gm-head h2 { font: 700 clamp(32px, 4vw, 48px)/.95 var(--px-f-title); font-style: normal; letter-spacing: .03em; text-transform: uppercase; text-shadow: 3px 3px 0 var(--px-ink); }
-:root.pixel:not(.classico) .gm-head p { font: 500 15px/1.15 var(--px-f-title); color: var(--px-dim); }
+:root.pixel:not(.classico) .gm-head h2 { font: var(--px-w-title) clamp(32px, 4vw, 48px)/.95 var(--px-f-title); font-style: normal; letter-spacing: 0; text-transform: uppercase; text-shadow: 3px 3px 0 var(--px-ink); }
+:root.pixel:not(.classico) .gm-head p { font: 500 15px/1.15 var(--px-f-text); color: var(--px-dim); }
 :root.pixel:not(.classico) .gm-mark { clip-path: var(--px-cut4); background: var(--px-ink); box-shadow: inset 0 0 0 2px #2a2450; }
 :root.pixel:not(.classico) .gm-page .panel, :root.pixel:not(.classico) .gm-page .cluster { clip-path: var(--px-cut); background: var(--px-dither), #141130; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #2a2458; }
-:root.pixel:not(.classico) .gm-page .panel h2 { font: 700 19px/1.1 var(--px-f-title); letter-spacing: .03em; text-transform: uppercase; }
+:root.pixel:not(.classico) .gm-page .panel h2 { font: var(--px-w-title) 19px/1.1 var(--px-f-title); letter-spacing: 0; text-transform: uppercase; }
 :root.pixel:not(.classico) .gs-car { border: 0; clip-path: var(--px-cut); box-shadow: inset 0 0 0 2px var(--px-ink); }
 :root.pixel:not(.classico) .gs-car small { font: 400 10px/1.3 var(--px-f-lab); letter-spacing: .12em; color: var(--px-or2); }
-:root.pixel:not(.classico) .gs-car b { font: 700 clamp(26px, 4vw, 42px)/1 var(--px-f-title); font-style: normal; text-transform: uppercase; text-shadow: 3px 3px 0 var(--px-ink); }
-:root.pixel:not(.classico) .gs-car span { font: 500 15px/1.2 var(--px-f-title); }
+:root.pixel:not(.classico) .gs-car b { font: var(--px-w-title) clamp(26px, 4vw, 42px)/1 var(--px-f-title); font-style: normal; text-transform: uppercase; text-shadow: 3px 3px 0 var(--px-ink); }
+:root.pixel:not(.classico) .gs-car span { font: 500 15px/1.2 var(--px-f-text); }
 :root.pixel:not(.classico) .gs-stat { clip-path: var(--px-cut); background: #06110a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 3px #1f3a22; }
 :root.pixel:not(.classico) .gs-stat small { font: 400 10px/1.3 var(--px-f-lab); letter-spacing: .08em; color: #6fa36a; }
 :root.pixel:not(.classico) .gs-stat b { font: 400 30px/.85 var(--px-f-num); color: var(--px-lcd); text-shadow: 0 0 6px rgba(184, 255, 58, .3); }
@@ -342,23 +344,23 @@
 :root.pixel:not(.classico) .gs-nums h3 { font: 400 10px/1.3 var(--px-f-lab); letter-spacing: .12em; }
 :root.pixel:not(.classico) .gs-goal { clip-path: var(--px-cut); background: var(--px-dither), #0c1c22; box-shadow: inset 0 0 0 2px var(--px-ink), inset 6px 0 0 0 var(--c); }
 :root.pixel:not(.classico) .gs-goal small { font: 400 10px/1.3 var(--px-f-lab); }
-:root.pixel:not(.classico) .gs-goal b, :root.pixel:not(.classico) .gs-goal span { font-family: var(--px-f-title); }
+:root.pixel:not(.classico) .gs-goal b, :root.pixel:not(.classico) .gs-goal span { font-family: var(--px-f-text); }
 
 /* ---------------------------------------------------------------- officina di Luca (officina.js): schede, gruppi, pezzi */
 :root.pixel:not(.classico) .of-tabs button {
-  border: 0; border-radius: 0; clip-path: var(--px-cut); font: 700 16px/1 var(--px-f-title); letter-spacing: .03em; color: var(--px-txt);
+  border: 0; border-radius: 0; clip-path: var(--px-cut); font: var(--px-w-title) 16px/1 var(--px-f-title); letter-spacing: 0; color: var(--px-txt);
   background: #241f4a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a;
 }
 :root.pixel:not(.classico) .of-tabs button[aria-selected="true"] { color: var(--px-ink); background: var(--px-or); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #ffc07a, inset 0 -3px 0 0 #b8520a; }
-:root.pixel:not(.classico) .of-grp button { border: 0; border-radius: 0; clip-path: var(--px-cut); font: 600 14px/1 var(--px-f-title); background: #161230; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 2px 0 0 #2a2458; }
+:root.pixel:not(.classico) .of-grp button { border: 0; border-radius: 0; clip-path: var(--px-cut); font: var(--px-w-title) 14px/1 var(--px-f-title); background: #161230; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 2px 0 0 #2a2458; }
 :root.pixel:not(.classico) .of-grp button[aria-selected="true"] { color: var(--px-yel); background: #2a2350; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 -3px 0 0 var(--px-yel); }
 :root.pixel:not(.classico) .of-sum div { border: 0; border-radius: 0; clip-path: var(--px-cut); background: #06110a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 0 0 3px #1f3a22; }
 :root.pixel:not(.classico) .of-sum b { font: 400 26px/.85 var(--px-f-num); color: var(--px-lcd); }
 :root.pixel:not(.classico) .of-sum small { font: 400 10px/1.3 var(--px-f-lab); color: #6fa36a; }
 :root.pixel:not(.classico) .of-card { border-radius: 0; clip-path: var(--px-cut); background: var(--px-dither), #141130; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #2a2458; border-color: transparent; }
-:root.pixel:not(.classico) .of-head b { font: 700 17px/1.1 var(--px-f-title); }
+:root.pixel:not(.classico) .of-head b { font: var(--px-w-title) 17px/1.1 var(--px-f-title); }
 :root.pixel:not(.classico) .of-chip {
-  border: 0; border-radius: 0; clip-path: var(--px-cut); font: 600 14px/1.1 var(--px-f-title); color: var(--px-txt);
+  border: 0; border-radius: 0; clip-path: var(--px-cut); font: 600 15px/1.15 var(--px-f-text); color: var(--px-txt);   /* nomi dei pezzi: testo, Silkscreen li mandava su tre righe */
   background: #241f4a; box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 3px 0 0 #3f3780, inset 0 -3px 0 0 #110d2a;
 }
 :root.pixel:not(.classico) .of-chip small { font: 400 16px/1 var(--px-f-num); }

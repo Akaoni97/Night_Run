@@ -52,6 +52,8 @@
 :root[data-nr-font]:not(.classico) .gamemenu { --sr-title: var(--nr-titolo); }
 :root[data-nr-font].pixel:not(.classico) {
   --px-f-title: var(--nr-testo);
+  --px-f-text: var(--nr-testo);
+  --px-w-title: 700;
   --px-f-lab: var(--nr-dati);
   --px-f-num: var(--nr-numeri);
 }
