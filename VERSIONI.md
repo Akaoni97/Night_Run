@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.259**
+**Versione attuale: v0.261**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -285,3 +285,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.257 · 05/12/2026 · proprietario (Nico) · **Centralina tutta in una scheda**: da Luca i pezzi Centralina e Limitatore passano da Modifiche → Motore alla scheda Centralina, sopra le regolazioni di limitatore e launch.
 - v0.258 · 05/12/2026 · proprietario · **Anteprime da Luca Tuning**: disegni dei ricambi scelti per forma e funzione, con nuove illustrazioni per aspirazione, scarichi e reparti scoperti.
 - v0.259 · 05/12/2026 · proprietario (Nico) · Da Luca il cartello BANCO PROVA (CV, auto, 400 m) non si taglia più a sinistra con la finestra stretta: segue il bordo visibile e si rimpicciolisce.
+- v0.261 · 05/12/2026 · proprietario (Nico) · **Impostazioni premium**: sottoschede a banner con icona e colore, testata illustrata per ogni sottoscheda, riquadri a card, ogni regolazione su una riga grande con icona e una frase che dice cosa fa (`impostazioni.js`).

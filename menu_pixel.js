@@ -110,7 +110,7 @@ if (typeof module !== 'undefined') module.exports = { MP_PIXEL, MP_TITOLI, MP_IM
   function decora() {
     const main = document.querySelector('.gm-main'); if (!main) return;
     for (const h of main.querySelectorAll('.gm-page .panel > h2, .gm-page section.panel > h2')) metti(h, mpScegli(testo(h), MP_TITOLI) || 'info', true, 'mp-h');
-    for (const b of main.querySelectorAll('.gm-subs button')) metti(b, MP_SOTTO[b.textContent.trim().toLowerCase()] || 'settings');
+    for (const b of main.querySelectorAll('.gm-subs button')) metti(b, MP_SOTTO[(b.querySelector('.st-tn') || b).textContent.trim().toLowerCase()] || 'settings');
     for (const l of main.querySelectorAll('label.qsel')) {
       const s = l.querySelector('select, input'); if (!s) continue;
       metti(l, MP_IMPOSTA[s.id] || mpScegli(testo(l), MP_PREST) || 'settings');
