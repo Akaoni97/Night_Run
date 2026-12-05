@@ -28,6 +28,7 @@ const BANG = {
   big: 1.45,                                 // quanto in più un botto grosso
   gap: 0.09,                                 // secondi minimi tra due botti (sotto si fondono e gracchiano: «gratta»)
   gapCaso: 0.07,                             // più un tanto a caso, così non sembra una mitragliatrice
+  gapLim: 0.03,                              // al limitatore basta questo: decide il ritmo dei tagli
   voci: 4,                                   // botti insieme al massimo
   vista: { g: [0.55, 1.0, 0.45], lp: [2400, 20000, 3200] },   // abitacolo, fuori, cofano aperto
 };
@@ -48,7 +49,7 @@ function bangGain(a, big) {
 }
 
 const NightBang = (() => {
-  let ctx = null, out = null, lp = null, on = true, info = null, vol = 0.8, view = 1, last = 0, wait = 0, voci = [];
+  let ctx = null, out = null, lp = null, on = true, info = null, vol = 0.8, view = 1, last = 0, wait = 0, ritmo = false, voci = [];
   try { on = localStorage.getItem('nr_bang') !== '0'; } catch (e) { /* niente localStorage */ }
   const buf = {};                            // 'id/n' → AudioBuffer (o una promessa mentre scarica)
   const forza = () => { try { const f = localStorage.getItem('nr_bang_forza'); return f && BANG_LIB[f] ? f : null; } catch (e) { return null; } };
@@ -82,9 +83,10 @@ const NightBang = (() => {
   }
   // un botto dal motore audio: { pop: quanti, big, a: forza, c: tipo di taglio (1 rilascio, 2 limitatore, 3 launch), k: 'bur' se è il borbottio }
   function pop(m) {
-    if (!ctx || !m || !m.pop || (!on && !m.id) || m.k === 'bur') return;   // il borbottio resta sintetizzato
-    const t = ctx.currentTime; if (t - last < wait) return;
+    if (!ctx || !m || !m.pop || (!on && !m.id) || m.k === 'bur') return;
+    if (ritmo && (m.c === 2 || m.c === 3) && m.k !== 'ask' && !m.id) return;   // col limitatore a ritmo suonano solo i tagli della sequenza (eventi chiesti), non gli scoppi a caso   // il borbottio resta sintetizzato
     const lim = m.c === 2 || m.c === 3, big = !!m.big;
+    const t = ctx.currentTime; if (t - last < (lim ? BANG.gapLim : wait)) return;   // al limitatore conta il ritmo dei tagli (centralina.js): niente attesa a caso
     const id = (m.id && BANG_LIB[m.id] ? m.id : null) || forza() || bangScegli(info, lim ? 'limitatore' : 'rilascio', big), L = BANG_LIB[id];
     const n = 1 + Math.floor(Math.random() * L.n), b = buf[id + '/' + n];
     if (!b || typeof b.then === 'function') { carica(id); return; }
@@ -97,6 +99,15 @@ const NightBang = (() => {
     voci.push({ src, fine: t + b.duration / src.playbackRate.value });
     last = t; wait = BANG.gap + BANG.gapCaso * Math.random(); NightBang.n++;
   }
+  // un colpo secco a un tempo preciso (anteprima del ritmo del limitatore): fra quanti secondi, quanto forte
+  function colpo(id, fra, k) {
+    if (!ctx || !BANG_LIB[id]) return false;
+    const L = BANG_LIB[id], b = buf[id + '/' + (1 + Math.floor(Math.random() * L.n))];
+    if (!b || typeof b.then === 'function') { carica(id); return false; }
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = b; src.playbackRate.value = 0.97 + 0.06 * Math.random(); g.gain.value = BANG.g * 1.4 * (k || 1);
+    src.connect(g); g.connect(lp); src.start(ctx.currentTime + (fra || 0)); return true;
+  }
   // ascolta un botto della libreria (officina, Sviluppatori, console)
   function suona(id, big) {
     if (!ctx || !BANG_LIB[id]) return false;
@@ -106,7 +117,7 @@ const NightBang = (() => {
     return true;
   }
   function acceso(v) { if (v === undefined) return on; on = !!v; try { localStorage.setItem('nr_bang', on ? '1' : '0'); } catch (e) { /* */ } if (window.nightRun && nightRun.audioCfg) nightRun.audioCfg(); return on; }
-  return { n: 0, attach, sync, pop, suona, acceso, get on() { return on; }, get scelto() { return { rilascio: bangScegli(info, 'rilascio'), grosso: bangScegli(info, 'rilascio', true), limitatore: bangScegli(info, 'limitatore') }; } };
+  return { n: 0, set ritmo(v) { ritmo = !!v; }, attach, sync, pop, suona, colpo, carica, acceso, get on() { return on; }, get scelto() { return { rilascio: bangScegli(info, 'rilascio'), grosso: bangScegli(info, 'rilascio', true), limitatore: bangScegli(info, 'limitatore') }; } };
 })();
 if (typeof window !== 'undefined') window.NightBang = NightBang;
 if (typeof module !== 'undefined') module.exports = { BANG_LIB, BANG, bangScegli, bangGain };

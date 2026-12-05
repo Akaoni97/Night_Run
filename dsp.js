@@ -177,7 +177,7 @@ class EngineDSP {
   g() { return (this.r() + this.r() + this.r()) * 0.577; }
 
   msg(m) {
-    if (m.pop !== undefined) this.addPop(!!m.pop);                       // uno scoppio chiesto dal gioco (fiamma da kit o da cambiata: ogni fiamma ha il suo botto)
+    if (m.pop !== undefined) { this.popAsk = true; this.addPop(!!m.pop); this.popAsk = false; }                       // uno scoppio chiesto dal gioco (fiamma da kit o da cambiata: ogni fiamma ha il suo botto)
     if (m.p) Object.assign(this.T, m.p);
     if (m.cfg) this.configure(Object.assign(this.cfg, m.cfg));
     if (m.env !== undefined || m.cfg) this.setEnv(m.env !== undefined ? m.env : this.env);
@@ -396,7 +396,7 @@ class EngineDSP {
     }
     const P = { bk, bfm, blm, d: Math.max(1, d), a, f, tf: 88 * B.f * Math.exp(0.09 * rr()), len, br: B.crack * Math.max(0.3, 1 + 0.38 * rr()), nc: Math.max(0.3, 1 - 0.5 * Math.abs(rr())), tk: B.thump * (big ? 1.15 : 0.9 + 0.2 * Math.abs(rr())) };
     this.pops.push(P);
-    this.popN = (this.popN || 0) + 1; this.popBig = !!big; this.popA = a; this.popC = this.T.cut | 0; this.popK = '';      // v0.175: il gioco li legge (dal worklet arrivano per messaggio) e fa uscire la fiamma insieme al botto
+    this.popN = (this.popN || 0) + 1; this.popBig = !!big; this.popA = a; this.popC = this.T.cut | 0; this.popK = this.popAsk ? 'ask' : '';      // v0.175: il gioco li legge (dal worklet arrivano per messaggio) e fa uscire la fiamma insieme al botto
     if (Math.abs(this.r()) < 0.22 * k) this.pops.push(Object.assign({}, P, { d: P.d + Math.round((0.006 + 0.008 * Math.abs(this.r())) * this.sr), a: a * (0.35 + 0.25 * Math.abs(this.r())), f: f * 1.06, len: len * 0.7 }));   // doppio colpo: pa-pam
     else if (!big && Math.abs(this.r()) < 0.12 * k) {     // crepitio: tre-cinque schiocchi piccoli in fila
       let dd = P.d; const n = 3 + Math.floor(Math.abs(this.r()) * 3);
@@ -446,7 +446,7 @@ class EngineDSP {
       c.tp = (11 + 15 * Math.max(0, 1 - Math.min(ch, 1))) * (1 + this.g() * 0.035) * this.vc.pulse;
       c.j = this.g() * (0.5 + 2.8 * low);                                   // scoppio un po' in anticipo o in ritardo
       c.nz = 0.22 + 0.32 * Math.min(ch, 1.6);
-      this.knock += comb * 0.5 * (1 + 4 * this.vc.diesel);   // gasolio: il ticchettio della combustione
+      this.knock += comb * 0.5 * (1 + 4 * this.vc.diesel + 7 * (T.knock || 0) * (Math.abs(this.r()) < 0.35 ? 1 : 0));   // gasolio: il ticchettio della combustione; T.knock: battito in testa della mappa (v0.257), a colpi irregolari
     } else {
       c.tp = 28; c.nz = 0.12;
     }

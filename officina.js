@@ -15,7 +15,7 @@
 //  Parte grafica: NightOfficina.panel(body, I, ctx), chiamata da openPlace (index.html) per Da Luca Tuning.
 // ============================================================================
 const OFF_GRUPPI = [
-  { id: 'motore', nome: 'Motore', cats: ['intake', 'displacement', 'cams', 'special', 'fuel', 'ecu', 'limiter'], hint: 'Aspirazione, cilindrata, camme, il reparto speciale dell\'auto, benzina, centralina e limitatore: quanta potenza fa il motore, a che giri la dà e quanta pressione regge.' },
+  { id: 'motore', nome: 'Motore', cats: ['intake', 'displacement', 'cams', 'special', 'fuel'], hint: 'Aspirazione, cilindrata, camme, il reparto speciale dell\'auto e benzina: quanta potenza fa il motore, a che giri la dà e quanta pressione regge. Centralina e limitatore si comprano e si programmano nella scheda Centralina.' },
   { id: 'turbo', nome: 'Turbo', cats: ['turbo', 'intercooler', 'wastegate', 'bov'], hint: 'Turbo, intercooler, wastegate e valvola pop-off: pressione e fischio.' },
   { id: 'scarico', nome: 'Scarico', cats: ['exhaust', 'cat'], hint: 'Scarico e catalizzatore: voce, fiamme e qualche cavallo.' },
   { id: 'trasm', nome: 'Trasmissione', cats: ['gearbox', 'final', 'clutch', 'flywheel'], hint: 'Cambio, differenziale, frizione e volano: come la potenza arriva alle ruote.' },
@@ -292,6 +292,9 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     if (!document.getElementById('ofCss')) { const st = document.createElement('style'); st.id = 'ofCss'; st.textContent = css; document.head.appendChild(st); }
     const box = document.createElement('div'); box.className = 'of'; body.appendChild(box);
     const render = () => draw(box, ctx);
+    const ecuIn = (e) => { if (window.NightCentralina && e.target.matches('[data-ecu-ms], [data-ecu-ron], [data-ecu-dove]') && NightCentralina.input(e.target, ctx)) render(); };   // centralina.js
+    box.addEventListener('input', (e) => { if (e.target.matches('[data-ecu-ms]')) ecuIn(e); });
+    box.addEventListener('change', (e) => { if (e.target.matches('[data-ecu-ron], [data-ecu-dove]')) ecuIn(e); });
     box.addEventListener('change', (e) => {                      // lunghezza della fiamma per quest'auto (v0.200, Luca): gratis, separata dal tipo
       if (!e.target.matches('[data-flen]')) return;
       fiammeRegola(ctx.game.s, ctx.game.car, e.target.value);
@@ -301,6 +304,8 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(); return; }
       const g = e.target.closest('[data-grp]'); if (g) { grp = g.dataset.grp; render(); return; }
       const i = e.target.closest('[data-i]'); if (i) { open[i.dataset.i] = !open[i.dataset.i]; render(); return; }
+      const ec = e.target.closest('[data-ecu-buy], [data-lim-buy], [data-ecu-mappa], [data-ecu-k], [data-ecu-rit], [data-ecu-step], [data-ecu-clear], [data-ecu-play]');   // scheda Centralina (centralina.js)
+      if (ec && window.NightCentralina) { if (!ec.disabled && NightCentralina.click(ec, ctx)) render(); return; }
       const cp = e.target.closest('[data-cmp], [data-cmp-play], [data-cmp-i], [data-cmp-buy], [data-cmp-x], [data-cmp-v1]');            // scheda Suoni (campioni.js)
       if (cp && window.NightCampioni) { if (NightCampioni.click(cp, ctx)) render(); return; }
       const fs = e.target.closest('[data-fst]'); if (fs) { fst = fs.dataset.fst; render(); return; }       // scheda Fiamme: apre uno stile di tuning
@@ -421,14 +426,15 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     h += `<div class="of-tabs" role="tablist"><button type="button" role="tab" data-tab="mod" aria-selected="${tab === 'mod'}">Modifiche</button><button type="button" role="tab" data-tab="swap" aria-selected="${tab === 'swap'}">Swap motore${dId ? ' ✓' : ''}</button>`
       + (suoni ? `<button type="button" role="tab" data-tab="suoni" aria-selected="${tab === 'suoni'}">Suoni</button>` : '')
       + (fiamme ? `<button type="button" role="tab" data-tab="fiamme" aria-selected="${tab === 'fiamme'}">Fiamme${fiammeKit(g.s, carId) || fiammeColore(g.s, carId) ? ' ✓' : ''}</button>` : '')
-      + (ctx.ecu ? `<button type="button" role="tab" data-tab="ecu" aria-selected="${tab === 'ecu'}">Centralina</button>` : '') + '</div>';
-    if (tab === 'ecu' && !ctx.ecu) tab = 'mod';
+      + (ctx.ecu || window.NightCentralina ? `<button type="button" role="tab" data-tab="ecu" aria-selected="${tab === 'ecu'}">Centralina</button>` : '') + '</div>';
+    if (tab === 'ecu' && !ctx.ecu && !window.NightCentralina) tab = 'mod';
     // Centralina (v0.256, Nico): limitatore, taglio, launch e strumenti del tuning, prima nella scheda Guida del menu.
     // Il riquadro è quello vero della pagina (`section.deck .panel.setup`, coi suoi cursori): index.html lo rimette a posto all'uscita.
-    h += tab === 'ecu' ? '<p class="hint" style="margin:8px 2px">Luca: «La centralina la regolo qui: giri del limitatore, come taglia e il launch. Gratis, sono solo numeri.»</p><div class="of-ecu"></div>'
+    // v0.257 (Luca): la scheda è la centralina programmabile di centralina.js (acquisto, mappa motore, limitatore a ritmo); il riquadro della pagina va in fondo
+    h += tab === 'ecu' ? (window.NightCentralina ? NightCentralina.html(ctx, '<div class="of-ecu"></div>') : '<div class="of-ecu"></div>')
       : tab === 'mod' ? drawMod(ctx, career, money) : tab === 'suoni' ? NightCampioni.html(ctx) : tab === 'fiamme' ? drawFiamme(ctx, carId, career, money) : drawSwap(ctx, carId, dId, career, money);
     box.innerHTML = h;
-    if (tab === 'ecu') box.querySelector('.of-ecu').appendChild(ctx.ecu);
+    if (tab === 'ecu' && ctx.ecu && box.querySelector('.of-ecu')) box.querySelector('.of-ecu').appendChild(ctx.ecu);
     if (tab === 'fiamme') fiammeAnima(box, () => fiammeColore(g.s, carId), { ...fiammeInfo(carId, ctx.sim), tier: flameTier(ctx.sim, 0).tier, armato: fiammeArmata(ctx.sim, flameTier(ctx.sim, 0).tier) }, () => fiammeLunghezza(g.s, carId).scala);
   }
 
