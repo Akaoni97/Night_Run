@@ -1450,7 +1450,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     const has = (r) => (player && eng && player.has(r) ? 1 : 0);
     const cmp = window.NightCampioni ? NightCampioni.sync(game, TP, S.tune) : {};   // campioni dei pezzi montati (campioni.js): cosa suona e cosa abbassare nella sintesi
     // scoppiettii dai pezzi di scarico (tuning.js scoppiPop, v0.158) e loro volume dalla scheda Suoni di Luca (campioni.js, slot «scoppi»)
-    const tuneD = typeof scoppiPop === 'function' ? Object.assign({}, TP.dsp, { cat: Object.assign({}, TP.dsp.cat, { pop: scoppiPop(TUNING, S.tune, TP.sim) }) }) : TP.dsp;
+    const tuneD = typeof scoppiPop === 'function' ? Object.assign({}, TP.dsp, { cat: Object.assign({}, TP.dsp.cat, { pop: scoppiPop(TUNING, S.tune, TP.sim) * (TP.sim.ecuPopK ?? 1) }) }) : TP.dsp;
     // progetto bang (v0.253, bang.js): i botti li suona la libreria di file puliti; dsp.js li conta e basta
     const bangOn = window.NightBang && typeof cmpInfo === 'function' ? NightBang.sync(cmpInfo(typeof TUNING !== 'undefined' ? TUNING : {}, S.tune || {}, TP, game.car), { vol: S.muted ? 0 : S.vol / 100 * (exhClosed() ? 0.72 : exhValve() ? 1.25 : 1), view: viewNow() }) : false;
     const popVol = typeof cmpVolSlot === 'function' ? cmpVolSlot('scoppi') : 1, limPopVol = typeof cmpLimG === 'function' ? cmpLimG() : 1;
@@ -1558,6 +1558,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     $('carSw').value = carId;
     TP.sim.pw = (TP.sim.pw || 1) * game.perkPow(); TP.sim.mu = (TP.sim.mu || sim.P.mu || 1.1) * game.perkGrip();   // traguardi di chilometri
     sim.quickShift = game.hasPerk('mano');
+    if (window.NightCentralina) NightCentralina.applica(TP, game, carId, S.tune);   // centralina programmabile (centralina.js, v0.260): mappa motore sopra i pezzi
     // limitatore regolabile dal pilota (fino al massimo della centralina) e giri del launch, per auto
     S.limRpm = S.limRpm || {}; S.lchRpm = S.lchRpm || {};
     const limMax = TP.sim.limiter, limR = Math.min(limMax, S.limRpm[carId] || limMax);
@@ -1567,6 +1568,8 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     // cadenza del limitatore: di quanti giri scendere e per quanti ms resta il taglio (per auto, vuoto = valori del limitatore montato)
     S.limDrop = S.limDrop || {}; S.limMs = S.limMs || {};
     sim.P.limDrop = S.limDrop[carId] != null ? S.limDrop[carId] : undefined; sim.P.limMs = S.limMs[carId] || 0;
+    sim.P.limSeq = window.NightCentralina ? NightCentralina.ritmo(game, carId, sim) : null;   // limitatore a ritmo (centralina.js)
+    if (window.NightBang) NightBang.ritmo = !!sim.P.limSeq;
     { const li = tuningItemOf(TUNING, 'limiter', S.tune.limiter), lt = TP.sim.limType;
       const dDef = lt === 'spark' || lt === 'stutter' ? 240 : sim.P.limHyst, soft = lt === 'soft', dNow = sim.P.limDrop != null ? sim.P.limDrop : dDef;
       $('limDrop').value = dNow; $('limDropOut').textContent = soft ? 'dal soft cut' : dNow + ' giri';
@@ -4031,6 +4034,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <script src="officina.js"></script>
 <script src="campioni.js"></script>   <!-- campioni audio dei pezzi del motore: scheda Suoni dell'officina -->
 <script src="bang.js"></script>   <!-- progetto bang: i botti dello scarico da audio/bang/ (docs/bang/) -->
+<script src="centralina.js"></script>   <!-- centralina programmabile: mappa motore, limitatore a ritmo (scheda Centralina di Luca) -->
 <script src="garage.js"></script>
 <script src="lucagarage.js"></script>
 <script src="soccorso.js"></script>
