@@ -1,3 +1,7 @@
+## 05/12/2026 · proprietario (Nico) · v0.258 (**Cartello del banco prova intero**)
+- Nico: entrando da Luca il riquadro in alto a sinistra (CV, auto, 400 m) spesso era tagliato. Causa: l'interno copre lo spazio lasciato dal pannello e si centra sull'auto; con la finestra stretta (o il pannello largo) la scena si taglia ai lati e il cartello (x 62-202) finiva fuori. Ora `interni.js` dice la parte visibile (`NightInterni.vista()`) e il cartello in `interni_hd.js` ne segue il bordo e si rimpicciolisce fino a 0,6 per non coprire l'auto; anche il punto toccabile lo segue.
+- Provato a 1280×720, 1366×768 e 1920×1080: intero in tutti e tre.
+
 ## 05/12/2026 · proprietario (Nico) · v0.257 (**Centralina tutta in una scheda**)
 - Chiesto da Nico («aggancia tutto»). Da Luca Tuning la scheda **Centralina** (`officina.js`, `drawEcu`) ora ha in cima i pezzi **Centralina** (rimappatura, stand-alone, pop & bang) e **Limitatore**, da comprare e montare come in Modifiche; sotto le regolazioni gratis (giri, taglio, launch). In Modifiche → Motore quei due reparti non ci sono più (`OF_ECU`). La riga delle schede è `rows()`, comune a Modifiche e Centralina.
 - Provato nel browser: comprato un limitatore dalla scheda Centralina, la riga del limitatore si aggiorna subito. **Per Luca**: la tua centralina programmabile si aggancia qui (`drawEcu`). Frasi nuove in inglese e portoghese da rileggere.
