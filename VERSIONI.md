@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.260**
+**Versione attuale: v0.263**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -285,4 +285,7 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.257 · 05/12/2026 · proprietario (Nico) · **Centralina tutta in una scheda**: da Luca i pezzi Centralina e Limitatore passano da Modifiche → Motore alla scheda Centralina, sopra le regolazioni di limitatore e launch.
 - v0.258 · 05/12/2026 · proprietario · **Anteprime da Luca Tuning**: disegni dei ricambi scelti per forma e funzione, con nuove illustrazioni per aspirazione, scarichi e reparti scoperti.
 - v0.259 · 05/12/2026 · proprietario (Nico) · Da Luca il cartello BANCO PROVA (CV, auto, 400 m) non si taglia più a sinistra con la finestra stretta: segue il bordo visibile e si rimpicciolisce.
-- v0.260 · 05/12/2026 · proprietario · **Nottolino del titolo**: scatto meccanico breve e standard per la chiave della schermata iniziale.
+- v0.260 · 05/12/2026 · cognato · **Centralina programmabile e limitatore a ritmo**: da Luca, scheda Centralina, si comprano centraline e limitatori (non più in Modifiche) e si programma la mappa motore a tacche (miscela, anticipo, turbo, camme, scoppi) vedendo subito CV, coppia, affidabilità e consumo, con mappe pronte e battito in testa se esageri; il limitatore può tagliare seguendo una sequenza di 16 passi (melodie pronte o a mano, anche al launch) e si ascolta prima di montarlo. `centralina.js`, `sim.js` (`P.limSeq`, battito, calore, consumo).
+- v0.261 · 05/12/2026 · proprietario (Nico) · **Impostazioni premium**: sottoschede a banner con icona e colore, testata illustrata per ogni sottoscheda, riquadri a card, ogni regolazione su una riga grande con icona e una frase che dice cosa fa (`impostazioni.js`).
+- v0.262 · 05/12/2026 · cognato · **Botto pulito**: torna il botto di prima (la libreria di file non si sentiva), ma nitido: non passa più dal tubo che risuona, dall'eco della città e della galleria e dal tetto dell'uscita che lo saturava; onda d'urto all'inizio, corpo che si sente anche dalle casse piccole, botti distinti invece della raffica che grattava; campioni dei botti asciutti e la pop & bang coi botti separati invece del crepitio. Libreria di file spenta.
+- v0.263 · 06/12/2026 · proprietario · **Nottolino del titolo**: scatto meccanico breve e standard per la chiave della schermata iniziale.

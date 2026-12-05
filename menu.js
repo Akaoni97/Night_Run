@@ -43,7 +43,8 @@
     joy.addEventListener('click', () => { if (window.nightPad) { close(); window.nightPad.open(); } });
     const joyP = document.createElement('p'); joyP.className = 'hint'; joyP.textContent = 'Un pad Xbox funziona da solo. Volante, pedali, cambio a H e joystick strani si assegnano qui.';
     const SUBS = [
-      ['grafica', 'Grafica', [panel('Qualità, ora e meteo', [labelOf('linguaSel'), labelOf('q3d'), labelOf('hudModeSel'), labelOf('clockSel'), labelOf('meteoSel'), labelOf('pausaSel'), labelOf('fpsSel')], 'gm-row'), panel('Scritte sulla strada', [labelOf('animeSel'), labelOf('reaSel'), labelOf('pensSel')], 'gm-row'), window.NightPrest ? panel('Prestazioni', [NightPrest.panel()]) : null, q('section.uiprefs')]],
+      // v0.261: riquadri divisi per argomento (le scelte di leggibilita.js si mettono da sole dopo «Interfaccia», nel secondo)
+      ['grafica', 'Grafica', [panel('Qualità, ora e meteo', [labelOf('linguaSel'), labelOf('q3d'), labelOf('clockSel'), labelOf('meteoSel'), labelOf('fpsSel'), labelOf('pausaSel')], 'gm-row'), panel('Strumenti a schermo', [labelOf('hudModeSel')], 'gm-row'), panel('Scritte sulla strada', [labelOf('animeSel'), labelOf('reaSel'), labelOf('pensSel')], 'gm-row'), window.NightPrest ? panel('Prestazioni', [NightPrest.panel()]) : null, q('section.uiprefs')]],
       ['audio', 'Audio', [panel('Volumi e ascolto', [fieldOf('vol'), fieldOf('radioVol'), q('.seg[data-k="view"]') && q('.seg[data-k="view"]').closest('.field')]), q('section.extras .samples')]],
       ['comandi', 'Tasti', [panel('Tasti', [tasti, tastiP]),
         panel('Scorciatoie', ['mapBtn', 'fsBtn2', 'photoBtn', 'replayBtn'].map($), 'gm-row'), panel('Joystick e volante', [joy, joyP]), keysPanel]],
@@ -52,8 +53,8 @@
     ];
     const pagesI = {};
     for (const [id, name, els] of SUBS.filter(Boolean)) {
-      const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.textContent = name; bar.appendChild(b);
-      const pg = document.createElement('div'); pg.className = 'gm-subpage'; pg.hidden = true; for (const el of els) if (el) pg.appendChild(el); wrapI.appendChild(pg);
+      const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.textContent = name; b.dataset.sub = id; bar.appendChild(b);
+      const pg = document.createElement('div'); pg.className = 'gm-subpage'; pg.dataset.sub = id; pg.hidden = true; for (const el of els) if (el) pg.appendChild(el); wrapI.appendChild(pg);
       pagesI[id] = { b, pg }; b.addEventListener('click', () => sub(id));
     }
     let cur = 'grafica';

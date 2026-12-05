@@ -67,5 +67,39 @@ test('dsp.js: senza il flag bang i botti si sentono come prima, col flag si cont
   const src = fs.readFileSync(path.join(__dirname, '..', 'dsp.js'), 'utf8');
   assert.ok(/this\.popMute = fx\.bang \? 0 : 1/.test(src));
   assert.ok(/this\.popMute = 1;/.test(src), 'di serie 1: Supra e V40 come prima');
-  assert.ok((src.match(/\* this\.popMute/g) || []).length >= 4);
+  assert.ok(/const pOld = this\.popClean \? 0 : this\.popMute;/.test(src) && /popDry = pd \* this\.popMute;/.test(src), 'la libreria zittisce sia il botto di prima sia quello pulito');
+  assert.ok((src.match(/\* pOld/g) || []).length >= 4);
+});
+
+// ---- botto pulito (v0.262, dsp.js fx.popClean): il botto di prima, senza tubo che risuona, eco e saturazione
+const dspPop = (env, pulito, auto = 'v40') => {
+  const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'suoni.js', 'cars.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+  const { EngineDSP, CARS } = new Function(src + ';return { EngineDSP, CARS };')();
+  const c = CARS[auto], sel = Object.assign({}, c.presets[0].sel, { ecu: 'popbang' }), tp = c.params(sel);
+  const SR = 48000, d = new EngineDSP(SR), B = 128, N = SR, L = new Float32Array(N), bl = new Float32Array(B), br = new Float32Array(B);
+  d.msg({ cfg: { tune: tp.dsp, view: 1, vol: 0.8, pops: 1, fx: { popClean: pulito } } }); d.msg({ env });
+  const p = { rpm: 0, charge: 0, air: 0, thr: 0, boost: 0, turbo: 0, cut: 0, ovr: 0, running: 0, starter: 0, speed: 0 };
+  for (let i = 0; i < N; i += B) { d.msg({ p, ev: [], pop: i === B * 40 ? 1 : undefined }); d.render(bl, br, B); L.set(bl.subarray(0, Math.min(B, N - i)), i); }
+  const t0 = B * 40, rms = (a, b) => { let s = 0; for (let i = t0 + a; i < t0 + b; i++) s += L[i] * L[i]; return Math.sqrt(s / (b - a)); };
+  let pk = 0; for (let i = t0; i < t0 + SR * 0.1; i++) pk = Math.max(pk, Math.abs(L[i]));
+  return { pk, testa: rms(0, SR * 0.04), coda: rms(SR * 0.15, SR * 0.5) };
+};
+
+test('botto pulito: niente coda né eco (uguale in strada, città e galleria), niente tetto, si sente', () => {
+  const db = (a, b) => 20 * Math.log10(a / b);
+  for (const env of [0, 1, 2]) {
+    const v = dspPop(env, 0), n = dspPop(env, 1);
+    assert.ok(db(n.coda, n.testa) < -28, `ambiente ${env}: coda pulita ${db(n.coda, n.testa).toFixed(1)} dB`);
+    assert.ok(db(v.coda, v.testa) > db(n.coda, n.testa) + 10, `ambiente ${env}: prima la coda era molto più lunga`);
+    assert.ok(n.pk < 0.98, 'non arriva al tetto: niente saturazione'); assert.ok(n.pk > 0.4, 'si sente: picco ' + n.pk.toFixed(2));
+  }
+  const a = dspPop(0, 1), b = dspPop(2, 1);
+  assert.ok(Math.abs(a.testa - b.testa) / a.testa < 0.02 && Math.abs(a.coda - b.coda) / a.coda < 0.05, 'la galleria non aggiunge niente al botto pulito');
+});
+
+test('botto pulito: senza il flag dsp.js resta quello di prima (Supra e V40 come prima)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'dsp.js'), 'utf8');
+  assert.ok(/this\.popClean = 0;/.test(src) && /this\.popClean = fx\.popClean \? 1 : 0;/.test(src));
+  const ix = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(/popClean: bottiVecchi\(\) \? 0 : 1/.test(ix), 'nel gioco è acceso di serie');
 });

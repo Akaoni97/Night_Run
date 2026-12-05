@@ -12,6 +12,8 @@ afterfire.js / kit fiamme (askPop)     ─┼─> dsp.js addPop(big)  ── pop
 | Cosa | Dove |
 | --- | --- |
 | Quando c'è un botto, quanto è forte (`popA`), se è grosso (`popBig`), in che momento (`popC`: 1 rilascio, 2 limitatore, 3 launch), se è borbottio (`popK = 'bur'`, non lo suona la libreria) | `dsp.js` `addPop`, `addBurble` |
+| Botto pulito (di serie, v0.262) | `dsp.js` `fx.popClean`: voce del botto → corpo (banda `pcBP`) + onda d'urto a N (`nwI/nwT/nwA`, `pcLP`) + schiocco + colpo sordo + boato corto → `pcHP` 55 Hz → vista (`pcCab`) → uscita a parte (`pdo`, livello `popG`, tetto morbido); `popNext` distanza minima tra botti nati da soli; anche il borbottio (`burDry`) |
+| Campioni dei botti | `campioni.js` gruppo `botti` (mappa, limitatore): asciutto, senza riverbero; pop & bang = `mappa/pop_bang` |
 | Zittire i botti sintetizzati | `dsp.js` `this.popMute` (flag `fx.bang` da `dspCfg`), moltiplica `pop`, `crack`, `thump`, `popB`. Di serie 1: tutto come prima |
 | Catalogo, scelta, volume, lettore | `bang.js`: `BANG_LIB`, `BANG` (livello, distanza minima tra botti, voci, punto d'ascolto), `bangScegli(info, momento, big)`, `bangGain(a, big)`, `NightBang` |
 | Cosa c'è montato | `cmpInfo` di `campioni.js` (cilindri, scarico, decat, limitatore), passato da `dspCfg` in `index.html` |

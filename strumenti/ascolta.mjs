@@ -2,7 +2,7 @@
 // fuori dal browser, salva un file WAV da ascoltare e stampa i numeri che contano (volume, picchi, saturazione,
 // giri e frequenza degli scoppi). Serve agli assistenti, che nel browser di prova non hanno l'audio.
 //
-// BANG=1: i botti dalla libreria audio/bang/ come nel gioco (bang.js); BANG=<id> forza un botto.
+// BANG=1: i botti dalla libreria audio/bang/ come nel gioco (bang.js); BANG=<id> forza un botto. PULITO=1: il botto pulito (come nel gioco dalla v0.262).
 // Uso (dalla radice del repository):
 //   node strumenti/ascolta.mjs <auto> <copione> <file.wav> [vista] [ambiente]
 //   auto:     id di CARS (supra, v40, e30, panda...)
@@ -36,8 +36,15 @@ const sim = new SupraSim();
 sim.setCar(id === 'supra' ? null : Object.assign({}, c.P));
 sim.setTune(tp.sim); sim.P.mass = c.mass; sim.P.fwd = c.fwd; sim.P.rearW = c.driveW;
 const dsp = new EngineDSP(SR);
-dsp.msg({ cfg: { tune: tp.dsp, view: +vista, vol: 1, pops: process.env.POPS ? 1 : 0, fx: process.env.BANG ? { bang: 1 } : {} } }); sim.cfg.pops = !!process.env.POPS; dsp.msg({ env: +amb });
+dsp.msg({ cfg: { tune: tp.dsp, view: +vista, vol: 1, pops: process.env.POPS ? 1 : 0, fx: Object.assign(process.env.BANG ? { bang: 1 } : {}, process.env.PULITO ? { popClean: 1 } : {}) } });   // PULITO=1: il botto pulito del gioco (v0.262) sim.cfg.pops = !!process.env.POPS; dsp.msg({ env: +amb });
 
+// RITMO=<id> (centralina.js, v0.260): limitatore a ritmo con una melodia pronta; con BANG=1 un botto della libreria a ogni taglio (come gli eventi di after-fire nel gioco)
+let ritmoN = 0;
+if (process.env.RITMO) {
+  const Cm = createRequire(import.meta.url)('../centralina.js'), Q = Cm.ECU_RITMI.find((q) => q.id === process.env.RITMO);
+  if (!Q) { console.error('ritmo sconosciuto: ' + process.env.RITMO + ' (' + Cm.ECU_RITMI.map((q) => q.id).join(', ') + ')'); process.exit(1); }
+  sim.P.limSeq = Cm.ecuRitmo({ on: true, passi: Q.passi, ms: Q.ms }, true);
+}
 const lim = tp.sim.limiter || 7000, cyl = (tp.dsp && tp.dsp.cyl) || 6;
 // copioni: (t, sim) → gas, e intanto cambiano marcia; durata in secondi
 const COP = {
@@ -87,6 +94,10 @@ for (let i = 0; i < N; i += B, k++) {
   if (C.ev) for (const [te, e] of C.ev) if (te >= t && te < t + dt) evs.push(Object.assign({}, e));
   dsp.msg({ p: sim.audioParams(), ev: evs });
   dsp.render(bl, br, B);
+  if (bangLib && sim.P.limSeq && (sim.cutN | 0) !== ritmoN) {     // ritmo: un botto per taglio, gli scoppi a caso del limitatore no
+    ritmoN = sim.cutN | 0; const x = bangLib.file('secco', 1 + (bangLib.n++ % 4)); bangLib.mix = bangLib.mix || []; bangLib.mix.push({ i, x, g: bangLib.Bm.bangGain(1.1, false) * bangLib.vg });
+  }
+  if (bangLib && sim.P.limSeq && (dsp.popN | 0) !== bangLib.pn && (dsp.popC === 2 || dsp.popC === 3)) bangLib.pn = dsp.popN | 0;
   if (bangLib && (dsp.popN | 0) !== bangLib.pn) {
     bangLib.pn = dsp.popN | 0;
     if (dsp.popK !== 'bur' && t - bangLib.last >= bangLib.wait) {

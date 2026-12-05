@@ -16,6 +16,7 @@ Ordine di lettura:
 - **La libreria si allarga, non si riscrive**: un botto nuovo = una ricetta in `strumenti/bang/genera.py` + una voce in
   `BANG_LIB` di `bang.js`. I file sono sempre fatti a codice (niente registrazioni di altri).
 - **Il quando resta a `dsp.js`** (e agli eventi di after-fire di `docs/fiamme/`): il botto e la fiamma restano uniti
-  (`popN`). `bang.js` decide solo **come** suona.
+  (`popN`). Dalla v0.262 il botto di serie è il **botto pulito** di `dsp.js` (`fx.popClean`); la libreria di file di `bang.js`
+  è spenta e resta come prova.
 - Si giudica a orecchio, sul PC: i numeri dicono che non satura e non ha code, non che è bello. Mandare sempre un MP3.
 - Dopo ogni intervento: una voce in `STORIA.md`, aggiornare `APERTI.md`, oltre a `VERSIONI.md` e `DIARIO.md`.
