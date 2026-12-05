@@ -1,3 +1,7 @@
+## 05/12/2026 · proprietario (Nico) · v0.251 (**Avvisi delle app nuove a fasce**)
+- Punto 5 del controllo, scelto da Nico. In `telefono.js` gli avvisi «Nuova app» dei cartelloni si raccolgono e si dicono in un momento calmo: sotto `TEL_AVVISO_LENTO` (30 km/h), in un locale, o al massimo dopo `TEL_AVVISO_ATTESA` (90 s); più app insieme = un avviso solo. Col telefono aperto sulla schermata principale non serve.
+- Provato nel browser: a 100-120 km/h niente avviso, fermandosi arriva «Nuove app: Lavori, Passeggeri». Frase nuova in inglese e portoghese da rileggere (Luca).
+
 ## 05/12/2026 · proprietario (Nico) · v0.250 (**Avvisi uno alla volta, lingue, Ritrovo vivo**)
 - Dal controllo del gioco, punti 1-3 scelti da Nico. **Avvisi**: a destra uno alla volta (due solo per polizia, perdite, soldi), un avviso normale aspetta al massimo 6 s che sparisca la striscia gialla; l'avviso del telefono e i pensieri aspettano che non ci sia già un'altra scritta (`NightCalma.occupato` in `leggibile.js`, telefono al massimo 10 s, le cose brutte mai). Test nuovo `test/calma.test.js`.
 - **Lingue**: partita automatica in inglese e portoghese per menu, telefono e tutti i locali; aggiunte le frasi rimaste in italiano (diario, libretto, quadro, radio che disturba, date). **Da rileggere (Luca)**.

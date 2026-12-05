@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.250**
+**Versione attuale: v0.251**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -276,3 +276,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.249 · 05/12/2026 · proprietario · **Lingue nel programma per Windows**: `desktop/copia-gioco.js` non copiava la cartella `lingue/`, quindi il programma restava in italiano anche scegliendo inglese o portoghese. Ora la copia, e un test controlla che ci sia ogni cartella da cui `index.html` carica qualcosa.
 - v0.242 · 05/12/2026 · proprietario · **Lingue, seconda fase**: in inglese e portoghese anche telefono e app (lavori, valigette, traguardi, ruota, garage, documenti, soccorso, annunci, diario, classifiche), missioni, viaggio (autostoppisti, bisogni, bagno, consegne, eventi strani), polizia, forature e cambio gomma, pompa, lavaggio, compressore, bar, gratta e vinci, Autosalone, sfascio e Casinò (circa 1.100 frasi in più). In `lingua.js` un `{t}` in fondo alla frase può essere vuoto e un filtro rapido evita le espressioni inutili. Storia e chat nella terza fase.
 - v0.250 · 05/12/2026 · proprietario · **Avvisi uno alla volta, lingue, Ritrovo vivo**: gli avvisi a destra escono uno alla volta (due solo se importanti) e aspettano la striscia gialla; telefono e pensieri aspettano che sulla strada non ci sia già un'altra scritta (`NightCalma` in `leggibile.js`); 16 frasi in più in inglese e portoghese trovate giocando; nel Ritrovo c'è la tua auto, con scoppi allo scarico, flash dei telefoni e la sfida dei 400 m col semaforo e le auto che partono.
+- v0.251 · 05/12/2026 · proprietario · **Avvisi delle app nuove a fasce**: superando i cartelloni l'avviso «Nuova app» non arriva più in corsa; aspetta un momento calmo (sotto i 30 km/h o in un locale, al massimo 90 s) e le app arrivate insieme stanno in un solo avviso («Nuove app: Lavori, Passeggeri»).

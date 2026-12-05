@@ -5520,4 +5520,5 @@ Object.assign(window.NR_LINGUA_DATI.pt, {
   "casinò {0} m": "cassino {0} m",
   "Di serie · Fuel cut": "Original · Corte de combustível",
   "SEI AL KM {0}": "VOCÊ ESTÁ NO KM {0}",
+  "Nuove app: {t}. Tocca per scaricarle.": "Novos apps: {t}. Toque para baixá-los.",
 });
