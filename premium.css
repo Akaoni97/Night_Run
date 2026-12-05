@@ -500,12 +500,7 @@
   min-height: 49px; padding: 5px 8px; gap: 10px; border: 1px solid transparent; border-radius: 0; color: #eef0f4;
   background: #151923; text-shadow: none;
 }
-:root:not(.classico) .gm-tabs button svg { display: none; }
-:root:not(.classico) .gm-px {
-  display: grid; place-items: center; width: 34px; height: 34px;
-  background: #0d1119; box-shadow: inset 0 0 0 1px #343a4a; color: var(--tc);
-}
-:root:not(.classico) .gm-px::before, :root:not(.classico) .gm-mark::before {
+:root:not(.classico) .gm-mark::before {
   content: ""; display: block; width: 24px; height: 24px;
   background: currentColor; mask: var(--menu-px) center / contain no-repeat;
 }
@@ -517,7 +512,6 @@
   border-left: 4px solid var(--tc); padding-left: 5px; box-shadow: none;
 }
 :root:not(.classico) .gm-tabs button[aria-selected="true"]::before { content: none; }
-:root:not(.classico) .gm-tabs button[aria-selected="true"] .gm-px { background: var(--tc); box-shadow: inset 0 -3px 0 #0003; color: #11141b; }
 :root:not(.classico) .gm-back {
   border-radius: 0; color: #161107; background: var(--acc);
   box-shadow: inset 0 -3px 0 #0006; padding: 12px 10px; min-height: 42px;
@@ -607,8 +601,6 @@
   :root:not(.classico) .gm-logo::before { width: 16px; height: 12px; }
   :root:not(.classico) .gm-tabs button { grid-template-columns: 1fr; justify-items: center; min-width: 36px; min-height: 38px; padding: 2px; }
   :root:not(.classico) .gm-tabs button[aria-selected="true"] { padding: 2px; border-width: 1px 1px 3px; }
-  :root:not(.classico) .gm-px { width: 30px; height: 28px; box-shadow: none; }
-  :root:not(.classico) .gm-px::before { width: 24px; height: 24px; }
   :root:not(.classico) .gm-back { padding: 6px 9px; min-height: 38px; }
   :root:not(.classico) .gm-back b { font-size: 15px; }
   :root:not(.classico) .gm-back kbd { display: none; }

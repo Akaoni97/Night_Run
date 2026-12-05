@@ -4,6 +4,10 @@
 - Le battute di chi sta nei locali (Nabir, Rossana, Phill Grill, Tito, Nico, Luca, Jeshka, Rocco, Massimo, il croupier) erano già tradotte: ho rifatto il giro di tutti i locali in portoghese e inglese, restano solo marche e nomi propri.
 - Provato: 552 test verdi, nel browser la radio che disturba in inglese («The wind dro*s»), giro di tutti i locali in pt e en senza errori in console. **Non provato**: PC vero e telefono vero.
 
+## 05/12/2026 · proprietario (Nico) · v0.244 (**Icone del menu di pausa**, Codex)
+- La barra delle sezioni usa icone vettoriali con tratto uniforme. Ogni voce conserva il proprio colore e quella selezionata si riconosce anche dalla tinta di sfondo.
+- Nota (v0.245): due caricamenti successivi («ok», «pk») avevano lasciato i segni di un conflitto (`<<<<<<<`) in `menu.js`, `interfaccia_stili.css`, `VERSIONI.md` e `DIARIO.md`: con `menu.js` rotto il gioco non partiva. Tolti tenendo la versione delle icone.
+
 ## 05/12/2026 · proprietario (Nico) · v0.244 (**Lingue: quarta fase, tutto il resto**)
 - Chiesto da Nico: «finisci di tradurre tutto». In inglese e portoghese ora c'è anche il resto: i nomi e le descrizioni dei pezzi di tutte le auto in officina (la marca resta com'è, il nome del pezzo si traduce: `officina.js` e `index.html` passano il nome a `NightLingua.tr`), schede dei motori, famiglie di suono, i tipi di fiamme, il menu, i tasti, joystick e volante, Sviluppatori, salvataggi e aggiornamenti, la radio, paesaggi e capitali, avvisi di guida e cambio. Circa 1.450 frasi in più in `lingue/en.js` e `lingue/pt.js` (blocchi «v0.244, quarta fase»).
 - `lingua.js`: la frase coi soli numeri vale prima dei modelli con {t}, e un modello con {t} che non traduce niente lascia provare il successivo.

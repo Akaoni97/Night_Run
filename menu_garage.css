@@ -64,9 +64,21 @@
 :root:not(.classico) #gameMenu .gm-tabs button:hover { background: #ffffff0b; }
 :root:not(.classico) #gameMenu .gm-tabs button b { font: 400 clamp(14px, 1.16vw, 19px)/1.12 var(--gn-title); letter-spacing: .025em; }
 :root:not(.classico) #gameMenu .gm-tabs button small { display: none; }
-:root:not(.classico) #gameMenu .gm-tabs button .gm-px { width: 29px; height: 29px; background: none; box-shadow: none; color: var(--tc); }
-:root:not(.classico) #gameMenu .gm-tabs button .gm-px::before { width: 24px; height: 24px; }
-:root:not(.classico) #gameMenu .gm-tabs [data-tab="bagagliaio"] .gm-px::before { mask-image: var(--mp-car); }
+#gameMenu .gm-tabs .gm-tab-icon {
+  display: block;
+  width: 29px;
+  height: 29px;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  stroke: var(--tc);
+  stroke-width: 1.65;
+}
+#gameMenu .gm-tabs [aria-selected="true"] .gm-tab-icon {
+  background: color-mix(in srgb, var(--tc) 13%, transparent);
+}
 :root:not(.classico) #gameMenu .gm-tabs button[aria-selected="true"] {
   background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 24%, #121822), #111822 90%);
   box-shadow: inset 3px 0 var(--tc);

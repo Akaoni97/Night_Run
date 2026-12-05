@@ -14,15 +14,15 @@
 
   // icone delle schede (disegnate a tratto, prendono il colore della scheda)
   const ICO = {
-    partita: '<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>',
+    partita: '<path d="M4 21V4m0 1c3-2 5-2 8 0s5 2 8 0v10c-3 2-5 2-8 0s-5-2-8 0"/><path d="M9 4v9m6-7v9M4 10c3-2 5-2 8 0s5 2 8 0"/>',
     garage: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>',
-    bagagliaio: '<path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/>',
-    guida: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.6 10.5h6.2M14.2 10.5h6.2M12 14.2V20.5"/>',
-    quadro: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1.3"/>',
-    svil: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+    bagagliaio: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12c5 2 13 2 18 0m-9 0v3"/>',
+    guida: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="m3.3 9 6.4 2m4.6 0 6.4-2M12 14.5V21"/>',
+    quadro: '<path d="M4 19a9 9 0 1 1 16 0ZM6.5 13h1m4.5-5v1m4.2 3.8 1.3-.8M12 16l3-4"/><circle cx="12" cy="16" r=".7"/>',
+    svil: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/>',
     aiuto: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 3 3v2m0 3h.01"/>',
     aggiornamenti: '<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>',
-    imp: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    imp: '<path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
   };
   const PIXEL_TABS = { partita: 'flag', garage: 'wrench', bagagliaio: 'box', guida: 'wheel', quadro: 'gauge', imp: 'settings', aiuto: 'info', aggiornamenti: 'download', svil: 'code' };
   // pezzi della pagina che si spostano: un riquadro col titolo, e il blocco (.field) che contiene un controllo
@@ -116,8 +116,7 @@
     const els = get().filter(Boolean); if (!els.length) continue;
     const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.dataset.tab = id; b.setAttribute('aria-selected', 'false'); b.style.setProperty('--tc', col);
     b.setAttribute('aria-label', title);
-    if (window.NightPremium) b.style.setProperty('--menu-px', NightPremium.url(PIXEL_TABS[id]));
-    b.innerHTML = `<i class="gm-px" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[id] || ''}</svg><span><b>${title}</b><small>${sub}</small></span>`;
+    b.innerHTML = `<svg class="gm-tab-icon" viewBox="0 0 24 24" aria-hidden="true">${ICO[id] || ''}</svg><span><b>${title}</b><small>${sub}</small></span>`;
     b.addEventListener('click', () => show(id)); nav.appendChild(b);
     const pg = document.createElement('section'); pg.className = 'gm-page'; pg.hidden = true; pg.dataset.tab = id;
     for (const el of els) pg.appendChild(el);
