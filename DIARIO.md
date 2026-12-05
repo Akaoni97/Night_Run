@@ -1,3 +1,7 @@
+## 05/12/2026 · proprietario (Nico) · v0.260 (**Nottolino del titolo**)
+- Un solo scatto meccanico di 145 ms per la chiave del menu principale, uguale per tutte le auto, con volume del gioco e dissolvenza se si rilascia subito.
+- Provato nel browser con puntatore e Invio; il campione è identico a ogni pressione e la scena si avvia regolarmente.
+
 ## 05/12/2026 · proprietario (Nico) · v0.259 (**Cartello del banco prova intero**)
 - Nico: entrando da Luca il riquadro in alto a sinistra (CV, auto, 400 m) spesso era tagliato. Causa: l'interno copre lo spazio lasciato dal pannello e si centra sull'auto; con la finestra stretta (o il pannello largo) la scena si taglia ai lati e il cartello (x 62-202) finiva fuori. Ora `interni.js` dice la parte visibile (`NightInterni.vista()`) e il cartello in `interni_hd.js` ne segue il bordo e si rimpicciolisce fino a 0,6 per non coprire l'auto; anche il punto toccabile lo segue.
 - Provato a 1280×720, 1366×768 e 1920×1080: intero in tutti e tre.
