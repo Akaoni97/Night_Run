@@ -10,3 +10,4 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
+| Claude (per Nico) | Impostazioni del menu più premium: sottoschede a banner, righe con icona e descrizione | `impostazioni.js` (nuovo), `index.html` (una riga), `lingue/` | 05/12 23:40 |

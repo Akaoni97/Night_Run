@@ -468,7 +468,7 @@
   "Cannonata": "Cannon shot",
   "Schiocco": "Snap",
   "Pa-BAM": "Pa-BAM",
-  // v0.257: centralina programmabile (centralina.js)
+  // v0.260: centralina programmabile (centralina.js)
   "Ricca": "Rich",
   "Magra": "Lean",
   "Quanta benzina entra a ogni scoppio. Magra spinge di più ma scalda; ricca è più sicura e beve di più.": "How much fuel goes into each bang. Lean pulls harder but runs hot; rich is safer and drinks more.",
@@ -5644,6 +5644,10 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "Scegli la lingua: il gioco salva la partita, si riavvia e ti rimette dove eri.": "Pick a language: the game saves your progress, restarts and puts you back where you were.",
   "Esci prima dal locale: la lingua si cambia in strada.": "Leave the place first: the language is changed out on the road.",
   // Frasi rimaste in italiano trovate giocando in lingua (v0.250)
+  // Centralina da Luca coi pezzi (v0.257)
+  'Aspirazione, cilindrata, camme, il reparto speciale dell\'auto, benzina (centralina e limitatore sono nella scheda Centralina): quanta potenza fa il motore, a che giri la dà e quanta pressione regge.':
+    'Intake, displacement, cams, the car\'s special department, fuel (ECU and limiter are in the ECU tab): how much power the engine makes, at what revs and how much boost it holds.',
+  'Luca: «Prima il pezzo: centralina e limitatore. Poi la regolo io.»': 'Luca: «First the part: ECU and limiter. Then I tune it.»',
   // menu: Stato dell'auto e Centralina da Luca (v0.256)
   "Stato dell'auto": "Car condition",
   "Condizioni, manutenzione, rapporti, chilometri": "Condition, maintenance, gear ratios, kilometres",

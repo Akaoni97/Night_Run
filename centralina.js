@@ -1,5 +1,5 @@
 // ============================================================================
-//  Night Run · Centralina programmabile (v0.257, chiesto da Luca)
+//  Night Run · Centralina programmabile (v0.260, chiesto da Luca)
 // ----------------------------------------------------------------------------
 //  La centralina non è più solo un pezzo da comprare: da Luca Tuning si programma. Tre parti:
 //   1. Mappa motore: miscela, anticipo, pressione del turbo, fasatura delle camme, scoppi in rilascio. Ogni regolazione

@@ -240,7 +240,7 @@ class SupraSim {
     for (let i = 0; i < n; i++) this.step(h);
     // grandezze lente: temperature, carburante, cronometri
     const load = this.running ? SIM_CLAMP(this.charge, 0, 2.4) * this.rpm / 7000 : 0;
-    this.waterT += ((this.running ? 86 + 5 * load + 9 * (this.tune.heat || 0) * load : this.waterT > 40 ? 60 : this.waterT) - this.waterT) * dt * 0.012;   // heat: mappa spinta della centralina (v0.257)
+    this.waterT += ((this.running ? 86 + 5 * load + 9 * (this.tune.heat || 0) * load : this.waterT > 40 ? 60 : this.waterT) - this.waterT) * dt * 0.012;   // heat: mappa spinta della centralina (v0.260)
     this.oilT += ((this.running ? 90 + 14 * load : 60) - this.oilT) * dt * 0.006;
     const mt = this.tune.maint || {}, oilK = 0.35 + 0.65 * Math.min(1, (mt.oil ?? 1) / 0.25);
     const oilTarget = (this.running ? (this.oilT > 85 ? 0.9 : 1.4) + 4.0 * Math.min(1, this.rpm / 5500) : (this.starter ? 0.35 : 0)) * oilK;
@@ -260,7 +260,7 @@ class SupraSim {
     // consumo: ~300 g/kWh di potenza effettiva + minimo; serbatoio da 70 litri
     if (this.running) {
       const kw = Math.max(0, this.Tnet) * this.rpm / 9549;
-      this.fuelRate = (0.00035 + kw * 300 / 740 / 3600) * (this.tune.fuelK || 1);   // litri al secondo (fuelK: miscela della centralina, v0.257)
+      this.fuelRate = (0.00035 + kw * 300 / 740 / 3600) * (this.tune.fuelK || 1);   // litri al secondo (fuelK: miscela della centralina, v0.260)
       this.fuel = Math.max(0, this.fuel - dt * this.fuelRate / this.P.tank);
     } else this.fuelRate = 0;
     const dist = Math.abs(this.v) * dt / 1000;
@@ -403,7 +403,7 @@ class SupraSim {
       if (this.stutter) { this.stuT = ((this.stuT || 0) + h) % 0.13; this.cutLaunch = rpm > P.launchRpm - 350 && (this.stuT < 0.065 || rpm > P.launchRpm); }
       else if (this.launchArmed) { if (this.cutLaunch) { if (rpm < P.launchRpm - 150) this.cutLaunch = false; } else if (rpm > P.launchRpm) this.cutLaunch = true; }
       else this.cutLaunch = false;
-      // limitatore a ritmo (v0.257, centralina.js): al limitatore o al launch taglia seguendo una sequenza di passi (1 = taglio
+      // limitatore a ritmo (v0.260, centralina.js): al limitatore o al launch taglia seguendo una sequenza di passi (1 = taglio
       // d'accensione, cioè uno scoppio; 0 = spinge). Nei passi «spinge» oltre il limite toglie coppia senza tagliare (softK, muto),
       // così il ritmo non si rompe; oltre il limite + 300 giri taglia comunque. Senza P.limSeq tutto come prima
       const sq = P.limSeq;
@@ -654,7 +654,7 @@ class SupraSim {
   audioParams() {
     const P = this.P, vw = this.ww * P.r;
     return {
-      knock: (this.tune.knock || 0) * (this.running && this.thr > 0.6 && this.rpm > 2500 ? 1 : 0),   // battito in testa (centralina.js, v0.257)
+      knock: (this.tune.knock || 0) * (this.running && this.thr > 0.6 && this.rpm > 2500 ? 1 : 0),   // battito in testa (centralina.js, v0.260)
       rpm: this.rpm, charge: this.charge * (0.35 + 0.65 * (this.softK ?? 1)), soft: 1 - (this.softK ?? 1), air: this.air, thr: this.thr, boost: this.pipeP, turbo: this.tur,
       cut: this.cut, ovr: this.ovr, running: this.running ? 1 : 0, starter: this.starter ? 1 : 0,
       speed: Math.abs(this.v), spin: Math.max(SIM_CLAMP((Math.abs(vw - this.v) - 1.5) / 5, 0, 1), this.locked ? SIM_CLAMP(Math.abs(this.v) / 10, 0, 0.9) : 0), abs: this.abs ? 1 : 0, tc: this.tcAct ? 1 : 0, iat: this.iat || 0,

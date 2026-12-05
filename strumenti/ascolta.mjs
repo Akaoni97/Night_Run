@@ -38,7 +38,7 @@ sim.setTune(tp.sim); sim.P.mass = c.mass; sim.P.fwd = c.fwd; sim.P.rearW = c.dri
 const dsp = new EngineDSP(SR);
 dsp.msg({ cfg: { tune: tp.dsp, view: +vista, vol: 1, pops: process.env.POPS ? 1 : 0, fx: process.env.BANG ? { bang: 1 } : {} } }); sim.cfg.pops = !!process.env.POPS; dsp.msg({ env: +amb });
 
-// RITMO=<id> (centralina.js, v0.257): limitatore a ritmo con una melodia pronta; con BANG=1 un botto della libreria a ogni taglio (come gli eventi di after-fire nel gioco)
+// RITMO=<id> (centralina.js, v0.260): limitatore a ritmo con una melodia pronta; con BANG=1 un botto della libreria a ogni taglio (come gli eventi di after-fire nel gioco)
 let ritmoN = 0;
 if (process.env.RITMO) {
   const Cm = createRequire(import.meta.url)('../centralina.js'), Q = Cm.ECU_RITMI.find((q) => q.id === process.env.RITMO);

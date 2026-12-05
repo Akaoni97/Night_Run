@@ -446,7 +446,7 @@ class EngineDSP {
       c.tp = (11 + 15 * Math.max(0, 1 - Math.min(ch, 1))) * (1 + this.g() * 0.035) * this.vc.pulse;
       c.j = this.g() * (0.5 + 2.8 * low);                                   // scoppio un po' in anticipo o in ritardo
       c.nz = 0.22 + 0.32 * Math.min(ch, 1.6);
-      this.knock += comb * 0.5 * (1 + 4 * this.vc.diesel + 7 * (T.knock || 0) * (Math.abs(this.r()) < 0.35 ? 1 : 0));   // gasolio: il ticchettio della combustione; T.knock: battito in testa della mappa (v0.257), a colpi irregolari
+      this.knock += comb * 0.5 * (1 + 4 * this.vc.diesel + 7 * (T.knock || 0) * (Math.abs(this.r()) < 0.35 ? 1 : 0));   // gasolio: il ticchettio della combustione; T.knock: battito in testa della mappa (v0.260), a colpi irregolari
     } else {
       c.tp = 28; c.nz = 0.12;
     }

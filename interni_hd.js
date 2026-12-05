@@ -1108,8 +1108,13 @@
       // il cartello dei dati dell'auto: i numeri veri (pezzi montati compresi), le curve e, sopra un pezzo, la differenza
       { const sc = SH.sch, D = dynoDati(), A = window.NightOfficina && NightOfficina.anteprima, ak = A ? A.dcv + '|' + A.dnm + '|' + A.det : '';
         if (!S.scr || S.scrD !== D || S.scrK !== ak) { S.scrD = D; S.scrK = ak; S.scr = mini(sc.w, sc.h, (f) => schedaDisegna(f, sc.w, sc.h, D, A)); }
-        g.drawImage(S.scr, sc.x, sc.y, sc.w, sc.h); glow(g, sc.x + sc.w / 2, sc.y + sc.h / 2, 96, '70,170,255', 0.07, 0.9);
-        if (D) R(g, sc.x + 4.5 + ((t * 0.12) % 1) * (sc.w - 9), sc.y + sc.h - 22.5, 0.5, 17, 'rgba(255,255,255,.25)'); }   // il cursore che scorre i giri
+        // v0.258: con la finestra stretta (pannello largo) la scena si taglia a sinistra e il cartello spariva: segue il bordo
+        // della parte visibile e, se serve, si rimpicciolisce (fino a 0,6) per non finire sopra l'auto (che parte da x 210)
+        const V = window.NightInterni && NightInterni.vista ? NightInterni.vista() : null;
+        const bx = V ? Math.max(sc.x, V.x0 + 3) : sc.x, by = V ? Math.max(sc.y, V.y0 + 3) : sc.y, k = Math.max(0.6, Math.min(1, (206 - bx) / sc.w)), bw = sc.w * k, bh = sc.h * k;
+        g.drawImage(S.scr, bx, by, bw, bh); glow(g, bx + bw / 2, by + bh / 2, 96 * k, '70,170,255', 0.07, 0.9);
+        if (D) R(g, bx + (4.5 + ((t * 0.12) % 1) * (sc.w - 9)) * k, by + (sc.h - 22.5) * k, 0.5, 17 * k, 'rgba(255,255,255,.25)');
+        const hb = this.hot && this.hot[1]; if (hb && hb.label === 'Banco prova') Object.assign(hb, { x: bx, y: by, w: bw, h: bh }); }   // il cursore che scorre i giri
       // l'insegna: lampadine che corrono, cornice di neon che pulsa, freccette che inseguono, LUCA sempre acceso, GARAGE che ogni tanto sfarfalla
       { const b = SH.ins, px = 2.8, fl = Math.sin(t * 11) * Math.sin(t * 4.3) > 0.8 ? 0.2 : 1, ph = Math.floor(t * 7) % 3, ch = Math.floor(t * 4) % 4;
         const wA = 5 * 6 * px, full = tw5('LUCA GARAGE', px), x0 = b.x + (b.w - full) / 2, y0 = b.y + 7.5, A = S.nLuca, B = S.nGarage, cy = b.y + b.h / 2 - 2;

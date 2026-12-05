@@ -184,7 +184,7 @@
   // Le coordinate di disegno restano 640×360: con 2 si può disegnare a mezze unità. La sceglie la scena (ss).
   let SSc = 1;
   const setSS = (ss) => { if (SSc === ss) return; SSc = ss; off.width = bg.width = W * ss; off.height = bg.height = H * ss; };
-  let fit = { s: 1, ox: 0, oy: 0 };
+  let fit = { s: 1, ox: 0, oy: 0 }; let vis = { x0: 0, y0: 0, x1: W, y1: H };
   function mount() {
     if (cv) return;
     const stage = document.getElementById('roadStage'); if (!stage) return;
@@ -227,6 +227,7 @@
     let ox = vx + vw / 2 - fx * s, oy = vy + vh / 2 - fy * s;
     ox = Math.min(vx, Math.max(vx + vw - W * s, ox)); oy = Math.min(0, Math.max(Math.min(vy + vh, h) - H * s, oy));
     fit = { s, ox, oy };
+    vis = { x0: (vx - ox) / s, y0: (vy - oy) / s, x1: (vx + vw - ox) / s, y1: (vy + vh - oy) / s };   // la parte della scena che si vede (v0.258)
   }
   const fitKey = () => { const pb = document.getElementById('placeBox'), r = pb && !pb.hidden ? pb.getBoundingClientRect() : null; const b = cv.getBoundingClientRect(); return [b.width, b.height, r ? Math.round(r.left) : -1, r ? Math.round(r.top) : -1].join(','); };
   function draw(now) {
@@ -274,6 +275,7 @@
     hide(on) { vela = !!on; if (cv) { cv.style.opacity = vela ? '0' : String(alpha); cv.style.pointerEvents = vela ? 'none' : 'auto'; } },
     get covers() { return !vela && !!(cur && !closing && alpha >= 1 && fullT && performance.now() - fullT > 700); },   // 0,7 s: la dissolvenza CSS (0,45 s) è finita
     // da coordinate della scena (640×360) a coordinate dello schermo (per le prove)
+    vista() { return vis; },   // rettangolo della scena visibile accanto al pannello: per tenere dentro le cose importanti
     point(x, y) { if (!cv) return null; const b = cv.getBoundingClientRect(), dpr = cv.width / b.width; return { x: b.left + (fit.ox + x * fit.s) / dpr, y: b.top + (fit.oy + y * fit.s) / dpr }; },
   };
   window.addEventListener('resize', () => { fitDirty = true; resize(); });

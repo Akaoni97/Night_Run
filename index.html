@@ -1558,7 +1558,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     $('carSw').value = carId;
     TP.sim.pw = (TP.sim.pw || 1) * game.perkPow(); TP.sim.mu = (TP.sim.mu || sim.P.mu || 1.1) * game.perkGrip();   // traguardi di chilometri
     sim.quickShift = game.hasPerk('mano');
-    if (window.NightCentralina) NightCentralina.applica(TP, game, carId, S.tune);   // centralina programmabile (centralina.js, v0.257): mappa motore sopra i pezzi
+    if (window.NightCentralina) NightCentralina.applica(TP, game, carId, S.tune);   // centralina programmabile (centralina.js, v0.260): mappa motore sopra i pezzi
     // limitatore regolabile dal pilota (fino al massimo della centralina) e giri del launch, per auto
     S.limRpm = S.limRpm || {}; S.lchRpm = S.lchRpm || {};
     const limMax = TP.sim.limiter, limR = Math.min(limMax, S.limRpm[carId] || limMax);

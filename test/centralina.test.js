@@ -1,4 +1,4 @@
-// Centralina programmabile (v0.257, centralina.js): mappa motore e limitatore a ritmo
+// Centralina programmabile (v0.260, centralina.js): mappa motore e limitatore a ritmo
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

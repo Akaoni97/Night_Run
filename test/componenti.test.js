@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const dir = new URL('../', import.meta.url);
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'suoni.js', 'cars.js', 'componenti.js'].map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const E = new Function(src + ';return { CARS, CAR_IDS, TUNING, COMP, COMP_POS, compPos, compHTML }')();
+const E = new Function(src + ';return { CARS, CAR_IDS, TUNING, COMP, COMP_POS, COMP_OFF, compPos, compOffVisual, compHTML }')();
 
 test('i file dello zip ci sono e il catalogo combacia col foglio', () => {
   for (const f of [E.COMP.atlas, E.COMP.atlasHd, ...E.COMP.rarita, 'img/componenti/catalogo.json']) assert.ok(existsSync(new URL(f, dir)), f);
@@ -56,4 +56,40 @@ test('le valigette danno l\'illustrazione col pezzo', () => {
   const v = readFileSync(new URL('valigette.js', dir), 'utf8');
   assert.match(v, /comp: typeof compPos === 'function' \? compPos\(c\.cat, c\.it\.id/);
   assert.match(v, /window\.compDraw\(x, prize\.comp/);
+});
+
+test('officina: tutte le alternative del reparto hanno un disegno distinto', () => {
+  const atlas = readFileSync(new URL('img/componenti/modifiche.svg', dir), 'utf8');
+  const ids = [...atlas.matchAll(/^<g id="([^"]+)"/gm)].map((m) => m[1]);
+  assert.deepEqual(ids, E.COMP_OFF);
+  for (const id of E.CAR_IDS) {
+    const tuning = id === 'supra' ? E.TUNING : E.CARS[id].tuning;
+    for (const [cat, reparto] of Object.entries(tuning || {})) {
+      if (reparto.items.length < 2) continue;
+      const celle = new Set();
+      for (const it of reparto.items) {
+        const p = E.compOffVisual(cat, it.id, reparto.items);
+        const nome = `${id}/${cat}/${it.id}`;
+        assert.ok(p, nome);
+        assert.ok(p.x >= 0 && p.x < p.cols && p.y >= 0 && p.y < p.rows, nome);
+        const cella = `${p.src}/${p.x}/${p.y}`;
+        assert.ok(!celle.has(cella), nome);
+        celle.add(cella);
+      }
+    }
+  }
+});
+
+test('officina: l’ID generico non confonde filtri di forma diversa né gli scarichi della 2002 Turbo', () => {
+  const { intake, exhaust } = E.CARS.b2002.tuning;
+  for (const [id, nome] of [['pannello', 'pannello-airbox'], ['cono', 'cono'], ['fungo', 'fungo']]) {
+    assert.equal(E.compOffVisual('intake', id, intake.items).nome, nome);
+  }
+  for (const [id, nome] of [['catback', 'doppio'], ['centrale', 'centrale'], ['race', 'libero']]) {
+    assert.equal(E.compOffVisual('exhaust', id, exhaust.items).nome, nome);
+  }
+  const filtro = (name) => E.compOffVisual('intake', 'pf', [{ id: 'oem' }, { id: 'pf', name }]).nome;
+  assert.equal(filtro('Filtro a cono Pipercross'), 'cono');
+  assert.equal(filtro('Filtro a fungo con presa fredda'), 'fungo');
+  assert.equal(filtro('Filtro sportivo K&N'), 'pannello');
 });
