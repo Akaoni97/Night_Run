@@ -420,9 +420,15 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     if (tab === 'fiamme' && !fiamme) tab = 'mod';
     h += `<div class="of-tabs" role="tablist"><button type="button" role="tab" data-tab="mod" aria-selected="${tab === 'mod'}">Modifiche</button><button type="button" role="tab" data-tab="swap" aria-selected="${tab === 'swap'}">Swap motore${dId ? ' ✓' : ''}</button>`
       + (suoni ? `<button type="button" role="tab" data-tab="suoni" aria-selected="${tab === 'suoni'}">Suoni</button>` : '')
-      + (fiamme ? `<button type="button" role="tab" data-tab="fiamme" aria-selected="${tab === 'fiamme'}">Fiamme${fiammeKit(g.s, carId) || fiammeColore(g.s, carId) ? ' ✓' : ''}</button>` : '') + '</div>';
-    h += tab === 'mod' ? drawMod(ctx, career, money) : tab === 'suoni' ? NightCampioni.html(ctx) : tab === 'fiamme' ? drawFiamme(ctx, carId, career, money) : drawSwap(ctx, carId, dId, career, money);
+      + (fiamme ? `<button type="button" role="tab" data-tab="fiamme" aria-selected="${tab === 'fiamme'}">Fiamme${fiammeKit(g.s, carId) || fiammeColore(g.s, carId) ? ' ✓' : ''}</button>` : '')
+      + (ctx.ecu ? `<button type="button" role="tab" data-tab="ecu" aria-selected="${tab === 'ecu'}">Centralina</button>` : '') + '</div>';
+    if (tab === 'ecu' && !ctx.ecu) tab = 'mod';
+    // Centralina (v0.256, Nico): limitatore, taglio, launch e strumenti del tuning, prima nella scheda Guida del menu.
+    // Il riquadro è quello vero della pagina (`section.deck .panel.setup`, coi suoi cursori): index.html lo rimette a posto all'uscita.
+    h += tab === 'ecu' ? '<p class="hint" style="margin:8px 2px">Luca: «La centralina la regolo qui: giri del limitatore, come taglia e il launch. Gratis, sono solo numeri.»</p><div class="of-ecu"></div>'
+      : tab === 'mod' ? drawMod(ctx, career, money) : tab === 'suoni' ? NightCampioni.html(ctx) : tab === 'fiamme' ? drawFiamme(ctx, carId, career, money) : drawSwap(ctx, carId, dId, career, money);
     box.innerHTML = h;
+    if (tab === 'ecu') box.querySelector('.of-ecu').appendChild(ctx.ecu);
     if (tab === 'fiamme') fiammeAnima(box, () => fiammeColore(g.s, carId), { ...fiammeInfo(carId, ctx.sim), tier: flameTier(ctx.sim, 0).tier, armato: fiammeArmata(ctx.sim, flameTier(ctx.sim, 0).tier) }, () => fiammeLunghezza(g.s, carId).scala);
   }
 

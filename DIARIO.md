@@ -1,3 +1,8 @@
+## 05/12/2026 · proprietario (Nico) · v0.256 (**Menu più snello, Centralina da Luca**)
+- Chiesto da Nico. Menu (`menu.js`): la scheda **Officina** diventa **Stato dell'auto**, da guardare soltanto (barre, rapporti, km): i pulsanti Fai, Lava, Carrozziere e Gomme nuove sono nascosti nel menu e restano da Nico, dove c'è anche il lavaggio a mano. Tolte le schede **Guida** (avviamento e comandi dell'auto: sono sulla strada) e **Quadro e dati** (quadro grande e telemetria restano nella pagina, nascosti in `#gmFuori`).
+- **Limitatore e launch** (giri, discesa e durata del taglio, giri del launch, spunta del launch control, strumenti del tuning) vanno da Luca Tuning nella scheda nuova **Centralina** di `officina.js`: è lo stesso riquadro della pagina, che `index.html` presta finché sei dentro. Cambio automatico, frizione, doppietta, guida automatica e controllo di trazione restano in Impostazioni → Guida.
+- Provato nel browser (menu, Centralina avanti e indietro, uscita, Nico coi suoi pulsanti). Frasi nuove in inglese e portoghese **da rileggere (Luca)**. Test 566 su 566.
+
 ## 05/12/2026 · cognato (Luca) · v0.255 (**Sviluppatori rifatta**)
 - Luca: la scheda Sviluppatori era diventata una lista a caso, la voleva premium. Ora è una «zona test»: stato in alto (contanti, auto, km, cosa è acceso), quattro sezioni a schede colorate, interruttori a levetta, meteo e ora che mostrano la scelta, risultato in una barra in fondo. Nuova scheda **Botti · progetto bang** (libreria accesa/spenta e ▶ per ascoltare i cinque botti). Stessi id e stesse funzioni di prima.
 - Provato: test verdi, foto su PC (Street Racing, Racing pixel, inglese) e telefono, nessun errore in console. **Da vedere (Luca)**: se il layout ti gasa.

@@ -2866,7 +2866,10 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     } else if (I.id === 'shop') {
       note('Luca: «Dimmi cosa vuoi tirare fuori da questa macchina.» Tocca un pezzo: ti dico cosa cambia. Lo monto quando premi il pulsante.');
       if (window.NightOfficina) {                                       // officina semplice (officina.js): Modifiche e Swap motore
-        const ctxO = { game, S, sim, flash, mount: (k, id) => mountPart(k, id, null), buy: (k, id) => { const r = game.buy(k, id); if (!r.ok) flash(r.why, 2.6); else { flash('Comprato: adesso è nel tuo magazzino, premi MONTA', 2.2); saveGame(); renderPlaceCash(); } }, adj: adjOf, setAdj: setSuspAdj, apply: applySettings, save: () => { saveGame(); renderPlaceCash(); }, after: () => { renderServices(); } };
+        // scheda Centralina: il riquadro di limitatore e launch finché sei dentro; all'uscita torna dov'era
+        const ecu = document.querySelector('section.deck .panel.setup');
+        if (ecu) moved.push({ el: ecu, parent: ecu.parentNode, next: ecu.nextSibling });   // dentro c'è anche la spunta del launch control (menu.js)
+        const ctxO = { game, S, sim, flash, ecu, mount: (k, id) => mountPart(k, id, null), buy: (k, id) => { const r = game.buy(k, id); if (!r.ok) flash(r.why, 2.6); else { flash('Comprato: adesso è nel tuo magazzino, premi MONTA', 2.2); saveGame(); renderPlaceCash(); } }, adj: adjOf, setAdj: setSuspAdj, apply: applySettings, save: () => { saveGame(); renderPlaceCash(); }, after: () => { renderServices(); } };
         NightOfficina.panel(body, I, ctxO);
       }
       if (window.NightBanco) NightBanco.panel(body);                  // banco prova a rulli (banco.js), in fondo
@@ -3746,7 +3749,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     if (game.s.vg && game.s.vg.cambio === undefined && !game.prompt && !game.inside && !game.ap?.gomma && $('gate').hidden && !(window.NightPrologo && NightPrologo.playing)) {
       const pick = (m) => () => { game.s.vg.cambio = m; setGearbox(m); saveGame(); };
       game.ask({ kind: 'story', title: 'Il cambio', time: 900,
-        text: 'Come vuoi guidare l\'auto dello zio?\n\nAutomatico: leva P R N D S (E la sposta verso D e S, che è sport e tiene i giri più alti; Q verso P), poi gas e freno: le marce le cambia lei.\nManuale: le marce le metti tu, E per salire e Q per scalare; in folle il gas fa solo salire i giri.\n\nPuoi cambiare idea quando vuoi dal menu (Tab), scheda Guida.',
+        text: 'Come vuoi guidare l\'auto dello zio?\n\nAutomatico: leva P R N D S (E la sposta verso D e S, che è sport e tiene i giri più alti; Q verso P), poi gas e freno: le marce le cambia lei.\nManuale: le marce le metti tu, E per salire e Q per scalare; in folle il gas fa solo salire i giri.\n\nPuoi cambiare idea quando vuoi dal menu (Tab), Impostazioni → Guida.',
         options: [{ label: 'Automatico', act: pick('auto') }, { label: 'Manuale', act: pick('man') }] });
     }
     draw(); updateDom(dt);

@@ -82,22 +82,29 @@
       stats.innerHTML = '<summary>Statistiche</summary><div class="gs-nums"></div>';
       return [sum, box, saves, stats];
     }],
-    ['garage', 'Officina', 'Manutenzione, rapporti, chilometri', '#ff7a3a', () => { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'I pezzi e lo swap del motore si fanno da Luca Tuning (sulla mappa, tasto L): un clic e sono montati.'; return [p, q('section.tuning')]; }],
+    // v0.256 (Nico): qui si guarda soltanto come sta l'auto; i lavori si fanno nei locali (pulsanti nascosti nel menu, vedi lo stile sotto)
+    ['garage', 'Stato dell\'auto', 'Condizioni, manutenzione, rapporti, chilometri', '#ff7a3a', () => { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Qui vedi come sta l\'auto. Tagliando, candele, freni, carrozzeria, gomme e lavaggio si fanno da Nico (Officina Nico, O sulla mappa); pezzi, swap del motore e centralina (limitatore e launch) da Luca Tuning (L).'; return [p, q('section.tuning')]; }],
     ['bagagliaio', 'Bagagliaio', 'Quello che porti con te', '#2ee6ff', () => [$('trunkPanel')]],
-    ['guida', 'Guida', 'Avviamento, comandi dell\'auto, cambio, limitatore', '#b8ff3a', () => [q('section.deck')]],
-    ['quadro', 'Quadro e dati', 'Strumenti grandi e telemetria', '#b07bff', () => [$('cluster'), q('section.tele')]],
     ['imp', 'Impostazioni', 'Grafica, audio, comandi, aiuti alla guida', '#7fd3ff', () => [impostazioni()]],
     ['aiuto', 'Come si gioca', 'Regole, tappe e primi passi', '#ffd082', () => [$('comeSiGioca')]],
     ['aggiornamenti', 'Aggiornamenti', 'Versione e aggiornamenti del gioco', '#8fe8a6', () => [window.NightAggiorna && NightAggiorna.panel()]],
     ['svil', 'Sviluppatori', 'Soldi e modifiche sbloccate', '#ff6a8a', () => [window.NightDev && NightDev.panel()]],
   ];
+  // v0.256: le schede Guida e Quadro e dati non ci sono più. Avviamento e comandi dell'auto sono sulla strada (tasti e pulsanti),
+  // il cambio e gli aiuti in Impostazioni → Guida, limitatore e launch da Luca Tuning (scheda Centralina di officina.js, che
+  // prende `section.deck .panel.setup` finché sei dentro). Quadro grande e telemetria restano nella pagina, nascosti, per chi li aggiorna.
+  { const via = document.createElement('div'); via.id = 'gmFuori'; via.hidden = true; document.body.appendChild(via);
+    for (const el of [q('section.deck'), $('cluster'), q('section.tele')]) if (el) via.appendChild(el);
+    // la spunta del launch control sta con limitatore e launch (Centralina da Luca), non tra gli aiuti alla guida
+    const lc = labelOf('tLaunch'), st = q('section.deck .panel.setup'); if (lc && st) st.insertBefore(lc, st.querySelector('.field')); }
   // stile delle sottoschede delle Impostazioni
   { const css = document.createElement('style'); css.textContent = '.gm-subs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;position:sticky;top:0;z-index:2;padding:6px 0;background:inherit}'
     + '.gm-subs button{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--fg,#eee);font:600 13px/1 var(--f-data,monospace);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}'
     + '.gm-subs button[aria-selected=true]{background:var(--acc,#7fd3ff);color:#0b0a08;border-color:transparent}.gm-subpage{display:grid;gap:14px}.gm-subpage[hidden]{display:none}'
-    + '.gm-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.gm-row>h2{flex-basis:100%}.gm-imp .panel .toggles{display:grid;gap:8px}';
+    + '.gm-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.gm-row>h2{flex-basis:100%}.gm-imp .panel .toggles{display:grid;gap:8px}'
+    + '.gamemenu .services .kbtn{display:none!important}';   // Stato dell'auto: niente «Fai», «Lava», Carrozziere, Gomme nuove (si fanno da Nico)
     document.head.appendChild(css); }
-  // la scheda Guida: il riquadro rimasto (limitatore, launch, strumenti del tuning) prende un titolo che dice cosa c'è
+  // il riquadro rimasto (limitatore, launch, strumenti del tuning) va da Luca, scheda Centralina: un titolo che dice cosa c'è
   { const h = q('section.deck .setup h2'); if (h && h.firstChild && h.firstChild.nodeType === 3) h.firstChild.textContent = 'Limitatore e launch '; }
 
   // quello che resta vuoto dopo gli spostamenti (la barra sotto la strada, il riquadro degli extra) si nasconde

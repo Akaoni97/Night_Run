@@ -5467,7 +5467,7 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "I tuoi record restano: velocità, {0} m e Casinò vanno anche nelle classifiche online (app Classifiche del telefono).": "Your records stay: speed, {0} m and Casino also go on the online leaderboards (Leaderboards app on the phone).",
   "Continua a girare · dal km {t}": "Keep driving · from km {t}",
   "{t}. Non ricordi di aver passato un confine.": "{t}. You don't remember crossing a border.",
-  "Come vuoi guidare l'auto dello zio? Automatico: leva P R N D S (E la sposta verso D e S, che è sport e tiene i giri più alti; Q verso P), poi gas e freno: le marce le cambia lei. Manuale: le marce le metti tu, E per salire e Q per scalare; in folle il gas fa solo salire i giri. Puoi cambiare idea quando vuoi dal menu (Tab), scheda Guida.": "How do you want to drive your uncle's car? Automatic: lever P R N D S (E moves it towards D and S, which is sport and keeps the revs higher; Q towards P), then throttle and brake: it changes gear by itself. Manual: you change gear, E to go up and Q to go down; in neutral the throttle only raises the revs. You can change your mind whenever you like from the menu (Tab), Drive tab.",
+  "Come vuoi guidare l'auto dello zio? Automatico: leva P R N D S (E la sposta verso D e S, che è sport e tiene i giri più alti; Q verso P), poi gas e freno: le marce le cambia lei. Manuale: le marce le metti tu, E per salire e Q per scalare; in folle il gas fa solo salire i giri. Puoi cambiare idea quando vuoi dal menu (Tab), Impostazioni → Guida.": "How do you want to drive your uncle's car? Automatic: lever P R N D S (E moves it towards D and S, which is sport and keeps the revs higher; Q towards P), then throttle and brake: it changes gear by itself. Manual: you change gear, E to go up and Q to go down; in neutral the throttle only raises the revs. You can change your mind whenever you like from the menu (Tab), Settings → Driving.",
   // Ritrovo Notturno (ritrovo.js, v0.247)
   "{0} punto": "{0} point",
   "Entra · Ritrovo Notturno": "Enter · Night Meet",
@@ -5555,6 +5555,12 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "Scegli la lingua: il gioco salva la partita, si riavvia e ti rimette dove eri.": "Pick a language: the game saves your progress, restarts and puts you back where you were.",
   "Esci prima dal locale: la lingua si cambia in strada.": "Leave the place first: the language is changed out on the road.",
   // Frasi rimaste in italiano trovate giocando in lingua (v0.250)
+  // menu: Stato dell'auto e Centralina da Luca (v0.256)
+  "Stato dell'auto": "Car condition",
+  "Condizioni, manutenzione, rapporti, chilometri": "Condition, maintenance, gear ratios, kilometres",
+  "Qui vedi come sta l'auto. Tagliando, candele, freni, carrozzeria, gomme e lavaggio si fanno da Nico (Officina Nico, O sulla mappa); pezzi, swap del motore e centralina (limitatore e launch) da Luca Tuning (L).": "Here you see how the car is doing. Service, spark plugs, brakes, bodywork, tyres and car wash are done at Nico's (Officina Nico, O on the map); parts, engine swaps and the ECU (limiter and launch) at Luca Tuning (L).",
+  "Centralina": "ECU",
+  "Luca: «La centralina la regolo qui: giri del limitatore, come taglia e il launch. Gratis, sono solo numeri.»": "Luca: «I set up the ECU here: limiter revs, how it cuts and the launch. Free, it's just numbers.»",
   "capitale": "capital",
   "capitali": "capitals",
   "momento": "moment",
