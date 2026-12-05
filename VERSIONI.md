@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.244**
+**Versione attuale: v0.245**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -268,4 +268,5 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.241 · 05/12/2026 · proprietario · **Lingue: italiano, inglese e portoghese (prima fase)**: alla prima apertura si sceglie la lingua (`lingua.js`, dizionari `lingue/en.js` e `lingue/pt.js`), poi si cambia dal pulsante ◍ del titolo o da Impostazioni → Grafica → Lingua. Tradotti titolo, menu, impostazioni, quadro, avvisi, officina, locali e scritte degli interni; telefono, missioni, storia e chat nelle prossime fasi (intanto restano in italiano).
 - v0.243 · 05/12/2026 · proprietario · **Lingue, terza fase**: in inglese e portoghese anche la storia: tutte le chat del telefono (1.786 frasi), il prologo con la lettera e il notaio (tradotti prima della macchina da scrivere), le incursioni, l'ultima porta e i finali, la storia di Jeshka e Luca, i pensieri del protagonista, gli arrivi nelle capitali e le loro anomalie (circa 2.250 frasi in più). Traduzioni fatte da Claude, da rileggere (Luca).
 - v0.244 · 05/12/2026 · proprietario · **Lingue, quarta fase**: in inglese e portoghese anche il resto: descrizioni e nomi dei pezzi di tutte le auto (la marca resta, il nome si traduce), famiglie di suono, schede dei motori, tipi di fiamme, menu, tasti, joystick, Sviluppatori, salvataggi, aggiornamenti, radio, paesaggi e capitali, avvisi di guida (circa 1.450 frasi in più). `lingua.js`: le frasi coi numeri vengono prima dei modelli con {t}. Da rileggere (Luca).
+- v0.245 · 05/12/2026 · proprietario · **Lingue: radio e personaggi**: la radio che disturba di notte traduce l'avviso prima di sporcarlo; nomi dei pezzi tradotti anche negli acquisti, allo sfascio e nelle valigette; la domanda del cambio all'inizio, il cartello del confine e la demo in inglese e portoghese; `lingua.js` non lascia più che un modello come «{t} per {t}» prenda frasi lunghe che non sa tradurre (uscivano mezze tradotte).
 - v0.242 · 05/12/2026 · proprietario · **Lingue, seconda fase**: in inglese e portoghese anche telefono e app (lavori, valigette, traguardi, ruota, garage, documenti, soccorso, annunci, diario, classifiche), missioni, viaggio (autostoppisti, bisogni, bagno, consegne, eventi strani), polizia, forature e cambio gomma, pompa, lavaggio, compressore, bar, gratta e vinci, Autosalone, sfascio e Casinò (circa 1.100 frasi in più). In `lingua.js` un `{t}` in fondo alla frase può essere vuoto e un filtro rapido evita le espressioni inutili. Storia e chat nella terza fase.

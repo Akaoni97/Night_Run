@@ -124,6 +124,8 @@ body.buio #stDark { background: radial-gradient(ellipse 75% 55% at 45% 78%, tran
   let busy = false;
   function disturbo(text) {
     if (busy) return; busy = true;
+    // con un'altra lingua l'avviso si traduce prima di sporcarlo, sennò il fruscio lo lascia in italiano (lingua.js)
+    if (window.NightLingua && window.NightLingua.tr) text = window.NightLingua.tr(text);
     const btn = $('radioBtn'), r = window.nightRun && window.nightRun.radio;
     const T = btn && btn.querySelector('.rv-t'), St = btn && btn.querySelector('.rv-sta');
     const prima = [T && T.textContent, St && St.textContent];

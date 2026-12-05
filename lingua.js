@@ -89,9 +89,11 @@
       const ord = [...kk.matchAll(/\{(t|\d+)\}/g)].map((x) => x[1]);
       const tt = [], nn = {};
       ord.forEach((o, i) => { if (o === 't') tt.push(m[i + 1]); else nn[o] = m[i + 1]; });
-      let j = 0;
-      const r = v.replace(/\{(t|\d+)\}/g, (x, o) => { if (o !== 't') return nn[o] != null ? nn[o] : x; const p = tt[j++]; if (!p) return ''; const c = cerca(p); return c != null ? c : p; });
-      if (r === k) continue;   // non ha tradotto niente: magari un altro modello sì
+      let j = 0, lungo = false;
+      // un {t} è un nome: se è una frase lunga che non si sa tradurre, il modello non è quello giusto
+      // («{t} per {t}» non deve prendere qualunque frase con dentro un «per»)
+      const r = v.replace(/\{(t|\d+)\}/g, (x, o) => { if (o !== 't') return nn[o] != null ? nn[o] : x; const p = tt[j++]; if (!p) return ''; const c = cerca(p); if (c == null && p.length > 40) lungo = true; return c != null ? c : p; });
+      if (lungo || r === k) continue;   // non ha tradotto niente: magari un altro modello sì
       return r;
     }
     return null;

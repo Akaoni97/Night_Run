@@ -41,8 +41,8 @@ if (typeof VG_PLACE !== 'undefined') {
     const h = (k) => VG.hash(n * 17 + k * 3.7 + carHash(this.car) * 0.13), out = [];
     for (let k = 0; out.length < Math.min(4, cand.length) && k < 30; k++) { const c = cand[Math.floor(h(k) * cand.length)]; if (!out.includes(c)) out.push(c); }
     const top = cand.slice().sort((a, b) => b.it.price - a.it.price)[0];
-    const list = out.map((c) => ({ cat: c.cat, id: c.it.id, name: `${c.it.brand ? c.it.brand + ' ' : ''}${c.it.name}`, label: T[c.cat].label || c.cat, full: c.it.price, price: r10(c.it.price * JK.partK), rare: false }));
-    if (h(40) < 0.3 && !out.includes(top)) list.push({ cat: top.cat, id: top.it.id, name: `${top.it.brand ? top.it.brand + ' ' : ''}${top.it.name}`, label: T[top.cat].label || top.cat, full: top.it.price, price: r10(top.it.price * JK.rareK), rare: true });
+    const list = out.map((c) => ({ cat: c.cat, id: c.it.id, name: `${c.it.brand ? c.it.brand + ' ' : ''}${(typeof window !== 'undefined' && window.NightLingua ? window.NightLingua.tr(c.it.name) : c.it.name)}`, label: T[c.cat].label || c.cat, full: c.it.price, price: r10(c.it.price * JK.partK), rare: false }));
+    if (h(40) < 0.3 && !out.includes(top)) list.push({ cat: top.cat, id: top.it.id, name: `${top.it.brand ? top.it.brand + ' ' : ''}${(typeof window !== 'undefined' && window.NightLingua ? window.NightLingua.tr(top.it.name) : top.it.name)}`, label: T[top.cat].label || top.cat, full: top.it.price, price: r10(top.it.price * JK.rareK), rare: true });
     return list.filter((p) => !this.jk().sold[n + ':' + this.car + ':' + p.cat + ':' + p.id]);
   };
   P.jkBuyPart = function (cat, id) {

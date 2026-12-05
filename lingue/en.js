@@ -5414,3 +5414,13 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "Supra di serie (banco CC{0})": "Stock Supra (dyno CC{0})",
   ". Restano salvati in questo browser.": ". They stay saved in this browser.",
 });
+
+// v0.245: demo, radio e frasi rimaste dei locali
+Object.assign(window.NR_LINGUA_DATI.en, {
+  "Il viaggio continua nel gioco completo: le capitali d'Europa, la notte, e tutto quello che c'è in fondo all'autostrada.": "The journey goes on in the full game: the capitals of Europe, the night, and everything waiting at the end of the motorway.",
+  "Sei arrivato al km {t}. {t}": "You've reached km {t}. {t}",
+  "I tuoi record restano: velocità, {0} m e Casinò vanno anche nelle classifiche online (app Classifiche del telefono).": "Your records stay: speed, {0} m and Casino also go on the online leaderboards (Leaderboards app on the phone).",
+  "Continua a girare · dal km {t}": "Keep driving · from km {t}",
+  "{t}. Non ricordi di aver passato un confine.": "{t}. You don't remember crossing a border.",
+  "Come vuoi guidare l'auto dello zio? Automatico: leva P R N D S (E la sposta verso D e S, che è sport e tiene i giri più alti; Q verso P), poi gas e freno: le marce le cambia lei. Manuale: le marce le metti tu, E per salire e Q per scalare; in folle il gas fa solo salire i giri. Puoi cambiare idea quando vuoi dal menu (Tab), scheda Guida.": "How do you want to drive your uncle's car? Automatic: lever P R N D S (E moves it towards D and S, which is sport and keeps the revs higher; Q towards P), then throttle and brake: it changes gear by itself. Manual: you change gear, E to go up and Q to go down; in neutral the throttle only raises the revs. You can change your mind whenever you like from the menu (Tab), Drive tab.",
+});

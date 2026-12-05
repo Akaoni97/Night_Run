@@ -71,7 +71,7 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
     const list = pick(cand); if (!list.length) return null;
     const c = list[Math.floor(Math.random() * list.length)];
     g.s.owned[g.ownKey(c.cat + ':' + c.it.id)] = true;
-    return { icon: c.cat === 'turbo' ? 'turbo' : 'pezzo', comp: typeof compPos === 'function' ? compPos(c.cat, c.it.id, TUNING[c.cat].items) : null, name: `${c.it.brand} ${c.it.name}`, text: `${TUNING[c.cat].label}: è tuo e sbloccato. Luca te lo monta senza farti pagare (vale € ${fmt(c.it.price)}).` };
+    return { icon: c.cat === 'turbo' ? 'turbo' : 'pezzo', comp: typeof compPos === 'function' ? compPos(c.cat, c.it.id, TUNING[c.cat].items) : null, name: `${c.it.brand} ${(typeof window !== 'undefined' && window.NightLingua ? window.NightLingua.tr(c.it.name) : c.it.name)}`, text: `${TUNING[c.cat].label}: è tuo e sbloccato. Luca te lo monta senza farti pagare (vale € ${fmt(c.it.price)}).` };
   };
   const midParts = (cand) => { const s = cand.filter((c) => c.it.price <= 4000); return s.length ? s : cand; };
   const topPart = (cand) => cand.sort((a, b) => b.it.price - a.it.price).slice(0, 1);

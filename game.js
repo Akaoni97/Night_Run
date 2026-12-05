@@ -573,7 +573,7 @@ class StreetGame {
     if (p > this.s.money) return { ok: false, why: `Servono € ${p}, ne hai ${Math.floor(this.s.money)}` };
     this.s.money -= p;
     this.s.owned[this.ownKey(cat + ':' + id)] = true;
-    if (p) this.say(`Comprato ${tuningItem(cat, id).brand} ${tuningItem(cat, id).name}: − € ${p}`, 'buy');
+    if (p) this.say(`Comprato ${tuningItem(cat, id).brand} ${(typeof window !== 'undefined' && window.NightLingua ? window.NightLingua.tr(tuningItem(cat, id).name) : tuningItem(cat, id).name)}: − € ${p}`, 'buy');
     return { ok: true, paid: p };
   }
 

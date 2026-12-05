@@ -5408,3 +5408,13 @@ Object.assign(window.NR_LINGUA_DATI.pt, {
   "Supra di serie (banco CC{0})": "Supra de série (banco CC{0})",
   ". Restano salvati in questo browser.": ". Ficam salvos neste navegador.",
 });
+
+// v0.245: demo, radio e frasi rimaste dei locali
+Object.assign(window.NR_LINGUA_DATI.pt, {
+  "Il viaggio continua nel gioco completo: le capitali d'Europa, la notte, e tutto quello che c'è in fondo all'autostrada.": "A viagem continua no jogo completo: as capitais da Europa, a noite, e tudo o que existe no fim da estrada.",
+  "Sei arrivato al km {t}. {t}": "Você chegou ao km {t}. {t}",
+  "I tuoi record restano: velocità, {0} m e Casinò vanno anche nelle classifiche online (app Classifiche del telefono).": "Seus recordes ficam: velocidade, {0} m e Cassino vão também para os rankings online (app Rankings do celular).",
+  "Continua a girare · dal km {t}": "Continue rodando · a partir do km {t}",
+  "{t}. Non ricordi di aver passato un confine.": "{t}. Você não lembra de ter passado uma fronteira.",
+  "Come vuoi guidare l'auto dello zio? Automatico: leva P R N D S (E la sposta verso D e S, che è sport e tiene i giri più alti; Q verso P), poi gas e freno: le marce le cambia lei. Manuale: le marce le metti tu, E per salire e Q per scalare; in folle il gas fa solo salire i giri. Puoi cambiare idea quando vuoi dal menu (Tab), scheda Guida.": "Como você quer dirigir o carro do tio? Automático: alavanca P R N D S (E move para D e S, que é esportivo e mantém o giro mais alto; Q para P), depois acelerador e freio: as marchas ele troca sozinho. Manual: as marchas você coloca, E para subir e Q para reduzir; em ponto morto o acelerador só sobe o giro. Pode mudar de ideia quando quiser pelo menu (Tab), aba Direção.",
+});

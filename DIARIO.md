@@ -1,3 +1,9 @@
+## 05/12/2026 · proprietario (Nico) · v0.245 (**Lingue: radio e personaggi**)
+- Chiesto da Nico: «radio e npc». La radio che disturba di notte (`notte.js`) ora traduce l'avviso prima di sporcarlo col fruscio. Nomi dei pezzi tradotti anche nell'avviso d'acquisto (`game.js`), allo sfascio (`sfascio.js`) e tra i premi delle valigette (`valigette.js`). Tradotte la domanda del cambio a inizio viaggio, «Non ricordi di aver passato un confine» e i testi della demo.
+- `lingua.js`: un modello con {t} non vale se un suo {t} è una frase lunga che non si sa tradurre (prima «{t} per {t}» prendeva qualunque frase con un «per» e la lasciava mezza italiana).
+- Le battute di chi sta nei locali (Nabir, Rossana, Phill Grill, Tito, Nico, Luca, Jeshka, Rocco, Massimo, il croupier) erano già tradotte: ho rifatto il giro di tutti i locali in portoghese e inglese, restano solo marche e nomi propri.
+- Provato: 552 test verdi, nel browser la radio che disturba in inglese («The wind dro*s»), giro di tutti i locali in pt e en senza errori in console. **Non provato**: PC vero e telefono vero.
+
 ## 05/12/2026 · proprietario (Nico) · v0.244 (**Lingue: quarta fase, tutto il resto**)
 - Chiesto da Nico: «finisci di tradurre tutto». In inglese e portoghese ora c'è anche il resto: i nomi e le descrizioni dei pezzi di tutte le auto in officina (la marca resta com'è, il nome del pezzo si traduce: `officina.js` e `index.html` passano il nome a `NightLingua.tr`), schede dei motori, famiglie di suono, i tipi di fiamme, il menu, i tasti, joystick e volante, Sviluppatori, salvataggi e aggiornamenti, la radio, paesaggi e capitali, avvisi di guida e cambio. Circa 1.450 frasi in più in `lingue/en.js` e `lingue/pt.js` (blocchi «v0.244, quarta fase»).
 - `lingua.js`: la frase coi soli numeri vale prima dei modelli con {t}, e un modello con {t} che non traduce niente lascia provare il successivo.
