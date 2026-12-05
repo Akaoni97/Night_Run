@@ -10,3 +10,4 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
+| Nico | Radar con tappe e polizia, via la mappa in basso, contachilometri nuovo | radar.js, tachimetro.js, index.html, leggibilita.js | 05/12 |
