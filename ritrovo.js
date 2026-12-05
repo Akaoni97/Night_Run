@@ -185,7 +185,7 @@ if (typeof window !== 'undefined') Object.assign(window, { RT, rtPunti, rt400 })
   ];
   const auto = (n) => { const pool = typeof VG_SHOP !== 'undefined' ? VG_SHOP.filter((q) => q.car && CARS[q.id] && CARS[q.id].sprite).map((q) => q.id) : []; return pool.length ? pool[Math.floor(n) % pool.length] : null; };
   S.drawTripPlace = function (g, e, x, st, near, open) {
-    if (e.id !== 'meet') return prev ? prev.call(this, g, e, x, st, near, open) : false;
+    if (e.id !== 'meet' || e.twin) return prev ? prev.call(this, g, e, x, st, near, open) : false;
     const C = this.C, ink = C.ink, t = st.t || 0, X = Math.round(x), n = 1 - (this.day || 0), L = X - 150, R = X + 150, notte = n > 0.45;
     const seme = Math.abs(Math.round(e.x)) % 997;
     // il capannone sul fondo: lamiera ondulata, il portone a righe, la luce sopra

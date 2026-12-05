@@ -43,7 +43,14 @@
     g.s.dist = km * 1000; g.s.far = Math.max(g.s.far || 0, g.s.dist); if (g.sim.ferma) g.sim.ferma(); else g.sim.v = 0; save(); return true;
   }
   function vaiTappa(id) {
-    const g = G(); if (!g || typeof VG === 'undefined') return null;
+    const g = G(); if (!g) return null;
+    if (!g.s.vg) {                     // città (carriera o libera): solo i negozi di GAME_PLACES, dove la città li ha (le tappe del Viaggio qui non ci sono)
+      if (!g.placesOn || !g.placesBetween) return null;
+      const p = g.placesBetween(g.s.dist + 20, g.s.dist + 20 + 2 * GAME_PLACE_CYCLE).find((q) => q.id === id);
+      if (!p) return null;
+      vaiKm((p.x - 9) / 1000); return p.x / 1000;
+    }
+    if (typeof VG === 'undefined') return null;
     let n = Math.max(0, Math.ceil((g.s.dist + 20 - VG_STOP0) / VG_STEP));
     for (let j = 0; j < 400 && VG.stop(n).id !== id; j++) n++;
     if (VG.stop(n).id !== id) return null;
@@ -142,7 +149,7 @@
     $('devKm').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('devVai').click(); });
     $('devFlag').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('devFlagGo').click(); });
     $('devVai').addEventListener('click', () => { const k = parseFloat($('devKm').value); tutSaltato = false; say(vaiKm(k) ? `Sei al km ${k.toString().replace('.', ',')}, fermo.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '') : 'Scrivi un km.'); });
-    $('devTappe').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tutSaltato = false; const k = vaiTappa(b.dataset.t); say(k === null ? 'Tappa non trovata.' : `Davanti a ${b.textContent}, km ${k.toFixed(1).replace('.', ',')}.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '')); });
+    $('devTappe').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tutSaltato = false; const k = vaiTappa(b.dataset.t); say(k === null ? (G() && !G().s.vg ? (G().placesOn ? 'In città ci sono solo Benzinaio, Luca Tuning, Niko e Russian Kùstòm: il resto è nel Viaggio.' : 'In questo posto non ci sono negozi.') : 'Tappa non trovata.') : `Davanti a ${b.textContent}, km ${k.toFixed(1).replace('.', ',')}.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '')); });
     $('devRiempi').addEventListener('click', () => say(riempi() ? 'Fame, sete, sonno, igiene e benzina al massimo.' : 'Serve una partita in corso.'));
     $('devRipara').addEventListener('click', () => say(ripara() ? 'Carrozzeria e gomme come nuove.' : 'Serve una partita in corso.'));
     $('devBis').checked = !!dev.bisogni; $('devBis').addEventListener('change', (e) => { devSet('bisogni', e.target.checked); say(e.target.checked ? 'Bisogni e benzina fissi al massimo.' : 'Bisogni e benzina tornano a scendere.'); });

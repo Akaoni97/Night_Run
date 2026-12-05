@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.252**
+**Versione attuale: v0.254**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -279,3 +279,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.251 · 05/12/2026 · proprietario · **Avvisi delle app nuove a fasce**: superando i cartelloni l'avviso «Nuova app» non arriva più in corsa; aspetta un momento calmo (sotto i 30 km/h o in un locale, al massimo 90 s) e le app arrivate insieme stanno in un solo avviso («Nuove app: Lavori, Passeggeri»).
 - v0.252 · 05/12/2026 · proprietario (Nico) · Sviluppatori: «Vai a» non viene più riportato al Bar dal tutorial del primo lavoro; aggiunto il Ritrovo.
 - v0.253 · 05/12/2026 · cognato · **Progetto bang**: i botti dello scarico non sono più sintetizzati (sporchi, con l'eco, troppo forti): li suona `bang.js` da una libreria di cinque botti puliti fatti a codice (`audio/bang/`: pieno, secco, cannone, schiocco, Pa-BAM), scelti secondo scarico, cilindri e limitatore, più bassi e più distanziati. Fascicolo `docs/bang/`.
+- v0.254 · 05/12/2026 · proprietario (Nico) · Casinò e Ritrovo di nuovo visibili nelle piazzette (prima uno dei due negozi non si disegnava); «Vai a» degli Sviluppatori funziona anche in città (carriera e libera).

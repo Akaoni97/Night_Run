@@ -1,3 +1,8 @@
+## 05/12/2026 · proprietario (Nico) · v0.254 (**Casinò nelle piazzette e «Vai a» in città**)
+- Luca non vedeva il Casinò: quando Casinò o Ritrovo capitano in una piazzetta, uno dei due negozi non si disegnava (posto auto vuoto; al km 37 mancava il Motel, al km 101 il Casinò accanto a Luca). Causa: `piazzetta.js` si carica prima di `casino.js` e `ritrovo.js` e chiamava solo la catena di disegno sotto di sé. Ora disegna ogni negozio con tutta la catena (`this.drawTripPlace`), e Casinò e Ritrovo lasciano a lei le tappe doppie (`e.twin`).
+- «Vai a» degli Sviluppatori in città (carriera e libera) cercava le tappe del Viaggio: ora usa i negozi della città (Benzinaio, Luca, Niko, Russian Kùstòm); per le altre tappe dice che sono solo nel Viaggio. **Per Luca**: tocca solo `vaiKm`/`vaiTappa` e i messaggi in `sviluppatori.js`, da tenere nel rifacimento della scheda.
+- Provato nel browser (piazzette ai km 37 e 101, città libera). Test 566 su 566.
+
 ## 05/12/2026 · cognato (Luca) · v0.253 (**Progetto bang**)
 - Luca: il bang è sporco, troppo eco, troppo alto, gratta. Nuova libreria dei botti (`audio/bang/`, `bang.js`, fascicolo `docs/bang/` come per le fiamme): cinque botti puliti fatti a codice (pieno, secco, cannone, schiocco, Pa-BAM), già montati sugli scarichi al posto dei botti sintetizzati di `dsp.js` (che ora li conta soltanto, la fiamma esce uguale) e dei botti dei campioni di centralina e limitatore. Più bassi e mai più di un botto ogni 90-160 ms.
 - Provato: test verdi (5 nuovi), nel browser i botti partono e i file si caricano senza errori; WAV prima/dopo su V40, Golf e Supra con `ascolta.mjs BANG=1`. **Da sentire sul PC (Luca)**: carattere e volume dei cinque botti. Torna a prima con `localStorage.nr_bang = '0'`.
