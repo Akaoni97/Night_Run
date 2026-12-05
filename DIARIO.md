@@ -1,5 +1,14 @@
+<<<<<<< HEAD
 ## 05/12/2026 · proprietario (Nico) · v0.244 (**Icone del menu di pausa**)
 - La barra delle sezioni usa icone vettoriali con tratto uniforme. Ogni voce conserva il proprio colore e quella selezionata si riconosce anche dalla tinta di sfondo.
+=======
+<<<<<<< Updated upstream
+## 05/12/2026 · proprietario (Nico) · v0.244 (**Lingue: quarta fase, tutto il resto**)
+- Chiesto da Nico: «finisci di tradurre tutto». In inglese e portoghese ora c'è anche il resto: i nomi e le descrizioni dei pezzi di tutte le auto in officina (la marca resta com'è, il nome del pezzo si traduce: `officina.js` e `index.html` passano il nome a `NightLingua.tr`), schede dei motori, famiglie di suono, i tipi di fiamme, il menu, i tasti, joystick e volante, Sviluppatori, salvataggi e aggiornamenti, la radio, paesaggi e capitali, avvisi di guida e cambio. Circa 1.450 frasi in più in `lingue/en.js` e `lingue/pt.js` (blocchi «v0.244, quarta fase»).
+- `lingua.js`: la frase coi soli numeri vale prima dei modelli con {t}, e un modello con {t} che non traduce niente lascia provare il successivo.
+- **Da fare per Luca**: rileggere (le traduzioni sono mie). Restano in italiano solo marche e nomi propri (Eibach, Pirelli, «Hi-Power»…), nomi di vie, locali e canzoni, la radio che disturba, le frasi a caso dei baristi e qualche pezzo di frase composta.
+- Provato: 552 test verdi; nel browser in portoghese e in inglese officina di Luca (pezzi, schede, info), menu e impostazioni, benzinaio; controllo automatico di tutti i cataloghi dei pezzi: restano solo marche. Nessun errore in console. **Non provato**: sul PC vero e al telefono vero.
+>>>>>>> a0b0f97a7a15d51478f1270104cb88d2d04e4e87
 
 ## 05/12/2026 · proprietario (Nico) · v0.243 (**Lingue: terza fase, storia e chat**)
 - Chiesto da Nico: terza fase delle traduzioni. In inglese e portoghese ora c'è anche la storia: tutte le chat del telefono (Elena, Dario, Rosa, Livia, zio Claudio, la presenza), il prologo (lettera del notaio e colloquio: `prologo.js` traduce la frase prima di batterla a macchina), incursioni, ultima porta e finali, «Ti tengo compagnia» (Jeshka e Luca), i pensieri, le capitali con i pensieri dei tratti e le anomalie, la barra di confidenza e i gusti. Circa 2.250 frasi in più in `lingue/en.js` e `lingue/pt.js`, trama invariata.
@@ -28,6 +37,9 @@
 - Provato: 550 test verdi, foto a 1920×1080 (strada, menu, Da Luca Tuning, Casinò, benzinaio) e al telefono in orizzontale (bar), nessun errore in console. **Non provato**: sul PC vero, e le schermate meno battute (telefono interno, valigette, casinò in sala) solo di passaggio.
 
 ## 04/12/2026 · proprietario (Nico) · v0.238 (**Menu di pausa**)
+=======
+## 03/12/2026 · proprietario (Nico) · v0.238 (**Menu di pausa**)
+>>>>>>> Stashed changes
 - Tolto il selettore della carrozzeria da Partita. Mappa del mondo, Schermo intero, Foto e Replay vanno in Impostazioni → Tasti e mostrano le assegnazioni attive.
 - Come si gioca e Aggiornamenti hanno una voce ciascuno nel menu laterale. Il programma Windows conserva il controllo degli aggiornamenti, mentre la versione web mostra il collegamento alle versioni pubblicate.
 - Il font scelto in Impostazioni → Grafica viene ricordato e si applica ai menu, al telefono, all’HUD e ai dati del quadro, mantenendo il marchio Night Run.

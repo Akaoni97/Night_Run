@@ -1,6 +1,14 @@
 # Versioni di Night Run
 
+<<<<<<< HEAD
 **Versione attuale: v0.244**
+=======
+<<<<<<< Updated upstream
+**Versione attuale: v0.244**
+=======
+**Versione attuale: v0.238**
+>>>>>>> Stashed changes
+>>>>>>> a0b0f97a7a15d51478f1270104cb88d2d04e4e87
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -262,10 +270,18 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.233 · 02/12/2026 · cognato · **Da Luca Tuning, secondo giro**: sotto il ponte un solo V8 rosso sul cavalletto e un cassettone degli attrezzi più dettagliato; sul banco turbo rifatto e filtro dell’aria a cono; scaffale con bombolette, latte e flaconi d’olio, tanica, oliatore e pistola del grasso (nomi dei prodotti inventati).
 - v0.232 · 02/12/2026 · cognato · **Punto Brasil solo nelle valigette, Punto 75 rossa al salone, valigette ridisegnate**: la Brasil è un'edizione limitata (leggendario, `CASE_BRASIL`), non si compra più; la Punto 75 di serie è ora rossa, senza livrea; valigette di bronzo, argento e oro con neon, targa NR, fascia di pericolo, texture (pelle, alluminio, carbonio) e alone da sottoscocca.
 - v0.237 · 03/12/2026 · proprietario · **Garage Notturno**: nuova pagina Partita e nuova veste per le sette pagine del menu di pausa.
+<<<<<<< Updated upstream
 - v0.238 · 04/12/2026 · proprietario · **Menu di pausa**: Partita più compatta, scorciatoie in Tasti, schede Come si gioca e Aggiornamenti e scelta globale del carattere dell’interfaccia.
 - v0.240 · 05/12/2026 · proprietario · **Street Racing torna lo stile di serie**: dalla v0.211 l'interfaccia di serie era Racing pixel; ora `nr_stile` vuoto = Street Racing (`premium.js`), Racing pixel si sceglie in Impostazioni → Grafica → Interfaccia (`nr_stile = 'pixel'`). Chi aveva Racing pixel di serie (chiave vuota) passa a Street Racing.
 - v0.239 · 05/12/2026 · proprietario · **Caratteri leggibili nel Racing pixel**: Pixelify Sans aveva la C che sembrava una O, la Z un 2 e il € un 8 («DA LUOA TUNING», «OASINÒ»). Titoli e pulsanti ora in Silkscreen normale senza spaziatura extra (`--px-f-title`, peso `--px-w-title`), frasi, paragrafi e nomi dei pezzi in Barlow Semi Condensed (`--px-f-text`); titolo dei locali a 21 px; il marchio NIGHT RUN resta in Pixelify. Con un carattere scelto nel menu vale quello (peso 700).
 - v0.241 · 05/12/2026 · proprietario · **Lingue: italiano, inglese e portoghese (prima fase)**: alla prima apertura si sceglie la lingua (`lingua.js`, dizionari `lingue/en.js` e `lingue/pt.js`), poi si cambia dal pulsante ◍ del titolo o da Impostazioni → Grafica → Lingua. Tradotti titolo, menu, impostazioni, quadro, avvisi, officina, locali e scritte degli interni; telefono, missioni, storia e chat nelle prossime fasi (intanto restano in italiano).
 - v0.243 · 05/12/2026 · proprietario · **Lingue, terza fase**: in inglese e portoghese anche la storia: tutte le chat del telefono (1.786 frasi), il prologo con la lettera e il notaio (tradotti prima della macchina da scrivere), le incursioni, l'ultima porta e i finali, la storia di Jeshka e Luca, i pensieri del protagonista, gli arrivi nelle capitali e le loro anomalie (circa 2.250 frasi in più). Traduzioni fatte da Claude, da rileggere (Luca).
+- v0.244 · 05/12/2026 · proprietario · **Lingue, quarta fase**: in inglese e portoghese anche il resto: descrizioni e nomi dei pezzi di tutte le auto (la marca resta, il nome si traduce), famiglie di suono, schede dei motori, tipi di fiamme, menu, tasti, joystick, Sviluppatori, salvataggi, aggiornamenti, radio, paesaggi e capitali, avvisi di guida (circa 1.450 frasi in più). `lingua.js`: le frasi coi numeri vengono prima dei modelli con {t}. Da rileggere (Luca).
 - v0.242 · 05/12/2026 · proprietario · **Lingue, seconda fase**: in inglese e portoghese anche telefono e app (lavori, valigette, traguardi, ruota, garage, documenti, soccorso, annunci, diario, classifiche), missioni, viaggio (autostoppisti, bisogni, bagno, consegne, eventi strani), polizia, forature e cambio gomma, pompa, lavaggio, compressore, bar, gratta e vinci, Autosalone, sfascio e Casinò (circa 1.100 frasi in più). In `lingua.js` un `{t}` in fondo alla frase può essere vuoto e un filtro rapido evita le espressioni inutili. Storia e chat nella terza fase.
+<<<<<<< HEAD
 - v0.244 · 05/12/2026 · proprietario · **Menu di pausa**: icone vettoriali colorate per tutte le voci della barra laterale.
+=======
+=======
+- v0.238 · 03/12/2026 · proprietario · **Menu di pausa**: Partita più compatta, scorciatoie in Tasti, schede Come si gioca e Aggiornamenti e scelta globale del carattere dell’interfaccia.
+>>>>>>> Stashed changes
+>>>>>>> a0b0f97a7a15d51478f1270104cb88d2d04e4e87

@@ -22,7 +22,13 @@
     svil: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/>',
     aiuto: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 3 3v2m0 3h.01"/>',
     aggiornamenti: '<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>',
+<<<<<<< HEAD
     imp: '<path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+=======
+    imp: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    aiuto: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 3 3v2m0 3h.01"/>',
+    aggiornamenti: '<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>',
+>>>>>>> a0b0f97a7a15d51478f1270104cb88d2d04e4e87
   };
   const PIXEL_TABS = { partita: 'flag', garage: 'wrench', bagagliaio: 'box', guida: 'wheel', quadro: 'gauge', imp: 'settings', aiuto: 'info', aggiornamenti: 'download', svil: 'code' };
   // pezzi della pagina che si spostano: un riquadro col titolo, e il blocco (.field) che contiene un controllo
@@ -46,7 +52,12 @@
       ['grafica', 'Grafica', [panel('Qualità, ora e meteo', [labelOf('linguaSel'), labelOf('q3d'), labelOf('hudModeSel'), labelOf('clockSel'), labelOf('meteoSel'), labelOf('pausaSel'), labelOf('fpsSel')], 'gm-row'), panel('Scritte sulla strada', [labelOf('animeSel'), labelOf('reaSel'), labelOf('pensSel')], 'gm-row'), window.NightPrest ? panel('Prestazioni', [NightPrest.panel()]) : null, q('section.uiprefs')]],
       ['audio', 'Audio', [panel('Volumi e ascolto', [fieldOf('vol'), fieldOf('radioVol'), q('.seg[data-k="view"]') && q('.seg[data-k="view"]').closest('.field')]), q('section.extras .samples')]],
       ['comandi', 'Tasti', [panel('Tasti', [tasti, tastiP]),
+<<<<<<< Updated upstream
         panel('Scorciatoie', ['mapBtn', 'fsBtn2', 'photoBtn', 'replayBtn'].map($), 'gm-row'), panel('Joystick e volante', [joy, joyP]), keysPanel]],
+=======
+        panel('Scorciatoie', ['mapBtn', 'fsBtn2', 'photoBtn', 'replayBtn'].map($), 'gm-row'),
+        panel('Joystick e volante', [joy, joyP]), keysPanel]],
+>>>>>>> Stashed changes
       ['guida', 'Guida', [panel('Aiuti alla guida', [q('section.deck .setup .toggles'), labelOf('suggSel')])]],
     ];
     const pagesI = {};

@@ -2428,7 +2428,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
         if (k === 'wastegate' && it.id === 'tial' && TP.sim.turbo.twin) note += ' Con il biturbo di serie non ha effetto.';
         const st = isCur ? 'MONTATO' : owned ? 'TUO · MONTA' : lock ? `🔒 da ${fmt(game.partKm(k, it.id))} km` : `€ ${fmt(price)}`;
         const cls = ['topt', isCur ? 'cur' : '', !isCur && owned ? 'own' : '', lock ? 'lock' : '', !isCur && !owned && !lock && career && price > money ? 'poor' : ''].filter(Boolean).join(' ');
-        return `<button type="button" class="${cls}" data-k="${k}" data-id="${it.id}" aria-pressed="${isCur}"><span class="lv">${i === 0 ? 'SERIE' : 'LIV. ' + i}</span><span class="nm"><b>${E(brand + it.name)}</b><small>${E(note)}</small></span><span class="st">${st}</span></button>`;
+        return `<button type="button" class="${cls}" data-k="${k}" data-id="${it.id}" aria-pressed="${isCur}"><span class="lv">${i === 0 ? 'SERIE' : 'LIV. ' + i}</span><span class="nm"><b>${E(brand + (window.NightLingua && NightLingua.tr ? NightLingua.tr(it.name) : it.name))}</b><small>${E(note)}</small></span><span class="st">${st}</span></button>`;
       }).join('');
       const pips = Array.from({ length: n }, (_, i) => `<i class="${i <= ci ? 'on' : ''}"></i>`).join('');
       return `<div class="tcard${ci > 0 ? ' mod' : ''}"><h4><span>${E(cat.label)}</span><span class="tpips" title="Livello ${ci} di ${n - 1}">${pips}</span></h4>${opts}</div>`;
