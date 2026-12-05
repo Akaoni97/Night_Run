@@ -423,7 +423,7 @@
   'Passeggeri': 'Passengers', 'Libretto': 'Logbook', 'Diario': 'Diary', 'Annunci': 'Listings', 'Traguardi': 'Milestones', 'Ruota': 'Wheel', 'Soccorso': 'Roadside assistance', 'Classifiche': 'Leaderboards',
   'Mappa: luoghi lungo la strada': 'Map: places along the road', 'Mappa con i luoghi in cui guidare': 'Map with the places to drive', 'Zona della mappa': 'Map area',
   'Prima guida': 'First drive', 'Salta guida': 'Skip guide', 'Usa accelerazione grafica': 'Use graphics acceleration', 'Fai': 'Do',
-  // v0.254: scheda Sviluppatori rifatta (banco prova) e progetto bang
+  // v0.255: scheda Sviluppatori rifatta (banco prova) e progetto bang
   "Zona test": "Test zone",
   "Dev": "Dev",
   "Strumenti per provare il gioco senza giocarlo tutto. Cambiano il salvataggio: non servono per giocare.": "Tools to test the game without playing it all. They change the save: not needed to play.",

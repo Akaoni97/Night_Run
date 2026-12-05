@@ -1,10 +1,16 @@
-## 05/12/2026 · cognato (Luca) · v0.254 (**Sviluppatori rifatta**)
+## 05/12/2026 · cognato (Luca) · v0.255 (**Sviluppatori rifatta**)
 - Luca: la scheda Sviluppatori era diventata una lista a caso, la voleva premium. Ora è una «zona test»: stato in alto (contanti, auto, km, cosa è acceso), quattro sezioni a schede colorate, interruttori a levetta, meteo e ora che mostrano la scelta, risultato in una barra in fondo. Nuova scheda **Botti · progetto bang** (libreria accesa/spenta e ▶ per ascoltare i cinque botti). Stessi id e stesse funzioni di prima.
 - Provato: test verdi, foto su PC (Street Racing, Racing pixel, inglese) e telefono, nessun errore in console. **Da vedere (Luca)**: se il layout ti gasa.
+
+## 05/12/2026 · proprietario (Nico) · v0.254 (**Casinò nelle piazzette e «Vai a» in città**)
+- Luca non vedeva il Casinò: quando Casinò o Ritrovo capitano in una piazzetta, uno dei due negozi non si disegnava (posto auto vuoto; al km 37 mancava il Motel, al km 101 il Casinò accanto a Luca). Causa: `piazzetta.js` si carica prima di `casino.js` e `ritrovo.js` e chiamava solo la catena di disegno sotto di sé. Ora disegna ogni negozio con tutta la catena (`this.drawTripPlace`), e Casinò e Ritrovo lasciano a lei le tappe doppie (`e.twin`).
+- «Vai a» degli Sviluppatori in città (carriera e libera) cercava le tappe del Viaggio: ora usa i negozi della città (Benzinaio, Luca, Niko, Russian Kùstòm); per le altre tappe dice che sono solo nel Viaggio. **Per Luca**: tocca solo `vaiKm`/`vaiTappa` e i messaggi in `sviluppatori.js`, da tenere nel rifacimento della scheda.
+- Provato nel browser (piazzette ai km 37 e 101, città libera). Test 566 su 566.
 
 ## 05/12/2026 · cognato (Luca) · v0.253 (**Progetto bang**)
 - Luca: il bang è sporco, troppo eco, troppo alto, gratta. Nuova libreria dei botti (`audio/bang/`, `bang.js`, fascicolo `docs/bang/` come per le fiamme): cinque botti puliti fatti a codice (pieno, secco, cannone, schiocco, Pa-BAM), già montati sugli scarichi al posto dei botti sintetizzati di `dsp.js` (che ora li conta soltanto, la fiamma esce uguale) e dei botti dei campioni di centralina e limitatore. Più bassi e mai più di un botto ogni 90-160 ms.
 - Provato: test verdi (5 nuovi), nel browser i botti partono e i file si caricano senza errori; WAV prima/dopo su V40, Golf e Supra con `ascolta.mjs BANG=1`. **Da sentire sul PC (Luca)**: carattere e volume dei cinque botti. Torna a prima con `localStorage.nr_bang = '0'`.
+
 ## 05/12/2026 · proprietario (Nico) · v0.252 (**«Vai a» degli Sviluppatori sistemato**)
 - Segnalato da Nico: il teletrasporto di Sviluppatori → Vai a non portava da nessuna parte. Causa: col primo lavoro (tutorial di `missioni.js`) ancora da fare, il gioco riportava subito davanti al Bar Sport. Ora `vaiKm` in `sviluppatori.js` dà per fatto il primo lavoro (come `strumenti/prova.js`) e lo dice nel messaggio; aggiunto il pulsante Ritrovo.
 - Provato nel browser con il tutorial aperto: Autosalone km 27,4 e Ritrovo km 53, si entra. Test 561 su 561.

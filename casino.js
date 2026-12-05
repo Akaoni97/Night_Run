@@ -229,7 +229,7 @@ if (typeof window !== 'undefined') Object.assign(window, { CS, CS_SIMBOLI, CS_RU
     g.fillStyle = '#5a4220'; g.fill(off); g.fillStyle = n > 0.1 ? '#fff6c8' : col; g.fill(on);
   }
   S.drawTripPlace = function (g, e, x, st, near, open) {
-    if (e.id !== 'casino') return prev ? prev.call(this, g, e, x, st, near, open) : false;
+    if (e.id !== 'casino' || e.twin) return prev ? prev.call(this, g, e, x, st, near, open) : false;
     const C = this.C, ink = C.ink, t = st.t || 0, X = Math.round(x), n = 1 - (this.day || 0), L = X - 150, R = X + 150, T = 104;
     // fari nel cielo: due lame che si incrociano (dietro il palazzo)
     if (n > 0.2) {

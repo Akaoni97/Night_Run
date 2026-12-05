@@ -53,8 +53,9 @@ if (typeof Street2D !== 'undefined') (function () {
     for (const i of [0, 1]) {
       const t = i === 0 ? { id: e.id, name: e.name, what: e.what, col: e.col, dx: e.dx } : e.twin, X = x + t.dx * 30;
       const sub = Object.assign({}, e, { id: t.id, name: t.name, what: t.what, col: t.col, x: e.x + t.dx, twin: null, dx: 0 });
-      if (prev) prev.call(this, g, sub, X, st, near, open);
-      if (this.entStall) this.entStall(g, sub, X);                  // le strisce del posto auto di ognuno (la tappa intera non ne ha: entrata2d.js)
+      // tutta la catena di disegno (non solo `prev`): Casinò e Ritrovo avvolgono drawTripPlace dopo questo file (v0.254: prima nella piazzetta non si vedevano)
+      this.drawTripPlace(g, sub, X, st, near, open);
+      if (this.entStall && !S._entStallOn) this.entStall(g, sub, X);   // le strisce del posto auto di ognuno (dopo il primo disegno le mette l'aggancio di entrata2d.js)
     }
     return true;
   };

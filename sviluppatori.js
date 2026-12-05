@@ -2,7 +2,7 @@
 //  Night Run · Sviluppatori (prima di menu.js)
 //  Scheda "Sviluppatori" del menu (Tab): strumenti per provare il gioco senza giocarlo tutto. Soldi a piacere e tutte le modifiche
 //  (pezzi dell'officina e estetica) sbloccate per l'auto in uso o per tutte quelle del garage. Non serve per giocare: cambia il salvataggio.
-//  v0.254: layout a banco prova (stato in alto, quattro sezioni a schede, interruttori a levetta, botti del progetto bang).
+//  v0.255: layout a banco prova (stato in alto, quattro sezioni a schede, interruttori a levetta, botti del progetto bang).
 //  window.NightDev.panel() dà il pannello (lo usa menu.js), .setMoney(n) / .addMoney(n) / .unlock(carId) / .unlockAll() fanno le cose da codice.
 // ============================================================================
 (function () {
@@ -44,7 +44,14 @@
     g.s.dist = km * 1000; g.s.far = Math.max(g.s.far || 0, g.s.dist); if (g.sim.ferma) g.sim.ferma(); else g.sim.v = 0; save(); return true;
   }
   function vaiTappa(id) {
-    const g = G(); if (!g || typeof VG === 'undefined') return null;
+    const g = G(); if (!g) return null;
+    if (!g.s.vg) {                     // città (carriera o libera): solo i negozi di GAME_PLACES, dove la città li ha (le tappe del Viaggio qui non ci sono)
+      if (!g.placesOn || !g.placesBetween) return null;
+      const p = g.placesBetween(g.s.dist + 20, g.s.dist + 20 + 2 * GAME_PLACE_CYCLE).find((q) => q.id === id);
+      if (!p) return null;
+      vaiKm((p.x - 9) / 1000); return p.x / 1000;
+    }
+    if (typeof VG === 'undefined') return null;
     let n = Math.max(0, Math.ceil((g.s.dist + 20 - VG_STOP0) / VG_STEP));
     for (let j = 0; j < 400 && VG.stop(n).id !== id; j++) n++;
     if (VG.stop(n).id !== id) return null;
@@ -81,7 +88,7 @@
   // «Disabilita polizia»: la polizia si vede ma non può fermarti, multarti né inseguirti; autovelox e Tutor non multano (polizia.js, POL.off)
   function polizia(v) { const g = G(); if (!g || !g.polOffSet) return false; const r = g.polOffSet(v === undefined ? !POL.off : v); save(); return r; }
 
-  // icone del banco prova (v0.254): disegni semplici a tratto, colore dalla scheda (currentColor)
+  // icone del banco prova (v0.255): disegni semplici a tratto, colore dalla scheda (currentColor)
   const sv = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">${d}</svg>`;
   const IC = {
     soldi: sv('<rect x="2" y="6" width="20" height="12"/><circle cx="12" cy="12" r="3"/><path d="M6 9v6M18 9v6"/>'),
@@ -102,7 +109,7 @@
     if (box) return box;
     box = document.createElement('div'); box.className = 'panel dev dk';
     box.innerHTML = `<style>
-/* v0.254 · scheda Sviluppatori rifatta (Luca: «un layout più cazzuto, premium»): banco prova a schede, stato in alto, interruttori a levetta.
+/* v0.255 · scheda Sviluppatori rifatta (Luca: «un layout più cazzuto, premium»): banco prova a schede, stato in alto, interruttori a levetta.
    Classi tutte dk-* (non h3, non .dv): gli stili delle interfacce Racing pixel e Street Racing non le toccano, così resta uguale in tutte e tre. */
 .dev.dk { --dk-acc: #ffb347; --dk-ink: #1a1206; --dk-bg: #14121b; --dk-card: linear-gradient(180deg, #1f1b29, #17141f); --dk-line: #3a3348; --dk-txt: #ece6da; --dk-dim: #9a93a6; --dk-lcd: #b8ff3a; gap: 14px; }
 .dev.dk * { box-sizing: border-box; }
@@ -270,7 +277,7 @@
     $('devKm').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('devVai').click(); });
     $('devFlag').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('devFlagGo').click(); });
     $('devVai').addEventListener('click', () => { const k = parseFloat($('devKm').value); tutSaltato = false; say(vaiKm(k) ? `Sei al km ${k.toString().replace('.', ',')}, fermo.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '') : 'Scrivi un km.'); });
-    $('devTappe').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tutSaltato = false; const k = vaiTappa(b.dataset.t); say(k === null ? 'Tappa non trovata.' : `Davanti a ${b.textContent}, km ${k.toFixed(1).replace('.', ',')}.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '')); });
+    $('devTappe').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tutSaltato = false; const k = vaiTappa(b.dataset.t); say(k === null ? (G() && !G().s.vg ? (G().placesOn ? 'In città ci sono solo Benzinaio, Luca Tuning, Niko e Russian Kùstòm: il resto è nel Viaggio.' : 'In questo posto non ci sono negozi.') : 'Tappa non trovata.') : `Davanti a ${b.textContent}, km ${k.toFixed(1).replace('.', ',')}.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '')); });
     $('devRiempi').addEventListener('click', () => say(riempi() ? 'Fame, sete, sonno, igiene e benzina al massimo.' : 'Serve una partita in corso.'));
     $('devRipara').addEventListener('click', () => say(ripara() ? 'Carrozzeria e gomme come nuove.' : 'Serve una partita in corso.'));
     $('devBis').checked = !!dev.bisogni; $('devBis').addEventListener('change', (e) => { devSet('bisogni', e.target.checked); upd(); say(e.target.checked ? 'Bisogni e benzina fissi al massimo.' : 'Bisogni e benzina tornano a scendere.'); });

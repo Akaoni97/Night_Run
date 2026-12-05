@@ -423,7 +423,7 @@
   'Passeggeri': 'Passageiros', 'Libretto': 'Documento', 'Diario': 'Diário', 'Annunci': 'Anúncios', 'Traguardi': 'Conquistas', 'Ruota': 'Roda', 'Soccorso': 'Socorro', 'Classifiche': 'Rankings',
   'Mappa: luoghi lungo la strada': 'Mapa: lugares ao longo da estrada', 'Mappa con i luoghi in cui guidare': 'Mapa com os lugares para dirigir', 'Zona della mappa': 'Área do mapa',
   'Prima guida': 'Primeira vez', 'Salta guida': 'Pular guia', 'Usa accelerazione grafica': 'Usar aceleração gráfica', 'Fai': 'Fazer',
-  // v0.254: scheda Sviluppatori rifatta (banco prova) e progetto bang
+  // v0.255: scheda Sviluppatori rifatta (banco prova) e progetto bang
   "Zona test": "Zona de testes",
   "Dev": "Dev",
   "Strumenti per provare il gioco senza giocarlo tutto. Cambiano il salvataggio: non servono per giocare.": "Ferramentas para testar o jogo sem jogá-lo todo. Mudam o salvamento: não servem para jogar.",
