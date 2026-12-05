@@ -9,6 +9,8 @@ numerazione continua in tutta la lista.** Così si risponde con «punto 3 voglio
 rapporto della sera e in ogni risposta sui sospesi: un punto = una cosa da decidere, frasi corte, niente paragrafi.
 Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 
+**05/12, check (Claude)**: nuovi il 48 (carattere Pixelify Sans poco leggibile), il 49 (menu di pausa Garage Notturno da provare), il 50 (inseguimenti col ritmo da provare) e il 51 (Peugeot 106 e Luca Tuning nuovo da guardare). Gli altri numeri invariati.
+
 **30/11 (Nico con Claude)**: nuovi il 42 (classifiche online da accendere), il 43 (Casinò da provare), il 44 (repository pubblico e demo) e il 45 (nomi veri delle auto); poi 44, 45 e il nuovo 46 (concorso) messi in pausa perché Luca non è convinto. Gli altri numeri invariati.
 
 **25/11 sera (Nico)**: fatti il 36 (quadro sotto i pulsanti e tasto ⤢), il 37 (B chiude) e il 39 (scritte della chiave), v0.166. Gli altri numeri invariati.
@@ -34,6 +36,12 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 **Riordinata il 22/11/2026 (Nico con Claude): divisa per priorità e per blocchi, TUTTI i numeri sono cambiati.** Vecchio → nuovo: 1→20, 2→21, 3→12, 4→16, 5→17, 6→15, 7→11, 8→9, 9→10, 10→6, 11→8, 12→18, 13→13, 14→4, 15→7, 16→5, 17→2, 18→3, 19→1, 20→19, 21→14. v0.82 (Luca con Claude): il 19 non è più bloccato, ora è «auto e camion nuovi» da guardare; numeri uguali.
 
 ## Priorità alta · cose nuove non ancora verificate (si fanno prima)
+
+### Arrivati dal 25/11 al 04/12 (check del 05/12)
+48. [interfaccia] **Pixelify Sans si legge male** (Racing pixel di serie dalla v0.211): nel carattere la C è quasi chiusa e sembra una O, la Z sembra un 2, il € un 8, il 5 una S. Nel gioco esce «DA LUOA TUNING», «OASINÒ MEƧƧANOTTE», «Oilindrata», «MODIFIOHE» (foto del check, pannelli di Luca e del Casinò a 1920×1080). Proposta: titoli e pulsanti in Silkscreen (che già c'è) e Pixelify solo dove non ci sono C e Z, oppure di serie un altro carattere tra quelli del menu (v0.238) · (Nico e Luca decidono)
+49. [menu] **Menu di pausa Garage Notturno** (v0.237-v0.238, Nico): visto nel check, Esc apre la finestrella (Continua, Menu completo, Impostazioni, Salvataggi, Salva e torna al titolo), nessun errore. Da provare sul PC il profilo dell'auto, il font scelto che vale anche nel telefono e nel quadro, e la versione Windows degli Aggiornamenti · (Nico)
+50. [polizia] **Inseguimenti col ritmo** (v0.236, `polizia.js`, `radar.js`): da provare sul PC a 60 fps con una lenta (Panda) e una forte (Supra). Aperto da Luca stesso: in traffico fitto, con solo gas, un'auto bloccata dietro un civile lento resta presa · (Luca)
+51. [auto/officina] **Peugeot 106 Rallye** (v0.231) e **Da Luca Tuning rifatto** (v0.232-v0.235): l'interno di Luca visto nel check (insegna LUCA GARAGE, V8, banco, cartello dei dati), bello e senza errori; a partita nuova l'avviso «La Volvo dello zio...» copre per qualche secondo l'insegna. La 106 da sentire e guidare sul PC · (Luca)
 
 ### Online e Casinò
 42. [online] **Classifiche online da accendere** (v0.215, `classifiche.js`): il gioco è pronto, manca il progetto Supabase · senza, l'app Classifiche dice «non ancora collegata» · (Nico: 5 minuti con `docs/CLASSIFICHE.md`, poi manda indirizzo e chiave «anon public» a Claude; dopo va rifatto l'eseguibile di Windows)
@@ -114,8 +122,4 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 29. [città] **Capitali, risposte di Luca** (`PROPOSTA_CITTA.md`, sezione 5): collegamenti veri all'inizio e strani più avanti; momenti forti a Roma (Colosseo), Washington (obelisco), Tokyo (torre di luci), Vienna da decidere; da confermare con Nico. (tutti e due)
 
 ## Fatto di recente (si toglie al prossimo controllo)
-- 25/11 sera (v0.166, Nico): 36 quadro sotto i pulsanti col tasto ⤢ per ingrandirlo (da guardare sul PC), 37 il B chiude il bagagliaio, 39 scritte sotto la chiave su fondo scuro.
-- 25/11 sera, check (Nico con Claude): 6 commit nuovi (v0.162-v0.164, tutti di Nico), 437 test verdi, nessun file eliminato. Nel browser: schermata iniziale col blocchetto nuovo (computer e telefono), Uno Turbo e Punto 75 ferme e in corsa a 1920×1080, nessun errore in console.
-- 25/11 (v0.162, Nico): chiave da tenere premuta sulla schermata iniziale (OFF/START, anche Invio e Spazio).
-- 25/11 (v0.163, Nico): tolte le righe sotto dieci auto e corrette le ruote fuori scala.
-- 25/11 (v0.164, Nico): Fiat Uno Turbo i.e. e Punto 75 prima serie.
+- 05/12, check (Claude): 108 commit dal 24/11 (v0.163-v0.238), 551 test (550 verdi, 1 saltato, 0 falliti), nessun file eliminato, nessun lavoro rimasto in `INCORSO.md`. Nel browser a 1920×1080: strada, menu di pausa, Casinò fuori e dentro, Da Luca Tuning dentro, nessun errore in console. In `VERSIONI.md` la v0.232 compare due volte (Luca Tuning e Punto Brasil), da tenere a mente.
