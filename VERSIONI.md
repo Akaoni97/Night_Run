@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.248**
+**Versione attuale: v0.249**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -273,4 +273,5 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.246 · 05/12/2026 · proprietario · **Ruote del traffico e chiave del titolo**: le ruote disegnate del traffico giravano al contrario (anche nel gioco, si notava nella schermata iniziale): `street2d.js` usa ora lo stesso verso della nostra auto. Girando la chiave nel titolo niente più avviamento di 3,6 s che finiva nella scena dopo: solo lo scatto della chiave (`titolo.js`, `MOT.vecchio = true` rimette quello di prima).
 - v0.247 · 05/12/2026 · proprietario · **Ritrovo Notturno**: tappa nuova al posto del secondo bar di ogni giro (primo al km 14,6). Piazzale delle auto preparate con luci al sodio, neon, gente in piedi e il furgoncino dei panini; di notte, una volta per serata: fai sentire lo scarico, mostra l'auto (auto della serata coi soldi), sfida dei 400 m con scommessa. Rispetto a livelli con le valigette, quattro traguardi, tema della serata (suono, estetica, cavalli). `ritrovo.js`, test in `test/ritrovo.test.js`, inglese e portoghese da rileggere.
 - v0.248 · 05/12/2026 · proprietario · **Lingua in gioco**: Impostazioni → Lingua (italiano, inglese, portoghese) con conferma; il gioco salva, si ricarica nella lingua scelta e riprende in strada dove eri, senza schermata iniziale (`NightLingua.cambia`/`panel` in `lingua.js`, `nr_riprendi` letto da `index.html`). Dentro un locale no: prima si esce.
+- v0.249 · 05/12/2026 · proprietario · **Lingue nel programma per Windows**: `desktop/copia-gioco.js` non copiava la cartella `lingue/`, quindi il programma restava in italiano anche scegliendo inglese o portoghese. Ora la copia, e un test controlla che ci sia ogni cartella da cui `index.html` carica qualcosa.
 - v0.242 · 05/12/2026 · proprietario · **Lingue, seconda fase**: in inglese e portoghese anche telefono e app (lavori, valigette, traguardi, ruota, garage, documenti, soccorso, annunci, diario, classifiche), missioni, viaggio (autostoppisti, bisogni, bagno, consegne, eventi strani), polizia, forature e cambio gomma, pompa, lavaggio, compressore, bar, gratta e vinci, Autosalone, sfascio e Casinò (circa 1.100 frasi in più). In `lingua.js` un `{t}` in fondo alla frase può essere vuoto e un filtro rapido evita le espressioni inutili. Storia e chat nella terza fase.

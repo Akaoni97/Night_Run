@@ -1,3 +1,7 @@
+## 05/12/2026 · proprietario (Nico) · v0.249 (**Lingue nel programma per Windows**)
+- Nico: messo l'inglese, ma titolo col nottolino, menu e impostazioni restavano in italiano. Il programma per Windows non copiava la cartella dei dizionari (`lingue/`) in `desktop/app` (`copia-gioco.js`): senza dizionario niente traduzione. Nel browser (GitHub Pages) funzionava già.
+- Ora la copia, più un test in `test/lingua.test.js`. Arriva col prossimo aggiornamento del programma (la build parte da sola caricando su `main`). **Da provare sul PC** dopo l'aggiornamento.
+
 ## 05/12/2026 · proprietario (Nico) · v0.248 (**Lingua in gioco**)
 - Chiesto da Nico: cambiare lingua anche a partita in corso. Nuova sottoscheda **Impostazioni → Lingua** con le tre bandiere; scelta una lingua, la conferma è scritta in quella lingua («Restart in English»). Il gioco salva, si ricarica e riparte subito in strada dove eri (niente sigla né titolo); l'audio torna al primo tasto o tocco. Anche la tendina di Grafica fa lo stesso. Dentro un locale no.
 - Provato: test verdi (1 nuovo), nel browser da italiano a inglese con soldi e posizione uguali, senza errori in console. Le due frasi nuove in inglese e portoghese sono da rileggere (Luca).

@@ -43,3 +43,13 @@ test('lingua: si cambia anche a partita in corso (Impostazioni → Lingua, salva
   assert.ok(H.includes("sessionStorage.getItem('nr_riprendi')"));
   for (const f of ['en', 'pt']) assert.ok(leggi(`lingue/${f}.js`).includes('"Lingua del gioco"'));
 });
+
+test('lingua: il programma per Windows copia anche i dizionari (lingue/) e le altre cartelle del gioco', () => {
+  const copia = fs.readFileSync(path.join(R, 'desktop', 'copia-gioco.js'), 'utf8');
+  const lista = (copia.match(/for \(const dir of \[([^\]]+)\]\)/) || [])[1] || '';
+  const cartelle = new Set([...lista.matchAll(/'([^']+)'/g)].map((m) => m[1]));
+  assert.ok(cartelle.has('lingue'), 'senza lingue/ il programma resta in italiano');
+  // ogni cartella da cui index.html carica script, stili o immagini dev'essere copiata
+  const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
+  for (const m of html.matchAll(/(?:src|href)="([a-z_]+)\/[^"]+"/g)) assert.ok(cartelle.has(m[1]), m[1]);
+});
