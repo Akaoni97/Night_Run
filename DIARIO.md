@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 ## 05/12/2026 · proprietario (Nico) · v0.244 (**Lingue: quarta fase, tutto il resto**)
 - Chiesto da Nico: «finisci di tradurre tutto». In inglese e portoghese ora c'è anche il resto: i nomi e le descrizioni dei pezzi di tutte le auto in officina (la marca resta com'è, il nome del pezzo si traduce: `officina.js` e `index.html` passano il nome a `NightLingua.tr`), schede dei motori, famiglie di suono, i tipi di fiamme, il menu, i tasti, joystick e volante, Sviluppatori, salvataggi e aggiornamenti, la radio, paesaggi e capitali, avvisi di guida e cambio. Circa 1.450 frasi in più in `lingue/en.js` e `lingue/pt.js` (blocchi «v0.244, quarta fase»).
 - `lingua.js`: la frase coi soli numeri vale prima dei modelli con {t}, e un modello con {t} che non traduce niente lascia provare il successivo.
@@ -31,6 +32,9 @@
 - Provato: 550 test verdi, foto a 1920×1080 (strada, menu, Da Luca Tuning, Casinò, benzinaio) e al telefono in orizzontale (bar), nessun errore in console. **Non provato**: sul PC vero, e le schermate meno battute (telefono interno, valigette, casinò in sala) solo di passaggio.
 
 ## 04/12/2026 · proprietario (Nico) · v0.238 (**Menu di pausa**)
+=======
+## 03/12/2026 · proprietario (Nico) · v0.238 (**Menu di pausa**)
+>>>>>>> Stashed changes
 - Tolto il selettore della carrozzeria da Partita. Mappa del mondo, Schermo intero, Foto e Replay vanno in Impostazioni → Tasti e mostrano le assegnazioni attive.
 - Come si gioca e Aggiornamenti hanno una voce ciascuno nel menu laterale. Il programma Windows conserva il controllo degli aggiornamenti, mentre la versione web mostra il collegamento alle versioni pubblicate.
 - Il font scelto in Impostazioni → Grafica viene ricordato e si applica ai menu, al telefono, all’HUD e ai dati del quadro, mantenendo il marchio Night Run.

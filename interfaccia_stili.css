@@ -43,7 +43,11 @@
   --f-body: var(--nr-testo);
   --f-data: var(--nr-dati);
 }
+<<<<<<< Updated upstream
 :root[data-nr-font] :is(.gm-main, .place) { --f-display: var(--nr-titolo); }
+=======
+:root[data-nr-font] :is(.gamemenu, .place) { --f-display: var(--nr-titolo); }
+>>>>>>> Stashed changes
 :root[data-nr-font]:not(.classico) {
   --p-f-title: var(--nr-titolo);
   --p-f-ui: var(--nr-testo);
