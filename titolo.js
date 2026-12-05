@@ -415,7 +415,7 @@
 
   // ------------------------------------------------------------ il suono dell'avviamento: il motore vero del gioco (dsp.js + sim.js), reso una volta sola
   // motorino che gira, il motore che prende, un colpo di gas e il minimo (3,4 s); l'auto è quella della partita scelta, di serie
-  const MOT = { durata: 3.6, motorinoMax: 2.4, gas: [[0.5, 0.98, 3400], [1.45, 1.62, 2300]], filo: 1250, motorinoVol: 0.42 };   // colpi di gas: [da, a, giri da raggiungere] in s dopo che ha preso
+  const MOT = { vecchio: false, durata: 3.6, motorinoMax: 2.4, gas: [[0.5, 0.98, 3400], [1.45, 1.62, 2300]], filo: 1250, motorinoVol: 0.42 };   // colpi di gas: [da, a, giri da raggiungere] in s dopo che ha preso
   const motoreGas = (tg, rpm) => { if (tg < 0) return 0; for (const [a, b, g] of MOT.gas) if (tg >= a && tg < b) return Math.max(0.022, Math.min(1, (g - rpm) / 700)); return rpm > MOT.filo ? 0.022 : 0; };
   const motoreAuto = () => { const G = window.nightRun && window.nightRun.game; return (G && typeof CARS !== 'undefined' && CARS[G.car] && G.car) || 'v40'; };
   let SUONO = null, rendendo = false;
@@ -459,8 +459,25 @@
     } catch (e) { rendendo = false; SUONO = null; }
   }
   // Parte quando si preme. Se la chiave torna su OFF, il motorino sfuma.
+  // v0.246: di serie solo lo scatto della chiave nel blocchetto (corto, finisce prima che parta il gioco): l'avviamento
+  // di 3,6 s non piaceva e continuava nella scena dopo. MOT.vecchio = true rimette quello di prima.
+  function scatto(ctx, volume) {
+    const out = ctx.createGain(); out.gain.value = volume * 0.9; out.connect(ctx.destination);
+    const len = Math.round(ctx.sampleRate * 0.06), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.006));
+    const t0 = ctx.currentTime + 0.01;
+    // due scatti metallici (chiave in ACC, poi in ON) e un tonfo leggero del cilindretto
+    [[0, 3200, 0.9], [0.14, 2500, 1], [0.15, 900, 0.5]].forEach(([dt, f, v]) => {
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 6;
+      const g = ctx.createGain(); g.gain.value = v; src.connect(bp); bp.connect(g); g.connect(out); src.start(t0 + dt);
+    });
+    setTimeout(() => out.disconnect(), 600);
+    return () => {};
+  }
   function motorino(ctx, volume) {
     if (!ctx || volume <= 0) return;
+    if (!MOT.vecchio) return scatto(ctx, volume);
     const uscita = ctx.createGain();
     uscita.gain.value = volume;
     uscita.connect(ctx.destination);
@@ -494,7 +511,7 @@
   }
 
   function avvia() {
-    cruscotto(); pannello(); setTimeout(rendiMotore, 900);
+    cruscotto(); pannello(); if (MOT.vecchio) setTimeout(rendiMotore, 900);
     prepara().then(() => { quadro(); strati(); present(); gate.classList.add('nt-on'); window.addEventListener('resize', () => { if (!gate.hidden) ridisegna(); }); }).catch(() => {});
   }
   if (document.readyState === 'complete') setTimeout(avvia, 0); else window.addEventListener('load', avvia);

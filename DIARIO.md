@@ -1,3 +1,8 @@
+## 05/12/2026 · proprietario (Nico) · v0.246 (**Ruote del traffico e chiave del titolo**)
+- Nico: nella schermata iniziale le ruote del traffico giravano al contrario. Era un segno sbagliato in `street2d.js` (le ruote disegnate del traffico ruotavano in senso antiorario andando avanti; la nostra auto in senso orario): valeva anche nel gioco. Ora girano nel verso giusto; le ruote a codice (`this.wheel`) restano come prima.
+- Nico: girando la chiave (Invio) il suono non piaceva e continuava quando partiva il gioco. Ora c'è solo lo scatto della chiave nel blocchetto (due clic e un tonfo, meno di 0,3 s, `scatto` in `titolo.js`); l'avviamento di prima resta con `MOT.vecchio = true` e non si prepara più all'apertura.
+- Provato: 552 test verdi, la pagina senza errori in console. **Da sentire sul PC**: lo scatto nuovo (non ho potuto ascoltarlo) e il verso delle ruote dal vivo.
+
 ## 05/12/2026 · proprietario (Nico) · v0.245 (**Lingue: radio e personaggi**)
 - Chiesto da Nico: «radio e npc». La radio che disturba di notte (`notte.js`) ora traduce l'avviso prima di sporcarlo col fruscio. Nomi dei pezzi tradotti anche nell'avviso d'acquisto (`game.js`), allo sfascio (`sfascio.js`) e tra i premi delle valigette (`valigette.js`). Tradotte la domanda del cambio a inizio viaggio, «Non ricordi di aver passato un confine» e i testi della demo.
 - `lingua.js`: un modello con {t} non vale se un suo {t} è una frase lunga che non si sa tradurre (prima «{t} per {t}» prendeva qualunque frase con un «per» e la lasciava mezza italiana).

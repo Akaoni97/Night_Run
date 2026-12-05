@@ -2287,12 +2287,13 @@ class Street2D {
         g.save(); g.globalAlpha = hzA; g.drawImage(this.hazeOf(spr, DM ? DM.haze.map((v) => Math.min(255, v + 40)).join(',') : '110,100,150'), left, sy, w, spr.height); g.restore();
       }
       if (this.quality !== 'bassa' && (this.day || 0) < 0.7) { const bl = []; for (const lx of lampX) { const dx = lx + 18 - left; if (dx > -40 && dx < w + 40) bl.push({ x: dx, w: 38 * k, a: 0.3 * (1 - (this.day || 0)) }); } if (bl.length) { g.save(); g.translate(left, sy); this.fxBodyLight(g, spr, bl); g.restore(); } }
-      const ang = -(e.x / 0.32), wi = spr.wheelImg, ws = wi && wi.width ? wi.width * k * GG.scalaRuota : 0, wiD = this.SS > 1 && spr.wheelHd ? spr.wheelHd : wi;
+      // il disegno della ruota gira in senso orario andando avanti (come la nostra auto: st.front cresce); this.wheel ha il verso opposto
+      const ang = e.x / 0.32, wi = spr.wheelImg, ws = wi && wi.width ? wi.width * k * GG.scalaRuota : 0, wiD = this.SS > 1 && spr.wheelHd ? spr.wheelHd : wi;
       for (const ax of GG.ax) {
         const wx2 = left + ax * k, wy2 = sy + GG.wy * k;
         if (ws) { if (this.wheelDraw) this.wheelDraw(g, wiD, wx2, wy2, ws, ang, 0, Math.PI / 12); else { g.save(); g.translate(Math.round(wx2), Math.round(wy2)); g.rotate(Math.round(ang / (Math.PI / 12)) * (Math.PI / 12)); g.imageSmoothingEnabled = false; g.drawImage(wi, -ws / 2, -ws / 2, ws, ws); g.restore(); }
           if (this.tireFx) { const ri = this.tireRim(wi); this.tireFx(g, wx2, wy2, GG.wr * k, Math.round(ang / (Math.PI / 12)) * (Math.PI / 12), e.v || 0, { rim: ri && ri.frac, rgb: ri && ri.rgb }); } }   // gomme (gomme2d.js)
-        else this.wheel(g, wx2, wy2, Math.max(6, Math.round(GG.wr * k)), ang, e.v || 0);
+        else this.wheel(g, wx2, wy2, Math.max(6, Math.round(GG.wr * k)), -ang, e.v || 0);
       }
       // luci dei freni accese quando frena (e.acc, game.js); fari che lampeggiano quando sfanala (e.flashT, strada.js)
       const brk = (e.acc || 0) < -1.3 && (e.v || 0) > 0.5, flash = e.flashT > 0 && Math.floor(e.flashT * 6) % 2 === 0;

@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.245**
+**Versione attuale: v0.246**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -270,4 +270,5 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.244 · 05/12/2026 · proprietario · **Lingue, quarta fase**: in inglese e portoghese anche il resto: descrizioni e nomi dei pezzi di tutte le auto (la marca resta, il nome si traduce), famiglie di suono, schede dei motori, tipi di fiamme, menu, tasti, joystick, Sviluppatori, salvataggi, aggiornamenti, radio, paesaggi e capitali, avvisi di guida (circa 1.450 frasi in più). `lingua.js`: le frasi coi numeri vengono prima dei modelli con {t}. Da rileggere (Luca).
 - v0.244 · 05/12/2026 · proprietario · **Menu di pausa**: icone vettoriali colorate per tutte le voci della barra laterale (Codex, stesso numero della quarta fase delle lingue).
 - v0.245 · 05/12/2026 · proprietario · **Lingue: radio e personaggi**: la radio che disturba di notte traduce l'avviso prima di sporcarlo; nomi dei pezzi tradotti anche negli acquisti, allo sfascio e nelle valigette; la domanda del cambio all'inizio, il cartello del confine e la demo in inglese e portoghese; `lingua.js` non lascia più che un modello come «{t} per {t}» prenda frasi lunghe che non sa tradurre (uscivano mezze tradotte).
+- v0.246 · 05/12/2026 · proprietario · **Ruote del traffico e chiave del titolo**: le ruote disegnate del traffico giravano al contrario (anche nel gioco, si notava nella schermata iniziale): `street2d.js` usa ora lo stesso verso della nostra auto. Girando la chiave nel titolo niente più avviamento di 3,6 s che finiva nella scena dopo: solo lo scatto della chiave (`titolo.js`, `MOT.vecchio = true` rimette quello di prima).
 - v0.242 · 05/12/2026 · proprietario · **Lingue, seconda fase**: in inglese e portoghese anche telefono e app (lavori, valigette, traguardi, ruota, garage, documenti, soccorso, annunci, diario, classifiche), missioni, viaggio (autostoppisti, bisogni, bagno, consegne, eventi strani), polizia, forature e cambio gomma, pompa, lavaggio, compressore, bar, gratta e vinci, Autosalone, sfascio e Casinò (circa 1.100 frasi in più). In `lingua.js` un `{t}` in fondo alla frase può essere vuoto e un filtro rapido evita le espressioni inutili. Storia e chat nella terza fase.
