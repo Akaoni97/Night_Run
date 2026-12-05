@@ -425,7 +425,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     if (tab === 'ecu' && !ctx.ecu) tab = 'mod';
     // Centralina (v0.256, Nico): limitatore, taglio, launch e strumenti del tuning, prima nella scheda Guida del menu.
     // Il riquadro è quello vero della pagina (`section.deck .panel.setup`, coi suoi cursori): index.html lo rimette a posto all'uscita.
-    h += tab === 'ecu' ? '<p class="hint" style="margin:8px 2px">Luca: «La centralina la regolo qui: giri del limitatore, come taglia e il launch. Gratis, sono solo numeri.»</p><div class="of-ecu"></div>'
+    h += tab === 'ecu' ? drawEcu(ctx, career, money)
       : tab === 'mod' ? drawMod(ctx, career, money) : tab === 'suoni' ? NightCampioni.html(ctx) : tab === 'fiamme' ? drawFiamme(ctx, carId, career, money) : drawSwap(ctx, carId, dId, career, money);
     box.innerHTML = h;
     if (tab === 'ecu') box.querySelector('.of-ecu').appendChild(ctx.ecu);
@@ -538,10 +538,17 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     requestAnimationFrame(passo);
   }
 
+  // scheda Centralina: prima i pezzi (centralina e limitatore, si comprano), poi le regolazioni (gratis)
+  function drawEcu(ctx, career, money) {
+    const ks = OF_ECU.filter((k) => TUNING[k] && TUNING[k].items.length > 1);
+    return (ks.length ? '<p class="of-hint">Luca: «Prima il pezzo: centralina e limitatore. Poi la regolo io.»</p>' + rows(ctx, ks, career, money) : '')
+      + '<p class="hint" style="margin:10px 2px 6px">Luca: «La centralina la regolo qui: giri del limitatore, come taglia e il launch. Gratis, sono solo numeri.»</p><div class="of-ecu"></div>'
+      + (ks.length ? OF_LEGENDA : '');
+  }
   function drawMod(ctx, career, money) {
     const g = ctx.game, S = ctx.S, T = TUNING;
     const vis = (k) => T[k] && T[k].items.length > 1;
-    const groups = OFF_GRUPPI.map((G) => Object.assign({}, G, { cats: G.cats.filter(vis) }));
+    const groups = OFF_GRUPPI.map((G) => Object.assign({}, G, { cats: G.cats.filter((k) => vis(k) && !(ctx.ecu && OF_ECU.includes(k))) }));
     const known = new Set(OFF_GRUPPI.flatMap((G) => G.cats)), rest = Object.keys(T).filter((k) => !known.has(k) && vis(k));
     if (rest.length) groups.push({ id: 'altro', nome: 'Altro', cats: rest, hint: '' });
     const shown = groups.filter((G) => G.cats.length);
@@ -549,8 +556,17 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     const cur = (k) => Math.max(0, T[k].items.findIndex((it) => it.id === S.tune[k]));
     let h = '<div class="of-grp" role="tablist">' + shown.map((G) => { const up = G.cats.filter((k) => cur(k) > 0).length; return `<button type="button" role="tab" data-grp="${G.id}" aria-selected="${G.id === grp}">${E(G.nome)}${up ? `<small>${up}</small>` : ''}</button>`; }).join('') + '</div>';
     const G = shown.find((x) => x.id === grp); if (!G) return h + '<p class="of-hint">Niente da modificare su questa auto.</p>';
-    h += `<p class="of-hint">${E(G.hint)}</p>`;
-    for (const k of G.cats) {
+    h += `<p class="of-hint">${E(G.id === 'motore' && ctx.ecu ? G.hint.replace(', centralina e limitatore', '').replace('benzina:', 'benzina (centralina e limitatore sono nella scheda Centralina):') : G.hint)}</p>`;
+    return h + rows(ctx, G.cats, career, money) + OF_LEGENDA;
+  }
+  // v0.257 (Nico): i pezzi della centralina (reparti ecu e limiter) stanno nella scheda Centralina, non in Motore
+  const OF_ECU = ['ecu', 'limiter'];
+  const OF_LEGENDA = '<p class="of-hint"><b>Tocca un pezzo</b> per vedere cosa cambia: non spendi niente finché non premi il pulsante. <b style="color:#2fd16a">●</b> verde: montato. <b style="color:#77736b">●</b> grigio: è tuo, lo rimonti gratis. <b style="color:#ff453a">●</b> rosso: non ce l\'hai (da comprare, col lucchetto servono ancora chilometri). Quello che compri resta tuo.</p>';
+  function rows(ctx, cats, career, money) {
+    const g = ctx.game, S = ctx.S, T = TUNING;
+    const cur = (k) => Math.max(0, T[k].items.findIndex((it) => it.id === S.tune[k]));
+    let h = '';
+    for (const k of cats) {
       const cat = T[k], ci = cur(k);
       const chips = cat.items.map((it, i) => {
         const isCur = i === ci, owned = g.owns(k, it.id), lock = g.partLocked(k, it.id), price = g.price(k, it.id);
@@ -567,7 +583,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       if (k === 'suspension' && typeof suspState === 'function' && ctx.adj) h += suspBlock(ctx, c);
       if (k === 'gearbox' && typeof gbState === 'function' && ctx.adj && c.gb) h += gbBlock(ctx, c);
     }
-    return h + '<p class="of-hint"><b>Tocca un pezzo</b> per vedere cosa cambia: non spendi niente finché non premi il pulsante. <b style="color:#2fd16a">●</b> verde: montato. <b style="color:#77736b">●</b> grigio: è tuo, lo rimonti gratis. <b style="color:#ff453a">●</b> rosso: non ce l\'hai (da comprare, col lucchetto servono ancora chilometri). Quello che compri resta tuo.</p>';
+    return h;
   }
 
   // nome corto per la scelta: «Filtro a fungo» invece di «LIV. 1» (il nome completo sta nella scheda e nel suggerimento)

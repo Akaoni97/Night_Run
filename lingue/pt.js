@@ -5549,6 +5549,10 @@ Object.assign(window.NR_LINGUA_DATI.pt, {
   "Scegli la lingua: il gioco salva la partita, si riavvia e ti rimette dove eri.": "Escolha o idioma: o jogo salva a partida, reinicia e te coloca de volta onde você estava.",
   "Esci prima dal locale: la lingua si cambia in strada.": "Saia do local primeiro: o idioma se troca na estrada.",
   // Frasi rimaste in italiano trovate giocando in lingua (v0.250)
+  // Centralina da Luca coi pezzi (v0.257)
+  'Aspirazione, cilindrata, camme, il reparto speciale dell\'auto, benzina (centralina e limitatore sono nella scheda Centralina): quanta potenza fa il motore, a che giri la dà e quanta pressione regge.':
+    'Admissão, cilindrada, comandos, o setor especial do carro, combustível (central e limitador estão na aba Central): quanta potência o motor faz, em que giro e quanta pressão aguenta.',
+  'Luca: «Prima il pezzo: centralina e limitatore. Poi la regolo io.»': 'Luca: «Primeiro a peça: central e limitador. Depois eu ajusto.»',
   // menu: Stato dell'auto e Centralina da Luca (v0.256)
   "Stato dell'auto": "Estado do carro",
   "Condizioni, manutenzione, rapporti, chilometri": "Condições, manutenção, relações de marcha, quilômetros",

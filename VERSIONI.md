@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.256**
+**Versione attuale: v0.257**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -282,3 +282,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.254 · 05/12/2026 · proprietario (Nico) · Casinò e Ritrovo di nuovo visibili nelle piazzette (prima uno dei due negozi non si disegnava); «Vai a» degli Sviluppatori funziona anche in città (carriera e libera).
 - v0.255 · 05/12/2026 · cognato · **Scheda Sviluppatori rifatta**: da lista a «zona test» premium. In alto contanti, auto, km e cosa è acceso; quattro sezioni (Partita, Auto e pilota, Mondo, Laboratorio) a schede con icona e colore, interruttori a levetta, meteo e ora a pulsanti che mostrano la scelta, risultato in una barra in fondo; nuova scheda dei botti del progetto bang (acceso/spento e ascolto dei cinque botti). Uguale in Street Racing, Racing pixel e Classico; frasi in inglese e portoghese.
 - v0.256 · 05/12/2026 · proprietario (Nico) · **Menu più snello**: la scheda Officina diventa «Stato dell'auto», da guardare soltanto (i lavori si fanno da Nico); via le schede Guida e Quadro e dati; limitatore e launch da Luca Tuning, nuova scheda Centralina.
+- v0.257 · 05/12/2026 · proprietario (Nico) · **Centralina tutta in una scheda**: da Luca i pezzi Centralina e Limitatore passano da Modifiche → Motore alla scheda Centralina, sopra le regolazioni di limitatore e launch.
