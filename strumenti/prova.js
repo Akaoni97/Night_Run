@@ -22,6 +22,8 @@
 //   comandi:2600        conta i comandi di disegno a fotogramma (fillRect, drawImage, fill...) per 60 fotogrammi e fallisce
 //                       se sono più del tetto: i 60 fps dipendono da quanti comandi riceve la scheda video (v0.138)
 //   stato               stampa lo stato del gioco in breve (km, soldi, auto, locale, bisogni...)
+//   raccolte:file.json  con --lingua raccogli: salva le frasi italiane viste finora; con --lingua en|pt quelle che il dizionario non ha (si aggiungono a quelle già nel file)
+//   (--lingua en|pt|raccogli: apre il gioco in quella lingua, v0.241)
 // Alla fine stampa lo stato e gli errori della console. Esce con codice 1 se ci sono errori.
 // Le domande iniziali scelgono il cambio automatico: la leva parte in P. Per guidare: js:nightRun.engineTap() e js:nightRun.leva('D').
 //
@@ -35,7 +37,8 @@ const ri = args.indexOf('--radice'), ROOT = ri >= 0 ? path.resolve(args[ri + 1])
 const mob = args.includes('--mob');
 const oi = args.indexOf('--out'), OUT = oi >= 0 ? path.resolve(args[oi + 1]) : process.cwd();
 const vi = args.indexOf('--vista'), VISTA = vi >= 0 ? args[vi + 1].split('x').map(Number) : [1280, 720];
-const steps = args.filter((a, i) => !a.startsWith('--') && !(oi >= 0 && i === oi + 1) && !(vi >= 0 && i === vi + 1) && !(ri >= 0 && i === ri + 1));
+const li = args.indexOf('--lingua'), LINGUA = li >= 0 ? args[li + 1] : '';
+const steps = args.filter((a, i) => !a.startsWith('--') && !(oi >= 0 && i === oi + 1) && !(vi >= 0 && i === vi + 1) && !(ri >= 0 && i === ri + 1) && !(li >= 0 && i === li + 1));
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.css': 'text/css' };
@@ -61,7 +64,7 @@ const STATO = () => {
 
 (async () => {
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-  const URL = `http://127.0.0.1:${server.address().port}/index.html`;
+  const URL = `http://127.0.0.1:${server.address().port}/index.html` + (LINGUA ? '?lingua=' + LINGUA : '');
   const b = await chromium.launch();
   const page = await b.newPage({ viewport: mob && vi < 0 ? { width: 390, height: 844 } : { width: VISTA[0], height: VISTA[1] }, hasTouch: mob });
   const errs = [];
@@ -135,6 +138,10 @@ const STATO = () => {
       const r = await page.evaluate((code) => { const g = nightRun.game, sim = nightRun.sim, v2 = nightRun.view2d; try { return JSON.stringify(eval(code)); } catch (e) { return 'ERRORE ' + e.message; } }, a);
       log('js', a, '→', r);
     } else if (k === 'foto') { fs.mkdirSync(OUT, { recursive: true }); const f = path.join(OUT, (mob ? 'mob-' : 'desk-') + a + '.png'); await page.screenshot({ path: f }); log('foto', f);
+    } else if (k === 'raccolte') {        // raccolte:file.json → le frasi viste con --lingua raccogli
+      const v = await page.evaluate(() => window.NightLingua ? (NightLingua.lingua === 'it' ? NightLingua.raccolte() : NightLingua.mancanti()) : []);
+      let old = []; try { old = JSON.parse(fs.readFileSync(a, 'utf8')); } catch (e) { /* nuovo */ }
+      const all = [...new Set([...old, ...v])].sort(); fs.writeFileSync(a, JSON.stringify(all, null, 0).replace(/","/g, '",\n"')); log('raccolte', all.length);
     } else if (k === 'stato') { log('stato', JSON.stringify(await page.evaluate(STATO)));
     } else log('passo sconosciuto:', st);
   }

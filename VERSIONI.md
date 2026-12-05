@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.240**
+**Versione attuale: v0.241**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -265,3 +265,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.238 · 04/12/2026 · proprietario · **Menu di pausa**: Partita più compatta, scorciatoie in Tasti, schede Come si gioca e Aggiornamenti e scelta globale del carattere dell’interfaccia.
 - v0.240 · 05/12/2026 · proprietario · **Street Racing torna lo stile di serie**: dalla v0.211 l'interfaccia di serie era Racing pixel; ora `nr_stile` vuoto = Street Racing (`premium.js`), Racing pixel si sceglie in Impostazioni → Grafica → Interfaccia (`nr_stile = 'pixel'`). Chi aveva Racing pixel di serie (chiave vuota) passa a Street Racing.
 - v0.239 · 05/12/2026 · proprietario · **Caratteri leggibili nel Racing pixel**: Pixelify Sans aveva la C che sembrava una O, la Z un 2 e il € un 8 («DA LUOA TUNING», «OASINÒ»). Titoli e pulsanti ora in Silkscreen normale senza spaziatura extra (`--px-f-title`, peso `--px-w-title`), frasi, paragrafi e nomi dei pezzi in Barlow Semi Condensed (`--px-f-text`); titolo dei locali a 21 px; il marchio NIGHT RUN resta in Pixelify. Con un carattere scelto nel menu vale quello (peso 700).
+- v0.241 · 05/12/2026 · proprietario · **Lingue: italiano, inglese e portoghese (prima fase)**: alla prima apertura si sceglie la lingua (`lingua.js`, dizionari `lingue/en.js` e `lingue/pt.js`), poi si cambia dal pulsante ◍ del titolo o da Impostazioni → Grafica → Lingua. Tradotti titolo, menu, impostazioni, quadro, avvisi, officina, locali e scritte degli interni; telefono, missioni, storia e chat nelle prossime fasi (intanto restano in italiano).

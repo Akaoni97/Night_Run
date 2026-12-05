@@ -396,7 +396,14 @@
     const pop = document.createElement('div'); pop.className = 'nt-pop'; pop.id = 'nt-comandi'; pop.hidden = true;
     pop.innerHTML = '<h3>Come si gioca</h3><p>Scegli l’auto che erediti da zio Claudio e parti dal km 0. Il primo incarico ti aspetta al Bar Sport, al km 1,8.</p>';
     const keys = menu.querySelector('.keys'); if (keys) pop.appendChild(keys);
-    pie.append(aiuto); const small = menu.querySelector('small'); if (small) pie.appendChild(small);
+    pie.append(aiuto);
+    if (window.NightLingua) {   // la lingua (v0.241): riapre la scelta
+      const lg = document.createElement('button'); lg.type = 'button'; lg.className = 'nt-aiuto nt-lingua'; lg.translate = false;
+      lg.textContent = '◍ ' + NightLingua.lingua.toUpperCase(); lg.title = 'Lingua · Language · Idioma';
+      lg.addEventListener('click', (e) => { e.stopPropagation(); NightLingua.apri(); });
+      pie.append(lg);
+    }
+    const small = menu.querySelector('small'); if (small) pie.appendChild(small);
     cr.append(pie, pop); menu.appendChild(cr);
     const mostra = (aperto) => { pop.hidden = !aperto; aiuto.setAttribute('aria-expanded', String(aperto)); };
     aiuto.addEventListener('click', () => mostra(pop.hidden));

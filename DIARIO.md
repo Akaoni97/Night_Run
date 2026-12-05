@@ -1,3 +1,9 @@
+## 05/12/2026 · proprietario (Nico) · v0.241 (**Lingue: inglese e portoghese, prima fase**)
+- Chiesto da Nico: scegliere la lingua all'avvio. Alla prima apertura una schermata con Italiano, English, Português (portoghese del Brasile); si cambia dal pulsante ◍ in basso nel titolo o da Impostazioni → Grafica → Lingua (ricarica la pagina). In italiano non cambia niente.
+- Come funziona: `lingua.js` (subito dopo `leggero.js`, prima della sigla) traduce le scritte della pagina, i fumetti e le scritte a pixel cercando la frase italiana in `lingue/en.js` e `lingue/pt.js` (circa 1.260 frasi: `{0}` = i numeri della frase, `{t}` = un testo che si traduce a sua volta). Quello che manca resta in italiano. Prova: `node strumenti/prova.js --lingua en ... raccolte:file.json` salva le frasi rimaste in italiano.
+- Fatto oggi: titolo, menu e impostazioni, quadro, avvisi, officina di Luca (pezzi, swap, suoni, fiamme), locali e scritte degli interni. **Prossime fasi**: telefono e missioni, poi storia e chat (le traduco io, senza cambiare la trama; le rilegge Luca). Restano in italiano anche le frasi a caso dei baristi e le schede tecniche di alcune auto.
+- Provato: 552 test verdi (nuovo `test/lingua.test.js`), foto in inglese e portoghese (scelta della lingua, titolo, menu, Da Luca Tuning, bar), nessun errore in console. **Non provato**: sul PC vero; la sigla col primo avvio (nelle prove automatiche sigla e scelta non compaiono).
+
 ## 05/12/2026 · proprietario (Nico) · v0.240 (**Street Racing di serie**)
 - Deciso da Nico: Racing pixel non piace come stile di serie. Ora di serie è **Street Racing** (`premium.js`: `nr_stile` vuoto = street, `'pixel'` = Racing pixel); Racing pixel resta sceglibile in Impostazioni → Grafica → Interfaccia. Chi lo aveva perché era di serie torna a Street Racing.
 - Provato: 550 test verdi, foto a 1920×1080 (strada, menu, Da Luca Tuning), cambio stile avanti e indietro, nessun errore in console.

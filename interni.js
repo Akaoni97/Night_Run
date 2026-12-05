@@ -35,8 +35,10 @@
   // carattere a pixel 3×5 (maiuscole, cifre, qualche segno)
   const FONT = { A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111', M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100', Q: '010101101110011', R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101', Y: '101101010010010', Z: '111001010100111',
     0: '111101101101111', 1: '010110010010111', 2: '110001010100111', 3: '110001010001110', 4: '101101111001001', 5: '111100110001110', 6: '011100110101010', 7: '111001010010010', 8: '010101010101010', 9: '010101011001110', ' ': '000000000000000', '.': '000000000000010', ',': '000000000010100', ':': '000010000010000', '!': '010010010000010', '?': '110001010000010', '-': '000000111000000', '/': '001001010100100', '€': '011100110100011', "'": '010010000000000', '%': '101001010100101', '+': '000010111010000', '&': '010101010101011' };
-  const text = (g, s, x, y, c, sc = 1, sp = 1) => { let cx = x; for (const ch of String(s).toUpperCase()) { const f = FONT[ch] || FONT[' ']; for (let i = 0; i < 15; i++) if (f[i] === '1') R(g, cx + (i % 3) * sc, y + Math.floor(i / 3) * sc, sc, sc, c); cx += (3 + sp) * sc; } return cx - x; };
-  const textW = (s, sc = 1, sp = 1) => String(s).length * (3 + sp) * sc - sp * sc;
+  // scritte a pixel nella lingua scelta (lingua.js, v0.241; in italiano restano come sono)
+  const LG = (s) => (window.NightLingua && NightLingua.attiva ? NightLingua.trPixel(String(s)) : String(s));
+  const text = (g, s, x, y, c, sc = 1, sp = 1) => { let cx = x; for (const ch of LG(s).toUpperCase()) { const f = FONT[ch] || FONT[' ']; for (let i = 0; i < 15; i++) if (f[i] === '1') R(g, cx + (i % 3) * sc, y + Math.floor(i / 3) * sc, sc, sc, c); cx += (3 + sp) * sc; } return cx - x; };
+  const textW = (s, sc = 1, sp = 1) => LG(s).length * (3 + sp) * sc - sp * sc;
   // insegna al neon: tubo chiaro, bordo colorato, alone; flick 0..1 (spento ogni tanto)
   const neon = (g, s, x, y, rgb, sc, on) => {
     const lit = on > 0.1, col = lit ? `rgb(${rgb})` : '#4a4458';

@@ -5,11 +5,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const R = path.resolve(__dirname, '..');
 
-test('la sigla si carica subito dopo leggero.js, prima di ogni altro script', () => {
+test('la sigla si carica subito dopo leggero.js e lingua.js, prima di ogni altro script', () => {
   const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
   const script = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
   assert.strictEqual(script[0], 'leggero.js');
-  assert.strictEqual(script[1], 'sigla.js');
+  // lingua.js (v0.241) sta tra le due: la scelta della lingua prende i tasti prima della sigla e ne traduce le scritte
+  assert.strictEqual(script[1], 'lingua.js');
+  assert.strictEqual(script[2], 'sigla.js');
 });
 
 test('la sigla e il titolo usano il logo originale a 2048×1152', () => {
