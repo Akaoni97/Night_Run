@@ -10,4 +10,3 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
-| proprietario (Claude) | Lingue, seconda fase: telefono e missioni in inglese e portoghese | `lingue/en.js`, `lingue/pt.js`, piccoli agganci in `lingua.js` | 05/12 |

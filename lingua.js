@@ -56,8 +56,11 @@
     for (const k in d) {
       const kk = pulisci(k), v = d[k];
       if (kk.includes('{t}')) {   // {t} = un pezzo di testo qualunque (un nome), tradotto a sua volta se si può
-        const re = new RegExp('^' + kk.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{t\}/g, '(.+?)').replace(/\{(\d+)\}/g, '(\\d+(?:[.,\']\\d+)*)') + '$');
-        testi.push([re, kk, v]); continue;
+        // un {t} in fondo può essere vuoto (le frasi che aggiungono un pezzo solo a volte: «danni al 14 %» e «danni al 14 % · …»)
+        const re = new RegExp('^' + kk.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{t\}$/, '(.*?)').replace(/\{t\}/g, '(.+?)').replace(/\{(\d+)\}/g, '(\\d+(?:[.,\']\\d+)*)') + '$');
+        // filtro rapido: la parte fissa più lunga deve esserci (con tante frasi le espressioni costano)
+        const lit = kk.split(/\{(?:t|\d+)\}/).sort((x, y) => y.length - x.length)[0] || '';
+        testi.push([re, kk, v, lit]); continue;
       }
       if (kk.includes('{0}')) modelli.set(kk, v); else esatte.set(kk, v);
       const up = kk.toUpperCase();
@@ -79,13 +82,14 @@
     return v.replace(/\{(\d+)\}/g, (m, n) => nums[+n] != null ? nums[+n] : m);
   }
   function conTesto(k) {
-    for (const [re, kk, v] of testi) {
+    for (const [re, kk, v, lit] of testi) {
+      if (lit && !k.includes(lit)) continue;
       const m = re.exec(k); if (!m) continue;
       const ord = [...kk.matchAll(/\{(t|\d+)\}/g)].map((x) => x[1]);
       const tt = [], nn = {};
       ord.forEach((o, i) => { if (o === 't') tt.push(m[i + 1]); else nn[o] = m[i + 1]; });
       let j = 0;
-      return v.replace(/\{(t|\d+)\}/g, (x, o) => { if (o !== 't') return nn[o] != null ? nn[o] : x; const p = tt[j++]; if (p == null) return ''; const c = cerca(p); return c != null ? c : p; });
+      return v.replace(/\{(t|\d+)\}/g, (x, o) => { if (o !== 't') return nn[o] != null ? nn[o] : x; const p = tt[j++]; if (!p) return ''; const c = cerca(p); return c != null ? c : p; });
     }
     return null;
   }
