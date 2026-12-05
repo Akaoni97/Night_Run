@@ -10,3 +10,4 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
+| Claude (per Nico) | Meno messaggi insieme nei primi minuti, traduzioni mancanti, Ritrovo più vivo | `leggibile.js`, `index.html`, `telefono.js`, `ritrovo.js`, `lingue/` | 05/12 |
