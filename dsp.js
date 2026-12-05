@@ -117,7 +117,7 @@ class EngineDSP {
     // ogni scoppio è una voce sua (nota del colpo, durata, schiocco, colore del rumore, colpo sordo): fino a 6 insieme
     this.pops = []; this.popV = []; this.popEnv = 0; this.popB = { f: 1, crack: 1, len: 1, thump: 1, vary: 1, boom: 0, bf: 1, mid: 1 };
     this.bV = []; for (let q = 0; q < 5; q++) this.bV.push({ e: 0, dec: 0, ph: 0, f: 80, ft: 50, fd: 0, n: 0, lc: 0.1, ne: 0, nd: 0 });   // voci del borbottio (gorgoglio al rilascio)
-    this.burG = 0.75; this.burK = 1;                  // burK: borbottio sintetizzato abbassato quando lo fa un campione (campioni.js)
+    this.burG = 0.75; this.burK = 1; this.popMute = 1;   // popMute 0: i botti li suona bang.js (v0.251), qui si contano soltanto                  // burK: borbottio sintetizzato abbassato quando lo fa un campione (campioni.js)
     this.burLPc = new BQ().set('lp', 1700, 0.7, sr); this.burLPo = new BQ().set('lp', 4200, 0.7, sr); this.burHP = new BQ().set('hp', 40, 0.7, sr);
     for (let q = 0; q < 6; q++) this.popV.push({ e: 0, dec: 0, f: 68, tf: 88, ph: 0, th: 0, n: 0, nc: 1, nk: 1, br: 1, tk: 1, bE: 0, bA: 0, bDec: 0, bF: 50, bT: 50, bPh: 0, bN1: 0, bN2: 0, bLc: 0.05 });
 
@@ -185,7 +185,7 @@ class EngineDSP {
     // valv/turb/bur = campioni dei pezzi montati (campioni.js): la valvola la fa il campione (niente sfiato né pompaggio
     // sintetizzati), il fischio del turbo lo fa un anello (sintesi al 45 %), il borbottio lo fa il campione (sintesi al 35 %)
     const fx = this.cfg.fx || {};
-    this.fxB = fx.bov || fx.valv ? 0 : 1; this.fxT = fx.turbo ? 0.25 : fx.turb ? 0.45 : 1; this.fxS = fx.turbo || fx.valv ? 0 : 1; this.burK = fx.bur ? 0.35 : 1;
+    this.fxB = fx.bov || fx.valv ? 0 : 1; this.fxT = fx.turbo ? 0.25 : fx.turb ? 0.45 : 1; this.fxS = fx.turbo || fx.valv ? 0 : 1; this.burK = fx.bur ? 0.35 : 1; this.popMute = fx.bang ? 0 : 1;
     if (m.ev) for (const e of m.ev) this.event(e);
   }
 
@@ -396,7 +396,7 @@ class EngineDSP {
     }
     const P = { bk, bfm, blm, d: Math.max(1, d), a, f, tf: 88 * B.f * Math.exp(0.09 * rr()), len, br: B.crack * Math.max(0.3, 1 + 0.38 * rr()), nc: Math.max(0.3, 1 - 0.5 * Math.abs(rr())), tk: B.thump * (big ? 1.15 : 0.9 + 0.2 * Math.abs(rr())) };
     this.pops.push(P);
-    this.popN = (this.popN || 0) + 1; this.popBig = !!big; this.popA = a;      // v0.175: il gioco li legge (dal worklet arrivano per messaggio) e fa uscire la fiamma insieme al botto
+    this.popN = (this.popN || 0) + 1; this.popBig = !!big; this.popA = a; this.popC = this.T.cut | 0; this.popK = '';      // v0.175: il gioco li legge (dal worklet arrivano per messaggio) e fa uscire la fiamma insieme al botto
     if (Math.abs(this.r()) < 0.22 * k) this.pops.push(Object.assign({}, P, { d: P.d + Math.round((0.006 + 0.008 * Math.abs(this.r())) * this.sr), a: a * (0.35 + 0.25 * Math.abs(this.r())), f: f * 1.06, len: len * 0.7 }));   // doppio colpo: pa-pam
     else if (!big && Math.abs(this.r()) < 0.12 * k) {     // crepitio: tre-cinque schiocchi piccoli in fila
       let dd = P.d; const n = 3 + Math.floor(Math.abs(this.r()) * 3);
@@ -414,7 +414,7 @@ class EngineDSP {
     const a0 = (0.55 + 0.45 * r()) * (0.8 + 0.3 * lvl) * (0.6 + 0.4 * hi) * (this.cfg.popVol ?? 1);   // volume degli scoppiettii (v0.158)
     const f = 82 * B.f * (0.8 + 0.4 * r());
     one(Math.round((0.002 + 0.01 * r()) * sr), a0, B.len * (0.8 + 0.8 * r()), f);
-    this.popN = (this.popN || 0) + 1; this.popBig = false; this.popA = a0;
+    this.popN = (this.popN || 0) + 1; this.popBig = false; this.popA = a0; this.popK = 'bur';   // borbottio: bang.js non lo suona
     this.flu += 0.06 + 0.05 * lvl;                                       // piccolo strappo dell'albero: il regime balla un attimo
     if (r() < 0.2 + 0.2 * lvl) {                                          // raffica "brrrap": tre-sei colpetti ravvicinati che calano
       let dd = 0; const n = 3 + Math.floor(r() * 4);
@@ -650,7 +650,7 @@ class EngineDSP {
       }
       bur = this.burHP.p(Math.tanh(bur * 1.3) * 0.34);
       bur = this.cfg.view === 0 ? (this.burLPo.p(bur), this.burLPc.p(bur) * 1.15) : (this.burLPc.p(bur), this.burLPo.p(bur));
-      x += pop * 0.9 * this.popB.mid;
+      x += pop * 0.9 * this.popB.mid * this.popMute;
 
       // ---- tubo principale (risonanze a quarto d'onda) --------------------------
       const pb = this.pipe, pm = 16383;
@@ -668,8 +668,8 @@ class EngineDSP {
       const rad = y - 0.9 * this.radPrev; this.radPrev = y;
       const ex = rad - this.dc1x + 0.995 * this.dc1y; this.dc1x = rad; this.dc1y = ex;
       // scoppio all'uscita del terminale: schiocco secco (crack) più un colpo sordo (thump) che non passa dal silenziatore
-      const crack = this.crackHP.p(popC) * 0.55;
-      const thump = Math.max(-0.4, Math.min(0.4, popT));
+      const crack = this.crackHP.p(popC) * 0.55 * this.popMute;
+      const thump = Math.max(-0.4, Math.min(0.4, popT)) * this.popMute;
       let met = 0;
       if (this.metK > 1e-3) { const q = this.metBP.p(ex) * 30; met = (Math.tanh(q) * 0.7 + this.metBP2.p(Math.tanh(q * 2)) * 0.25) * 0.13 * this.metK * this.openG; }
       let exh = this.barkPK.p(this.viewLP2.p(this.viewLP.p(ex + crack + met)));
@@ -681,7 +681,7 @@ class EngineDSP {
         exh += this.opLP.p(Math.tanh(hv * (6 + 10 * o)) * 0.13) * o * o * this.openG * (M.lp < 4000 ? 1.5 : 1);   // in abitacolo arriva attraverso la scocca: più forte per compensare il filtro
       }
       exh += thump;
-      if (popB !== 0) exh += Math.tanh(popB * 1.1) * 0.25;      // boato: saturato come un colpo nel tubo, niente picchi
+      if (popB !== 0) exh += Math.tanh(popB * 1.1) * 0.25 * this.popMute;      // boato: saturato come un colpo nel tubo, niente picchi
       const boom = this.boomBP.p(ex) * 1.6;
       // screamer pipe della wastegate: gas di scarico liberi, impulsi compresi
       if (tn.scream && S.wg > 0.005) exh += (this.scrBP.p(nz2) * 0.6 + this.scrHP.p(col) * 0.45) * S.wg * 0.4;

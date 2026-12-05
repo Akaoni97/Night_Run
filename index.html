@@ -1451,9 +1451,11 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     const cmp = window.NightCampioni ? NightCampioni.sync(game, TP, S.tune) : {};   // campioni dei pezzi montati (campioni.js): cosa suona e cosa abbassare nella sintesi
     // scoppiettii dai pezzi di scarico (tuning.js scoppiPop, v0.158) e loro volume dalla scheda Suoni di Luca (campioni.js, slot «scoppi»)
     const tuneD = typeof scoppiPop === 'function' ? Object.assign({}, TP.dsp, { cat: Object.assign({}, TP.dsp.cat, { pop: scoppiPop(TUNING, S.tune, TP.sim) }) }) : TP.dsp;
+    // progetto bang (v0.251, bang.js): i botti li suona la libreria di file puliti; dsp.js li conta e basta
+    const bangOn = window.NightBang && typeof cmpInfo === 'function' ? NightBang.sync(cmpInfo(typeof TUNING !== 'undefined' ? TUNING : {}, S.tune || {}, TP, game.car), { vol: S.muted ? 0 : S.vol / 100 * (exhClosed() ? 0.72 : exhValve() ? 1.25 : 1), view: viewNow() }) : false;
     const popVol = typeof cmpVolSlot === 'function' ? cmpVolSlot('scoppi') : 1, limPopVol = typeof cmpLimG === 'function' ? cmpLimG() : 1;
     return { tune: tuneD, popVol, limPopVol, pops: TP.sim.ecuPops && !exhClosed() ? 1 : 0, view: viewNow(), vol: S.muted ? 0 : S.vol / 100 * synth * (exhClosed() ? 0.72 : exhValve() ? 1.25 : 1),
-      fx: { bov: has('bov') | has('flutter'), pop: has('pop'), turbo: has('whine'), valv: cmp.valv | 0, turb: cmp.turb | 0, bur: cmp.bur | 0 } };
+      fx: { bov: has('bov') | has('flutter'), pop: has('pop'), turbo: has('whine'), valv: cmp.valv | 0, turb: cmp.turb | 0, bur: cmp.bur | 0, bang: bangOn ? 1 : 0 } };
   }
   function ensureAudio() {
     if (audio.ctx) { if (audio.ctx.state !== 'running') audio.ctx.resume(); return audio.starting; }
@@ -1466,13 +1468,14 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     comp.connect(ctx.destination); audio.comp = comp;   // sensi.js: dopo un incidente forte l'udito si ovatta
     player = new SamplePlayer(ctx, comp);
     if (window.NightCampioni) NightCampioni.attach(ctx, comp);       // campioni dei pezzi (campioni.js): stessa uscita del motore
+    if (window.NightBang) NightBang.attach(ctx, comp);               // botti dello scarico (bang.js, v0.251): secchi, senza riverbero
     if (game.car === 'supra') loadSupraSamples();   // le registrazioni (1,9 MB) servono solo alla Supra: con le altre auto non si scaricano
     restoreUserSamples();
     const fallback = () => {
       const dsp = new EngineDSP(ctx.sampleRate);
       const node = ctx.createScriptProcessor(1024, 1, 2);
       let pn = 0;
-      node.onaudioprocess = (ev) => { const b = ev.outputBuffer; dsp.render(b.getChannelData(0), b.getChannelData(1), b.length); const n = dsp.popN | 0; if (n !== pn) { popBus.on({ pop: n - pn, big: dsp.popBig }); pn = n; } };
+      node.onaudioprocess = (ev) => { const b = ev.outputBuffer; dsp.render(b.getChannelData(0), b.getChannelData(1), b.length); const n = dsp.popN | 0; if (n !== pn) { const m = { pop: n - pn, big: dsp.popBig, a: dsp.popA, c: dsp.popC, k: dsp.popK }; if (window.NightBang) NightBang.pop(m); popBus.on(m); pn = n; } };
       node.connect(comp);
       audio.send = (m) => dsp.msg(m);
     };
@@ -1484,7 +1487,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       class P extends AudioWorkletProcessor {
         constructor() { super(); this.d = new EngineDSP(sampleRate); this.pn = 0; this.port.onmessage = (e) => this.d.msg(e.data); }
         process(i, o) { const out = o[0]; this.d.render(out[0], out[1] || out[0], out[0].length);
-          const n = this.d.popN | 0; if (n !== this.pn) { this.port.postMessage({ pop: n - this.pn, big: this.d.popBig }); this.pn = n; }   // i botti tornano alla pagina: la fiamma esce con loro
+          const n = this.d.popN | 0; if (n !== this.pn) { this.port.postMessage({ pop: n - this.pn, big: this.d.popBig, a: this.d.popA, c: this.d.popC, k: this.d.popK }); this.pn = n; }   // i botti tornano alla pagina: la fiamma esce con loro
           return true; }
       }
       registerProcessor('motore-2jz', P);`;
@@ -1496,7 +1499,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
         const node = new AudioWorkletNode(ctx, 'motore-2jz', { numberOfInputs: 0, outputChannelCount: [2] });
         node.connect(comp);
         audio.send = (m) => node.port.postMessage(m);
-        node.port.onmessage = (e) => popBus.on(e.data);
+        node.port.onmessage = (e) => { if (window.NightBang) NightBang.pop(e.data); popBus.on(e.data); };   // bang.js suona il botto (anche quelli chiesti con askPop)
         // rete di sicurezza: se il motore va in errore dentro il worklet, si passa al motore sulla pagina invece di restare muti
         node.onprocessorerror = () => {
           console.error('Motore audio: errore nel worklet, passo al motore sulla pagina');
@@ -4024,6 +4027,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <script src="obiettivo.js"></script>
 <script src="officina.js"></script>
 <script src="campioni.js"></script>   <!-- campioni audio dei pezzi del motore: scheda Suoni dell'officina -->
+<script src="bang.js"></script>   <!-- progetto bang: i botti dello scarico da audio/bang/ (docs/bang/) -->
 <script src="garage.js"></script>
 <script src="lucagarage.js"></script>
 <script src="soccorso.js"></script>

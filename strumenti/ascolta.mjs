@@ -2,6 +2,7 @@
 // fuori dal browser, salva un file WAV da ascoltare e stampa i numeri che contano (volume, picchi, saturazione,
 // giri e frequenza degli scoppi). Serve agli assistenti, che nel browser di prova non hanno l'audio.
 //
+// BANG=1: i botti dalla libreria audio/bang/ come nel gioco (bang.js); BANG=<id> forza un botto.
 // Uso (dalla radice del repository):
 //   node strumenti/ascolta.mjs <auto> <copione> <file.wav> [vista] [ambiente]
 //   auto:     id di CARS (supra, v40, e30, panda...)
@@ -14,6 +15,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'suoni.js', 'cars.js'].map((f) => readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
@@ -27,14 +29,14 @@ const SR = 48000, B = 128, dt = B / SR;
 // PRESET=<id> sceglie la preparazione (es. single per la Supra), POPS=1 accende la mappa pop & bang
 const pr = (process.env.PRESET && c.presets.find((q) => q.id === process.env.PRESET)) || c.presets[0];
 // EX=<scarico> CAT=<catalizzatore> cambiano quei due pezzi (gli scoppiettii al rilascio dipendono da loro, v0.157)
-const sel = Object.assign({}, pr.sel, process.env.EX ? { exhaust: process.env.EX } : {}, process.env.CAT ? { cat: process.env.CAT } : {});
+const sel = Object.assign({}, pr.sel, process.env.EX ? { exhaust: process.env.EX } : {}, process.env.CAT ? { cat: process.env.CAT } : {}, process.env.SEL ? JSON.parse(process.env.SEL) : {});   // SEL='{"ecu":"popbang"}': qualunque pezzo (v0.251)
 const tp = c.params(sel);
 tp.dsp = Object.assign({}, tp.dsp, { cat: Object.assign({}, tp.dsp.cat, { pop: scoppiPop(c.tuning, sel, tp.sim) }) });   // come dspCfg nel gioco
 const sim = new SupraSim();
 sim.setCar(id === 'supra' ? null : Object.assign({}, c.P));
 sim.setTune(tp.sim); sim.P.mass = c.mass; sim.P.fwd = c.fwd; sim.P.rearW = c.driveW;
 const dsp = new EngineDSP(SR);
-dsp.msg({ cfg: { tune: tp.dsp, view: +vista, vol: 1, pops: process.env.POPS ? 1 : 0, fx: {} } }); sim.cfg.pops = !!process.env.POPS; dsp.msg({ env: +amb });
+dsp.msg({ cfg: { tune: tp.dsp, view: +vista, vol: 1, pops: process.env.POPS ? 1 : 0, fx: process.env.BANG ? { bang: 1 } : {} } }); sim.cfg.pops = !!process.env.POPS; dsp.msg({ env: +amb });
 
 const lim = tp.sim.limiter || 7000, cyl = (tp.dsp && tp.dsp.cyl) || 6;
 // copioni: (t, sim) → gas, e intanto cambiano marcia; durata in secondi
@@ -63,6 +65,16 @@ if (process.env.SOLO) dsp.solo = process.env.SOLO;   // un componente da solo (t
 sim.setIgnition(true);
 for (let t = 0; t < 4; t += 1 / 60) { sim.setStarter(t < 1.2); sim.update(1 / 60); sim.events.length = 0; }
 
+// BANG=1 (progetto bang, v0.251): i botti non li suona dsp.js ma la libreria audio/bang/, come nel gioco (bang.js);
+// BANG=<id> forza quel botto (pieno, secco, cannone, schiocco, doppio)
+const bangLib = process.env.BANG ? (() => {
+  const req = createRequire(import.meta.url), Bm = req('../bang.js');
+  const info = { cyl, exLv: sel.exhaust && sel.exhaust !== 'oem' ? 1 : 0, exId: String(sel.exhaust || '').split(':').pop(), decat: String(sel.cat || '').endsWith('decat'), limId: String(sel.limiter || 'oem').split(':').pop() };
+  const leggi = (f) => { const b = readFileSync(f); let o = 12; while (b.toString('ascii', o, o + 4) !== 'data') o += 8 + b.readUInt32LE(o + 4); const n = b.readUInt32LE(o + 4) / 2, x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = b.readInt16LE(o + 8 + 2 * i) / 32768; return x; };
+  const cache = {}, file = (id, n) => (cache[id + n] = cache[id + n] || leggi(new URL('../audio/bang/' + id + '/' + n + '.wav', import.meta.url)));
+  const vg = Bm.BANG.vista.g[Math.max(0, Math.min(2, +vista))];
+  return { Bm, info, file, vg, last: -1, wait: 0, pn: 0, n: 0 };
+})() : null;
 let nPop = 0; const _ap = dsp.addPop.bind(dsp), _ab = dsp.addBurble ? dsp.addBurble.bind(dsp) : null; dsp.addPop = (...a) => { nPop++; return _ap(...a); }; if (_ab) dsp.addBurble = (...a) => { nPop++; return _ab(...a); };
 const N = Math.round(C.T * SR), L = new Float32Array(N), R = new Float32Array(N), bl = new Float32Array(B), br = new Float32Array(B);
 const rpmAt = new Float32Array(Math.ceil(N / B)), gearAt = new Int8Array(rpmAt.length);
@@ -75,10 +87,21 @@ for (let i = 0; i < N; i += B, k++) {
   if (C.ev) for (const [te, e] of C.ev) if (te >= t && te < t + dt) evs.push(Object.assign({}, e));
   dsp.msg({ p: sim.audioParams(), ev: evs });
   dsp.render(bl, br, B);
+  if (bangLib && (dsp.popN | 0) !== bangLib.pn) {
+    bangLib.pn = dsp.popN | 0;
+    if (dsp.popK !== 'bur' && t - bangLib.last >= bangLib.wait) {
+      const lim2 = dsp.popC === 2 || dsp.popC === 3, big = !!dsp.popBig, F = process.env.BANG;
+      const id = bangLib.Bm.BANG_LIB[F] ? F : bangLib.Bm.bangScegli(bangLib.info, lim2 ? 'limitatore' : 'rilascio', big);
+      const x = bangLib.file(id, 1 + (bangLib.n++ % bangLib.Bm.BANG_LIB[id].n)), g = bangLib.Bm.bangGain(dsp.popA, big) * bangLib.vg;
+      bangLib.mix = bangLib.mix || []; bangLib.mix.push({ i, x, g }); bangLib.last = t; bangLib.wait = bangLib.Bm.BANG.gap + bangLib.Bm.BANG.gapCaso * ((bangLib.n * 0.618) % 1);
+    }
+  }
   L.set(bl.subarray(0, Math.min(B, N - i)), i); R.set(br.subarray(0, Math.min(B, N - i)), i);
   rpmAt[k] = sim.rpm; gearAt[k] = sim.gear;
 }
 
+if (bangLib && bangLib.mix) for (const m of bangLib.mix) for (let j = 0; j < m.x.length && m.i + j < N; j++) { L[m.i + j] += m.x[j] * m.g; R[m.i + j] += m.x[j] * m.g; }
+if (bangLib) console.log(`botti della libreria (BANG): ${bangLib.mix ? bangLib.mix.length : 0}`);
 // WAV 16 bit stereo, senza guadagno: quello che esce dal motore audio
 const buf = Buffer.alloc(44 + N * 4);
 buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write('WAVE', 8); buf.write('fmt ', 12); buf.writeUInt32LE(16, 16);

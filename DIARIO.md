@@ -1,3 +1,7 @@
+## 05/12/2026 · cognato (Luca) · v0.251 (**Progetto bang**)
+- Luca: il bang è sporco, troppo eco, troppo alto, gratta. Nuova libreria dei botti (`audio/bang/`, `bang.js`, fascicolo `docs/bang/` come per le fiamme): cinque botti puliti fatti a codice (pieno, secco, cannone, schiocco, Pa-BAM), già montati sugli scarichi al posto dei botti sintetizzati di `dsp.js` (che ora li conta soltanto, la fiamma esce uguale) e dei botti dei campioni di centralina e limitatore. Più bassi e mai più di un botto ogni 90-160 ms.
+- Provato: test verdi (5 nuovi), nel browser i botti partono e i file si caricano senza errori; WAV prima/dopo su V40, Golf e Supra con `ascolta.mjs BANG=1`. **Da sentire sul PC (Luca)**: carattere e volume dei cinque botti. Torna a prima con `localStorage.nr_bang = '0'`.
+
 ## 05/12/2026 · proprietario (Nico) · v0.250 (**Avvisi uno alla volta, lingue, Ritrovo vivo**)
 - Dal controllo del gioco, punti 1-3 scelti da Nico. **Avvisi**: a destra uno alla volta (due solo per polizia, perdite, soldi), un avviso normale aspetta al massimo 6 s che sparisca la striscia gialla; l'avviso del telefono e i pensieri aspettano che non ci sia già un'altra scritta (`NightCalma.occupato` in `leggibile.js`, telefono al massimo 10 s, le cose brutte mai). Test nuovo `test/calma.test.js`.
 - **Lingue**: partita automatica in inglese e portoghese per menu, telefono e tutti i locali; aggiunte le frasi rimaste in italiano (diario, libretto, quadro, radio che disturba, date). **Da rileggere (Luca)**.

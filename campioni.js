@@ -373,6 +373,8 @@ class CampioniPlayer {
   }
   // un colpo a caso del kit (mai lo stesso di fila)
   shotPick(slot, id, gain, o = {}) {
+    // progetto bang (v0.251): con la libreria accesa i botti di centralina e limitatore li suona bang.js (dsp.js decide quando): niente doppioni col riverbero
+    if (typeof NightBang !== 'undefined' && NightBang.on && (slot === 'limitatore' || (slot === 'mappa' && id !== 'mappa/antilag'))) return 0;
     const n = (CMP_KIT[id] || {}).n || 0; if (!n) return 0;
     let i = 1 + Math.floor(Math.random() * n);
     if (n > 1 && i === this.last[id]) i = 1 + (i % n);
