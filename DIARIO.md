@@ -1,3 +1,8 @@
+## 05/12/2026 · proprietario (Nico) · v0.250 (**Avvisi uno alla volta, lingue, Ritrovo vivo**)
+- Dal controllo del gioco, punti 1-3 scelti da Nico. **Avvisi**: a destra uno alla volta (due solo per polizia, perdite, soldi), un avviso normale aspetta al massimo 6 s che sparisca la striscia gialla; l'avviso del telefono e i pensieri aspettano che non ci sia già un'altra scritta (`NightCalma.occupato` in `leggibile.js`, telefono al massimo 10 s, le cose brutte mai). Test nuovo `test/calma.test.js`.
+- **Lingue**: partita automatica in inglese e portoghese per menu, telefono e tutti i locali; aggiunte le frasi rimaste in italiano (diario, libretto, quadro, radio che disturba, date). **Da rileggere (Luca)**.
+- **Ritrovo**: nella scena dell'interno c'è la tua auto; «Fai sentire lo scarico» fa sobbalzare l'auto con scoppi, fumo e VRAAAM, «Mostra l'auto» flash dei telefoni e scintille, la sfida ha il semaforo, le due auto che partono e VINTO/PERSO (il risultato nel pannello arriva a corsa finita). Da sentire sul PC: i botti dello scarico usano `askPop`.
+
 ## 05/12/2026 · proprietario (Nico) · v0.249 (**Lingue nel programma per Windows**)
 - Nico: messo l'inglese, ma titolo col nottolino, menu e impostazioni restavano in italiano. Il programma per Windows non copiava la cartella dei dizionari (`lingue/`) in `desktop/app` (`copia-gioco.js`): senza dizionario niente traduzione. Nel browser (GitHub Pages) funzionava già.
 - Ora la copia, più un test in `test/lingua.test.js`. Arriva col prossimo aggiornamento del programma (la build parte da sola caricando su `main`). **Da provare sul PC** dopo l'aggiornamento.

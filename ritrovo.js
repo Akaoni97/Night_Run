@@ -287,6 +287,10 @@ if (typeof window !== 'undefined') Object.assign(window, { RT, rtPunti, rt400 })
     return rtSfidante(n, mio, ids, (id) => (g.dlSpec ? g.dlSpec(id) : null));
   }
   let ultimo = null;   // l'esito dell'ultima prova, mostrato in cima finché non esci
+  // l'animazione della prova nella scena dell'interno (v0.250): tipo, quando è partita, com'è andata (reazione 0-3 o vinto 0/1)
+  const ANIM_DUR = { suono: 3.4, look: 3.2, sfida: 5.2 };
+  let anim = null;
+  const anima = (tipo, esito, id) => { anim = { tipo, esito: esito || 0, id, t0: performance.now() / 1000 }; };
   function panel(body, I, ctx) {
     const g = G(); if (!g) return;
     const n = VG.stopIndex(I.x), r = g.rt(), tema = rtTema(n), notte = g.rtNotte(), me = miaAuto(g), liv = rtLiv(r.risp);
@@ -295,7 +299,10 @@ if (typeof window !== 'undefined') Object.assign(window, { RT, rtPunti, rt400 })
     const frasi = (el, testo, sep = ' ') => { const a = Array.isArray(testo) ? testo.filter(Boolean) : [testo]; a.forEach((t, i) => { if (i) el.appendChild(document.createTextNode(sep)); const q = document.createElement('span'); q.textContent = t; el.appendChild(q); }); };
     const box = (titolo, testo, sep) => { const d = document.createElement('div'); d.className = 'svc'; d.style.cssText = 'grid-template-columns:1fr'; const b = document.createElement('b'); b.textContent = titolo; const s = document.createElement('span'); frasi(s, testo, sep); d.append(b, s); wrap.appendChild(d); return d; };
     const btn = (testo, sub, fn, dis) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'kbtn'; b.innerHTML = testo + (sub ? `<small>${sub}</small>` : ''); b.disabled = !!dis; b.addEventListener('click', fn); return b; };
-    const dopo = (res, testo) => { if (!res.ok) { ctx.flash(res.why, 2.4); return; } ultimo = { n, testo }; if (res.nuovo) ctx.flash(`Rispetto: adesso sei «${res.liv.nome}»`, 2.6); ctx.save(); ctx.refresh(); };
+    // ritardo: la sfida si vede correre nella scena prima di leggere com'è andata (v0.250)
+    const dopo = (res, testo, ritardo = 0) => { if (!res.ok) { ctx.flash(res.why, 2.4); return; } ultimo = { n, testo }; ctx.save();
+      const fine = () => { if (res.nuovo) ctx.flash(`Rispetto: adesso sei «${res.liv.nome}»`, 2.6); ctx.refresh(); };
+      if (ritardo) { wrap.querySelectorAll('button').forEach((b) => { b.disabled = true; }); setTimeout(fine, ritardo); } else fine(); };
     if (ultimo && ultimo.n === n) { const d = box('Com\'è andata', ultimo.testo); d.style.borderColor = '#7cf0ff'; }
     if (!notte) {
       p('Di giorno il piazzale è vuoto: due auto ferme e il furgoncino dei panini. La gente arriva col buio.');
@@ -311,11 +318,11 @@ if (typeof window !== 'undefined') Object.assign(window, { RT, rtPunti, rt400 })
       }
       const prove = document.createElement('div'); prove.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
       prove.appendChild(btn('Fai sentire lo scarico', g.rtFatto(n, 'suono') ? 'già fatto stasera' : 'suono ' + P.suono + (tema[0] === 'suono' ? ' · rispetto ×2' : ''), () => {
-        const res = g.rtProva(n, 'suono', P); if (res.ok) try { NR().askPop && NR().askPop(true); } catch (e) { /* niente */ }
+        const res = g.rtProva(n, 'suono', P); if (res.ok) { anima('suono', res.reaz); try { const ap = NR().askPop; if (ap) for (let k = 0; k <= res.reaz + 1; k++) setTimeout(() => ap(k % 2 === 0), 250 + k * 420); } catch (e) { /* niente */ } }
         dopo(res, res.ok ? [REAZ.suono[res.reaz], `Rispetto + ${res.guad}.`] : []);
       }, g.rtFatto(n, 'suono')));
       prove.appendChild(btn('Mostra l\'auto', g.rtFatto(n, 'look') ? 'già fatto stasera' : `la più bella stasera: ${rtRivaleLook(n)} punti`, () => {
-        const res = g.rtProva(n, 'look', P);
+        const res = g.rtProva(n, 'look', P); if (res.ok) anima('look', res.reaz);
         dopo(res, res.ok ? [REAZ.look[res.reaz], res.vinto ? `Sei l'auto della serata (${res.punti} contro ${res.rivale}): + € ${fmt(res.premio)}.` : `L'auto della serata resta un'altra (${res.rivale} punti contro i tuoi ${res.punti}).`, `Rispetto + ${res.guad}.`] : []);
       }, g.rtFatto(n, 'look')));
       wrap.appendChild(prove);
@@ -326,7 +333,8 @@ if (typeof window !== 'undefined') Object.assign(window, { RT, rtPunti, rt400 })
         const pr = document.createElement('div'); pr.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
         for (const eur of RT.puntate) pr.appendChild(btn(`Scommetti € ${fmt(eur)}`, '', () => {
           const res = g.rtSfida(n, eur, me.t400, sf, me.punti);
-          dopo(res, res.ok ? [res.vinto ? `Vinto! ${fmt2(res.mio)} s contro ${fmt2(res.suo)} s: + € ${fmt(eur)}.` : `Perso: ${fmt2(res.mio)} s contro ${fmt2(res.suo)} s. − € ${fmt(eur)}.`, `Rispetto + ${res.guad}.`] : []);
+          if (res.ok) anima('sfida', res.vinto ? 1 : 0, sf.id);
+          dopo(res, res.ok ? [res.vinto ? `Vinto! ${fmt2(res.mio)} s contro ${fmt2(res.suo)} s: + € ${fmt(eur)}.` : `Perso: ${fmt2(res.mio)} s contro ${fmt2(res.suo)} s. − € ${fmt(eur)}.`, `Rispetto + ${res.guad}.`] : [], res.ok ? ANIM_DUR.sfida * 1000 : 0);
         }, eur > g.rtTetto() || (g.s.money || 0) < eur));
         wrap.appendChild(pr);
       } else if (g.rtFatto(n, 'sfida')) p('Stasera hai già corso. Le sfide ricominciano al prossimo ritrovo.');
@@ -341,14 +349,31 @@ if (typeof window !== 'undefined') Object.assign(window, { RT, rtPunti, rt400 })
     p('Il furgoncino dei panini:'); wrap.appendChild(f);
     body.appendChild(wrap);
   }
-  window.NightRitrovo = { panel, miaAuto };
+  window.NightRitrovo = { panel, miaAuto, anima, get anim() { return anim; } };
 
   // ---------------------------------------------------------------- l'interno (scena di interni.js): il piazzale visto da vicino
   const NI = window.NightInterni; if (!NI || !NI.SCENE) return;
   const R2 = (gg, x, y, w, h, c) => { gg.fillStyle = c; gg.fillRect(x, y, w, h); };
+  const CARK = 2.2;   // la tua auto: carPic di interni.js (disegno a densità doppia, si divide per 2)
+  const px5 = (gg, txt, x, y, size, col, glow) => { gg.font = `700 ${size}px "Silkscreen", monospace`; gg.textAlign = 'center'; gg.fillStyle = '#05060a'; gg.fillText(txt, x + 2, y + 2); gg.fillStyle = col; if (glow) { gg.shadowColor = col; gg.shadowBlur = 10; } gg.fillText(txt, x, y); gg.shadowBlur = 0; };
+  const auto2 = (gg, v, id, cx, base, k, neon, t) => {
+    const spr = v.trafficSprite(id, 'orig', k); if (!spr || !spr.geo) return null; const y = base - Math.round(spr.geo.wy * k + spr.geo.wr * k), x0 = Math.round(cx - spr.width / 2);
+    if (neon) { const ng = gg.createRadialGradient(cx, base, 4, cx, base, spr.width * 0.6); ng.addColorStop(0, 'rgba(255,58,216,' + (0.45 + 0.1 * Math.sin(t * 3)) + ')'); ng.addColorStop(1, 'rgba(255,58,216,0)'); gg.fillStyle = ng; gg.fillRect(cx - spr.width * 0.6, base - 20, spr.width * 1.2, 40); }
+    else R2(gg, x0 + 8, base - 2, spr.width - 16, 4, 'rgba(0,0,0,.4)');
+    gg.imageSmoothingEnabled = false; gg.drawImage(spr, x0, y);
+    if (spr.wheelImg && spr.wheelImg.width) for (const ax of spr.geo.ax) { const ww = spr.wheelImg.width * k, wh = spr.wheelImg.height * k; gg.drawImage(spr.wheelImg, Math.round(x0 + ax * k - ww / 2), Math.round(y + spr.geo.wy * k - wh / 2), ww, wh); }
+    return { x0, y, w: spr.width, h: base - y };
+  };
+  // la tua auto, ferma o in movimento (dx), con un piccolo sobbalzo (dy)
+  const mia = (gg, S, cx, base, dx = 0, dy = 0) => {
+    if (!S.car) return null; const w = S.car.width / 2, h = S.car.height / 2, x0 = Math.round(cx - w / 2 + dx), y = Math.round(base - h + dy);
+    R2(gg, x0 + 10, base - 2, w - 20, 4, 'rgba(0,0,0,.45)'); gg.imageSmoothingEnabled = false; gg.drawImage(S.car, x0, y, w, h); return { x0, y, w, h };
+  };
+  const stella = (gg, x, y, r, a) => { gg.globalAlpha = a; gg.fillStyle = '#fff'; gg.fillRect(x - r, y - 0.5, r * 2, 1); gg.fillRect(x - 0.5, y - r, 1, r * 2); gg.fillRect(x - 1, y - 1, 2, 2); gg.globalAlpha = 1; };
   NI.SCENE.meet = {
     ss: 2, focus: 300, amb: 'dealer', grade: '120,200,255', gradeA: 0.05,
-    static(gg) {
+    static(gg, r, S) {
+      S.carK = CARK; S.car = NI.kit && NI.kit.carPic ? NI.kit.carPic(CARK) : null;
       const gr = gg.createLinearGradient(0, 0, 0, 230); gr.addColorStop(0, '#06080e'); gr.addColorStop(1, '#141a28'); gg.fillStyle = gr; gg.fillRect(0, 0, 640, 230);
       for (let k = 0; k < 60; k++) R2(gg, Math.floor(Street2D.rnd(k * 3) * 640), Math.floor(Street2D.rnd(k * 7) * 120), 1, 1, 'rgba(255,255,255,.5)');
       // capannoni sul fondo
@@ -357,28 +382,61 @@ if (typeof window !== 'undefined') Object.assign(window, { RT, rtPunti, rt400 })
       // asfalto del piazzale con le strisce
       R2(gg, 0, 230, 640, 130, '#1a1c22'); for (let x = 20; x < 640; x += 90) R2(gg, x, 300, 50, 2, 'rgba(230,230,210,.25)');
     },
-    dyn(gg, t) {
-      // il neon RITROVO sul capannone
+    dyn(gg, t, S) {
+      const A = window.NightRitrovo && window.NightRitrovo.anim, now = performance.now() / 1000;
+      const a = A && now - A.t0 < ANIM_DUR[A.tipo] ? A : null, at = a ? now - a.t0 : 0;
+      // il neon RITROVO sul capannone (la scritta passa dal traduttore della pagina: fillText)
       const on = Math.sin(t * 13) > -0.95; gg.font = '700 26px "Silkscreen", monospace'; gg.textAlign = 'center';
-      gg.fillStyle = on ? '#7cf0ff' : '#2a4a58'; gg.shadowColor = '#7cf0ff'; gg.shadowBlur = on ? 14 : 0; gg.fillText('RITROVO', 320, 100); gg.shadowBlur = 0;
+      gg.fillStyle = on ? '#7cf0ff' : '#2a4a58'; gg.shadowColor = '#7cf0ff'; gg.shadowBlur = on ? 14 : 0; gg.fillText('RITROVO', 300, 100); gg.shadowBlur = 0;
       // pali al sodio con la luce
       for (const lx of [90, 550]) { R2(gg, lx, 40, 4, 190, '#2a2e36'); R2(gg, lx - 10, 38, 24, 5, '#2a2e36'); R2(gg, lx - 6, 43, 16, 3, '#ffb45a');
         const lg = gg.createRadialGradient(lx + 2, 46, 2, lx + 2, 200, 170); lg.addColorStop(0, 'rgba(255,180,90,.28)'); lg.addColorStop(1, 'rgba(255,180,90,0)'); gg.fillStyle = lg; gg.fillRect(lx - 170, 40, 344, 320); }
-      // due auto dai disegni del gioco, una col neon sotto
       const v = window.nightRun && window.nightRun.view2d, ids = typeof VG_SHOP !== 'undefined' ? VG_SHOP.filter((q) => q.car && CARS[q.id] && CARS[q.id].sprite).map((q) => q.id) : [];
-      if (v && v.trafficSprite && ids.length) [[200, 1.1, ids[3 % ids.length], '#ff3ad8'], [450, 1.05, ids[11 % ids.length], null]].forEach(([cx, k, id, neon]) => {
-        const spr = v.trafficSprite(id, 'orig', k); if (!spr || !spr.geo) return; const base = 312, y = base - Math.round(spr.geo.wy * k + spr.geo.wr * k), x0 = Math.round(cx - spr.width / 2);
-        if (neon) { const ng = gg.createRadialGradient(cx, base, 4, cx, base, spr.width * 0.6); ng.addColorStop(0, 'rgba(255,58,216,' + (0.45 + 0.1 * Math.sin(t * 3)) + ')'); ng.addColorStop(1, 'rgba(255,58,216,0)'); gg.fillStyle = ng; gg.fillRect(cx - spr.width * 0.6, base - 20, spr.width * 1.2, 40); }
-        else R2(gg, x0 + 8, base - 2, spr.width - 16, 4, 'rgba(0,0,0,.4)');
-        gg.imageSmoothingEnabled = false; gg.drawImage(spr, x0, y);
-        if (spr.wheelImg && spr.wheelImg.width) for (const ax of spr.geo.ax) { const ww = spr.wheelImg.width * k, wh = spr.wheelImg.height * k; gg.drawImage(spr.wheelImg, Math.round(x0 + ax * k - ww / 2), Math.round(y + spr.geo.wy * k - wh / 2), ww, wh); }
-      });
-      // la gente attorno
+      const base = 312, MX = 380;   // dove sta la tua auto
+      // la sfida: semaforo, poi le due auto partono verso destra; chi vince esce prima
+      if (a && a.tipo === 'sfida' && v && v.trafficSprite) {
+        const verde = 1.9, dt = Math.max(0, at - verde);
+        const vm = a.esito ? 1 : 0.8, vr = a.esito ? 0.8 : 1;   // accelerazione relativa
+        const sp = (k) => 60 * k * dt * dt;
+        if (a.id) auto2(gg, v, a.id, MX - 40 + sp(vr), base - 26, 0.95, null, t);   // l'avversario nella fila dietro
+        mia(gg, S, MX, base, sp(vm), dt > 0 && dt < 0.4 ? -1 : 0);
+        // fumo delle gomme alla partenza
+        if (dt > 0 && dt < 1.2) for (let k = 0; k < 6; k++) { const q = (dt * 3 + k * 0.17) % 1; gg.globalAlpha = 0.35 * (1 - q); gg.fillStyle = '#c8ccd4'; gg.beginPath(); gg.arc(MX - 95 + sp(vm) - q * 40, base - 6 - q * 18, 6 + q * 14, 0, 7); gg.fill(); } gg.globalAlpha = 1;
+        // l'albero di Natale: tre gialli e il verde
+        const tx = 300, ty = 140; if (at <= 3.4) { R2(gg, tx - 9, ty - 4, 18, 70, '#0c0e12'); R2(gg, tx - 1, ty + 66, 2, 40, '#2a2e36');
+        for (let k = 0; k < 4; k++) { const acceso = k < 3 ? at > 0.45 + k * 0.45 && at < verde + 0.1 : at >= verde; const c = k < 3 ? '#ffb000' : '#3aff6a';
+          R2(gg, tx - 5, ty + 2 + k * 16, 10, 10, acceso ? c : '#262a30'); if (acceso) { gg.save(); gg.globalCompositeOperation = 'lighter'; const lg = gg.createRadialGradient(tx, ty + 7 + k * 16, 1, tx, ty + 7 + k * 16, 22); lg.addColorStop(0, c + 'aa'); lg.addColorStop(1, c + '00'); gg.fillStyle = lg; gg.fillRect(tx - 24, ty - 15 + k * 16, 48, 44); gg.restore(); } } }
+        if (at > 3.4) px5(gg, a.esito ? 'VINTO!' : 'PERSO', 300, 210, 34, a.esito ? '#3aff6a' : '#ff5a5a', true);
+        return;
+      }
+      // le altre: un'auto col neon a sinistra, la gente in mezzo, la tua a destra
+      if (v && v.trafficSprite && ids.length) auto2(gg, v, ids[3 % ids.length], 150, base, 1.1, '#ff3ad8', t);
+      let shake = 0; if (a && a.tipo === 'suono') shake = Math.sin(at * 70) * (at < 2.6 ? 0.8 : 0);
+      const M = mia(gg, S, MX, base, 0, Math.round(shake));
+      // la gente attorno: con la prova si gira verso la tua auto
       if (typeof pgStanding === 'function') {
         const L1 = { pelle: 1, capelli: 'rasati', capCol: 0, testa: 'rovescio', testaCol: 3, sopra: 'felpa', sopraCol: 4, barba: 'corta', occhiali: 'no' };
         const L2 = { pelle: 3, capelli: 'ricci', capCol: 1, testa: 'niente', testaCol: 0, sopra: 'pelle', sopraCol: 0, barba: 'no', occhiali: 'no' };
-        pgStanding(gg, 330, 318, 1.0, 0, false, L1, 0.2, t, 'pockets');
-        pgStanding(gg, 370, 318, 1.0, 0, false, L2, 0.2, t + 1.3, 'phone');
+        const gira = !!a;
+        pgStanding(gg, 248, 318, 1.0, 0, false, L1, 0.2, t, gira ? (a.tipo === 'look' ? 'phone' : 'wave') : 'pockets');
+        pgStanding(gg, 276, 318, 1.0, 0, false, L2, 0.2, t + 1.3, gira ? 'phone' : 'phone');
+      }
+      if (!a || !M) return;
+      if (a.tipo === 'suono') {
+        // scoppi dal terminale (dietro, a sinistra) e fumo; la scritta sopra
+        const ex = M.x0 + 4, ey = M.y + M.h - 10, botti = 2 + a.esito * 2;
+        for (let k = 0; k < botti; k++) { const t0 = 0.25 + k * (2.4 / botti), q = (at - t0) / 0.35; if (q < 0 || q > 1) continue;
+          gg.save(); gg.globalCompositeOperation = 'lighter'; const r = 6 + q * (10 + a.esito * 4); const fg = gg.createRadialGradient(ex - r * 0.6, ey, 1, ex - r * 0.6, ey, r);
+          fg.addColorStop(0, `rgba(255,240,180,${1 - q})`); fg.addColorStop(0.4, `rgba(255,140,40,${0.9 * (1 - q)})`); fg.addColorStop(1, 'rgba(255,60,20,0)'); gg.fillStyle = fg; gg.fillRect(ex - r * 1.6 - 2, ey - r, r * 2, r * 2); gg.restore(); }
+        for (let k = 0; k < 5; k++) { const q = ((at * 0.8 + k * 0.2) % 1); gg.globalAlpha = 0.25 * (1 - q) * Math.min(1, at); gg.fillStyle = '#9aa0aa'; gg.beginPath(); gg.arc(ex - 10 - q * 50, ey - q * 22, 4 + q * 12, 0, 7); gg.fill(); } gg.globalAlpha = 1;
+        if (at > 0.3) px5(gg, ['VRAM!', 'VRAAAM!', 'VRAAAAAM!', 'BRAAAAP!'][a.esito] || 'VRAM!', M.x0 + M.w / 2, M.y - 18 - Math.sin(at * 6) * 2, 18 + a.esito * 3, '#ffd23f', true);
+      } else if (a.tipo === 'look') {
+        // flash dei telefoni e scintille sulla carrozzeria
+        const quanti = 2 + a.esito * 3;
+        for (let k = 0; k < quanti; k++) { const t0 = 0.2 + Street2D.rnd(k * 9 + 1) * 2.4, q = (at - t0) / 0.18; if (q < 0 || q > 1) continue;
+          const fx = 200 + Street2D.rnd(k * 5 + 2) * 120, fy = 240 + Street2D.rnd(k * 7 + 3) * 40; gg.save(); gg.globalCompositeOperation = 'lighter'; const lg = gg.createRadialGradient(fx, fy, 1, fx, fy, 40); lg.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - q)})`); lg.addColorStop(1, 'rgba(255,255,255,0)'); gg.fillStyle = lg; gg.fillRect(fx - 40, fy - 40, 80, 80); gg.restore(); }
+        for (let k = 0; k < 4 + a.esito * 2; k++) { const ph = (at * 1.6 + Street2D.rnd(k * 3 + 7)) % 1; stella(gg, M.x0 + 10 + Street2D.rnd(k * 11 + 5) * (M.w - 20), M.y + 4 + Street2D.rnd(k * 13 + 6) * (M.h * 0.6), 2 + 3 * Math.sin(ph * Math.PI), Math.sin(ph * Math.PI)); }
+        if (a.esito >= 2 && at > 0.5) px5(gg, a.esito >= 3 ? 'WOOOW!' : 'OOH!', M.x0 + M.w / 2, M.y - 18, 20, '#7cf0ff', true);
       }
     },
     hot: [],
