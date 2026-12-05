@@ -34,9 +34,12 @@
   }
 
   // ---- teletrasporto: a un km, o davanti alla prossima tappa di un tipo (come fa strumenti/prova.js), da fermi
-  const TAPPE = [['bar', 'Bar'], ['fuel', 'Benzinaio'], ['grill', 'Autogrill'], ['niko', 'Niko'], ['shop', 'Luca Tuning'], ['style', 'Russian Kùstòm'], ['motel', 'Motel'], ['dealer', 'Autosalone'], ['junk', 'Sfascio'], ['casino', 'Casinò']];
+  const TAPPE = [['bar', 'Bar'], ['fuel', 'Benzinaio'], ['grill', 'Autogrill'], ['niko', 'Niko'], ['shop', 'Luca Tuning'], ['style', 'Russian Kùstòm'], ['motel', 'Motel'], ['dealer', 'Autosalone'], ['junk', 'Sfascio'], ['casino', 'Casinò'], ['meet', 'Ritrovo']];
+  let tutSaltato = false;
   function vaiKm(km) {
     const g = G(); if (!g || !isFinite(km) || km < 0) return false;
+    // il primo lavoro (tutorial di missioni.js) riporta sempre al Bar Sport chi lo salta: col teletrasporto lo diamo per fatto
+    const v = g.s.vg; if (v && !v.firstDone) { v.firstDone = true; tutSaltato = true; if (g.s.trunk) g.s.trunk = g.s.trunk.filter((it) => !it.first); if (g.applyMass) g.applyMass(); }
     g.s.dist = km * 1000; g.s.far = Math.max(g.s.far || 0, g.s.dist); if (g.sim.ferma) g.sim.ferma(); else g.sim.v = 0; save(); return true;
   }
   function vaiTappa(id) {
@@ -138,8 +141,8 @@
     $('devAdd').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n; if (n) addMoney(n); else setMoney(0); upd(); say(n ? '+ € ' + fmt(n) : 'Contanti azzerati'); });
     $('devKm').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('devVai').click(); });
     $('devFlag').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('devFlagGo').click(); });
-    $('devVai').addEventListener('click', () => { const k = parseFloat($('devKm').value); say(vaiKm(k) ? `Sei al km ${k.toString().replace('.', ',')}, fermo.` : 'Scrivi un km.'); });
-    $('devTappe').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = vaiTappa(b.dataset.t); say(k === null ? 'Tappa non trovata.' : `Davanti a ${b.textContent}, km ${k.toFixed(1).replace('.', ',')}.`); });
+    $('devVai').addEventListener('click', () => { const k = parseFloat($('devKm').value); tutSaltato = false; say(vaiKm(k) ? `Sei al km ${k.toString().replace('.', ',')}, fermo.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '') : 'Scrivi un km.'); });
+    $('devTappe').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tutSaltato = false; const k = vaiTappa(b.dataset.t); say(k === null ? 'Tappa non trovata.' : `Davanti a ${b.textContent}, km ${k.toFixed(1).replace('.', ',')}.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '')); });
     $('devRiempi').addEventListener('click', () => say(riempi() ? 'Fame, sete, sonno, igiene e benzina al massimo.' : 'Serve una partita in corso.'));
     $('devRipara').addEventListener('click', () => say(ripara() ? 'Carrozzeria e gomme come nuove.' : 'Serve una partita in corso.'));
     $('devBis').checked = !!dev.bisogni; $('devBis').addEventListener('change', (e) => { devSet('bisogni', e.target.checked); say(e.target.checked ? 'Bisogni e benzina fissi al massimo.' : 'Bisogni e benzina tornano a scendere.'); });

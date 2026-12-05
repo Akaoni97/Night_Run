@@ -1,3 +1,7 @@
+## 05/12/2026 · proprietario (Nico) · v0.252 (**«Vai a» degli Sviluppatori sistemato**)
+- Segnalato da Nico: il teletrasporto di Sviluppatori → Vai a non portava da nessuna parte. Causa: col primo lavoro (tutorial di `missioni.js`) ancora da fare, il gioco riportava subito davanti al Bar Sport. Ora `vaiKm` in `sviluppatori.js` dà per fatto il primo lavoro (come `strumenti/prova.js`) e lo dice nel messaggio; aggiunto il pulsante Ritrovo.
+- Provato nel browser con il tutorial aperto: Autosalone km 27,4 e Ritrovo km 53, si entra. Test 561 su 561.
+
 ## 05/12/2026 · proprietario (Nico) · v0.251 (**Avvisi delle app nuove a fasce**)
 - Punto 5 del controllo, scelto da Nico. In `telefono.js` gli avvisi «Nuova app» dei cartelloni si raccolgono e si dicono in un momento calmo: sotto `TEL_AVVISO_LENTO` (30 km/h), in un locale, o al massimo dopo `TEL_AVVISO_ATTESA` (90 s); più app insieme = un avviso solo. Col telefono aperto sulla schermata principale non serve.
 - Provato nel browser: a 100-120 km/h niente avviso, fermandosi arriva «Nuove app: Lavori, Passeggeri». Frase nuova in inglese e portoghese da rileggere (Luca).
