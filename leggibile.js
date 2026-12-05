@@ -18,6 +18,20 @@
   const hit = (a, b, m = 4) => a && b && a.left < b.right + m && b.left < a.right + m && a.top < b.bottom + m && b.top < a.bottom + m;
   // il riquadro "vero" degli avvisi: la loro colonna, non tutto il contenitore
   const box = (el, masked) => { if (el.id === 'toasts') { let r = null; for (const c of el.children) { const q = vis(c, masked); if (!q) continue; r = r ? { left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: Math.min(r.top, q.top), bottom: Math.max(r.bottom, q.bottom) } : { left: q.left, right: q.right, top: q.top, bottom: q.bottom }; } return r; } return vis(el, masked); };
+  // Uno alla volta (v0.250): chi mette in fila un avviso non urgente (telefono, pensieri) chiede prima se c'è già
+  // qualcosa da leggere a schermo: la striscia gialla, un avviso a destra, l'avviso del telefono o un pensiero.
+  // `salvo` toglie dal conto chi chiede (il telefono non aspetta se stesso).
+  window.NightCalma = {
+    occupato(salvo) {
+      const m = document.getElementById('msg'), tb = document.getElementById('toasts'), tt = document.querySelector('.tel-toast');
+      if (salvo !== 'msg' && m && m.classList.contains('show') && m.textContent.trim()) return true;
+      if (salvo !== 'toasts' && tb && tb.children.length) return true;
+      if (salvo !== 'tel' && tt && +tt.style.opacity > 0.5) return true;
+      const g = window.nightRun && window.nightRun.game;
+      if (salvo !== 'pens' && g && g.thought && g.thought.left > 0) return true;
+      return false;
+    },
+  };
   const shift = new WeakMap();
   const set = (el, dy, off) => {
     const prev = shift.get(el);

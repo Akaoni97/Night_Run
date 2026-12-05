@@ -282,8 +282,15 @@ const telThreads = (km) => {
     toastEl.style.opacity = '1'; toastEl.style.pointerEvents = 'auto'; clearTimeout(toast.t); toast.t = setTimeout(() => { toastEl.style.opacity = '0'; toastEl.style.pointerEvents = 'none'; }, 4200); toast.busy = true; clearTimeout(toast.q); toast.q = setTimeout(() => { toast.busy = false; const n = toast.fila.shift(); if (n) toastShow(...n); }, 4700);
   }
   // gli avvisi si mettono in fila (premi, valigette, messaggi): uno alla volta, nessuno copre l'altro
-  function toast(from, text, bad, go, gold) { if (toast.busy) { if (toast.fila.length < 5) toast.fila.push([from, text, bad, go, gold]); return; } toastShow(from, text, bad, go, gold); }
+  function toast(from, text, bad, go, gold) { if (toast.busy || toast.fila.length) { if (toast.fila.length < 5) toast.fila.push([from, text, bad, go, gold]); return; } toastShow(from, text, bad, go, gold); }
   toast.fila = [];
+  // uno alla volta (v0.250): l'avviso del telefono aspetta che sulla strada non ci sia già un'altra scritta da leggere
+  // (NightCalma di leggibile.js), al massimo 10 s; le cose brutte (bad) non aspettano
+  const toastShowDiretto = toastShow;
+  toastShow = function (from, text, bad, go, gold, att = 0) {
+    if (!bad && att < 20 && window.NightCalma && NightCalma.occupato('tel')) { toast.busy = true; clearTimeout(toast.q); toast.q = setTimeout(() => { toast.busy = false; toastShow(from, text, bad, go, gold, att + 1); }, 500); return; }
+    toastShowDiretto(from, text, bad, go, gold);
+  };
   function ring(who, o) { if (ST.call) return; ST.call = Object.assign({ who }, o); if (!ST.on) setOpen(true); ST.view = ST.view === 'lock' ? 'home' : ST.view; render(); }
 
   // ogni secondo: messaggi che arrivano coi km, chiamate scritte, conto alla rovescia e durata chiamata

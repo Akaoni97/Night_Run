@@ -110,6 +110,8 @@ const PENS_RIPETI = 420;                  // se il bisogno resta, lo ripete (con
     // non si pensa in un locale, durante una domanda, in gara, o da fermi
     // pensieri spenti o solo la storia: i pensieri di tutti i giorni non si pescano nemmeno (restano per quando si riaccendono)
     if ((this.pensMode && this.pensMode !== 'si') || this.prompt || this.inside || Math.abs(this.sim.v) < 2 || p.t - p.last < PENS_PAUSA) return;
+    // uno alla volta (v0.250): se a schermo c'è già un avviso da leggere, il pensiero aspetta
+    if (typeof window !== 'undefined' && window.NightCalma && window.NightCalma.occupato('pens')) return;
     const km = vgKm(this);
     // 1. un pensiero scritto, a un certo km
     const k = PENS_KM.find((q) => km >= q.km && !p.seen[q.id]);
