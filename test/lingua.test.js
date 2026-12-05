@@ -32,3 +32,14 @@ test('lingue: lingua.js si carica prima della sigla e la scelta sta in Grafica',
   assert.ok(html.includes('id="linguaSel"'));
   assert.ok(fs.readFileSync(path.join(R, 'menu.js'), 'utf8').includes("labelOf('linguaSel')"));
 });
+
+test('lingua: si cambia anche a partita in corso (Impostazioni → Lingua, salva e riprende in strada)', () => {
+  const leggi = (f) => fs.readFileSync(path.join(R, f), 'utf8');
+  const L = leggi('lingua.js'), M = leggi('menu.js'), H = leggi('index.html');
+  assert.ok(L.includes('const cambia = ') && L.includes("sessionStorage.setItem('nr_riprendi', '1')") && L.includes('panel: () => pannello()'));
+  // il riquadro va dichiarato prima del ritorno anticipato in italiano
+  assert.ok(L.indexOf('function pannello()') < L.indexOf('if (!attiva) { dopo(); return; }'));
+  assert.ok(M.includes("['lingua', 'Lingua', [panel('Lingua del gioco', [NightLingua.panel()])]]"));
+  assert.ok(H.includes("sessionStorage.getItem('nr_riprendi')"));
+  for (const f of ['en', 'pt']) assert.ok(leggi(`lingue/${f}.js`).includes('"Lingua del gioco"'));
+});

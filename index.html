@@ -3781,6 +3781,17 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     });
     goBtn.hidden = true;
   }
+  // cambio di lingua a partita in corso (lingua.js, v0.248): dopo il ricaricamento si riparte subito in strada,
+  // senza schermata iniziale; l'audio si riaccende al primo tasto o tocco (il browser lo chiede)
+  (() => {
+    let rip = false; try { rip = sessionStorage.getItem('nr_riprendi') === '1'; sessionStorage.removeItem('nr_riprendi'); } catch (e) { /* niente */ }
+    if (!rip || !(game.s.vg && game.s.vg.prologo)) return;
+    setTimeout(() => {
+      goBtn.click();
+      const su = () => { ensureAudio(); for (const t of ['keydown', 'pointerdown']) window.removeEventListener(t, su, true); };
+      for (const t of ['keydown', 'pointerdown']) window.addEventListener(t, su, true);
+    }, 0);
+  })();
   window.addEventListener('resize', layout);
   if (window.ResizeObserver) new ResizeObserver((es) => { const r = es[es.length - 1].contentRect; cvVis = r.width > 0 && r.height > 0 ? 1 : 0; if (Math.abs(cv.clientWidth - W) > 1) layout(); }).observe(cv);
   if (game.mode === 'career') for (const k of Object.keys(S.tune)) if (!game.owns(k, S.tune[k])) S.tune[k] = TUNING[k].items[0].id;

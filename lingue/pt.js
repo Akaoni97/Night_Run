@@ -5499,4 +5499,8 @@ Object.assign(window.NR_LINGUA_DATI.pt, {
   "Re del piazzale": "Rei do pátio",
   "Vinci cinque sfide dei {0} metri al ritrovo.": "Vença cinco desafios dos {0} metros no encontro.",
   "Arriva al rispetto più alto del ritrovo.": "Chegue ao respeito máximo do encontro.",
+  // Cambio di lingua in gioco (lingua.js, v0.248)
+  "Lingua del gioco": "Idioma do jogo",
+  "Scegli la lingua: il gioco salva la partita, si riavvia e ti rimette dove eri.": "Escolha o idioma: o jogo salva a partida, reinicia e te coloca de volta onde você estava.",
+  "Esci prima dal locale: la lingua si cambia in strada.": "Saia do local primeiro: o idioma se troca na estrada.",
 });

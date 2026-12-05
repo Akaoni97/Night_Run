@@ -14,11 +14,11 @@
 // ============================================================================
 (() => {
   const LINGUE = [
-    { id: 'it', nome: 'Italiano', invito: 'Scegli la lingua', col: ['#1f9d55', '#f4f4f4', '#d33a3a'] },
+    { id: 'it', nome: 'Italiano', invito: 'Scegli la lingua', riavvia: 'Riavvia in italiano', nota: 'Il gioco salva la partita, si riavvia e riprendi da dove eri.', col: ['#1f9d55', '#f4f4f4', '#d33a3a'] },
     // inglese e portoghese (del Brasile) con la bandiera semplificata: a strisce sembrerebbero altre
-    { id: 'en', nome: 'English', invito: 'Choose your language', col: ['#22357a'],
+    { id: 'en', nome: 'English', invito: 'Choose your language', riavvia: 'Restart in English', nota: 'The game saves your progress, restarts and you carry on right where you were.', col: ['#22357a'],
       svg: '<svg viewBox="0 0 60 30" preserveAspectRatio="none"><rect width="60" height="30" fill="#22357a"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#c8323c" stroke-width="2"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#c8323c" stroke-width="6"/></svg>' },
-    { id: 'pt', nome: 'Português', invito: 'Escolha o idioma', col: ['#1f9d55'],
+    { id: 'pt', nome: 'Português', invito: 'Escolha o idioma', riavvia: 'Reiniciar em português', nota: 'O jogo salva a partida, reinicia e você continua de onde parou.', col: ['#1f9d55'],
       svg: '<svg viewBox="0 0 60 42" preserveAspectRatio="none"><rect width="60" height="42" fill="#1f9d55"/><path d="M30 4L56 21L30 38L4 21Z" fill="#f2c230"/><circle cx="30" cy="21" r="10" fill="#22357a"/><path d="M20.5 18.5Q30 16 39.5 22" stroke="#fff" stroke-width="1.6" fill="none"/></svg>' },
   ];
   const ok = (v) => LINGUE.some((l) => l.id === v);
@@ -36,6 +36,19 @@
       return true;
     }
     return false;
+  };
+  // Cambio di lingua a partita in corso (Impostazioni → Lingua, v0.248): salva, ricarica e riprende da dove eri,
+  // senza sigla né schermata iniziale (`sessionStorage` `nr_riprendi`, letto da `index.html` all'avvio).
+  const cambia = (id) => {
+    if (!ok(id) || id === lingua) return 'uguale';
+    const nr = window.nightRun, g = nr && nr.game;
+    if (g && g.inside) return 'locale';                          // dentro un locale no: prima si esce
+    const inGioco = (() => { const gt = document.getElementById('gate'); return !!(gt && (gt.hidden || gt.classList.contains('out'))); })();
+    try { if (nr && nr.save) nr.save(); } catch (e) { /* si va avanti */ }
+    if (inGioco && g && g.s && g.s.vg && g.s.vg.prologo) { try { sessionStorage.setItem('nr_riprendi', '1'); } catch (e) { /* niente */ } }
+    window.__nrRiavvia = true;                                   // il gioco non risalva mentre la pagina si chiude (riavvia.js)
+    scegli(id);
+    return 'ok';
   };
   // La scelta della lingua prende i tasti prima di tutti (anche della sigla, che aspetta il primo tasto):
   // l'ascoltatore si registra subito, al caricamento, e passa i tasti alla finestra quando è aperta.
@@ -123,12 +136,55 @@
   const trPixel = (s) => { const t = tr(s); return t === s ? s : senzaAccenti(t); };
 
   window.NightLingua = {
-    lingua, LINGUE, tr, trPixel, scegli, apri: () => apri(),
+    lingua, LINGUE, tr, trPixel, scegli, cambia, apri: () => apri(), panel: () => pannello(),
     raccolte: () => [...visti].sort(),
     mancanti: () => [...mancano].sort(),   // le frasi viste che il dizionario non ha (per completarlo)
     get attiva() { return attiva; },
   };
   window.T = tr;   // per chi scrive testi nuovi: T('frase') la traduce se c'è
+
+  // avviso breve con la striscia del gioco se c'è
+  const avvisa = (t) => { try { const g = window.nightRun && window.nightRun.game; if (g && g.say) g.say(t); else alert(tr(t)); } catch (e) { /* niente */ } };
+  // il riquadro di Impostazioni → Lingua: tre bandiere, poi la conferma scritta nella lingua scelta
+  const LCSS = `.nl-pan{display:grid;gap:10px}.nl-row{display:flex;flex-wrap:wrap;gap:10px}
+.nl-b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 14px;min-width:170px;background:rgba(10,12,22,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);font:600 15px/1.2 "Barlow Semi Condensed",system-ui,sans-serif;color:#e8dcc0}
+.nl-b:hover,.nl-b:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,179,71,.7)}.nl-b.on{box-shadow:inset 0 0 0 2px #7cf0a0}.nl-b.sel{box-shadow:inset 0 0 0 2px #ffb347;background:rgba(40,30,12,.75)}
+.nl-b i{display:block;width:36px;height:22px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.6)}.nl-b i svg{display:block;width:100%;height:100%}.nl-b small{display:block;font-size:11px;color:#9fd8a8;font-weight:500}
+.nl-ok{display:grid;gap:8px;padding:10px 12px;background:rgba(40,30,12,.55);box-shadow:inset 0 0 0 1px rgba(255,179,71,.45)}.nl-ok[hidden]{display:none}.nl-ok p{margin:0;font:500 14px/1.35 "Barlow Semi Condensed",system-ui,sans-serif;color:#f2ead8}
+.nl-ok .nl-az{display:flex;gap:8px;flex-wrap:wrap}`;
+  function pannello() {
+    if (!document.getElementById('nl-css')) { const st = document.createElement('style'); st.id = 'nl-css'; st.textContent = LCSS; document.head.appendChild(st); }
+    const w = document.createElement('div'); w.className = 'nl-pan';
+    const p = document.createElement('p'); p.className = 'hint';
+    p.textContent = 'Scegli la lingua: il gioco salva la partita, si riavvia e ti rimette dove eri.';
+    const row = document.createElement('div'); row.className = 'nl-row';
+    const conf = document.createElement('div'); conf.className = 'nl-ok'; conf.hidden = true; conf.setAttribute('translate', 'no');
+    const cp = document.createElement('p'), az = document.createElement('div'); az.className = 'nl-az';
+    const si = document.createElement('button'); si.type = 'button'; si.className = 'kbtn';
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'kbtn'; no.textContent = '✕';
+    az.append(si, no); conf.append(cp, az);
+    let scelta = null;
+    const btn = LINGUE.map((l) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'nl-b' + (l.id === lingua ? ' on' : ''); b.setAttribute('translate', 'no');
+      b.dataset.lingua = l.id;
+      const band = l.svg || '<svg viewBox="0 0 3 2" preserveAspectRatio="none">' + l.col.map((c, k) => '<rect x="' + k + '" width="1" height="2" fill="' + c + '"/>').join('') + '</svg>';
+      b.innerHTML = `<i>${band}</i><span>${l.nome}${l.id === lingua ? '<small>✓</small>' : ''}</span>`;
+      b.addEventListener('click', () => {
+        if (l.id === lingua) { scelta = null; conf.hidden = true; btn.forEach((x) => x.classList.remove('sel')); return; }
+        scelta = l.id; btn.forEach((x) => x.classList.toggle('sel', x === b));
+        cp.textContent = l.nota || ''; si.textContent = '↻ ' + (l.riavvia || l.nome); conf.hidden = false;
+        setTimeout(() => si.focus({ preventScroll: true }), 20);
+      });
+      row.appendChild(b); return b;
+    });
+    si.addEventListener('click', () => {
+      if (!scelta) return;
+      if (cambia(scelta) === 'locale') { conf.hidden = true; avvisa('Esci prima dal locale: la lingua si cambia in strada.'); }
+    });
+    no.addEventListener('click', () => { scelta = null; conf.hidden = true; btn.forEach((x) => x.classList.remove('sel')); });
+    w.append(p, row, conf);
+    return w;
+  }
 
   if (!attiva) { dopo(); return; }
 
@@ -264,7 +320,12 @@
     document.addEventListener('DOMContentLoaded', () => {
       // Impostazioni → Grafica → Lingua
       const s = document.getElementById('linguaSel');
-      if (s) { s.value = lingua; s.addEventListener('change', () => scegli(s.value)); }
+      if (s) {
+        s.value = lingua;
+        s.addEventListener('change', () => {
+          if (cambia(s.value) === 'locale') { s.value = lingua; avvisa('Esci prima dal locale: la lingua si cambia in strada.'); }
+        });
+      }
     });
   }
 })();

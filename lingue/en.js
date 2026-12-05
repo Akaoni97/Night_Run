@@ -5505,4 +5505,8 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "Re del piazzale": "King of the lot",
   "Vinci cinque sfide dei {0} metri al ritrovo.": "Win five {0} metre challenges at the meet.",
   "Arriva al rispetto più alto del ritrovo.": "Reach the highest respect at the meet.",
+  // Cambio di lingua in gioco (lingua.js, v0.248)
+  "Lingua del gioco": "Game language",
+  "Scegli la lingua: il gioco salva la partita, si riavvia e ti rimette dove eri.": "Pick a language: the game saves your progress, restarts and puts you back where you were.",
+  "Esci prima dal locale: la lingua si cambia in strada.": "Leave the place first: the language is changed out on the road.",
 });

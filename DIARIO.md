@@ -1,3 +1,7 @@
+## 05/12/2026 · proprietario (Nico) · v0.248 (**Lingua in gioco**)
+- Chiesto da Nico: cambiare lingua anche a partita in corso. Nuova sottoscheda **Impostazioni → Lingua** con le tre bandiere; scelta una lingua, la conferma è scritta in quella lingua («Restart in English»). Il gioco salva, si ricarica e riparte subito in strada dove eri (niente sigla né titolo); l'audio torna al primo tasto o tocco. Anche la tendina di Grafica fa lo stesso. Dentro un locale no.
+- Provato: test verdi (1 nuovo), nel browser da italiano a inglese con soldi e posizione uguali, senza errori in console. Le due frasi nuove in inglese e portoghese sono da rileggere (Luca).
+
 ## 05/12/2026 · proprietario (Nico) · v0.247 (**Ritrovo Notturno**)
 - Chiesto da Nico (la novità n. 6): il ritrovo notturno. Tappa nuova `meet` al posto del **secondo bar** di ogni giro (`VG_PATTERN[4]`, primo al km 14,6; il primo bar resta, i panini e le bibite si prendono al furgoncino del ritrovo). Tutto in `ritrovo.js`.
 - Di notte: fai sentire lo scarico, mostra l'auto (auto della serata = soldi), sfida dei 400 m con scommessa (tempo da peso e cavalli o dal tuo miglior 400 m vero). Rispetto a livelli con valigetta, tema della serata, quattro traguardi. Gente generica, niente personaggi della storia.

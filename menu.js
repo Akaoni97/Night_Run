@@ -48,9 +48,10 @@
       ['comandi', 'Tasti', [panel('Tasti', [tasti, tastiP]),
         panel('Scorciatoie', ['mapBtn', 'fsBtn2', 'photoBtn', 'replayBtn'].map($), 'gm-row'), panel('Joystick e volante', [joy, joyP]), keysPanel]],
       ['guida', 'Guida', [panel('Aiuti alla guida', [q('section.deck .setup .toggles'), labelOf('suggSel')])]],
+      window.NightLingua && NightLingua.panel ? ['lingua', 'Lingua', [panel('Lingua del gioco', [NightLingua.panel()])]] : null,
     ];
     const pagesI = {};
-    for (const [id, name, els] of SUBS) {
+    for (const [id, name, els] of SUBS.filter(Boolean)) {
       const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.textContent = name; bar.appendChild(b);
       const pg = document.createElement('div'); pg.className = 'gm-subpage'; pg.hidden = true; for (const el of els) if (el) pg.appendChild(el); wrapI.appendChild(pg);
       pagesI[id] = { b, pg }; b.addEventListener('click', () => sub(id));
