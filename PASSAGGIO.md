@@ -201,6 +201,11 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
   € 2.500), pezzi usati per l'auto che guidi al 45 % del nuovo, la carcassa del giorno (20 % del prezzo, tutti i difetti,
   col conto di quanto costa sistemarla e quanto vale dopo), rottamazione a peso.
 - **Classifiche online** (`classifiche.js`, v0.215): pronte ma spente finché `CL.url` e `CL.chiave` sono vuoti; per accenderle il proprietario crea il progetto Supabase con `docs/CLASSIFICHE.md`. App Classifiche nel telefono, quattro classifiche, soprannome, invio automatico dei record migliorati.
+- **Ritrovo Notturno** (`ritrovo.js`, v0.247): quinta tappa di ogni giro (al posto del secondo bar), primo al km 14,6.
+  Piazzale dietro un capannone: auto preparate, neon, gente, furgoncino dei panini (aperto anche di giorno). Di notte, una
+  volta per serata: «Fai sentire lo scarico» (punti dai pezzi di scarico, centralina, turbo, fiamme), «Mostra l'auto» (punti
+  dall'estetica: batti l'auto della serata e vinci soldi), sfida dei 400 m con scommessa contro un'auto vicina alla tua.
+  Tema della serata che raddoppia il rispetto, livelli di rispetto con le valigette, quattro traguardi.
 - **Casinò Mezzanotte** (`casino.js`, v0.214): dodicesima tappa di ogni giro (al posto del secondo motel), primo al km 37,0.
   Facciata nera e oro con l'insegna a lampadine, pensilina, fari nel cielo, tappeto rosso; interno con le slot, i lampadari,
   la roulette e il croupier. «Entra in sala» apre la sala a tutto schermo con quattro giochi animati (slot Notte Jackpot col

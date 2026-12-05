@@ -2752,7 +2752,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   }
   const vgKm = (g) => (g.s.dist || 0) / 1000;
   function cosView(c) { return Object.assign({}, c || S.cos, { dirt: Math.round(game.maint().dirt * 10) / 10 }); }
-  const PLACE_ICON = { fuel: 'B', shop: 'L', niko: 'O', style: 'E', dealer: 'A', junk: 'S', casino: 'C' };
+  const PLACE_ICON = { fuel: 'B', shop: 'L', niko: 'O', style: 'E', dealer: 'A', junk: 'S', casino: 'C', meet: 'R' };
   let mmT = 0, placeOpen = null, cosPrev = null;
   const moved = [];
   const fmtDist = (m) => (m < 1000 ? Math.max(0, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km');
@@ -2836,7 +2836,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       }
     }
     const low = sim.fuel * sim.P.tank < 15;
-    const parts = ['fuel', 'shop', 'niko', 'style', 'dealer', 'junk', 'casino', 'motori'].filter((k) => next[k]).map((k) => `<b style="color:${next[k].col}">${PLACE_ICON[k]}</b> ${next[k].what} ${fmtDist(next[k].x - d)}`);
+    const parts = ['fuel', 'shop', 'niko', 'style', 'dealer', 'junk', 'casino', 'meet', 'motori'].filter((k) => next[k]).map((k) => `<b style="color:${next[k].col}">${PLACE_ICON[k]}</b> ${next[k].what} ${fmtDist(next[k].x - d)}`);
     if (nearPol && nearPol.x - d < 1500) parts.push(`<b style="color:${nearPol.t === 'velox' ? '#ff9a2e' : nearPol.t === 'tutor0' ? '#6c9bff' : '#ff6a7a'}">${nearPol.t === 'velox' ? 'Autovelox' : nearPol.t === 'tutor0' ? 'Tutor' : nearPol.t === 'check' ? 'Controllo' : nearPol.t === 'block' ? 'Blocco' : 'Polizia'}</b> ${fmtDist(nearPol.x - d)}`);
     const html = (low ? '<b style="color:var(--warn)">Riserva!</b> ' : '') + parts.join(' · ');
     if ($('mmNext').innerHTML !== html) $('mmNext').innerHTML = html;
@@ -2858,6 +2858,8 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       if (window.NightJunk) NightJunk.panel(body, I, { flash, refresh: () => { if (placeOpen === I) { const y = body.scrollTop; openPlace(I); body.scrollTop = y; } }, save: () => { applySettings(); renderServices(); renderTrunk(); saveGame(); renderPlaceCash(); } });
     } else if (I.id === 'casino') {                                  // Casinò Mezzanotte (casino.js)
       if (window.NightCasino) NightCasino.panel(body, I, { flash, refresh: () => { if (placeOpen === I) { const y = body.scrollTop; openPlace(I); body.scrollTop = y; } }, save: () => { applySettings(); renderServices(); renderTrunk(); saveGame(); renderPlaceCash(); } });
+    } else if (I.id === 'meet') {                                    // Ritrovo Notturno (ritrovo.js)
+      if (window.NightRitrovo) NightRitrovo.panel(body, I, { flash, refresh: () => { if (placeOpen === I) { const y = body.scrollTop; openPlace(I); body.scrollTop = y; } }, save: () => { applySettings(); renderServices(); renderTrunk(); saveGame(); renderPlaceCash(); } });
     } else if (I.id === 'shop') {
       note('Luca: «Dimmi cosa vuoi tirare fuori da questa macchina.» Tocca un pezzo: ti dico cosa cambia. Lo monto quando premi il pulsante.');
       if (window.NightOfficina) {                                       // officina semplice (officina.js): Modifiche e Swap motore
@@ -4022,6 +4024,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <script src="banco.js"></script>
 <script src="jeshka.js"></script>
 <script src="casino.js"></script>   <!-- il Casinò Mezzanotte: tappa, facciata, sala coi giochi -->
+<script src="ritrovo.js"></script>   <!-- il Ritrovo Notturno: piazzale delle auto preparate, prove e sfide -->
 <script src="classifiche.js"></script>   <!-- classifiche online (Supabase): app Classifiche del telefono -->
 <script src="pausa.js"></script>
 <script src="leggibilita.js"></script>   <!-- leggibilità da pilota: contachilometri digitale, pulsanti compatti, radio piccola (v0.193) -->

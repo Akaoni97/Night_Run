@@ -1,3 +1,8 @@
+## 05/12/2026 · proprietario (Nico) · v0.247 (**Ritrovo Notturno**)
+- Chiesto da Nico (la novità n. 6): il ritrovo notturno. Tappa nuova `meet` al posto del **secondo bar** di ogni giro (`VG_PATTERN[4]`, primo al km 14,6; il primo bar resta, i panini e le bibite si prendono al furgoncino del ritrovo). Tutto in `ritrovo.js`.
+- Di notte: fai sentire lo scarico, mostra l'auto (auto della serata = soldi), sfida dei 400 m con scommessa (tempo da peso e cavalli o dal tuo miglior 400 m vero). Rispetto a livelli con valigetta, tema della serata, quattro traguardi. Gente generica, niente personaggi della storia.
+- Provato: test verdi (6 nuovi), nel browser facciata di notte e di giorno, prove, sfida e soldi, in italiano, inglese e portoghese senza errori in console. **Da vedere sul PC**: la facciata dal vivo (l'insegna sta sul muro perché sopra la copre lo specchietto) e il ritmo dei premi. Traduzioni da rileggere (Luca).
+
 ## 05/12/2026 · proprietario (Nico) · v0.246 (**Ruote del traffico e chiave del titolo**)
 - Nico: nella schermata iniziale le ruote del traffico giravano al contrario. Era un segno sbagliato in `street2d.js` (le ruote disegnate del traffico ruotavano in senso antiorario andando avanti; la nostra auto in senso orario): valeva anche nel gioco. Ora girano nel verso giusto; le ruote a codice (`this.wheel`) restano come prima.
 - Nico: girando la chiave (Invio) il suono non piaceva e continuava quando partiva il gioco. Ora c'è solo lo scatto della chiave nel blocchetto (due clic e un tonfo, meno di 0,3 s, `scatto` in `titolo.js`); l'avviamento di prima resta con `MOT.vecchio = true` e non si prepara più all'apertura.
