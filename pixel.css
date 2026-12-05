@@ -315,12 +315,10 @@
 :root.pixel:not(.classico) .gm-tabs button:hover { background: #241f4a; }
 :root.pixel:not(.classico) .gm-tabs button b { font: var(--px-w-title) 17px/1.05 var(--px-f-title); letter-spacing: 0; text-transform: uppercase; }
 :root.pixel:not(.classico) .gm-tabs button small { font: 500 13px/1.15 var(--px-f-text); color: var(--px-dim); }
-:root.pixel:not(.classico) .gm-px { clip-path: var(--px-cut); background: var(--px-ink); box-shadow: inset 0 0 0 1px #2a2450; image-rendering: pixelated; }
 :root.pixel:not(.classico) .gm-tabs button[aria-selected="true"] {
   border: 0; padding-left: 8px; background: color-mix(in srgb, var(--tc) 18%, #1b1736);
   box-shadow: inset 0 0 0 2px var(--px-ink), inset 6px 0 0 0 var(--tc), inset 0 3px 0 0 color-mix(in srgb, var(--tc) 45%, #322b66), inset 0 -3px 0 0 #0d0a22;
 }
-:root.pixel:not(.classico) .gm-tabs button[aria-selected="true"] .gm-px { background: var(--tc); box-shadow: inset 0 0 0 2px var(--px-ink); color: var(--px-ink); }
 :root.pixel:not(.classico) .gm-back { clip-path: var(--px-cut); color: var(--px-ink); background: var(--px-or); box-shadow: inset 0 0 0 2px var(--px-ink), inset 0 4px 0 0 #ffc07a, inset 0 -4px 0 0 #b8520a; }
 :root.pixel:not(.classico) .gm-back b { font: var(--px-w-title) 18px/1 var(--px-f-title); font-style: normal; text-transform: uppercase; }
 :root.pixel:not(.classico) .gm-back:hover { filter: none; background: var(--px-yel); }

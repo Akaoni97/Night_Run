@@ -1,3 +1,6 @@
+## 05/12/2026 · proprietario (Nico) · v0.244 (**Icone del menu di pausa**)
+- La barra delle sezioni usa icone vettoriali con tratto uniforme. Ogni voce conserva il proprio colore e quella selezionata si riconosce anche dalla tinta di sfondo.
+
 ## 05/12/2026 · proprietario (Nico) · v0.243 (**Lingue: terza fase, storia e chat**)
 - Chiesto da Nico: terza fase delle traduzioni. In inglese e portoghese ora c'è anche la storia: tutte le chat del telefono (Elena, Dario, Rosa, Livia, zio Claudio, la presenza), il prologo (lettera del notaio e colloquio: `prologo.js` traduce la frase prima di batterla a macchina), incursioni, ultima porta e finali, «Ti tengo compagnia» (Jeshka e Luca), i pensieri, le capitali con i pensieri dei tratti e le anomalie, la barra di confidenza e i gusti. Circa 2.250 frasi in più in `lingue/en.js` e `lingue/pt.js`, trama invariata.
 - **Da fare per Luca**: rileggere le traduzioni della storia (sono mie, fedeli all'italiano; i blocchi sono segnati «v0.243, terza fase» in fondo ai due file). Nomi di strade e di locali lasciati come sono.
