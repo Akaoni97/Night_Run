@@ -1,3 +1,7 @@
+## 05/12/2026 · proprietario (Nico) · v0.258 (**Anteprime dei ricambi da Luca**)
+- Su 37 auto, 2.837 opzioni del catalogo controllate. Da Luca Tuning le alternative di uno stesso reparto hanno tutte una tavola associata e si distinguono tra loro.
+- Filtro a cono, a fungo, pannello rosso, trombette e airbox hanno forme proprie. Scarichi a doppio terminale, senza silenziatore centrale e liberi sono distinguibili. Nuove illustrazioni anche per freni, volani, alimentazione, alleggerimento e interventi specifici di ogni motore.
+
 ## 05/12/2026 · proprietario (Nico) · v0.257 (**Centralina tutta in una scheda**)
 - Chiesto da Nico («aggancia tutto»). Da Luca Tuning la scheda **Centralina** (`officina.js`, `drawEcu`) ora ha in cima i pezzi **Centralina** (rimappatura, stand-alone, pop & bang) e **Limitatore**, da comprare e montare come in Modifiche; sotto le regolazioni gratis (giri, taglio, launch). In Modifiche → Motore quei due reparti non ci sono più (`OF_ECU`). La riga delle schede è `rows()`, comune a Modifiche e Centralina.
 - Provato nel browser: comprato un limitatore dalla scheda Centralina, la riga del limitatore si aggiorna subito. **Per Luca**: la tua centralina programmabile si aggancia qui (`drawEcu`). Frasi nuove in inglese e portoghese da rileggere.
