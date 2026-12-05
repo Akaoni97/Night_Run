@@ -1,3 +1,7 @@
+## 05/12/2026 · proprietario (Nico) · v0.240 (**Street Racing di serie**)
+- Deciso da Nico: Racing pixel non piace come stile di serie. Ora di serie è **Street Racing** (`premium.js`: `nr_stile` vuoto = street, `'pixel'` = Racing pixel); Racing pixel resta sceglibile in Impostazioni → Grafica → Interfaccia. Chi lo aveva perché era di serie torna a Street Racing.
+- Provato: 550 test verdi, foto a 1920×1080 (strada, menu, Da Luca Tuning), cambio stile avanti e indietro, nessun errore in console.
+
 ## 05/12/2026 · proprietario (Nico) · v0.239 (**Caratteri leggibili nel Racing pixel**, punto 48)
 - Pixelify Sans ha la C quasi chiusa (sembra una O), la Z come un 2 e il € come un 8: nei pannelli usciva «DA LUOA TUNING», «OASINÒ MEƧƧANOTTE», «Oilindrata». Ora titoli e pulsanti sono in **Silkscreen** normale (il grassetto mandava tutto a capo) senza spaziatura extra, e le frasi, i paragrafi e i nomi dei pezzi dell'officina in **Barlow Semi Condensed** (`pixel.css`, `menu_pixel.css`: variabili `--px-f-title`, `--px-f-text`, `--px-w-title`; `interfaccia_stili.css` per il carattere scelto nel menu). Il marchio NIGHT RUN resta in Pixelify.
 - Provato: 550 test verdi, foto a 1920×1080 (strada, menu, Da Luca Tuning, Casinò, benzinaio) e al telefono in orizzontale (bar), nessun errore in console. **Non provato**: sul PC vero, e le schermate meno battute (telefono interno, valigette, casinò in sala) solo di passaggio.

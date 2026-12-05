@@ -4,7 +4,7 @@
 //  - disegna le icone dell'interfaccia (PI) e le mette a disposizione del CSS come variabili --pi-<nome> (maschere:
 //    prendono il colore di chi le usa), più lo stemma della barra in alto (--p-emblem). Subito, prima che la pagina si
 //    disegni: per questo sta nella testa;
-//  - legge la scelta Racing pixel / Street Racing / Classico (localStorage nr_stile = vuoto, 'street' o 'classico'; html.pixel, html.classico) e mette l'interruttore in
+//  - legge la scelta Racing pixel / Street Racing / Classico (localStorage nr_stile = vuoto = Street Racing, di serie dalla v0.240, oppure 'pixel', 'classico'...; html.pixel, html.classico) e mette l'interruttore in
 //    Impostazioni → Grafica, nel riquadro Interfaccia;
 //  - a pagina pronta: icona del locale nella testata del pannello (data-place su #placeBox), qualità leggera o bassa
 //    senza sfocature (html.p-lite), icone lucide delle app del telefono (CSS dentro il telefono, :host(.prem)),
@@ -169,8 +169,8 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
   const root = document.documentElement;
   // le variabili delle icone, subito: il CSS le trova già al primo disegno della pagina
   { const st = document.createElement('style'); st.id = 'premiumIcone'; st.textContent = piCss(); (document.head || root).appendChild(st); }
-  // Aspetto dei pannelli e caratteri hanno preferenze separate. Racing pixel resta il tema di serie.
-  const stileOf = (v) => ['classico', 'street', 'street-premium', 'gt'].includes(v) ? v : 'pixel';
+  // Aspetto dei pannelli e caratteri hanno preferenze separate. Street Racing è il tema di serie (v0.240).
+  const stileOf = (v) => ['classico', 'pixel', 'street-premium', 'gt'].includes(v) ? v : 'street';   // di serie Street Racing (v0.240, deciso da Nico; dalla v0.211 era Racing pixel)
   const caratteri = [
     ['tema', 'Del tema'],
     ['arcade', 'Arcade'],
@@ -197,8 +197,8 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
     root.dataset.nrStile = stile;
     applicaCarattere();
   };
-  let stile = 'pixel';
-  try { stile = stileOf(localStorage.getItem('nr_stile')); } catch (e) { /* niente memoria: racing pixel */ }
+  let stile = 'street';
+  try { stile = stileOf(localStorage.getItem('nr_stile')); } catch (e) { /* niente memoria: Street Racing */ }
   applicaStile();
   const on = () => !root.classList.contains('classico');
 
@@ -216,7 +216,7 @@ const premPhoneCss = () => ':host(.prem) .ph{background:linear-gradient(150deg,#
   function set(v) {
     stile = v === true ? 'pixel' : v === false ? 'classico' : stileOf(v === 'premium' ? 'street' : v);   // vecchie chiamate: true = premium, false = classico
     applicaStile();
-    try { if (stile === 'pixel') localStorage.removeItem('nr_stile'); else localStorage.setItem('nr_stile', stile); } catch (e) { /* niente memoria */ }
+    try { if (stile === 'street') localStorage.removeItem('nr_stile'); else localStorage.setItem('nr_stile', stile); } catch (e) { /* niente memoria */ }
     sync(); window.dispatchEvent(new Event('resize'));      // misure nuove per chi si mette a posto da solo (telefono, leggibile.js)
   }
 
