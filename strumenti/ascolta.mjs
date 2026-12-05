@@ -29,7 +29,7 @@ const SR = 48000, B = 128, dt = B / SR;
 // PRESET=<id> sceglie la preparazione (es. single per la Supra), POPS=1 accende la mappa pop & bang
 const pr = (process.env.PRESET && c.presets.find((q) => q.id === process.env.PRESET)) || c.presets[0];
 // EX=<scarico> CAT=<catalizzatore> cambiano quei due pezzi (gli scoppiettii al rilascio dipendono da loro, v0.157)
-const sel = Object.assign({}, pr.sel, process.env.EX ? { exhaust: process.env.EX } : {}, process.env.CAT ? { cat: process.env.CAT } : {}, process.env.SEL ? JSON.parse(process.env.SEL) : {});   // SEL='{"ecu":"popbang"}': qualunque pezzo (v0.251)
+const sel = Object.assign({}, pr.sel, process.env.EX ? { exhaust: process.env.EX } : {}, process.env.CAT ? { cat: process.env.CAT } : {}, process.env.SEL ? JSON.parse(process.env.SEL) : {});   // SEL='{"ecu":"popbang"}': qualunque pezzo (v0.253)
 const tp = c.params(sel);
 tp.dsp = Object.assign({}, tp.dsp, { cat: Object.assign({}, tp.dsp.cat, { pop: scoppiPop(c.tuning, sel, tp.sim) }) });   // come dspCfg nel gioco
 const sim = new SupraSim();
@@ -65,7 +65,7 @@ if (process.env.SOLO) dsp.solo = process.env.SOLO;   // un componente da solo (t
 sim.setIgnition(true);
 for (let t = 0; t < 4; t += 1 / 60) { sim.setStarter(t < 1.2); sim.update(1 / 60); sim.events.length = 0; }
 
-// BANG=1 (progetto bang, v0.251): i botti non li suona dsp.js ma la libreria audio/bang/, come nel gioco (bang.js);
+// BANG=1 (progetto bang, v0.253): i botti non li suona dsp.js ma la libreria audio/bang/, come nel gioco (bang.js);
 // BANG=<id> forza quel botto (pieno, secco, cannone, schiocco, doppio)
 const bangLib = process.env.BANG ? (() => {
   const req = createRequire(import.meta.url), Bm = req('../bang.js');

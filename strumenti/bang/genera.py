@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ============================================================================
-# Progetto bang · la libreria dei botti dello scarico (v0.251, chiesto da Luca)
+# Progetto bang · la libreria dei botti dello scarico (v0.253, chiesto da Luca)
 # ----------------------------------------------------------------------------
 # Fa i file di audio/bang/<botto>/1.wav ... 4.wav, sempre uguali (caso con seme fisso), tutti a codice: nessuna
 # registrazione di altri. Si suonano con bang.js, uno per ogni botto del motore audio.

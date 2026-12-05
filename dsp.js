@@ -117,7 +117,7 @@ class EngineDSP {
     // ogni scoppio è una voce sua (nota del colpo, durata, schiocco, colore del rumore, colpo sordo): fino a 6 insieme
     this.pops = []; this.popV = []; this.popEnv = 0; this.popB = { f: 1, crack: 1, len: 1, thump: 1, vary: 1, boom: 0, bf: 1, mid: 1 };
     this.bV = []; for (let q = 0; q < 5; q++) this.bV.push({ e: 0, dec: 0, ph: 0, f: 80, ft: 50, fd: 0, n: 0, lc: 0.1, ne: 0, nd: 0 });   // voci del borbottio (gorgoglio al rilascio)
-    this.burG = 0.75; this.burK = 1; this.popMute = 1;   // popMute 0: i botti li suona bang.js (v0.251), qui si contano soltanto                  // burK: borbottio sintetizzato abbassato quando lo fa un campione (campioni.js)
+    this.burG = 0.75; this.burK = 1; this.popMute = 1;   // popMute 0: i botti li suona bang.js (v0.253), qui si contano soltanto                  // burK: borbottio sintetizzato abbassato quando lo fa un campione (campioni.js)
     this.burLPc = new BQ().set('lp', 1700, 0.7, sr); this.burLPo = new BQ().set('lp', 4200, 0.7, sr); this.burHP = new BQ().set('hp', 40, 0.7, sr);
     for (let q = 0; q < 6; q++) this.popV.push({ e: 0, dec: 0, f: 68, tf: 88, ph: 0, th: 0, n: 0, nc: 1, nk: 1, br: 1, tk: 1, bE: 0, bA: 0, bDec: 0, bF: 50, bT: 50, bPh: 0, bN1: 0, bN2: 0, bLc: 0.05 });
 

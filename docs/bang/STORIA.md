@@ -1,6 +1,6 @@
 # Storia del progetto bang
 
-## v0.251 · 05/12/2026 · cognato (Luca)
+## v0.253 · 05/12/2026 · cognato (Luca)
 - Luca: il bang è sporco, troppo eco, troppo alto, gratta. Prima i botti erano rumore sintetizzato in `dsp.js` che
   passava nel tubo risonante e saturava (`tanh`), più i campioni della centralina col riverbero di `CMP_ENV`, spesso tutti
   e due insieme e a raffica.

@@ -1,4 +1,4 @@
-// Progetto bang (v0.251): libreria dei botti dello scarico (bang.js, audio/bang/, docs/bang/)
+// Progetto bang (v0.253): libreria dei botti dello scarico (bang.js, audio/bang/, docs/bang/)
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

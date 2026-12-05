@@ -1451,7 +1451,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     const cmp = window.NightCampioni ? NightCampioni.sync(game, TP, S.tune) : {};   // campioni dei pezzi montati (campioni.js): cosa suona e cosa abbassare nella sintesi
     // scoppiettii dai pezzi di scarico (tuning.js scoppiPop, v0.158) e loro volume dalla scheda Suoni di Luca (campioni.js, slot «scoppi»)
     const tuneD = typeof scoppiPop === 'function' ? Object.assign({}, TP.dsp, { cat: Object.assign({}, TP.dsp.cat, { pop: scoppiPop(TUNING, S.tune, TP.sim) }) }) : TP.dsp;
-    // progetto bang (v0.251, bang.js): i botti li suona la libreria di file puliti; dsp.js li conta e basta
+    // progetto bang (v0.253, bang.js): i botti li suona la libreria di file puliti; dsp.js li conta e basta
     const bangOn = window.NightBang && typeof cmpInfo === 'function' ? NightBang.sync(cmpInfo(typeof TUNING !== 'undefined' ? TUNING : {}, S.tune || {}, TP, game.car), { vol: S.muted ? 0 : S.vol / 100 * (exhClosed() ? 0.72 : exhValve() ? 1.25 : 1), view: viewNow() }) : false;
     const popVol = typeof cmpVolSlot === 'function' ? cmpVolSlot('scoppi') : 1, limPopVol = typeof cmpLimG === 'function' ? cmpLimG() : 1;
     return { tune: tuneD, popVol, limPopVol, pops: TP.sim.ecuPops && !exhClosed() ? 1 : 0, view: viewNow(), vol: S.muted ? 0 : S.vol / 100 * synth * (exhClosed() ? 0.72 : exhValve() ? 1.25 : 1),
@@ -1468,7 +1468,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     comp.connect(ctx.destination); audio.comp = comp;   // sensi.js: dopo un incidente forte l'udito si ovatta
     player = new SamplePlayer(ctx, comp);
     if (window.NightCampioni) NightCampioni.attach(ctx, comp);       // campioni dei pezzi (campioni.js): stessa uscita del motore
-    if (window.NightBang) NightBang.attach(ctx, comp);               // botti dello scarico (bang.js, v0.251): secchi, senza riverbero
+    if (window.NightBang) NightBang.attach(ctx, comp);               // botti dello scarico (bang.js, v0.253): secchi, senza riverbero
     if (game.car === 'supra') loadSupraSamples();   // le registrazioni (1,9 MB) servono solo alla Supra: con le altre auto non si scaricano
     restoreUserSamples();
     const fallback = () => {

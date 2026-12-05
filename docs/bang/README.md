@@ -1,7 +1,7 @@
 # Progetto bang · il fascicolo dei botti dello scarico
 
 Un posto solo per il suono dei botti (pop & bang, scoppi in rilascio, colpi al limitatore), come `docs/fiamme/` per le
-fiamme: si legge qui, si lavora, si **aggiorna qui**. Aperto il 05/12/2026 (v0.251) su richiesta di Luca: «il sound del
+fiamme: si legge qui, si lavora, si **aggiorna qui**. Aperto il 05/12/2026 (v0.253) su richiesta di Luca: «il sound del
 bang è sporco, troppo eco, troppo alto, sembra che gratti. Lo voglio nitido, pulito, corposo, cazzuto».
 
 Ordine di lettura:

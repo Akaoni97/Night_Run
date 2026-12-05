@@ -31,6 +31,7 @@ const TEL_APP_OFFERS = [
   { app: 'motel', km: 21, name: 'Motel', sign: 'OCCHI CHE|SI CHIUDONO?' },
 ];
 // prossimo cartellone da mettere sulla strada: il primo della lista non ancora toccato, se il km c'è già
+const TEL_AVVISO_LENTO = 30, TEL_AVVISO_ATTESA = 90;   // avvisi delle app nuove: sotto questi km/h, o al massimo dopo questi secondi (v0.250)
 const telNextOffer = (km, apps) => { for (const o of TEL_APP_OFFERS) { if (apps && apps[o.app]) continue; return km >= o.km ? o : null; } return null; };
 const telAtto = (km) => { let a = 0; for (let i = 0; i < TEL_ATTI.length; i++) if (km >= TEL_ATTI[i]) a = i; return a; };
 const telRecenti = (a) => {
@@ -294,7 +295,7 @@ const telThreads = (km) => {
   function ring(who, o) { if (ST.call) return; ST.call = Object.assign({ who }, o); if (!ST.on) setOpen(true); ST.view = ST.view === 'lock' ? 'home' : ST.view; render(); }
 
   // ogni secondo: messaggi che arrivano coi km, chiamate scritte, conto alla rovescia e durata chiamata
-  let seen = null;
+  let seen = null, appAvvisi = [], appAttesa = 0;
   setInterval(() => {
     const gate = document.getElementById('gate');
     if ((gate && !gate.hidden) || (window.NightPrologo && window.NightPrologo.playing)) return;   // schermata iniziale e prologo: il telefono sta zitto
@@ -307,7 +308,21 @@ const telThreads = (km) => {
     // cartelloni delle app: il prossimo compare sulla strada davanti a te; quando lo superi spunta l'icona da scaricare
     const off = telNextOffer(k, t.apps);
     if (off && g.ents) { const x = g.s.dist + 260; t.apps[off.app] = { st: 'sign', x }; g.ents.push({ id: g.id++, kind: 'vgsign', lane: 0, x, v: 0, text: off.sign, app: true }); }
-    for (const o of TEL_APP_OFFERS) { const p = t.apps[o.app]; if (p && p.st === 'sign' && g.s.dist >= p.x) { p.st = 'offer'; toast('Telefono', `Nuova app: ${o.name}. Tocca per scaricarla.`, 0, () => { setOpen(true); ST.view = 'home'; ST.stack = []; render(); }); if (ST.on && ST.view === 'home') render(); } }
+    for (const o of TEL_APP_OFFERS) { const p = t.apps[o.app]; if (p && p.st === 'sign' && g.s.dist >= p.x) { p.st = 'offer'; if (!appAvvisi.some((q) => q.app === o.app)) appAvvisi.push(o); if (ST.on && ST.view === 'home') render(); } }
+    // avvisi delle app nuove a fasce (v0.250): si dicono tutti insieme in un momento calmo (sotto i 30 km/h, in un locale)
+    // o al massimo dopo TEL_AVVISO_ATTESA secondi; col telefono già aperto sulla schermata principale non serve dirlo
+    if (appAvvisi.length) {
+      appAttesa += 1;
+      const lento = Math.abs((g.sim && g.sim.v) || 0) < TEL_AVVISO_LENTO / 3.6 || !!g.inside;
+      if (ST.on && ST.view === 'home') { appAvvisi = []; appAttesa = 0; }
+      else if (lento || appAttesa >= TEL_AVVISO_ATTESA) {
+        const tr = (x) => (window.NightLingua && window.NightLingua.tr ? window.NightLingua.tr(x) : x);
+        const nomi = appAvvisi.map((o) => tr(o.name));
+        const apri = () => { setOpen(true); ST.view = 'home'; ST.stack = []; render(); };
+        toast('Telefono', nomi.length === 1 ? `Nuova app: ${appAvvisi[0].name}. Tocca per scaricarla.` : `Nuove app: ${nomi.join(', ')}. Tocca per scaricarle.`, 0, apri);
+        appAvvisi = []; appAttesa = 0;
+      }
+    }
     const a = telAtto(k); if (a >= 1 && !t.rang[a] && ST.atto === null) { t.rang[a] = 1; if (a === 1) ring('Zio Claudio'); }
     if (seen !== a) { seen = a; if (ST.on && (ST.view === 'home' || ST.view === 'lock')) render(); }
     if (ST.on && ST.view === 'ext') { ST.cd = ST.cd <= 0.15 ? 3.2 : ST.cd - 0.1; const c = root.getElementById('cd'); if (c) c.textContent = ST.cd.toFixed(1); }

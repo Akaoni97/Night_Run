@@ -1,5 +1,5 @@
 // ============================================================================
-// Progetto bang · i botti dello scarico da una libreria di file puliti (v0.251, chiesto da Luca; fascicolo in docs/bang/)
+// Progetto bang · i botti dello scarico da una libreria di file puliti (v0.253, chiesto da Luca; fascicolo in docs/bang/)
 // ----------------------------------------------------------------------------
 // Prima i botti li sintetizzava dsp.js (rumore che rimbalzava nel tubo e saturava: sporco, con l'eco, troppo forte).
 // Adesso dsp.js decide ancora QUANDO c'è un botto (rilascio, limitatore, taglio, kit delle fiamme, askPop) e lo conta

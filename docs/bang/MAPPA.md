@@ -19,7 +19,7 @@ afterfire.js / kit fiamme (askPop)     ─┼─> dsp.js addPop(big)  ── pop
 | Campioni dei pezzi che facevano botti (centralina `mappa/*` tranne l'anti-lag, `limitatore/*`) | con la libreria accesa `campioni.js` `shotPick` non li suona (doppioni col riverbero) |
 | Interruttore | `localStorage` `nr_bang = '0'` (o `NightBang.acceso(false)`) torna ai botti di prima |
 
-## La libreria (v0.251)
+## La libreria (v0.253)
 | id | Nome | Quando lo sceglie `bangScegli` |
 | --- | --- | --- |
 | `pieno` | Botto pieno | 4-5 cilindri con scarico sportivo; il botto grosso delle piccole |

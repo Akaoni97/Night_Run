@@ -5526,4 +5526,5 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "casinò {0} m": "casino {0} m",
   "Di serie · Fuel cut": "Stock · Fuel cut",
   "SEI AL KM {0}": "YOU ARE AT KM {0}",
+  "Nuove app: {t}. Tocca per scaricarle.": "New apps: {t}. Tap to download them.",
 });

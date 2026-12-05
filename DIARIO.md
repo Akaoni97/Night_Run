@@ -1,6 +1,13 @@
-## 05/12/2026 · cognato (Luca) · v0.251 (**Progetto bang**)
+## 05/12/2026 · cognato (Luca) · v0.253 (**Progetto bang**)
 - Luca: il bang è sporco, troppo eco, troppo alto, gratta. Nuova libreria dei botti (`audio/bang/`, `bang.js`, fascicolo `docs/bang/` come per le fiamme): cinque botti puliti fatti a codice (pieno, secco, cannone, schiocco, Pa-BAM), già montati sugli scarichi al posto dei botti sintetizzati di `dsp.js` (che ora li conta soltanto, la fiamma esce uguale) e dei botti dei campioni di centralina e limitatore. Più bassi e mai più di un botto ogni 90-160 ms.
 - Provato: test verdi (5 nuovi), nel browser i botti partono e i file si caricano senza errori; WAV prima/dopo su V40, Golf e Supra con `ascolta.mjs BANG=1`. **Da sentire sul PC (Luca)**: carattere e volume dei cinque botti. Torna a prima con `localStorage.nr_bang = '0'`.
+## 05/12/2026 · proprietario (Nico) · v0.252 (**«Vai a» degli Sviluppatori sistemato**)
+- Segnalato da Nico: il teletrasporto di Sviluppatori → Vai a non portava da nessuna parte. Causa: col primo lavoro (tutorial di `missioni.js`) ancora da fare, il gioco riportava subito davanti al Bar Sport. Ora `vaiKm` in `sviluppatori.js` dà per fatto il primo lavoro (come `strumenti/prova.js`) e lo dice nel messaggio; aggiunto il pulsante Ritrovo.
+- Provato nel browser con il tutorial aperto: Autosalone km 27,4 e Ritrovo km 53, si entra. Test 561 su 561.
+
+## 05/12/2026 · proprietario (Nico) · v0.251 (**Avvisi delle app nuove a fasce**)
+- Punto 5 del controllo, scelto da Nico. In `telefono.js` gli avvisi «Nuova app» dei cartelloni si raccolgono e si dicono in un momento calmo: sotto `TEL_AVVISO_LENTO` (30 km/h), in un locale, o al massimo dopo `TEL_AVVISO_ATTESA` (90 s); più app insieme = un avviso solo. Col telefono aperto sulla schermata principale non serve.
+- Provato nel browser: a 100-120 km/h niente avviso, fermandosi arriva «Nuove app: Lavori, Passeggeri». Frase nuova in inglese e portoghese da rileggere (Luca).
 
 ## 05/12/2026 · proprietario (Nico) · v0.250 (**Avvisi uno alla volta, lingue, Ritrovo vivo**)
 - Dal controllo del gioco, punti 1-3 scelti da Nico. **Avvisi**: a destra uno alla volta (due solo per polizia, perdite, soldi), un avviso normale aspetta al massimo 6 s che sparisca la striscia gialla; l'avviso del telefono e i pensieri aspettano che non ci sia già un'altra scritta (`NightCalma.occupato` in `leggibile.js`, telefono al massimo 10 s, le cose brutte mai). Test nuovo `test/calma.test.js`.
