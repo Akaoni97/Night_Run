@@ -78,19 +78,27 @@ function marmittaRossa(h, tier) {
 // Restando su, arriva alla marmitta e SOLO DA LÌ la marmitta comincia a scaldarsi, dal minimo (h = inizio, rosso 0) al
 // massimo coi tempi di sempre (da inizio a picco: 8 s di serie, 5,5 media, 4 spinta). Mollando, prima si spegne la marmitta
 // (fredda come prima) e quando è tornata al minimo il riflesso rientra nel motore.
-MARMITTA.sotto = { sale: [3.5, 2.8, 2], scende: 1.6 };   // s per arrivare dal motore alla marmitta tirando; s per rientrare
+// v0.280 (Luca): scaldandosi resta così (dal motore verso lo scarico), ma raffreddandosi non rientra più nel motore: il riflesso
+// resta dov'è arrivato e si spegne TUTTO INSIEME (`i`: intensità 1 → 0), un filo più a lungo verso il motore (lo fa il disegno,
+// fxSottoCalore). Mollando, la marmitta comincia subito a raffreddarsi e il calore sotto con lei: arriva a zero quando la marmitta
+// è tornata al minimo più `coda` s (sfumatura morbida, lineare); a marmitta fredda si spegne in `coda` s. Spento del tutto, `s` torna a 0.
+MARMITTA.sotto = { sale: [3.5, 2.8, 2], accende: 0.35, coda: 2.2 };   // s per arrivare dal motore alla marmitta tirando; s per accendersi; coda dello spegnimento
 function marmittaCalore(st, dt, o) {
   const t = Math.max(0, Math.min(2, (o && o.tier) | 0)), M = MARMITTA, a = M.inizio[t], top = M.picco[t] + M.margine;
   const tira = !!(o && o.acceso && o.gas >= M.gas && o.rpm >= o.lim - M.banda);
   let s = Math.max(0, Math.min(1, (st && st.s) || 0)), h = Math.max(0, Math.min(top, (st && st.h) || 0));
+  let i = st && st.i != null ? Math.max(0, Math.min(1, st.i)) : (s > 0 ? 1 : 0);
   if (tira) {
+    i = Math.min(1, i + dt / M.sotto.accende);
     if (s < 1) s = Math.min(1, s + dt / M.sotto.sale[t]);
     else h = Math.min(top, Math.max(h, a) + dt);              // la marmitta parte dal minimo quando il calore arriva
   } else {
     h = Math.max(0, h - dt * M.fredda);
-    if (h <= a) s = Math.max(0, s - dt / M.sotto.scende);     // marmitta spenta: il riflesso rientra
+    const resta = Math.max(0, Math.min(h, M.picco[t]) - a) / M.fredda;   // secondi alla marmitta per tornare al minimo
+    i = Math.max(0, i - dt * i / Math.max(0.05, resta + M.sotto.coda * i));   // cala insieme alla marmitta, poi la coda
+    if (i < 0.004) { i = 0; s = 0; }
   }
-  return { s, h };
+  return { s, h, i };
 }
 // ---------------------------------------------------------------- gli stili di tuning e i tipi di fiammata (Da Luca Tuning, scheda Fiamme)
 // v0.199: la scheda Fiamme è organizzata per STILE DI TUNING, come nella realtà ogni scena ha le sue fiamme: la hot hatch con la mappa crackle, la

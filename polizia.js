@@ -44,7 +44,7 @@ const POL = {
     sorpasso: 7, taglio: 9, frena: 5.5, vTaglio: 14, presa: 60 / 3.6, presaT: 1.2, fermoT: 2, reazione: 0.8,
     rinforzi: [26, 42], max: 4,   // m/s in più per superarti, m davanti per tagliare, decelerazione, 50 km/h, ti prendono sotto i 60
     visto: 20, vistoP: 1 / 3 },   // entrando in un locale con una volante a meno di 20 m: una volta su tre ti aspetta fuori
-  // l'agente che scende (v0.280): al fermo scende dalla volante, viene al finestrino col blocchetto e solo allora ti chiede
+  // l'agente che scende (v0.281): al fermo scende dalla volante, viene al finestrino col blocchetto e solo allora ti chiede
   // di pagare; finito saluta e torna a bordo, se scappi corre a risalire. Si accende dove c'è chi lo disegna (il browser):
   // nei test in Node resta spento e la domanda arriva subito, come prima. Tempi in s, velocità in m/s, punti in m dal centro.
   agente: { on: false, attesa: 3, scende: 0.9, passo: 2.6, corsa: 6, porta: 0.5, finestrino: 0.55, saluto: 1, sale: 0.6, salta: 0.35 },

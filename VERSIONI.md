@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.280**
+**Versione attuale: v0.281**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -303,6 +303,9 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.275 · 06/12/2026 · cognato · **Calore che corre sotto l'auto**: prima della marmitta rovente un riflesso rosso sotto la scocca parte dal motore e scorre fino allo scarico; quando arriva si accende la marmitta coi tempi di prima; di giorno niente, col buio sempre di più
 - v0.276 · 06/12/2026 · cognato · **Calore sotto l'auto anche di giorno**: il riflesso nuovo di giorno resta tenue (30 %) come quello della marmitta, che non cambia; di notte pieno
 - v0.277 · 06/12/2026 · proprietario · **Spie sul contachilometri**: due mensole di vetro sopra le ali con freccia, motore, olio, temperatura, batteria, freni, gomme a sinistra e TRC, ABS, launch, anabbaglianti, abbaglianti, freccia a destra; prova delle lampade all'accensione; autonomia accanto ai litri e ora del gioco accanto al contachilometri.
+- v0.278 · 06/12/2026 · proprietario · **Luce interna delle auto**: di notte dietro i vetri l'abitacolo è buio con un velo caldo, il cruscotto ambra (e un filo d'azzurro della radio) accende il pilota da davanti; a motore spento la plafoniera accende tutti i vetri, anche quelli dietro. Pozza di luce nella penombra della notte; di giorno niente.
 - v0.278 · 06/12/2026 · Taurus · **Gli strati della strada restano a terra**: neve posata, miraggio, scie basse e arredo non tagliano la fiancata dei veicoli.
 - v0.279 · 06/12/2026 · cognato · **Calore sotto l'auto rifatto**: parte dietro la ruota davanti e passa sotto quella dietro (che resta sopra); sale tirando in alto, alla cambiata rientra nel motore, al limitatore arriva alla marmitta e solo da lì la marmitta si scalda dal minimo al massimo coi tempi di sempre; mollando prima si spegne la marmitta, poi il riflesso rientra; sulla stessa linea e dello stesso colore del riflesso della marmitta, in proporzione con lei
-- v0.280 · 06/12/2026 · cognato · **Forature ogni 75-150 km e l'agente al fermo**: un guaio solo a caso (lenta o scoppio, sul cerchione con scintille, pezzi di gomma e cassa che pende); al fermo l'agente scende dalla volante, viene al finestrino col blocchetto e poi torna (o corre se scappi).
+- v0.279 · 06/12/2026 · Taurus · **Ripristino luci e test neve**: preservato il calore rifatto, ripristinata la pozza delle luci interne e aggiunti i test dei depositi di neve.
+- v0.280 · 06/12/2026 · cognato · **Calore sotto l'auto: si raffredda tutto insieme**: scaldandosi va ancora dal motore allo scarico, ma mollando non rientra più nel motore: si spegne tutto insieme e piano, insieme alla marmitta, con un filo in più verso il motore
+- v0.281 · 06/12/2026 · cognato · **Forature ogni 75-150 km e l'agente al fermo**: un guaio solo a caso (lenta o scoppio, sul cerchione con scintille, pezzi di gomma e cassa che pende); al fermo l'agente scende dalla volante, viene al finestrino col blocchetto e poi torna (o corre se scappi).

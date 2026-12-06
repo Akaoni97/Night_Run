@@ -2548,6 +2548,8 @@ class Street2D {
       for (const lx of lampX) lmp = Math.max(lmp, 1 - Math.abs(lx + 18 - dxw) / 70);
       this._drvLamp = lmp * (1 - (this.day || 0));
       this.drawDriver(g, spr, GE, st, s, k);
+      const IW = this._drvWin;   // luce interna (pilota2d.js, v0.278): la penombra della notte non la spegne
+      if (IW && this.lightAdd && !this.senzaAuto) this.lightAdd(left + IW.x * k, top + IW.y * k, IW.rx * k + 10, IW.ry * k + 6, IW.dome > 0.3 ? '255,226,176' : '255,170,105', IW.a);
     }
     if (spr.img) g.translate(0, k);
     const P = (col, xx, yy, w, h) => { g.fillStyle = col; g.fillRect(Math.round(xx * k) + 1, Math.round(yy * k) + 1, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); };

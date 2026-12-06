@@ -349,12 +349,15 @@
   // `p` dice fin dove è arrivato (marmittaCalore di fiamme.js, 1 = alla marmitta, che da lì si arrossa coi suoi tempi). La ruota
   // dietro resta sopra il riflesso (lì il riflesso non si disegna). Di giorno tenue (30 %, come il riflesso della marmitta), col
   // buio pieno. Il tratto vicino al fronte è il più vivo, dietro resta una brace più tenue che pulsa piano.
-  const SOTTO = { a: 0.15, passo: 6, fronte: 1.8 };
-  S.fxSottoCalore = function (g, c, p, rossa) {
+  const SOTTO = { a: 0.15, passo: 6, fronte: 1.8, motore: 0.9 };   // motore: quanto resta in più verso il motore spegnendosi (v0.280)
+  S.fxSottoCalore = function (g, c, p, rossa, ii) {
     const { left, k, GE, rx, exY, y0 } = c;
     const night = Math.max(0, Math.min(1, 1 - (this.day || 0))), buio = 0.3 + 0.7 * night;
     const wr = GE.wr || 14, xE = left + (GE.ax[1] - wr) * k;          // dietro la ruota davanti
     if (!(xE > rx) || p <= 0) return;
+    // v0.280: intensità (marmittaCalore.i) con curva morbida; raffreddandosi cala tutto insieme, verso lo scarico un po' prima
+    const iv = Math.max(0, Math.min(1, ii == null ? 1 : ii)), ie = iv * iv * (3 - 2 * iv), scalda = iv > 0.999;
+    if (ie <= 0) return;
     const t = this.st.t || 0, L = (xE - rx) * Math.min(1, p), fr = xE - L;
     const yc = y0, ry = 4;   // stessa linea, altezza e colore del riflesso della marmitta sull'asfalto (fxMarmitta): i due si attaccano
     // in proporzione alla marmitta (MARM.asfalto × rosso): il calore sotto da solo arriva al 70 % della luce della marmitta
@@ -366,8 +369,10 @@
     const n = Math.max(1, Math.ceil(L / (SOTTO.passo * k))), sovr = Math.min(1, (L / n) / (2 * 8 * k));   // i cerchi si sovrappongono e la luce si somma: si divide
     for (let i = 0; i <= n; i++) {
       const x = xE - L * (i / n), pulsa = 0.85 + 0.15 * Math.sin(t * 2.3 + i * 1.7);
-      const a = SOTTO.a * vivo * sovr * pulsa * (0.55 + 0.45 * Math.max(0, Math.min(1, 1 - (x - fr) / (26 * k))));
-      this.light(g, x, yc, (8 + 2 * (i === n ? SOTTO.fronte : 1)) * k, ry, i === n && p < 1 ? '#ff5a24' : '#ff4018', a, 3);
+      const u = (xE - x) / (xE - rx), spegni = ie >= 1 ? 1 : Math.pow(ie, 1 + SOTTO.motore * u);   // u: 0 al motore, 1 allo scarico
+      const fronte = 0.78 + (0.55 + 0.45 * Math.max(0, Math.min(1, 1 - (x - fr) / (26 * k))) - 0.78) * ie;   // spegnendosi il fronte vivo sfuma nel resto
+      const a = SOTTO.a * vivo * sovr * pulsa * fronte * spegni;
+      this.light(g, x, yc, (8 + 2 * (i === n ? 1 + (SOTTO.fronte - 1) * ie : 1)) * k, ry, i === n && p < 1 && scalda ? '#ff5a24' : '#ff4018', a, 3);
     }
     g.restore();   // niente luce nella mappa notturna: tingeva anche la gomma dietro, che deve stare sopra il riflesso
   };
@@ -667,7 +672,7 @@
     st.ring = Math.max(0, (st.ring || 0) - dt * 5); st.tipHeat = Math.max(0, (st.tipHeat || 0) - dt * 0.6);
     if (st.flame > 1.05 && !(st.ringLock > st.t)) { if (!nuovo) st.ring = 1; st.ringLock = st.t + 0.25; st.tipHeat = Math.min(1, st.tipHeat + 0.35); }
     // v0.275: il riflesso rosso che corre sotto l'auto dal motore alla marmitta (prima che il terminale si arrossi)
-    if ((s.marmSotto || 0) > 0.001 && GE && GE.ax) this.fxSottoCalore(g, { left, k, GE, rx, exY, y0 }, s.marmSotto, s.marmitta || 0);
+    if ((s.marmSotto || 0) > 0.001 && GE && GE.ax) this.fxSottoCalore(g, { left, k, GE, rx, exY, y0 }, s.marmSotto, s.marmitta || 0, s.marmSottoI == null ? 1 : s.marmSottoI);
     const calore = Math.max(s.marmitta || 0, st.tipHeat * .28);
     if (calore > 0.01) this.fxMarmitta(g, rx, exY, k, calore, y0, pendenza, altezza);
     const gola = st.torchT > 0 || st.flame > 0.05 || st.sus > 0.03 ? this.golaScarico(k, altezza) : 0;

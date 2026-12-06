@@ -1,6 +1,6 @@
 // ============================================================================
 //  Night Run · Forature (dopo strada.js e viaggio.js, prima dello script principale)
-//  Un solo conto alla rovescia in km (v0.280, chiesto da Luca: prima erano due, una lenta ogni 15-20 km e uno scoppio ogni
+//  Un solo conto alla rovescia in km (v0.281, chiesto da Luca: prima erano due, una lenta ogni 15-20 km e uno scoppio ogni
 //  ~43 km, e si girava sempre con le ruote a terra): un guaio ogni 75-150 km, a caso, che può essere
 //  - una foratura lenta: hai preso qualcosa, un colpo secco e la gomma perde piano piano (si vede sul quadro);
 //  - uno scoppio: la gomma esplode in corsa, un botto, pezzi di gomma per aria, l'aria che esce tutta (PSSSHHH), e poi

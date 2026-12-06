@@ -457,7 +457,7 @@ test('fiamme: la forma cambia più della lunghezza (aderenti, slanciate, ricche 
   assert.ok(lingue > 20, 'a volte una seconda lingua');
 });
 
-test('marmitta: il calore corre sotto l\'auto, alla cambiata rientra, al limitatore arriva e la marmitta parte dal minimo (v0.277)', () => {
+test('marmitta: il calore corre sotto l\'auto, alla cambiata rientra, al limitatore arriva e la marmitta parte dal minimo (v0.277); si raffredda tutto insieme (v0.280)', () => {
   const S = new Function(src + ';return { MARMITTA, marmittaRossa, marmittaCalore };')();
   assert.deepEqual(S.MARMITTA.inizio, [13, 9.5, 3], 'soglie della marmitta di prima');
   assert.deepEqual(S.MARMITTA.picco, [21, 15, 7]);
@@ -467,9 +467,13 @@ test('marmitta: il calore corre sotto l\'auto, alla cambiata rientra, al limitat
   let st = corri({ s: 0, h: 0 }, 2.5, su);
   assert.ok(st.s > 0.6 && st.s < 1, 'quasi alla marmitta ' + st.s);
   assert.equal(S.marmittaRossa(st.h, 0), 0);
-  // cambiata: i giri scendono, il riflesso torna dentro
-  st = corri(st, 2, giu);
-  assert.equal(st.s, 0, 'rientrato nel motore');
+  // cambiata (v0.280): niente rientro nel motore, resta dov'è e si spegne tutto insieme, piano
+  const s0 = st.s; let st2 = corri(st, 0.5, giu);
+  assert.equal(st2.s, s0, 'resta dov\'era arrivato'); assert.ok(st2.i > 0.6 && st2.i < 1, 'si spegne piano ' + st2.i);
+  // ritirando prima che si spenga riparte da lì
+  const st3 = corri(st2, 0.5, su); assert.ok(st3.s > s0 && st3.i === 1, 'riparte da dov\'era');
+  st = corri(st, 3, giu);
+  assert.equal(st.s, 0, 'spento del tutto'); assert.equal(st.i, 0);
   // limitatore tenuto: arriva, e da lì la marmitta parte dal minimo e sale coi suoi tempi (8 s di serie)
   st = corri({ s: 0, h: 0 }, S.MARMITTA.sotto.sale[0] + 0.05, su);
   assert.equal(st.s, 1);
@@ -477,7 +481,9 @@ test('marmitta: il calore corre sotto l\'auto, alla cambiata rientra, al limitat
   st = corri(st, 4, su); const meta = S.marmittaRossa(st.h, 0);
   assert.ok(meta > 0.3 && meta < 0.7, 'a metà ' + meta);
   st = corri(st, 4.2, su); assert.ok(S.marmittaRossa(st.h, 0) > 0.99, 'incandescente dopo 8 s');
-  // mollando: prima si spegne la marmitta, il riflesso resta finché la marmitta non è al minimo, poi rientra
-  st = corri(st, 3, giu); assert.equal(st.s, 1, 'marmitta ancora calda: riflesso ancora lì');
-  st = corri(st, 20, giu); assert.equal(st.s, 0); assert.equal(S.marmittaRossa(st.h, 0), 0);
+  // mollando (v0.280): marmitta e calore sotto si raffreddano insieme, da subito; il calore sotto si spegne poco dopo la marmitta
+  let prima = st.i; st = corri(st, 0.5, giu); assert.ok(st.i < prima, 'comincia subito a calare'); assert.equal(st.s, 1, 'non rientra');
+  for (let k = 0; k < 400 && S.marmittaRossa(st.h, 0) > 0.02; k++) { prima = st.i; st = corri(st, 0.05, giu); assert.ok(st.i <= prima); }
+  assert.ok(st.i > 0, 'marmitta fredda, sotto resta un filo'); st = corri(st, 3, giu);
+  assert.equal(st.s, 0); assert.equal(st.i, 0); assert.equal(S.marmittaRossa(st.h, 0), 0);
 });

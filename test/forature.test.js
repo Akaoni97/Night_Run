@@ -1,4 +1,4 @@
-// Prove delle forature (forature.js, v0.280): un guaio ogni 75-150 km, lento o scoppio a caso, solo in movimento;
+// Prove delle forature (forature.js, v0.281): un guaio ogni 75-150 km, lento o scoppio a caso, solo in movimento;
 // lo scoppio porta la gomma a terra (sul cerchione) e lascia l'evento per suono, scritta e pezzi di gomma.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
