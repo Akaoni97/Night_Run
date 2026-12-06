@@ -15,7 +15,7 @@
 // - Ostacoli fermi in corsia (incidenti, controlli) col triangolo e i metri, prima di vederli.
 // - In fondo una riga: corsia, metri dall'auto davanti e la sua velocità rispetto alla tua; CODA; VOLANTI n negli inseguimenti.
 // - Strada libera: si fa più trasparente. Pure e provate in test/radar.test.js: radCorsiaLibera, radTtc, radColore.
-// - STRADA AVANTI (v0.263, al posto della mappa a barra in basso al centro, che non c'è più): sotto le corsie una striscia da
+// - STRADA AVANTI (v0.264, al posto della mappa a barra in basso al centro, che non c'è più): sotto le corsie una striscia da
 //   RAD.strada.dietro m dietro a RAD.strada.avanti m davanti con le tappe (lettera e colore del locale), le consegne, la meta
 //   del lavoro (bandierina; oltre la striscia resta sul bordo coi km), la polizia (pattuglie, controlli, blocchi, volanti che
 //   ti inseguono, autovelox, Tutor col tratto controllato in blu) e, in ambra, il pezzo di strada che si vede nelle corsie.
@@ -24,7 +24,7 @@
 const RAD = { da: -60, a: 200, tacche: [-50, 50, 100, 150], ttcGiallo: 3.5, ttcRosso: 1.8, scia: 1.6, libero: { dietro: 7, davanti: 7, kDietro: 2.6, kDavanti: 1.4 },
   // v0.193: la portata segue la velocità (secondi di strada, non metri): davanti `avanti` s (tra min e max m), dietro `dietro` s più `dietro0` m
   portata: { avanti: 5.5, aMin: 120, aMax: 320, dietro: 1.3, dietro0: 45, dMin: 60, dMax: 115 },
-  // v0.263: la striscia della strada avanti (metri) e oltre quanti metri un segno si fa più tenue
+  // v0.264: la striscia della strada avanti (metri) e oltre quanti metri un segno si fa più tenue
   strada: { dietro: 300, avanti: 3000, lontano: 1500 } };
 // lettere dei locali sulla striscia (come la vecchia mappa in basso; bar, autogrill e motel ora hanno la loro)
 const RAD_POSTI = { fuel: 'B', shop: 'L', niko: 'O', style: 'E', dealer: 'A', junk: 'S', casino: 'C', meet: 'R', bar: 'BAR', grill: 'G', motel: 'M', motori: 'N' };
@@ -111,7 +111,7 @@ function radColore(rel, ev, myV) {
     const w = Math.round(tocco ? Math.max(180, Math.min(240, r.width || 300)) : Math.min(Math.max(240, Math.min(330, h.width * 0.48 - 12)) * k, Math.max(240, h.width * 0.27)));   // mai fino alla striscia gialla al centro
     const fSopra = f && f.height && f.right > r.right - w - 4;     // il pulsante dello schermo intero conta solo se sta sopra il radar
     const top = Math.round(Math.max(r.bottom, fSopra ? f.bottom : 0) - h.top + 8), left = Math.round(Math.min(r.right, innerWidth - 4) - w - h.left - (hud.clientLeft || 0));
-    const fs0 = Math.max(10, Math.round(w / 28)), hh = Math.round(w * 0.42) + striscia(fs0);   // v0.263: più la striscia della strada avanti
+    const fs0 = Math.max(10, Math.round(w / 28)), hh = Math.round(w * 0.42) + striscia(fs0);   // v0.264: più la striscia della strada avanti
     dpr = Math.min(2, window.devicePixelRatio || 1);
     if (W !== w || H !== hh) { W = w; H = hh; cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); cv.style.width = w + 'px'; cv.style.height = hh + 'px'; }
     cv.style.top = top + 'px'; cv.style.left = left + 'px';
@@ -125,7 +125,7 @@ function radColore(rel, ev, myV) {
   const striscia = (fs) => Math.round(fs * 1.9) + fs + 14;   // altezza della striscia della strada avanti e della sua riga
   const rr = (x, y, w, h, r) => { if (pix()) r = 0; cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); };
 
-  // ---- la strada avanti (v0.263) ----
+  // ---- la strada avanti (v0.264) ----
   const fmtD = (m) => (m < 1000 ? Math.max(0, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km');
   // tutto quello che c'era sulla mappa in basso: locali, consegne, carichi, meta del lavoro, polizia
   function raccogli(game, d) {
@@ -285,7 +285,7 @@ function radColore(rel, ev, myV) {
       cx.fillStyle = `rgba(255,46,77,${(mossa.fase === 'preavviso' ? 0.12 : 0.26) + (blink ? 0.12 : 0)})`;
       cx.fillRect(Math.min(x0, xe), ly(zOf(mossa.lane)) - laneH / 2, Math.abs(xe - x0) + 6, laneH);
     }
-    // cose sul ciglio (v0.263): locali, autovelox e Tutor nella corsia d'emergenza
+    // cose sul ciglio (v0.264): locali, autovelox e Tutor nella corsia d'emergenza
     const voci = raccogli(game, dist);
     for (const q of voci) {
       const rel = q.x - dist; if (rel < DA || rel > A || q.t === 'span' || q.t === 'carico') continue;

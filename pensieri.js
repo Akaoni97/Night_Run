@@ -164,7 +164,7 @@ const PENS_RIPETI = 420;                  // se il bisogno resta, lo ripete (con
   const visibile = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return b.width < 1 || b.height < 1 ? null : b; };
   // dove mettere il testo: accanto alla barra se c'è spazio (almeno 200 px), altrimenti sopra l'angolo in basso a destra
   const posizione = (stage) => {
-    const r = stage.getBoundingClientRect(), mm = visibile(document.getElementById('tachimetro')) || visibile(document.querySelector('.minimap'));   // v0.263: accanto al contachilometri in basso al centro
+    const r = stage.getBoundingClientRect(), mm = visibile(document.getElementById('tachimetro')) || visibile(document.querySelector('.minimap'));   // v0.264: accanto al contachilometri in basso al centro
     let fine = r.right - 12;                                             // il testo finisce prima dei comandi della metà destra (bottone corsia, pedali al tocco)
     for (const sel of ['.lanebtn.r', '.touchpedals']) { const b = visibile(document.querySelector(sel)); if (b && b.left > r.left + r.width / 2) fine = Math.min(fine, b.left - 28); }
     if (mm) {

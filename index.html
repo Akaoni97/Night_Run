@@ -2736,7 +2736,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   const moved = [];
   function placesTick(dt) {
     game.placesOn = game.track === 'city' && (!!(game.loc && game.loc.places) || !!game.s.vg);   // in città libera dove ci sono, nel Viaggio sempre
-    const eb = $('enterBtn'), I = game.inside;   // v0.263: la mappa a barra in basso non c'è più, le tappe stanno nel radar (radar.js)
+    const eb = $('enterBtn'), I = game.inside;   // v0.264: la mappa a barra in basso non c'è più, le tappe stanno nel radar (radar.js)
     const p = game.placesOn && !I ? game.nearPlace() : null;
     eb.hidden = !p;
     if (p) {

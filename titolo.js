@@ -458,22 +458,55 @@
       fetta();
     } catch (e) { rendendo = false; SUONO = null; }
   }
-  // Parte quando si preme. Se la chiave torna su OFF, il motorino sfuma.
-  // v0.246: di serie solo lo scatto della chiave nel blocchetto (corto, finisce prima che parta il gioco): l'avviamento
-  // di 3,6 s non piaceva e continuava nella scena dopo. MOT.vecchio = true rimette quello di prima.
+  // Un solo campione mono per il nottolino del titolo, indipendente dall'auto.
+  const campioniChiave = new WeakMap();
+  function campioneChiave(ctx) {
+    const pronto = campioniChiave.get(ctx);
+    if (pronto) return pronto;
+    const sr = ctx.sampleRate;
+    const buf = ctx.createBuffer(1, Math.round(sr * 0.145), sr);
+    const d = buf.getChannelData(0);
+    // Leggero attrito, scatto del cilindretto e un piccolo rimbalzo della molla.
+    const colpi = [
+      { da: 0.003, a: 0.028, volume: 0.20, smorza: 0.009, frequenza: 810 },
+      { da: 0.033, a: 0.108, volume: 0.80, smorza: 0.011, frequenza: 590 },
+      { da: 0.061, a: 0.14, volume: 0.29, smorza: 0.009, frequenza: 1060 },
+    ];
+    let seme = 37;
+    const tau = 2 * Math.PI;
+    const filtro = 1 - Math.exp(-tau * 2400 / sr);
+    for (const { da, a, volume, smorza, frequenza } of colpi) {
+      const inizio = Math.round(da * sr), fine = Math.round(a * sr);
+      let rumore = 0;
+      for (let i = inizio; i < fine; i++) {
+        const t = (i - inizio) / sr;
+        seme = (Math.imul(seme, 1664525) + 1013904223) >>> 0;
+        rumore += filtro * ((seme / 2147483648 - 1) - rumore);
+        const colpo = 0.66 * rumore + 0.22 * Math.sin(tau * frequenza * t)
+          + 0.12 * Math.sin(tau * 2.71 * frequenza * t) * Math.exp(-t / 0.006);
+        const inviluppo = Math.min(t / 0.0007, 1, (fine - i) / (sr * 0.006)) * Math.exp(-t / smorza);
+        d[i] += volume * colpo * inviluppo;
+      }
+    }
+    campioniChiave.set(ctx, buf);
+    return buf;
+  }
   function scatto(ctx, volume) {
-    const out = ctx.createGain(); out.gain.value = volume * 0.9; out.connect(ctx.destination);
-    const len = Math.round(ctx.sampleRate * 0.06), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.006));
-    const t0 = ctx.currentTime + 0.01;
-    // due scatti metallici (chiave in ACC, poi in ON) e un tonfo leggero del cilindretto
-    [[0, 3200, 0.9], [0.14, 2500, 1], [0.15, 900, 0.5]].forEach(([dt, f, v]) => {
-      const src = ctx.createBufferSource(); src.buffer = buf;
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 6;
-      const g = ctx.createGain(); g.gain.value = v; src.connect(bp); bp.connect(g); g.connect(out); src.start(t0 + dt);
-    });
-    setTimeout(() => out.disconnect(), 600);
-    return () => {};
+    const src = ctx.createBufferSource();
+    const out = ctx.createGain();
+    src.buffer = campioneChiave(ctx);
+    out.gain.value = volume * 0.9;
+    src.connect(out);
+    out.connect(ctx.destination);
+    let finito = false;
+    src.onended = () => { finito = true; src.disconnect(); out.disconnect(); };
+    src.start();
+    return () => {
+      if (finito) return;
+      const ora = ctx.currentTime;
+      out.gain.setTargetAtTime(0, ora, 0.004);
+      src.stop(ora + 0.02);
+    };
   }
   function motorino(ctx, volume) {
     if (!ctx || volume <= 0) return;

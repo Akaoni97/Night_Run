@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================================
-//  Night Run · Il contachilometri (v0.263, prima di leggibilita.js, di cui usa legGiri, legLimite e le scelte)
+//  Night Run · Il contachilometri (v0.264, prima di leggibilita.js, di cui usa legGiri, legLimite e le scelte)
 //  In basso al centro, dove prima c'era la mappa a barra (le tappe e la polizia ora stanno nel radar: radar.js).
 //  Una plancia di vetro scuro a forma di cupola con le ali, disegnata a codice su una tela sua alla risoluzione vera
 //  dello schermo (fuori dallo zoom della strada):

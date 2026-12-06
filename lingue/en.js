@@ -5644,7 +5644,7 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "Scegli la lingua: il gioco salva la partita, si riavvia e ti rimette dove eri.": "Pick a language: the game saves your progress, restarts and puts you back where you were.",
   "Esci prima dal locale: la lingua si cambia in strada.": "Leave the place first: the language is changed out on the road.",
   // Frasi rimaste in italiano trovate giocando in lingua (v0.250)
-  // Radar con la strada avanti e contachilometri nuovo (v0.263)
+  // Radar con la strada avanti e contachilometri nuovo (v0.264)
   "nuovo, in basso al centro": "new, bottom centre",
   "Tutor": "Average speed",
   "Volante": "Patrol car",

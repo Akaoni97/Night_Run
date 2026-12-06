@@ -40,7 +40,7 @@ test('radar (v0.193): la portata segue la velocità, le tacche seguono la portat
   assert.ok(T && T.gap > 250);
 });
 
-test('radar: la strada avanti scrive prima la meta, poi la polizia vicina, poi i locali una volta ciascuno (v0.263)', () => {
+test('radar: la strada avanti scrive prima la meta, poi la polizia vicina, poi i locali una volta ciascuno (v0.264)', () => {
   const { radProssimi } = new Function(src + ';return { radProssimi };')();
   const d = 1000, voci = [
     { x: 900, t: 'posto', id: 'fuel' },                 // dietro: non conta

@@ -1,4 +1,4 @@
-// Il contachilometri in basso al centro (tachimetro.js, v0.263): fondo scala, LED, colori, benzina; la mappa in basso non c'è più.
+// Il contachilometri in basso al centro (tachimetro.js, v0.264): fondo scala, LED, colori, benzina; la mappa in basso non c'è più.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
