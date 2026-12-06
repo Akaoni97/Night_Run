@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const dir = new URL('../', import.meta.url);
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'cars.js', 'samples.js', 'game.js', 'viaggio.js', 'strada.js', 'missioni.js', 'valigette.js', 'traguardi.js', 'casino.js', 'ritrovo.js']
   .map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const E = new Function(src + ';return { SupraSim, StreetGame, VG, TRG_LIST, RT, rtLivello, rt400, rtPunti, rtTema, rtLiv, rtRispetto, rtRivaleLook, rtSfidante, rtCorsa };')();
+const E = new Function(src + ';return { SupraSim, StreetGame, VG, TRG_LIST, RT, rtLivello, rt400, rtPunti, rtTema, rtLiv, rtRispetto, rtProfilo, rtRivaleLook, rtSfidante, rtCorsa, rtPratica, rtMostraVerde, rtPraticaEsito, rtGrado };')();
 const trip = (km = 50, money = 10000) => { const sim = new E.SupraSim(), game = new E.StreetGame(sim, () => 0.5); game.startTrip(); game.s.dist = km * 1000; game.s.money = money; return game; };
 const seq = (...v) => { let i = 0; return () => v[i++ % v.length]; };
 
@@ -79,4 +79,69 @@ test('ritrovo: i traguardi ci sono e si sbloccano dallo stato', () => {
   const g = trip(); g.rt().serate = 1; g.rt().auto = 1;
   assert.equal(E.TRG_LIST.find((t) => t.id === 'ritrovo1').check(g), true);
   assert.deepEqual(E.TRG_LIST.find((t) => t.id === 'ritrovoSfide').check(g), [0, 5]);
+});
+
+
+test('semaforo di prova: il verde usa un attimo variabile e la finestra si chiude', () => {
+  const {rtPratica,rtPraticaEsito}=E, p=rtPratica(1000,()=>.5);
+  assert.equal(p.verde,2950); assert.equal(p.termine,4750);
+  assert.equal(rtPraticaEsito(null,1000).stato,'pronto');
+  assert.equal(rtPraticaEsito(p,2949).stato,'attesa');
+  assert.equal(rtPraticaEsito(p,2950).stato,'verde');
+  assert.equal(rtPraticaEsito(p,4750).stato,'scaduta');
+  assert.ok(rtPratica(1000,()=>0).verde < rtPratica(1000,()=>0.9).verde);
+});
+
+test('semaforo di prova: falsa partenza, millisecondi veri e nessun cambiamento ai soldi', () => {
+  const {rtPratica,rtPraticaEsito}=E, g=trip(), m=g.s.money, r=g.rt().risp;
+  const p=rtPratica(1000,()=>0);
+  assert.equal(rtPraticaEsito({...p,premuto:2449},5000).stato,'falsa');
+  assert.deepEqual(rtPraticaEsito({...p,premuto:2718},5000),{stato:'fatto',ms:268});
+  assert.equal(rtPraticaEsito({...p,premuto:4500},5000).stato,'scaduta');
+  assert.equal(g.s.money,m);assert.equal(g.rt().risp,r);
+});
+
+
+test('modalità visiva: misura dal verde effettivamente mostrato, non dalla scadenza teorica', () => {
+  const {rtPratica,rtMostraVerde,rtPraticaEsito,rtGrado}=E, p=rtPratica(1000,()=>0,true);
+  assert.equal(rtPraticaEsito(p,2500).stato,'attesa');
+  assert.equal(rtMostraVerde(p,2449),false);
+  assert.equal(rtMostraVerde(p,2538),true);
+  assert.equal(rtMostraVerde(p,2600),false);
+  assert.equal(rtPraticaEsito({...p,premuto:2500},3000).stato,'falsa');
+  assert.deepEqual(rtPraticaEsito({...p,premuto:2758},3000),{stato:'fatto',ms:220});
+  assert.equal(rtPraticaEsito(p,4338).stato,'scaduta');
+  assert.equal(rtGrado(220),'Fulmine'); assert.equal(rtGrado(330),'Buono');
+});
+
+test('reputazione: entrambe le prove gratuite danno la doppietta una sola volta, in entrambi gli ordini', () => {
+  for (const [prima, seconda] of [['suono','look'], ['look','suono']]) {
+    const g = trip(), n = 4;
+    assert.equal(g.rtSegna(n, prima, 50, false).bonus, 0);
+    assert.equal(g.rtSegna(n, 'sfida', 50, true).bonus, 0);
+    const out = g.rtSegna(n, seconda, 50, true);
+    assert.equal(out.bonus, 3);
+    assert.equal(out.guad, E.rtRispetto(50, true) + 3);
+    const saldo = g.rt().risp;
+    assert.equal(g.rtSegna(n, seconda, 50, true).guad, 0);
+    assert.equal(g.rt().risp, saldo);
+    assert.equal(E.rtProfilo(g.rt()).storico[0].bonus, 3);
+    assert.equal(g.rtSegna(n + 12, seconda, 50, false).bonus, 0);
+    assert.equal(E.rtProfilo(g.rt()).storico.length, 3);
+  }
+});
+
+test('reputazione: i salvataggi già esistenti conservano grado, punti e valigette già assegnate', () => {
+  const g = trip(), premi = [];
+  g.caseGrant = (tipo) => premi.push(tipo);
+  Object.assign(g.rt(), { risp: 38, liv: 1 });
+  const prima = E.rtProfilo(g.rt());
+  assert.deepEqual([prima.i, prima.punti, prima.percento, prima.premio, prima.storico.length], [1,38,92,'argento',0]);
+  g.rtSegna(4, 'look', 100, true);
+  assert.deepEqual(premi, ['argento']);
+  const save = JSON.parse(g.save());
+  const dopo = E.rtProfilo(save.s.vg.ritrovo);
+  assert.equal(dopo.i, 2);
+  assert.equal(dopo.storico[0].k, 'look');
+  assert.equal(E.rtProfilo({risp:900}).percento, 100);
 });
