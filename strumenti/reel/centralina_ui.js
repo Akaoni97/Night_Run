@@ -5,7 +5,7 @@
 // (strumenti/reel/centralina.py) mette il dito al posto giusto. Le sequenze del ritmo hanno anche un fotogramma per passo
 // (la casella che si accende, come «▶ Ascolta»).
 //
-// Uso (dalla radice, serve Playwright con Chromium): node strumenti/reel/centralina_ui.js CARTELLA [--car supra]
+// Uso (dalla radice, serve Playwright con Chromium): node strumenti/reel/centralina_ui.js CARTELLA [--car supra] [--lingua en]
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const argv = process.argv.slice(2);
 const OUT = path.resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : '.');
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
-const CAR = opt('car', 'supra');
+const CAR = opt('car', 'supra'), LINGUA = opt('lingua', '');   // --lingua en: la scheda in inglese (lingua.js)
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.css': 'text/css', '.woff2': 'font/woff2' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -30,7 +30,7 @@ const server = http.createServer((req, res) => {
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   await page.route('**cdn.jsdelivr.net**', (r) => r.abort());
-  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?sigla=0`); await page.waitForTimeout(1200);
+  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?sigla=0${LINGUA ? '&lingua=' + LINGUA : ''}`); await page.waitForTimeout(1200);
   await page.evaluate(() => { try { localStorage.clear(); } catch (e) { /* niente */ } });
   // avvio come strumenti/prova.js: partenza, personaggio, prologo saltato, domande con la prima risposta
   await page.evaluate(() => { const b = document.getElementById('goBtn'); b && b.click(); }); await page.waitForTimeout(2500);
@@ -106,6 +106,7 @@ const server = http.createServer((req, res) => {
     }
     await page.evaluate(() => document.querySelectorAll('[data-ecu-step]').forEach((q) => q.classList.remove('pl')));
   }
+  if (LINGUA) console.log('frasi senza traduzione:', JSON.stringify(await page.evaluate(() => window.NightLingua ? NightLingua.mancanti().filter((q) => !/^[\d\s.,%+−-]+$/.test(q)).slice(0, 80) : [])));
   fs.writeFileSync(path.join(OUT, 'passi.json'), JSON.stringify({ box: await box(), passi }, null, 1));
   console.log(errs.length ? 'errori: ' + [...new Set(errs)].join(' | ') : 'nessun errore in console');
   await b.close(); server.close();

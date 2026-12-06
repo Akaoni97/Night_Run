@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.270**
+**Versione attuale: v0.271**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -296,3 +296,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.268 · 06/12/2026 · Taurus · **Stato dell’auto**: potenziamenti montati per reparto, swap, configurazione delle fiamme e ultimo rilascio. Collegamento nella scheda Partita; corretto errore dei pensieri in modalità Libera.
 - v0.269 · 06/12/2026 · proprietario · **«Entra» sopra il contachilometri**: il pulsante per entrare nei negozi non finisce più sotto il contachilometri nuovo: sta un po' più in alto (segue l'altezza del contachilometri) e spostato a destra, davanti all'auto ferma.
 - v0.270 · 06/12/2026 · proprietario · **Reel della centralina**: video verticale di 34 s sulla scheda Centralina (mappe, battito in testa, limitatore a ritmo, prima e dopo) col suono vero a tempo; strumenti in `strumenti/reel/centralina*`. Il gioco non cambia.
+- v0.271 · 06/12/2026 · proprietario · **Reel della centralina in inglese e in italiano**: due versioni separate, la inglese con la scheda del gioco ripresa in inglese; tradotti nella scheda Centralina l'avviso del battito in testa, i CV (HP), «a 3.000 giri» e «Toyota Originale».

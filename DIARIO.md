@@ -1,3 +1,7 @@
+## 06/12/2026 · proprietario · v0.271 (**Reel della centralina in inglese e in italiano**)
+- Due video separati (`LINGUA=en|it` in `strumenti/reel/centralina.py`): scritte tutte in una lingua (`centralina_testi.js`), la versione inglese con la scheda ripresa col gioco in inglese (`centralina_ui.js --lingua en`).
+- Dizionari `lingue/en.js` e `pt.js`: avviso del battito in testa, «+N CV» → HP, «a N giri», «{t} Originale» (si vedevano in italiano nel gioco in inglese).
+
 ## 06/12/2026 · proprietario · v0.270 (**Reel della centralina**)
 - Reel verticale 1080×1920 di 34 s per il pubblico: Supra al limitatore a ritmo, officina di Luca, acquisto della centralina, mappe pronte (+32 CV con Pista), anticipo al massimo e battito in testa (−18 CV), limitatore a ritmo con la sequenza che si accende a tempo coi botti, prima/dopo, chiusura. Inglese grande, italiano piccolo; niente «gratis» né indirizzi.
 - Strumenti nuovi: `strumenti/reel/centralina_ui.js`, `centralina_audio.mjs`, `centralina_testi.js`, `centralina.py` (guida in `strumenti/reel/LEGGIMI.md`). `trailer03.js` prende `--sel` e `--ritmo`; `strumenti/ascolta.mjs` ha `GAIN` e col `RITMO` chiede un botto a ogni taglio. Il video non va nel repository.

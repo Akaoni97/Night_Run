@@ -5736,4 +5736,12 @@ Object.assign(window.NR_LINGUA_DATI.pt, {
   "Di serie · Fuel cut": "Original · Corte de combustível",
   "SEI AL KM {0}": "VOCÊ ESTÁ NO KM {0}",
   "Nuove app: {t}. Tocca per scaricarle.": "Novos apps: {t}. Toque para baixá-los.",
+  "⚠ Battito in testa: con questa miscela e questa pressione l'anticipo regge fino a +{0}°. La centralina toglie, perdi cavalli e il motore scalda. Togli anticipo o arricchisci.": "⚠ Batida de pino: com esta mistura e esta pressão o avanço aguenta até +{0}°. A central corta, você perde cavalos e o motor esquenta. Tire avanço ou enriqueça.",
+  "+{0} CV": "+{0} CV",
+  "⚠ Battito in testa: con questa miscela e questa pressione l'anticipo regge fino a −{0}°. La centralina toglie, perdi cavalli e il motore scalda. Togli anticipo o arricchisci.": "⚠ Batida de pino: com esta mistura e esta pressão o avanço aguenta até −{0}°. A central corta, você perde cavalos e o motor esquenta. Tire avanço ou enriqueça.",
+  "−{0} CV": "−{0} CV",
+  "⚠ Battito in testa: con questa miscela e questa pressione l'anticipo regge fino a ±{0}°. La centralina toglie, perdi cavalli e il motore scalda. Togli anticipo o arricchisci.": "⚠ Batida de pino: com esta mistura e esta pressão o avanço aguenta até ±{0}°. A central corta, você perde cavalos e o motor esquenta. Tire avanço ou enriqueça.",
+  "±{0} CV": "±{0} CV",
+  "a {0} giri": "a {0} rpm",
+  "{t} Originale": "{t} original",
 });
