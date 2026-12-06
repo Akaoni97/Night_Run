@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.269**
+**Versione attuale: v0.270**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -295,3 +295,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.267 · 06/12/2026 · cognato · **Botti come nel video di Luca**: misurato lo short di botti che piace a Luca e rifatto il botto su quello: una raffica di rumore larga e piena per 12-20 ms che poi crolla, una coda di strada morbida (niente eco a ripetizioni, più lunga in città e in galleria), motore che si abbassa un attimo sotto il botto, botti a raffiche con le pause; campioni della pop & bang e dei colpi del limitatore rifatti uguali.
 - v0.268 · 06/12/2026 · Taurus · **Stato dell’auto**: potenziamenti montati per reparto, swap, configurazione delle fiamme e ultimo rilascio. Collegamento nella scheda Partita; corretto errore dei pensieri in modalità Libera.
 - v0.269 · 06/12/2026 · proprietario · **«Entra» sopra il contachilometri**: il pulsante per entrare nei negozi non finisce più sotto il contachilometri nuovo: sta un po' più in alto (segue l'altezza del contachilometri) e spostato a destra, davanti all'auto ferma.
+- v0.270 · 06/12/2026 · proprietario · **Reel della centralina**: video verticale di 34 s sulla scheda Centralina (mappe, battito in testa, limitatore a ritmo, prima e dopo) col suono vero a tempo; strumenti in `strumenti/reel/centralina*`. Il gioco non cambia.

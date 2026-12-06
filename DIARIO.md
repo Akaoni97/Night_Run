@@ -1,3 +1,8 @@
+## 06/12/2026 · proprietario · v0.270 (**Reel della centralina**)
+- Reel verticale 1080×1920 di 34 s per il pubblico: Supra al limitatore a ritmo, officina di Luca, acquisto della centralina, mappe pronte (+32 CV con Pista), anticipo al massimo e battito in testa (−18 CV), limitatore a ritmo con la sequenza che si accende a tempo coi botti, prima/dopo, chiusura. Inglese grande, italiano piccolo; niente «gratis» né indirizzi.
+- Strumenti nuovi: `strumenti/reel/centralina_ui.js`, `centralina_audio.mjs`, `centralina_testi.js`, `centralina.py` (guida in `strumenti/reel/LEGGIMI.md`). `trailer03.js` prende `--sel` e `--ritmo`; `strumenti/ascolta.mjs` ha `GAIN` e col `RITMO` chiede un botto a ogni taglio. Il video non va nel repository.
+- Da sapere: la musica sotto è `audio/house/midnight_redline.mp3` (come il reel garage). Le fiamme della Supra al limitatore sono piccole e blu (kit drift): se si vogliono più grosse si cambia `--kit`.
+
 ## 06/12/2026 · proprietario · v0.269 (**«Entra» sopra il contachilometri**)
 - Il pulsante «Entra · <negozio> U» (`.enterbtn`) veniva coperto dal contachilometri nuovo. `tachimetro.js` mette in `.hud` la variabile `--tach-h` (altezza occupata, 0 quando è nascosto) e il pulsante sta a `max(62px, --tach-h + 12px)` dal fondo, al 64 % della larghezza (davanti all'auto ferma, non sopra). Al tocco resta in alto a destra come prima.
 - Provato a 1920×1080 (Street Racing, Da Luca Tuning) e 1280×720 (Racing pixel, bar). Test: 582.

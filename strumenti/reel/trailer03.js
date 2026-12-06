@@ -9,6 +9,8 @@
 //   --pattern = gas (0 o 1) da quel secondo in poi; la prima ripresa comincia a --rpm0 giri nella marcia --gear.
 //   --limiter 1 = gas sempre a fondo, l'auto rimbalza sul limitatore (ratatata); --neon '#b07bff' --neonon 6 = neon sotto la scocca (Russian Kùstòm) che
 //   si accende al fotogramma 6 (prima è spento).
+//   --sel '{"ecu":"popbang","limiter":"msd"}' = pezzi in più sopra la preparazione; --ritmo cuore = limitatore a ritmo della
+//   centralina (centralina.js, ECU_RITMI) e CARTELLA/log.json col registro del motore per il suono a tempo (reel della centralina, v0.270).
 // Scrive CARTELLA/frames/f0000.png... e CARTELLA/meta.json (giri, gas, eventi di after-fire a ogni fotogramma).
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -23,6 +25,7 @@ const NEON = opt('neon', ''), NEON_ON = +opt('neonon', 6), LIMITATORE = opt('lim
 const SHOT = {
   name: 'trailer', km: +opt('km', 8), t0: +opt('t0', 40), lane: 2, env: 1, tc: false,
   car: { id: opt('car', 'supra'), preset: opt('preset', 'single'), paint: opt('paint', '#c81d11') },
+  sel: JSON.parse(opt('sel', '{}')), ritmo: opt('ritmo', ''),
   kit: opt('kit', 'gruppob'), col: opt('col', 'blu'), sec: +opt('sec', 2.6),
   drive: { mode: 'lift', gear: +opt('gear', 3), rpm0: +opt('rpm0', 4300),
     pattern: opt('pattern', '0:1,0.7:0,1.6:1,2.3:0').split(',').map((p) => p.split(':').map(Number)) },
@@ -109,7 +112,7 @@ function regia([w, h]) {
     const s = R.shot;
     if (s) { R.t += dt; this.cfg.tc = s.tc !== false; this.wet = s.rain ? 1 : 0; this.tyreK = 1; R.drive(R.t - PREP_S); }   // gomme gonfie (l'auto ereditata le ha sgonfie)
     const r = upd(dt);
-    if (s && R.t >= PREP_S) R.log.push({ t: +(R.t - PREP_S).toFixed(4), p: this.audioParams(), ev: this.events.map((e) => Object.assign({}, e)), far: R.far || 0 });   // far: metri da cui la telecamera si è fermata
+    if (s && R.t >= PREP_S) R.log.push({ t: +(R.t - PREP_S).toFixed(4), p: this.audioParams(), ev: this.events.map((e) => Object.assign({}, e)), far: R.far || 0, cn: this.cutN | 0 });   // far: metri da cui la telecamera si è fermata
     return r;
   };
   const PREP_S = window.__PREP;
@@ -158,9 +161,10 @@ function prepara(s) {
   // auto della ripresa: di serie la V40 (l'auto del viaggio), oppure quella chiesta con la sua preparazione
   { const id = (s.car && s.car.id) || 'v40', C = CARS[id], pr = (s.car && C.presets.find((q) => q.id === s.car.preset)) || C.presets[0];
     g.s.carId = id; setActiveCar(id);
-    const TPs = tuningParams(pr.sel); sim.setCar(id === 'supra' ? null : Object.assign({}, C.P));
+    const sel = Object.assign({}, pr.sel, s.sel || {}), TPs = C.params ? C.params(sel) : tuningParams(sel); sim.setCar(id === 'supra' ? null : Object.assign({}, C.P));
     if (TPs.sim.boostK === undefined) TPs.sim.boostK = 1; if (!TPs.sim.clutchMax) TPs.sim.clutchMax = sim.P.clutchMax;
-    sim.setTune(TPs.sim); g.applyMass(TPs.sim.dm || 0, TPs.sim.rearOff); R.car = { id, preset: pr.id };
+    sim.setTune(TPs.sim); g.applyMass(TPs.sim.dm || 0, TPs.sim.rearOff); R.car = { id, preset: pr.id, sel };
+    if (s.ritmo) { const Q = ECU_RITMI.find((q) => q.id === s.ritmo); sim.P.limSeq = ecuRitmo({ on: true, passi: Q.passi, ms: Q.ms }, true); }   // limitatore a ritmo (centralina.js)
     // disegno dell'auto: quella chiesta coi pezzi che si vedono, oppure di nuovo l'auto del viaggio com'era
     if (!R.car0) R.car0 = { id: v2.carId, look: v2.carLook, paint: v2.carId === 'supra' ? v2.paintHex : v2.v40Paint };
     if (s.car) v2.setCar(id, TPs.look, s.car.paint); else v2.setCar(R.car0.id, R.car0.look, R.car0.paint); }
@@ -238,6 +242,7 @@ function prepara(s) {
     fs.writeFileSync(path.join(OUT, 'frames', 'f' + String(i).padStart(4, '0') + '.png'), buf);
   }
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify({ fps: FPS, shot: SHOT, frames: meta }));
+  if (SHOT.ritmo || Object.keys(SHOT.sel).length) fs.writeFileSync(path.join(OUT, 'log.json'), JSON.stringify(await page.evaluate(() => ({ car: window.__R.car, log: window.__R.log }))));   // per il suono a tempo
   console.log('fotogrammi', n, '· eventi', meta[n - 1].ev, '· visibili', meta[n - 1].vis, '· giri', meta[0].rpm, '→', Math.max(...meta.map((q) => q.rpm)));
   console.log(errs.length ? 'errori: ' + errs.join(' | ') : 'nessun errore in console');
   await b.close(); server.close();

@@ -95,6 +95,8 @@ for (let i = 0; i < N; i += B, k++) {
   if (C.ev) for (const [te, e] of C.ev) if (te >= t && te < t + dt) evs.push(Object.assign({}, e));
   dsp.msg({ p: sim.audioParams(), ev: evs });
   dsp.render(bl, br, B);
+  // ritmo senza libreria: come nel gioco ogni taglio è un evento di after-fire che chiede il suo botto (popBus.askPop)
+  if (!bangLib && sim.P.limSeq && (sim.cutN | 0) !== ritmoN) { ritmoN = sim.cutN | 0; dsp.msg({ pop: 0 }); }
   if (bangLib && sim.P.limSeq && (sim.cutN | 0) !== ritmoN) {     // ritmo: un botto per taglio, gli scoppi a caso del limitatore no
     ritmoN = sim.cutN | 0; const x = bangLib.file('secco', 1 + (bangLib.n++ % 4)); bangLib.mix = bangLib.mix || []; bangLib.mix.push({ i, x, g: bangLib.Bm.bangGain(1.1, false) * bangLib.vg });
   }
@@ -120,6 +122,8 @@ buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write('WAVE', 8); bu
 buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 32);
 buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(N * 4, 40);
 let clip = 0;
+const GAIN = +process.env.GAIN || 1;   // GAIN=0.5: abbassa il WAV prima di scriverlo (per i video: niente picchi tagliati)
+if (GAIN !== 1) for (let i = 0; i < N; i++) { L[i] *= GAIN; R[i] *= GAIN; }
 for (let i = 0; i < N; i++) {
   if (Math.abs(L[i]) > 1 || Math.abs(R[i]) > 1) clip++;
   buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, L[i])) * 32767), 44 + i * 4);
