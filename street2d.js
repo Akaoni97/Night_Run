@@ -2208,7 +2208,7 @@ class Street2D {
     g.fillStyle = C.line; g.fillRect(0, 238, W, 2); g.fillRect(0, 335, W, 2);
     for (let x = -((dist * PPM) % (12 * PPM)); x < W; x += 12 * PPM) for (const ry of Street2D.RIGHE) g.fillRect(Math.round(x), ry, Math.round(4.5 * PPM), 2);   // tratteggi tra le corsie
     if (!urban && !TUN && this.pStuds) this.pStuds(g, dist, PPM, carX, 1 - (this.day || 0));   // catarifrangenti (paesaggi2d.js)
-    // incroci: strisce pedonali ogni 260 m (il semaforo si disegna davanti, alla fine)
+    // incroci: strisce pedonali ogni 260 m (il semaforo si disegna sopra le strisce, prima delle auto)
     for (let m = Math.floor((visFrom - 140) / 260) * 260 + 130; urban && m < visTo + 10; m += 260) {
       const x = wx(m);
       if (TUN && m > TUN.a - 40 && m < TUN.b + 20) continue;
@@ -2287,6 +2287,54 @@ class Street2D {
       }
       if (!this.day || this.day < 0.5) { const tw = 0.6 + 0.4 * Math.sin(st.t * 3 + x * 0.1); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(${lampRgb},${0.5 * tw})`; g.fillRect(x + 5, 126, 28, 1); g.fillRect(x + 18, 117, 1, 20); g.fillStyle = `rgba(${lampRgb},${0.25 * tw})`; g.fillRect(x - 8, 126, 54, 1); g.restore(); }
       this.light(g, x + 19, 127, 14, 8, lampCol, 0.1, 3);
+    }
+
+    // ---- marciapiede vicino con arredo stradale (fuori città: barriera, guardrail, roccia, erba o sabbia)
+    if (!urban) this.drawNearSide(g, bg, dist, PPM, visFrom, visTo, wx, st.t);
+    else {
+    if (!(this.curbHD && this.curbHD(g, dist, PPM, W))) {                         // cordolo a densità doppia (nitido2d.js)
+    g.fillStyle = C.ink; g.fillRect(0, 339, W, 2);
+    g.fillStyle = '#5c6386'; g.fillRect(0, 341, W, 2);
+    g.fillStyle = C.curb; g.fillRect(0, 343, W, 17);
+    g.fillStyle = '#4a5070'; for (let x = -((dist * PPM) % 40); x < W; x += 40) g.fillRect(Math.round(x), 343, 1, 17);
+    g.fillStyle = '#33384f'; g.fillRect(0, 351, W, 1);
+    }
+    for (let m = Math.floor(visFrom / 17) * 17; m < visTo; m += 17) {
+      const k = Math.round(m / 17); if (Street2D.rnd(k + 300) < 0.42) continue;
+      const kind = Street2D.rnd(k + 303) < 0.06 ? 6 : Math.floor(Street2D.rnd(k + 301) * 6);
+      const x = wx(m + Street2D.rnd(k + 302) * 8);
+      g.fillStyle = 'rgba(4,5,12,.45)'; g.fillRect(x - 10, 356, 22, 3);
+      this.prop(g, kind, x, 358, st.t);
+    }
+    }
+
+    // Dettagli fissati al terreno: nessuno di questi strati va sopra la carrozzeria.
+    this.meteoSuolo?.(g, TUN ? [wx(TUN.a), wx(TUN.b)] : null);
+    if (!TUN && !(game && game.inside)) this.vitaMiraggio?.(g, st.t, bg);
+    // ---- scie basse di velocità sopra i 90 km/h circa, dietro le carrozzerie
+    if (Math.abs(s.v) > 25) {
+      const k2 = Math.min(1, (Math.abs(s.v) - 25) / 25);
+      g.fillStyle = `rgba(230,236,255,${0.18 * k2})`;
+      for (let i = 0; i < 22; i++) {
+        const y = 230 + Street2D.rnd(i * 5 + 1) * 125, len = 18 + Street2D.rnd(i * 5 + 2) * 60 * k2;
+        const x = ((Street2D.rnd(i * 5 + 3) * W * 2 - st.t * (600 + i * 25)) % (W + len) + W + len) % (W + len) - len;
+        g.fillRect(Math.round(x), Math.round(y), Math.round(len), 1);
+      }
+    }
+    // semafori degli incroci, sul bordo della strada (montanti dietro le auto): verde, giallo, rosso a ciclo
+    for (let m = Math.floor((visFrom - 140) / 260) * 260 + 130; bg === 'city' && m < visTo + 20; m += 260) {
+      if (TUN && m > TUN.a - 40 && m < TUN.b + 20) continue;
+      const px2 = wx(m) + 4 * PPM + 10, ph = ((st.t + m * 0.013) % 14 + 14) % 14, light = ph < 8 ? 2 : ph < 10 ? 1 : 0;
+      const ax = px2 - 120;
+      g.fillStyle = C.ink; g.fillRect(px2 - 2, 108, 6, 252); g.fillRect(ax, 108, px2 - ax + 2, 5);
+      g.fillStyle = '#4a5070'; g.fillRect(px2 - 1, 110, 2, 250); g.fillRect(ax, 109, px2 - ax, 2);
+      for (const hx of [ax + 6, px2 - 40]) {
+        g.fillStyle = C.ink; g.fillRect(hx - 1, 112, 12, 32); g.fillStyle = '#1a1d2a'; g.fillRect(hx, 113, 10, 30);
+        const cols = ['#ff2e2e', '#ffb000', '#3bff7a'];
+        for (let q = 0; q < 3; q++) { const on = q === light; g.fillStyle = on ? cols[q] : Street2D.shade(cols[q], -0.75); this.span(g, hx + 5, 118 + q * 9, 3, 3); if (on) this.light(g, hx + 5, 118 + q * 9, 22, 18, cols[q], 0.16, 3); }
+      }
+      if (light !== 1) this.light(g, ax + 60, 260, 120, 30, light ? '#3bff7a' : '#ff2e2e', 0.035, 3);   // riflesso sull'asfalto
+      g.fillStyle = C.ink; g.fillRect(px2 - 6, 286, 14, 18); g.fillStyle = light === 2 ? '#3bff7a' : '#ff2e2e'; g.fillRect(px2 - 4, 289, 3, 6); g.fillRect(px2 - 3, 296, 1, 5);   // omino pedonale
     }
 
     // ---- entità (dalla più lontana)
@@ -2500,8 +2548,6 @@ class Street2D {
       for (const lx of lampX) lmp = Math.max(lmp, 1 - Math.abs(lx + 18 - dxw) / 70);
       this._drvLamp = lmp * (1 - (this.day || 0));
       this.drawDriver(g, spr, GE, st, s, k);
-      const IW = this._drvWin;   // luce interna (pilota2d.js, v0.278): la penombra della notte non la spegne
-      if (IW && this.lightAdd && !this.senzaAuto) this.lightAdd(left + IW.x * k, top + IW.y * k, IW.rx * k + 10, IW.ry * k + 6, IW.dome > 0.3 ? '255,226,176' : '255,170,105', IW.a);
     }
     if (spr.img) g.translate(0, k);
     const P = (col, xx, yy, w, h) => { g.fillStyle = col; g.fillRect(Math.round(xx * k) + 1, Math.round(yy * k) + 1, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); };
@@ -2634,22 +2680,6 @@ class Street2D {
     }
 
     for (const e of front) drawEnt(e);
-    // semafori degli incroci, in primo piano sul marciapiede vicino: verde, giallo, rosso a ciclo
-    for (let m = Math.floor((visFrom - 140) / 260) * 260 + 130; bg === 'city' && m < visTo + 20; m += 260) {
-      if (TUN && m > TUN.a - 40 && m < TUN.b + 20) continue;
-      const px2 = wx(m) + 4 * PPM + 10, ph = ((st.t + m * 0.013) % 14 + 14) % 14, light = ph < 8 ? 2 : ph < 10 ? 1 : 0;
-      const ax = px2 - 120;
-      g.fillStyle = C.ink; g.fillRect(px2 - 2, 108, 6, 252); g.fillRect(ax, 108, px2 - ax + 2, 5);
-      g.fillStyle = '#4a5070'; g.fillRect(px2 - 1, 110, 2, 250); g.fillRect(ax, 109, px2 - ax, 2);
-      for (const hx of [ax + 6, px2 - 40]) {
-        g.fillStyle = C.ink; g.fillRect(hx - 1, 112, 12, 32); g.fillStyle = '#1a1d2a'; g.fillRect(hx, 113, 10, 30);
-        const cols = ['#ff2e2e', '#ffb000', '#3bff7a'];
-        for (let q = 0; q < 3; q++) { const on = q === light; g.fillStyle = on ? cols[q] : Street2D.shade(cols[q], -0.75); this.span(g, hx + 5, 118 + q * 9, 3, 3); if (on) this.light(g, hx + 5, 118 + q * 9, 22, 18, cols[q], 0.16, 3); }
-      }
-      if (light !== 1) this.light(g, ax + 60, 260, 120, 30, light ? '#3bff7a' : '#ff2e2e', 0.035, 3);   // riflesso sull'asfalto
-      g.fillStyle = C.ink; g.fillRect(px2 - 6, 286, 14, 18); g.fillStyle = light === 2 ? '#3bff7a' : '#ff2e2e'; g.fillRect(px2 - 4, 289, 3, 6); g.fillRect(px2 - 3, 296, 1, 5);   // omino pedonale
-    }
-
     // ---- scritte: cosa succede, scritto in grande
     const cd = (k2, sec) => { const ok = !(this.cool[k2] > st.t); if (ok) this.cool[k2] = st.t + sec; return ok; };
     const carTop = y0 - 60 * k;
@@ -2664,38 +2694,9 @@ class Street2D {
     if (s.spin > 0.55 && cd('screech', 1.6)) this.comicEv('frenata', left + 40 * k, y0 - 46 * k);
     if (game && game.siren && !st.prevSiren) this.comic('ALT! POLIZIA', carX + 40, carTop - 30, '#4f7bff', 3);
     st.prevV = s.v; st.prevFlame = st.flame; st.prevSiren = !!(game && game.siren);
-    // ---- marciapiede vicino con oggetti in primo piano (fuori città: barriera, guardrail, roccia, erba o sabbia)
-    if (!urban) this.drawNearSide(g, bg, dist, PPM, visFrom, visTo, wx, st.t);
-    else {
-    if (!(this.curbHD && this.curbHD(g, dist, PPM, W))) {                         // cordolo a densità doppia (nitido2d.js)
-    g.fillStyle = C.ink; g.fillRect(0, 339, W, 2);
-    g.fillStyle = '#5c6386'; g.fillRect(0, 341, W, 2);
-    g.fillStyle = C.curb; g.fillRect(0, 343, W, 17);
-    g.fillStyle = '#4a5070'; for (let x = -((dist * PPM) % 40); x < W; x += 40) g.fillRect(Math.round(x), 343, 1, 17);
-    g.fillStyle = '#33384f'; g.fillRect(0, 351, W, 1);
-    }
-    for (let m = Math.floor(visFrom / 17) * 17; m < visTo; m += 17) {
-      const k = Math.round(m / 17); if (Street2D.rnd(k + 300) < 0.42) continue;
-      const kind = Street2D.rnd(k + 303) < 0.06 ? 6 : Math.floor(Street2D.rnd(k + 301) * 6);
-      const x = wx(m + Street2D.rnd(k + 302) * 8);
-      g.fillStyle = 'rgba(4,5,12,.45)'; g.fillRect(x - 10, 356, 22, 3);
-      this.prop(g, kind, x, 358, st.t);
-    }
-    }
-
     if (this.lightPass) this.lightPass(g, W, 1 - (this.day || 0), this.rainOn);   // penombra notturna e pozze di luce (luci2d.js)
     if (this.vitaFront && !(game && game.inside)) this.vitaFront(g, dist, st.t, bg, dt, s);   // riflessi, falene, lucciole, raggi di sole (vita2d.js)
     this.drawComics(g, dt);
-    // ---- linee di velocità sopra i 90 km/h circa
-    if (Math.abs(s.v) > 25) {
-      const k2 = Math.min(1, (Math.abs(s.v) - 25) / 25);
-      g.fillStyle = `rgba(230,236,255,${0.18 * k2})`;
-      for (let i = 0; i < 22; i++) {
-        const y = 230 + Street2D.rnd(i * 5 + 1) * 125, len = 18 + Street2D.rnd(i * 5 + 2) * 60 * k2;
-        const x = ((Street2D.rnd(i * 5 + 3) * W * 2 - st.t * (600 + i * 25)) % (W + len) + W + len) % (W + len) - len;
-        g.fillRect(Math.round(x), Math.round(y), Math.round(len), 1);
-      }
-    }
     if (DM && DM.gradeA > 0.01 && this.quality !== 'bassa') { g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = `rgba(${DM.grade.join(',')},${DM.gradeA * (1 - 0.6 * (this.day || 0))})`; g.fillRect(0, 0, W, 360); g.restore(); }   // tinta del quartiere
     if ((st.bolt || 0) > 0.05) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(150,170,220,${0.35 * st.bolt * st.bolt})`; g.fillRect(0, 0, W, 360); g.restore(); }
     // ---- luce del giorno su tutta la scena (le insegne restano accese ma perdono forza)

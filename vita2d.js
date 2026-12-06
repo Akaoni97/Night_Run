@@ -276,10 +276,16 @@
       }
       g.restore();
     }
-    // miraggio: di giorno nel deserto e in pianura la strada lontana diventa uno specchio d'acqua che trema
-    if (day > 0.55 && !rain && (bg === 'desert' || bg === 'plain' || bg === 'highway') && this.lo) {
+  };
+
+  // Miraggio sulla strada lontana: il campione di cielo si posa sull'asfalto,
+  // non sulla fiancata dei veicoli che gli passano davanti.
+  S.vitaMiraggio = function (g, t, bg) {
+    if (off(this)) return;
+    const W = this.LW, day = this.day || 0;
+    if (day > 0.55 && !this.rainOn && (bg === 'desert' || bg === 'plain' || bg === 'highway') && this.lo) {
       const SS = this.SS || 1;
-      g.save(); g.globalAlpha = 0.35 * day;
+      g.save();
       for (let r = 0; r < 10; r++) { const wob = Math.round(Math.sin(t * 7 + r * 1.9) * 2); g.globalAlpha = 0.6 * day * (1 - r / 10); g.drawImage(this.lo, 0, (60 + r * 4) * SS, W * SS, SS, wob, 239 + r, W, 1); }
       g.restore();
     }

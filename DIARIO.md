@@ -1,6 +1,7 @@
-## 06/12/2026 · proprietario · v0.278 (**Luce interna delle auto**)
-- `pilota2d.js` (`drawDriver`): di notte, sotto la figura e solo sui vetri, l'abitacolo si scurisce con un velo caldo; cruscotto ambra dal basso davanti e un filo d'azzurro della radio a motore acceso; plafoniera dal tetto a motore spento (sale piano, si spegne in fretta all'avviamento) che illumina anche il pilota. `glassAll` trova tutti i vetri della fascia dei finestrini (anche dietro), in cache sul disegno. `street2d.js` mette la pozza di luce (`lightAdd`) dove dice `_drvWin`, così la penombra non la spegne. `view2d.luceInterna = false` la toglie (prove). Foto di notte guardate su V40 (ferma e in marcia), Golf, E30, Panda.
-- Da vedere giocando: se il cruscotto in marcia va più forte o più tenue.
+## 06/12/2026 · Taurus · v0.278 (**Neve e strati della strada dietro le auto**)
+- La fascia bianca del porto era il bordo innevato, disegnato con i fiocchi davanti alle auto. I depositi ora seguono l’asfalto e il marciapiede prima di tutti i veicoli. Fiocchi, foschia e luci restano atmosferici.
+- Anche miraggio, scie basse, arredo e pali dei semafori sono disegnati prima dei veicoli. Precedenza fra le corsie, meteo e fisica invariati. Confronto al porto, in montagna e in pianura; controlli nuovi in `test/meteo.test.js`.
+
 ## 06/12/2026 · proprietario · v0.277 (**Spie sul contachilometri**)
 - `tachimetro.js`: sopra le ali due mensole di vetro (`TACH.su`, `TACH_SPIE`). A sinistra freccia, motore, olio, temperatura, batteria, freni, gomme (stesse regole delle spie del quadro: `spie()` di `index.html`, data da `nightRun.tachSpie`); a destra TRC, ABS, launch armato (L/C), anabbaglianti, abbaglianti (anche sfanalando), freccia. All'accensione si accendono tutte durante il giro dei LED. Accanto ai litri l'autonomia (`game.consumption`, dopo i primi 300 m), accanto al contachilometri l'ora del gioco. Pure `tachSpie`, `tachAutonomia` con un test; la plancia è più alta e il pulsante Entra sale da solo.
 - Da vedere giocando: se le spie spente vanno ancora più tenui o se le mensole stonano con Racing pixel.

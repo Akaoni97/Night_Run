@@ -120,7 +120,31 @@
     if (off) game.laneZ += off;
     try { return up.call(this, dt, s, game); } finally { if (off) game.laneZ -= off; }
   };
-  // ---------------------------------------------------------------- disegno (sopra la scena, sotto le scritte)
+  // Depositi a terra: non appartengono al velo e ai fiocchi in aria. Il renderer li
+  // chiama dopo marciapiedi e asfalto, ma prima dei veicoli in qualsiasi corsia.
+  P.meteoSuolo = function (g, tunnel) {
+    const k = M.k;
+    if (M.shown !== 'neve' || k <= 0.01) return;
+    const W = this.LW;
+    g.save();
+    if (tunnel) {
+      const [a, b] = tunnel;
+      g.beginPath(); g.rect(0, 0, W, 360); g.rect(a, 0, b - a, 360); g.clip('evenodd');
+    }
+    const hv = g.createLinearGradient(0, 110, 0, 216);
+    hv.addColorStop(0, 'rgba(236,242,250,0)'); hv.addColorStop(1, `rgba(236,242,250,${0.3 * k})`);
+    g.fillStyle = hv; g.fillRect(0, 110, W, 106);   // colline imbiancate
+    g.fillStyle = `rgba(236,242,250,${0.6 * k})`;
+    g.fillRect(0, 216, W, 16); g.fillRect(0, 232, W, 3); g.fillRect(0, 334, W, 26);
+    g.fillStyle = `rgba(236,242,250,${0.22 * k})`;
+    for (let i = 0; i < 60; i++) {
+      const x = ((rnd(i * 2.7) * W * 2 - (this.dist || 0) * 30) % W + W) % W;
+      g.fillRect(Math.round(x), 236 + Math.round(rnd(i * 5.1) * 3), 6 + Math.round(rnd(i) * 14), 1);
+      g.fillRect(Math.round(x * 1.3) % W, 330 - Math.round(rnd(i * 3.9) * 4), 8 + Math.round(rnd(i * 1.7) * 18), 1);
+    }
+    g.restore();
+  };
+  // ---------------------------------------------------------------- meteo in aria (sopra la scena, sotto le scritte)
   const dc = P.drawComics;
   P.drawComics = function (g, dt) {
     try { if (M.k > 0.01 && M.shown) draw.call(this, g, M.shown, M.k); } catch (e) { /* il meteo non deve mai rompere il disegno */ }
@@ -153,12 +177,8 @@
         g.fillStyle = hl; g.fillRect(c.x - 80, c.y - 150, 400, 300);
       }
     } else if (kind === 'neve') {
-      // velo freddo e bordi bianchi (marciapiede lontano, ciglio della strada, banchina vicina)
+      // Velo freddo, senza depositi: la neve ferma è in meteoSuolo.
       g.fillStyle = `rgba(${day > 0.5 ? '230,236,245' : '150,165,195'},${0.14 * k})`; g.fillRect(0, 0, W, 360);
-      { const hv = g.createLinearGradient(0, 110, 0, 216); hv.addColorStop(0, 'rgba(236,242,250,0)'); hv.addColorStop(1, `rgba(236,242,250,${0.3 * k})`); g.fillStyle = hv; g.fillRect(0, 110, W, 106); }   // colline imbiancate
-      g.fillStyle = `rgba(236,242,250,${0.6 * k})`; g.fillRect(0, 216, W, 16); g.fillRect(0, 232, W, 3); g.fillRect(0, 334, W, 26);
-      g.fillStyle = `rgba(236,242,250,${0.22 * k})`;
-      for (let i = 0; i < 60; i++) { const x = ((rnd(i * 2.7) * W * 2 - (this.dist || 0) * 30) % W + W) % W; g.fillRect(Math.round(x), 236 + Math.round(rnd(i * 5.1) * 3), 6 + Math.round(rnd(i) * 14), 1); g.fillRect(Math.round(x * 1.3) % W, 330 - Math.round(rnd(i * 3.9) * 4), 8 + Math.round(rnd(i * 1.7) * 18), 1); }
       // i fiocchi: tre profondità, quelli vicini più grossi e veloci
       const n = lowQ ? 90 : 220;
       for (let i = 0; i < n; i++) {
