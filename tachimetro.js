@@ -12,12 +12,16 @@
 //  - ala sinistra: cartello del limite (arancio oltre il limite, rosso quando scatterebbe la multa: legLimite) e benzina a
 //    tacche coi litri; ala destra: la marcia grande (leva P R N D S col cambio automatico) e la pressione del turbo
 //    (o la temperatura dell'acqua senza turbo);
-//  - accendendo il quadro i LED fanno il giro di prova; a quadro spento la plancia si spegne;
+//  - spie (v0.275): due mensole di vetro sopra le ali. A sinistra freccia, motore, olio, temperatura, batteria, freni,
+//    gomme (stesse regole delle spie del quadro: spie() di index.html, via nightRun.tachSpie); a destra TRC, ABS, launch
+//    armato, anabbaglianti, abbaglianti, freccia. Autonomia accanto ai litri, ora del gioco accanto al contachilometri;
+//  - accendendo il quadro i LED fanno il giro di prova e le spie si accendono tutte (prova delle lampade); a quadro spento
+//    la plancia si spegne;
 //  - il bordo prende la luce del colore della tua auto.
 //  Si vede quando si vedeva il contachilometri digitale (Impostazioni → Grafica → Contachilometri: «nuovo», o «tutti e
 //  due»; tasto J), solo sul computer. La grandezza segue «Grandezza radar e km/h». Parte statica (vetro, LED spenti,
 //  numeri) in una tela d'appoggio rifatta solo quando cambia la misura, il limitatore o lo stile.
-//  Pure e provate in test/tachimetro.test.js: tachScala, tachLed, tachColore, tachBenzina.
+//  Pure e provate in test/tachimetro.test.js: tachScala, tachLed, tachColore, tachBenzina, tachSpie, tachAutonomia.
 // ============================================================================
 const TACH = {
   W: 760, H: 156,                     // unità logiche della plancia (larga e bassa: lascia libera la strada)
@@ -28,7 +32,25 @@ const TACH = {
   picco: 0.9,                         // s che il picco dei giri resta acceso
   misura: 400,                        // ms tra una misura e l'altra della posizione
   riflesso: 8,                        // s tra un riflesso sul vetro e l'altro
+  su: 40,                             // unità sopra la plancia per le mensole delle spie (v0.275)
+  spieMs: 200,                        // ms tra una lettura delle spie e l'altra
 };
+// le spie delle mensole: x in unità della plancia, tipo di disegno (icona di HudPro.spia, testo, faro, freccia)
+const TACH_SPIE = [
+  { id: 'frecciaS', x: 52, tipo: 'freccia', dir: 1, col: '#3dff6e' },
+  { id: 'motore', x: 82, tipo: 'icona', col: '#ffb000' },
+  { id: 'olio', x: 110, tipo: 'icona', col: '#ff3a24' },
+  { id: 'temp', x: 136, tipo: 'icona', col: '#ff3a24' },
+  { id: 'batteria', x: 162, tipo: 'icona', col: '#ff3a24' },
+  { id: 'freni', x: 189, tipo: 'icona', col: '#ff3a24' },
+  { id: 'gomme', x: 216, tipo: 'icona', col: '#ffb000' },
+  { id: 'trc', x: 548, tipo: 'testo', testo: 'TRC', col: '#ffb000' },
+  { id: 'abs', x: 580, tipo: 'testo', testo: 'ABS', col: '#ffb000' },
+  { id: 'launch', x: 612, tipo: 'testo', testo: 'L/C', col: '#2ee6ff' },
+  { id: 'anabbaglianti', x: 642, tipo: 'faro', col: '#3dff6e' },
+  { id: 'abbaglianti', x: 672, tipo: 'faro', alto: true, col: '#4f8bff' },
+  { id: 'frecciaD', x: 706, tipo: 'freccia', dir: -1, col: '#3dff6e' },
+];
 
 // fondo scala dei giri: il limitatore più un po', arrotondato alle mille sopra (almeno 6.000)
 function tachScala(lim) {
@@ -49,6 +71,24 @@ function tachColore(f, rosso) {
 function tachBenzina(fuel, tank, n = 10) {
   const l = Math.max(0, (fuel || 0) * (tank || 50));
   return { on: Math.max(0, Math.min(n, Math.ceil((fuel || 0) * n - 0.001))), litri: l, riserva: l < 15 };
+}
+// quali spie sono accese: d = { lit, prova, lampeggio, spie (di spie() in index.html), tc, abs, launch, luci 0-2, flash,
+// freccia 'L'|'R'|null, frecciaOn }. Torna { id: vero/falso } per ogni voce di TACH_SPIE.
+function tachSpie(d) {
+  const on = {};
+  if (!d || !d.lit) { for (const s of TACH_SPIE) on[s.id] = false; return on; }
+  if (d.prova) { for (const s of TACH_SPIE) on[s.id] = true; return on; }
+  const q = {}; for (const s of d.spie || []) q[s.id] = !!s.on && (!s.blink || !!d.lampeggio);
+  for (const id of ['motore', 'olio', 'temp', 'batteria', 'freni', 'gomme']) on[id] = !!q[id];
+  on.trc = !!d.tc; on.abs = !!d.abs; on.launch = !!d.launch;
+  on.anabbaglianti = (d.luci ?? 1) > 0; on.abbaglianti = d.luci === 2 || !!d.flash;
+  on.frecciaS = d.freccia === 'L' && !!d.frecciaOn; on.frecciaD = d.freccia === 'R' && !!d.frecciaOn;
+  return on;
+}
+// la riga sotto la benzina: litri e, se si sa, quanti km ci fai
+function tachAutonomia(litri, riserva, km) {
+  const l = Math.round(litri) + ' L', a = km !== null && km !== undefined && isFinite(km) ? ' · ' + Math.round(Math.max(0, km)) + ' KM' : '';
+  return (riserva ? (a ? 'RIS. ' : 'RISERVA · ') : '') + l + a;
 }
 
 (function () {
@@ -89,7 +129,7 @@ function tachBenzina(fuel, tank, n = 10) {
     const h = hud.getBoundingClientRect();
     const sc = (window.NightRadar && NightRadar.scala) || 1;
     const w = Math.round(Math.max(TACH.larghezza[0], Math.min(TACH.larghezza[2], h.width * TACH.larghezza[1])) * Math.min(1.15, sc));
-    const hh = Math.round(w * TACH.H / TACH.W);
+    const hh = Math.round(w * (TACH.H + TACH.su) / TACH.W);
     dpr = Math.min(2, window.devicePixelRatio || 1);
     if (w !== W || hh !== Hh) { W = w; Hh = hh; cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); cv.style.width = w + 'px'; cv.style.height = hh + 'px'; baseKey = ''; }
     k = W / TACH.W;
@@ -118,8 +158,17 @@ function tachBenzina(fuel, tank, n = 10) {
   // ---- la parte ferma: vetro, LED spenti, numeri, cornici delle ali
   function disegnaBase(lim, accento) {
     const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
-    const g = c.getContext('2d'); g.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+    const g = c.getContext('2d'); g.setTransform(dpr * k, 0, 0, dpr * k, 0, dpr * k * TACH.su);
     const max = tachScala(lim), rosso = lim / max;
+    // le mensole delle spie, dietro alla plancia (il fondo lo copre l'ala), con le spie spente
+    for (const [x0, x1] of [[36, 238], [522, 724]]) {
+      g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10; g.shadowOffsetY = 2; mensola(g, x0, x1); g.fillStyle = '#07080d'; g.fill(); g.restore();
+      const gr0 = g.createLinearGradient(0, 60, 0, 100); gr0.addColorStop(0, 'rgba(32,34,50,.97)'); gr0.addColorStop(1, 'rgba(12,13,22,.98)');
+      mensola(g, x0, x1); g.fillStyle = gr0; g.fill();
+      const fb = g.createLinearGradient(x0, 0, x1, 0); fb.addColorStop(0, accento + '22'); fb.addColorStop(0.5, 'rgba(255,236,210,.45)'); fb.addColorStop(1, accento + '22');
+      g.lineWidth = 1.2; g.strokeStyle = fb; g.stroke();
+    }
+    for (const sp of TACH_SPIE) spia(g, sp, false);
     // ombra sotto
     g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 18; g.shadowOffsetY = 4; sagoma(g); g.fillStyle = '#07080d'; g.fill(); g.restore();
     // vetro scuro con la luce che viene dall'alto
@@ -203,7 +252,34 @@ function tachBenzina(fuel, tank, n = 10) {
     g.beginPath(); g.arc(G.cx, G.cy, RL, a, b); g.arc(G.cx, G.cy, RL2, b, a, true); g.closePath(); g.fill();
     g.globalAlpha = 1;
   }
+  // una mensola di vetro sopra un'ala (y da 60 a 100: sotto la copre l'ala)
+  function mensola(g, x0, x1) {
+    g.beginPath(); g.moveTo(x0, 100); g.lineTo(x0 + 10, 64); g.quadraticCurveTo(x0 + 12, 60, x0 + 18, 60);
+    g.lineTo(x1 - 18, 60); g.quadraticCurveTo(x1 - 12, 60, x1 - 10, 64); g.lineTo(x1, 100); g.closePath();
+  }
+  // una spia delle mensole, accesa o spenta, centrata a y 79
+  const SPENTA = 'rgba(255,255,255,.085)';
+  function spia(g, sp, on) {
+    const col = on ? sp.col : SPENTA, y = 79;
+    if (sp.tipo === 'icona') { if (window.HudPro && HudPro.spia) HudPro.spia(g, sp.id, sp.x, y, 7.5, col, on); return; }
+    g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1.3; g.lineCap = 'round'; g.lineJoin = 'round';
+    if (on) { g.shadowColor = sp.col; g.shadowBlur = 7; }
+    if (sp.tipo === 'testo') {
+      g.font = `700 10px ${F.lab()}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 1.2; g.beginPath(); g.roundRect ? g.roundRect(sp.x - 13, y - 7, 26, 14, 4) : g.rect(sp.x - 13, y - 7, 26, 14); g.stroke();
+      g.fillText(sp.testo, sp.x, y + 0.5);
+    } else if (sp.tipo === 'faro') {
+      g.translate(sp.x, y);
+      g.beginPath(); g.moveTo(-1, -6); g.quadraticCurveTo(-9, 0, -1, 6); g.closePath(); g.stroke();
+      for (const r of [-4, 0, 4]) { g.beginPath(); g.moveTo(2, r); g.lineTo(9, sp.alto ? r : r + 2.5); g.stroke(); }
+    } else if (sp.tipo === 'freccia') {
+      g.translate(sp.x, y); g.scale(sp.dir * 0.8, 0.8);
+      g.beginPath(); g.moveTo(-9, 0); g.lineTo(0, -8); g.lineTo(0, -3.5); g.lineTo(9, -3.5); g.lineTo(9, 3.5); g.lineTo(0, 3.5); g.lineTo(0, 8); g.closePath(); g.fill();
+    }
+    g.restore();
+  }
 
+  let spieT = 0, spieD = null, autT = 0, autKm = null;
   function disegna(R, sim, game, dt, now) {
     if (now - misT > TACH.misura) { misT = now; misura(); }
     const lim = (sim.P && sim.P.limiter) || 7000, accento = /^#[0-9a-f]{6}$/i.test(game.paintHex || '') ? game.paintHex : '#ff8a3a';
@@ -224,8 +300,13 @@ function tachBenzina(fuel, tank, n = 10) {
 
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
     cx.drawImage(base, 0, 0);
-    cx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+    cx.setTransform(dpr * k, 0, 0, dpr * k, 0, dpr * k * TACH.su);
     if (!acceso) cx.globalAlpha = 0.72;
+    // ---- le spie delle mensole
+    if (now - spieT > TACH.spieMs || !spieD) { spieT = now; try { spieD = R.tachSpie ? R.tachSpie() : { spie: [] }; } catch (e) { spieD = { spie: [] }; } }
+    const accese = tachSpie({ lit: acceso, prova: pr >= 0, lampeggio: Math.floor(t * 3) % 2 === 0, spie: spieD.spie, tc: !!sim.tcAct, abs: !!sim.abs,
+      launch: !!sim.launchArmed, luci: spieD.luci, flash: spieD.flash, freccia: game.signal ? game.signal.dir : null, frecciaOn: Math.floor(now / 333) % 2 === 0 });
+    for (const sp of TACH_SPIE) if (accese[sp.id]) spia(cx, sp, true);
 
     // ---- la luce dei LED accesi che si riflette sul vetro dietro i numeri
     const n0 = tachLed(rpm, max);
@@ -291,7 +372,9 @@ function tachBenzina(fuel, tank, n = 10) {
     // contachilometri dell'auto
     const odo = Math.max(0, game.odo || 0);
     cx.font = `400 10px ${F.mono()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = 'rgba(205,198,220,.7)';
-    cx.fillText('ODO ' + odo.toFixed(1).padStart(7, '0').replace('.', ',') + ' KM', G.cx, 137);
+    const h = typeof game.hour === 'number' && isFinite(game.hour) ? ((game.hour % 24) + 24) % 24 : null;
+    const ora = h === null ? '' : String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor((h % 1) * 60)).padStart(2, '0') + '  ·  ';
+    cx.fillText(ora + 'ODO ' + odo.toFixed(1).padStart(7, '0').replace('.', ',') + ' KM', G.cx, 137);
 
     // ---- ala sinistra: limite e benzina
     const lx = 58, ly = 126, lr = 22 + (L === 2 ? Math.sin(t * 20) * 1.2 : 0) + limPop * limPop * 9;
@@ -318,8 +401,10 @@ function tachBenzina(fuel, tank, n = 10) {
       cx.fillStyle = c; cx.fillRect(106 + i * 11.6, 121, 9, 11);
     }
     cx.globalAlpha = acceso ? 1 : 0.72;
-    cx.font = `400 13px ${F.mono()}`; cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.fillStyle = B.riserva ? '#ffb43c' : 'rgba(235,230,245,.92)';
-    cx.fillText(B.riserva ? 'RISERVA · ' + Math.round(B.litri) + ' L' : Math.round(B.litri) + ' L', 222, 142);
+    if (now - autT > 500) { autT = now; try { const c = game.consumption ? game.consumption() : null; autKm = c ? c.range : null; } catch (e) { autKm = null; } }
+    const aTxt = tachAutonomia(B.litri, B.riserva, autKm);
+    cx.font = `400 ${aTxt.length > 15 ? 12 : 13}px ${F.mono()}`; cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.fillStyle = B.riserva ? '#ffb43c' : 'rgba(235,230,245,.92)';
+    cx.fillText(aTxt, 222, 142);
 
     // ---- ala destra: marcia e turbo (o acqua)
     const gear = R.gearLabel ? String(R.gearLabel(true)) : String(sim.gear);
@@ -390,4 +475,4 @@ function tachBenzina(fuel, tank, n = 10) {
   requestAnimationFrame(passo);
 })();
 
-if (typeof module !== 'undefined') module.exports = { TACH, tachScala, tachLed, tachColore, tachBenzina };
+if (typeof module !== 'undefined') module.exports = { TACH, TACH_SPIE, tachScala, tachLed, tachColore, tachBenzina, tachSpie, tachAutonomia };

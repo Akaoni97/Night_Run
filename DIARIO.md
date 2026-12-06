@@ -1,3 +1,7 @@
+## 06/12/2026 · proprietario · v0.275 (**Spie sul contachilometri**)
+- `tachimetro.js`: sopra le ali due mensole di vetro (`TACH.su`, `TACH_SPIE`). A sinistra freccia, motore, olio, temperatura, batteria, freni, gomme (stesse regole delle spie del quadro: `spie()` di `index.html`, data da `nightRun.tachSpie`); a destra TRC, ABS, launch armato (L/C), anabbaglianti, abbaglianti (anche sfanalando), freccia. All'accensione si accendono tutte durante il giro dei LED. Accanto ai litri l'autonomia (`game.consumption`, dopo i primi 300 m), accanto al contachilometri l'ora del gioco. Pure `tachSpie`, `tachAutonomia` con un test; la plancia è più alta e il pulsante Entra sale da solo.
+- Da vedere giocando: se le spie spente vanno ancora più tenui o se le mensole stonano con Racing pixel.
+
 ## 06/12/2026 · Taurus · v0.274 (**Ruote e riflessi sotto i lampioni**)
 - Ruote incassate e ombre di contatto morbide. A velocità elevata sfumano i raggi, non la gomma. Il lampione illumina la lamiera in un unico passaggio dopo le ruote, senza l’impronta scura sul parafango.
 - Esteso alla Supra, alla V40 e al traffico. Fisica e asset invariati. Conservati i limiti autostradali e i botti di Luca.
