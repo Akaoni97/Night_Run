@@ -71,6 +71,15 @@ function marmittaRossa(h, tier) {
   const u = Math.max(0, Math.min(1, ((h || 0) - a) / (b - a)));
   return u * u * (3 - 2 * u);
 }
+// v0.275 (Luca): prima che il terminale si arrossi, il calore corre sotto l'auto. Un riflesso rosso sull'asfalto parte
+// sotto il motore e va indietro lungo la linea dello scarico: arriva in fondo esattamente quando la marmitta comincia a
+// scaldarsi (`MARMITTA.inizio`), così i tempi del terminale restano quelli di prima. Il pezzo caldo non si vede: solo il
+// riflesso sotto, e solo col buio. 0 = niente, 1 = arrivato alla marmitta (resta acceso finché la marmitta è calda).
+MARMITTA.sotto = 0.4;   // il riflesso parte a questa frazione del tempo che serve alla marmitta per cominciare
+function marmittaSotto(h, tier) {
+  const t = Math.max(0, Math.min(2, tier | 0)), a = MARMITTA.inizio[t], a0 = a * MARMITTA.sotto;
+  return Math.max(0, Math.min(1, ((h || 0) - a0) / (a - a0)));
+}
 // ---------------------------------------------------------------- gli stili di tuning e i tipi di fiammata (Da Luca Tuning, scheda Fiamme)
 // v0.199: la scheda Fiamme è organizzata per STILE DI TUNING, come nella realtà ogni scena ha le sue fiamme: la hot hatch con la mappa crackle, la
 // giapponese col flat-shift giallo, l'auto da drift che pulsa al limitatore con la miscela grassa, la dragster con le colonne di nitro, il Gruppo B
@@ -607,4 +616,4 @@ function fiammaCopione(tipo, tier, rn, scala, opt) {
 }
 // generatore con seme (mulberry32): per le prove e per riprodurre una scena
 function fiammaRnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-if (typeof window !== 'undefined') Object.assign(window, { flameTier, flameStyle, flameVariant, flamePalFor, FLAME_TIERS, FLAME_BIG_RPM, MARMITTA, marmittaPasso, marmittaRossa, FIAMME_KIT, fiammeKit, fiammeMonta, fiammeScegli, fiammePal, FIAMME_COLORI, fiammeAdatta, fiammeInfo, fiammeColore, fiammeColoreMonta, fiammeMigra, FIAMME_TIPI, fiammaTipo, fiammaPalTipo, fiammaCopione, fiammaRnd, FIAMME_LUNGHEZZE, fiammeLunghezza, fiammeRegola, FIAMME_STILI, FIAMME_QUANDO, fiammeQuando, fiammeQuandoSet, fiammeMomenti, fiammaMom, fiammaPref });
+if (typeof window !== 'undefined') Object.assign(window, { flameTier, flameStyle, flameVariant, flamePalFor, FLAME_TIERS, FLAME_BIG_RPM, MARMITTA, marmittaPasso, marmittaRossa, marmittaSotto, FIAMME_KIT, fiammeKit, fiammeMonta, fiammeScegli, fiammePal, FIAMME_COLORI, fiammeAdatta, fiammeInfo, fiammeColore, fiammeColoreMonta, fiammeMigra, FIAMME_TIPI, fiammaTipo, fiammaPalTipo, fiammaCopione, fiammaRnd, FIAMME_LUNGHEZZE, fiammeLunghezza, fiammeRegola, FIAMME_STILI, FIAMME_QUANDO, fiammeQuando, fiammeQuandoSet, fiammeMomenti, fiammaMom, fiammaPref });
