@@ -90,3 +90,11 @@ test('pensieri: si spengono tutti o restano solo quelli della storia (Impostazio
   g.pensMode = 'si'; g.s.vg.pens.last = -999; passa(g, 1);
   assert.ok(/radio/i.test(g.thought.text), 'riaccesi: la radio che era rimasta da dire');
 });
+
+test('modalità libera: un evento comune non interrompe la guida chiedendo un pensiero del Viaggio', () => {
+  const g = nuova(0);
+  g.mode = 'free';
+  delete g.s.vg;
+  assert.equal(g.vgThink('Cos’era quel botto?', true), false);
+  assert.equal(g.s.vg, undefined);
+});

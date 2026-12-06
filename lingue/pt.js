@@ -5,6 +5,25 @@
 //  scritte a pixel gli accenti si tolgono da soli). Quello che manca resta in italiano. Lo usa lingua.js.
 // ============================================================================
 (window.NR_LINGUA_DATI = window.NR_LINGUA_DATI || {}).pt = {
+  // Stato dell’auto: potenziamenti e diagnosi fiammate.
+  "Potenziamenti montati": "Melhorias instaladas",
+  "Tutto di serie. Non ci sono potenziamenti montati.": "Tudo de fábrica. Nenhuma melhoria instalada.",
+  "Fiamme e scarico": "Chamas e escapamento",
+  "Ultimo rilascio": "Último alívio do acelerador",
+  "Nessun rilascio registrato.": "Nenhum alívio do acelerador registrado.",
+  "Fiammata generata.": "Chama gerada.",
+  "Solo botti: sotto la soglia per vedere il fuoco.": "Apenas estouros: abaixo do limite para a chama aparecer.",
+  "Nessuna fiammata rilevata.": "Nenhuma chama detectada.",
+  "Rilascio disattivato.": "Alívio do acelerador desativado.",
+  "Il kit non spara al rilascio.": "Este kit não dispara ao aliviar o acelerador.",
+  "Giri troppo bassi.": "Rotação muito baixa.",
+  "Centralina di serie e nessun kit.": "ECU de fábrica e nenhum kit.",
+  "Energia troppo bassa per uno scoppio.": "Energia insuficiente para um estouro.",
+  "Rilascio troppo vicino al precedente.": "Alívios do acelerador próximos demais.",
+  "Non attivo": "Inativo",
+  "Modalità libera": "Modo livre",
+  "Valvola chiusa": "Válvula fechada",
+  "Valvola aperta": "Válvula aberta",
   // ---------------------------------------------------------------- locali e insegne
   'Bar': 'Bar', 'Benzinaio': 'Posto de gasolina', 'Autogrill': 'Parada', 'Officina': 'Oficina', 'Autosalone': 'Concessionária',
   'Sfascio': 'Ferro-velho', 'Casinò': 'Cassino', 'Motel': 'Motel', 'Negozio': 'Loja', 'Salone': 'Salão',

@@ -484,3 +484,30 @@
 @media (prefers-reduced-motion: reduce) {
   :root:not(.classico) #gameMenu :is(.gm-rail, .gm-page) { animation: none; }
 }
+
+/* Potenziamenti montati: schede a lettura rapida nello Stato dell'auto. */
+#gmAutoMontati { display:grid; gap:12px; min-width:0; margin-bottom:16px; }
+.nr-mounted-head { border-left:3px solid #ff9a57; background:#141c25; color:#f3f5f8; padding:12px 16px; }
+.nr-mounted-head h2, .nr-mounted-card h3 { margin:0; color:#f3f5f8; font:600 16px/1.2 var(--gn-title,system-ui,sans-serif); }
+.nr-mounted-head p { margin:5px 0 0; color:#aebccd; }
+.nr-mounted-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:10px; }
+.nr-mounted-card { min-width:0; background:#111923; border:1px solid #344352; border-radius:5px; padding:13px 15px; color:#f2f5f8; }
+.nr-mounted-card h3 { display:flex; align-items:center; gap:9px; }
+.nr-mounted-card h3 svg { width:20px; height:20px; flex:none; color:#ffad67; }
+.nr-mounted-card dl { margin:8px 0 0; }
+.nr-mounted-card dl div { display:grid; grid-template-columns:minmax(73px,1fr) minmax(0,1.8fr); gap:8px; padding:6px 0; border-top:1px solid #263541; }
+.nr-mounted-card dt, .nr-mounted-card dd { min-width:0; overflow-wrap:anywhere; }
+.nr-mounted-card dt, .nr-mounted-card dd span, .nr-mounted-empty { color:#b0becf; }
+.nr-mounted-card dd { margin:0; }
+.nr-mounted-card dd span { font-size:.85em; }
+.nr-mounted-empty { padding:9px 14px; margin:0; border:1px dashed #344352; }
+.nr-mounted-fire { border-color:#714c3b; }
+.nr-mounted-flags, .nr-mounted-result { display:flex; gap:7px; align-items:center; flex-wrap:wrap; margin:9px 0 0; }
+.nr-mounted-flags span, .nr-mounted-flags b { padding:4px 8px; border:1px solid #435260; border-radius:4px; background:#1b2731; font-size:.9em; }
+.nr-mounted-flags .nr-fire-on { color:#a6edba; border-color:#375d4b; }
+.nr-mounted-flags .nr-fire-off, .nr-mounted-alert { color:#ffd0a1; }
+.nr-mounted-result { border-top:1px solid #344352; padding-top:9px; color:#c3d0dd; }
+.nr-mounted-result b { color:#f2f5f8; }
+.nr-mounted-card dl div { grid-template-columns:1fr; gap:2px; }
+.nr-mounted-card dd { font-weight:600; }
+.nr-mounted-card dd span { font-weight:400; }

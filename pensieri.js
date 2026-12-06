@@ -94,7 +94,8 @@ const PENS_RIPETI = 420;                  // se il bisogno resta, lo ripete (con
   // Dice se il pensiero esce: con i pensieri spenti (Impostazioni → Grafica → Pensieri, game.pensMode) no.
   P.vgThink = function (text, storia) {
     const m = this.pensMode;
-    if (m === 'no' || (m === 'storia' && !storia)) return false;
+    // Una foratura o la notte possono chiedere un pensiero anche senza un salvataggio Viaggio.
+    if (!this.s.vg || m === 'no' || (m === 'storia' && !storia)) return false;
     const p = stato(this);
     this.thoughtN = (this.thoughtN || 0) + 1;
     text = typeof vgTesto === 'function' ? vgTesto(this, text) : text;

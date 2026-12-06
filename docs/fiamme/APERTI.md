@@ -1,9 +1,10 @@
 # Fiamme: aperti, approssimati, da decidere, idee
 
-Ultimo aggiornamento: v0.230 (02/12/2026). **Chi chiude o apre qualcosa lo scrive qui.** Le voci attive per il controllo della
+Ultimo aggiornamento: v0.268 (06/12/2026). **Chi chiude o apre qualcosa lo scrive qui.** Le voci attive per il controllo della
 sera stanno in `SOSPESI.md` (n. 40 e 41): qui il dettaglio tecnico.
 
-## Da provare (nessuno l'ha fatto ancora)
+## Da provare
+- [ ] Verificare sulla copia di Nico la Sporting in Libera: il pannello Stato dell’auto mostra il kit effettivo, i momenti e l’ultimo rilascio. Nei test in strada, con mappa Pop & Bang e collettore sportivo si possono avere solo botti fino a scarico più caldo; Crackle da mappa ha generato fiamme già al primo rilascio.
 - [ ] **Sul PC a 60 fps, ad orecchio**: V40, 205, E36, Supra e un diesel; mollare il gas a 3.000-5.000 giri di serie, con scarico sportivo, con mappa pop & bang, con decat. Sembra troppo severo o troppo generoso? Il test è stato fatto solo in browser senza scheda audio vera (latenza stimata 42 ms, delta fiamma-botto ~8 ms).
 - [ ] Cambiata JDM (flat-shift a gas pieno), scalata supercar, drift al limitatore, V8 (6 cilindri), nitro, rally e drag con la nuova logica a eventi.
 - [ ] Fiamme in officina da Luca e sui rulli con `nr_fiamme_ev` acceso e spento.

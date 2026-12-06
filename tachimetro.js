@@ -367,7 +367,7 @@ function tachBenzina(fuel, tank, n = 10) {
     const hp = $('hudP'), hg = $('hudG'), strum = (hp && !hp.hidden) || (hg && !hg.hidden);   // tasto J: spegne quadro e contachilometri
     const show = !!((!L || L.tach !== 'vecchio') && !HTML.classList.contains('tdash') && sim && g && !g.inside && now - strada < 200 && strum && !document.body.classList.contains('buio'));
     if ((cv.style.display !== 'none') !== show) cv.style.display = show ? '' : 'none';
-    // altezza occupata in basso al centro: il pulsante «Entra» (.enterbtn) ci sta sopra (v0.268)
+    // altezza occupata in basso al centro: il pulsante «Entra» (.enterbtn) ci sta sopra (v0.269)
     const occ = show ? (Hh + 2) + 'px' : '0px';
     if (occ !== tachOcc) { tachOcc = occ; hud.style.setProperty('--tach-h', occ); }
     if (!show) return;

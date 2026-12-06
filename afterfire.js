@@ -77,7 +77,7 @@ function feTick(s, dt, io) {
   // ---- rilascio: carico alto, poi pedale giù (si guarda il pedale, non il DFCO)
   if (thr >= FE.armaGas) { s.armed = true; s.armedAt = now; s.peak = Math.max(s.peak, feClip(io.load ?? thr)); }
   if (s.armed && s.prevThr >= FE.rilascioGas && thr < FE.rilascioGas && now - s.armedAt < FE.finestra) {
-    s.armed = false; s.lastLift = { rpm, load: s.peak, at: now };
+    s.armed = false; s.lastLift = { rpm, load: s.peak, at: now, reason: '', events: 0, visible: 0 };
     const rpmK = feClip((rpm - 2100) / 3200), load = feClip(s.peak), caldo = feClip((s.heat - 0.30) / 0.5);
     const base = (0.38 + 0.35 * rpmK + 0.27 * load) * (0.35 + 0.65 * caldo);
     const kind = rpm >= FE.rpmAlto ? 'liftHigh' : 'lift';
@@ -92,7 +92,7 @@ function feTick(s, dt, io) {
     if (kit || show) energia = Math.max(0.32, energia);                           // un tipo montato è un acquisto: qualcosa deve sempre uscire
     const vis = kit || show || als ? energia : energia * catV * exV;
     if (!no && energia < FE.udibile) no = 'energia_bassa';
-    if (no) feRiga(s, { kind, cause: 'rilascio', rpm: Math.round(rpm), reason: no });
+    if (no) { s.lastLift.reason = no; feRiga(s, { kind, cause: 'rilascio', rpm: Math.round(rpm), reason: no }); }
     else {
       s.lastLiftAt = now;
       const n = show ? 3 : als ? 4 : kit ? 1 + (rpmK > 0.55 && feRnd(s) < 0.6 ? 1 : 0) + ((io.kitRate || 1) >= 1.4 ? 1 : 0) : mapK >= 0.7 ? 2 + (rpmK > 0.45 ? 1 : 0) : 1;
@@ -101,7 +101,7 @@ function feTick(s, dt, io) {
         const fade = 1 - i / (n + 0.6), w = feClip(energia * fade * (0.8 + feRnd(s) * 0.3)), vw = feClip(vis * fade * (0.8 + feRnd(s) * 0.3));
         if (w < FE.udibile) continue;
         const at = now + FE.ritardo[0] + feRnd(s) * (FE.ritardo[1] - FE.ritardo[0]) + i * gap * (0.8 + feRnd(s) * 0.4);
-        feMetti(s, at, { kind, cause: causa, rpm, strength: w, visible: kit || show || als ? true : vw >= FE.visibile, riga: 'rilascio' });
+        feMetti(s, at, { kind, cause: causa, rpm, strength: w, visible: kit || show || als ? true : vw >= FE.visibile, riga: 'rilascio', liftAt: now });
       }
     }
     s.peak = 0;
@@ -140,7 +140,8 @@ function feTick(s, dt, io) {
   for (const e of s.pending) {
     if (e.at > now + 1e-9) { resto.push(e); continue; }
     const ev = Object.assign({}, e, { id: ++feIdGlobale, sound: true, big: e.strength >= 0.55, late: Math.max(0, now - e.at) });   // ogni evento è udibile (sopra la soglia): il botto lo chiede il ciclo di gioco
-    delete ev.riga;
+    if (s.lastLift && e.liftAt === s.lastLift.at) { s.lastLift.events++; if (ev.visible) s.lastLift.visible++; }
+    delete ev.riga; delete ev.liftAt;
     eventi.push(ev); s.n.fatti++; if (ev.visible) { s.n.visibili++; s.glow = Math.max(s.glow, ev.strength * 0.9); s.lastKind = ev.kind; }
     s.ring.push(ev); if (s.ring.length > FE.ringN) s.ring.shift();
     feRiga(s, { id: ev.id, kind: ev.kind, cause: ev.cause, rpm: Math.round(ev.rpm), strength: ev.strength, visible: ev.visible, reason: ev.visible ? 'fiamma' : 'solo_botto' });

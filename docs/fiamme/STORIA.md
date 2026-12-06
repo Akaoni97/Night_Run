@@ -29,3 +29,4 @@ Una voce per intervento, dalla più vecchia. Si aggiunge in fondo. Le versioni s
 - Il DFCO si innesca solo con pedale < 0,02; il limitatore a ~3,3 s di gas pieno in 1ª-2ª; un test con la fisica vera deve guidare davvero la cambiata.
 - Il rilevamento della fiamma su screenshot è falsato dalla carrozzeria rossa: filtrare giallo/bianco o marcare i fotogrammi per ID evento.
 - Il test `volano` è instabile su CI (27 contro 18): un rerun basta, non c'entra con le fiamme.
+| v0.268 | 06/12 | Taurus | Stato dell’auto legge esito e giri dell’ultimo rilascio, senza confondere i botti di una cambiata. Nessuna regolazione dell’after-fire. |

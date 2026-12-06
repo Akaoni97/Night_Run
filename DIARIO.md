@@ -1,6 +1,10 @@
-## 06/12/2026 · proprietario · v0.268 (**«Entra» sopra il contachilometri**)
+## 06/12/2026 · proprietario · v0.269 (**«Entra» sopra il contachilometri**)
 - Il pulsante «Entra · <negozio> U» (`.enterbtn`) veniva coperto dal contachilometri nuovo. `tachimetro.js` mette in `.hud` la variabile `--tach-h` (altezza occupata, 0 quando è nascosto) e il pulsante sta a `max(62px, --tach-h + 12px)` dal fondo, al 64 % della larghezza (davanti all'auto ferma, non sopra). Al tocco resta in alto a destra come prima.
 - Provato a 1920×1080 (Street Racing, Da Luca Tuning) e 1280×720 (Racing pixel, bar). Test: 582.
+## 06/12/2026 · Taurus · v0.268 · Stato dell’auto
+
+- In Stato dell’auto: solo i pezzi montati, raggruppati per reparto, anche dopo uno swap. Accesso rapido da Partita; manutenzione invariata.
+- Fiamme e scarico: kit, colore, lunghezza, valvola, momenti e ultimo rilascio (fiamma, solo botti o motivo). Nessuna modifica alle soglie o alla resa delle fiamme. In Libera i pensieri del Viaggio ora vengono ignorati senza interrompere il fotogramma.
 
 ## 06/12/2026 · cognato (Luca) · v0.267 (**Botti come nel video**)
 - Luca: i botti li vuole come quelli di uno short di YouTube («Top 5 pops and Bangs from cars»), come fragore, volume ed eco; più del motore gli interessa il botto. Il video l'ha registrato dal telefono e allegato; misurato (`docs/bang/RIFERIMENTO.md`, script `strumenti/bang/misura.py`), non entra nel repository.
