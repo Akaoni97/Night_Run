@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.283**
+**Versione attuale: v0.284**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -311,3 +311,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.281 · 06/12/2026 · cognato · **Forature ogni 75-150 km e l'agente al fermo**: un guaio solo a caso (lenta o scoppio, sul cerchione con scintille, pezzi di gomma e cassa che pende); al fermo l'agente scende dalla volante, viene al finestrino col blocchetto e poi torna (o corre se scappi).
 - v0.282 · 06/12/2026 · cognato · **Cambi di Luca Tuning a cinque livelli e cambiata vera**: su tutte le auto originale, marce lunghe, finale regolabile, da corsa a 6 marce regolabili, doppia frizione a 7; con la frizione automatica la cambiata dura da 0,4 s (serie) a 0,08 s (doppia frizione): giri che scendono, innesto, coppia che torna; innesto gommoso «glung» di serie, secco «ta-tac» da corsa.
 - v0.283 · 06/12/2026 · cognato · **Scarico silenzioso = suono originale**: con la valvola chiusa niente botti, scoppi, borbottio, ritmo del limitatore né fiamme; scarico, catalizzatore, aspirazione, valvola e wastegate suonano di serie, fischio del turbo più basso, qualche dB in meno. Aperto: tutto come prima
+- v0.284 · 06/12/2026 · proprietario · **Gare in strada**: ogni tanto (più spesso di notte, solo nei tratti liberi o a 150-160) un'auto preparata ti si affianca, sfanala e sgasa con lo scoppio: sfida a sprint fino al traguardo o a stacco di 200 m, puntata fino al tetto dei km (mai a credito), conto alla rovescia, rivale rosso sul radar, traguardo e distacco, incidente = persa, volanti che possono inseguirti, tre traguardi; si spengono in Impostazioni → Guida.

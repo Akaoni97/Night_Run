@@ -133,6 +133,8 @@ function radColore(rel, ev, myV) {
     if (game.placesOn && game.placesBetween) for (const p of game.placesBetween(a, b)) out.push({ x: p.x, t: 'posto', id: p.id, nome: p.what || p.name, col: p.col, txt: RAD_POSTI[p.id] || '•' });
     for (const e of game.ents || []) if (e.kind === 'drop' && e.x > a) out.push({ x: e.x, t: 'consegna', id: 'drop', nome: 'consegna', col: '#b8ff3a', txt: 'C' });
     if (game.polMap) for (const q of game.polMap(a, b)) out.push(q.t === 'span' ? { x: q.x, x2: q.x2, t: 'span', id: 'span' } : { x: q.x, t: 'pol', id: q.t, nome: RAD_POL[q.t] || 'POLIZIA' });
+    const GR = game.garaRadar && game.garaRadar();                  // gare.js: il traguardo dello sprint è la meta
+    if (GR && GR.fine) out.push({ x: GR.fine, t: 'meta', id: 'meta', nome: 'TRAGUARDO' });
     if (game.s && game.s.vg && typeof VG !== 'undefined') {
       const seen = new Set();
       for (const it of game.s.trunk || []) if ((it.kind === 'scatola' || it.kind === 'bancale') && !it.first && !seen.has(it.to)) {
@@ -305,6 +307,7 @@ function radColore(rel, ev, myV) {
       const fermo = e.still || e.hazard, pol = e.kind === 'police', tipo = radColore(rel, ev, myV);
       let col = pol ? (Math.floor(t * 6) % 2 ? '#ff2e4d' : '#4f7bff') : fermo ? '#6a6f80' : tipo === 'pari' ? (lungo ? COL.camion : e.vt === 'taxi' ? COL.taxi : COL.pari) : COL[tipo];
       if (T && e === T.e && liv) col = liv === 2 && Math.floor(t * 10) % 2 ? COL.rosso : liv === 2 ? '#ff8a6a' : COL.giallo;
+      if (e.gara) col = Math.floor(t * 4) % 2 ? '#ff2e3a' : '#ff7a7a';   // lo sfidante (gare.js)
       // scia: dalla parte da cui viene, lunga quanto si avvicina in fretta
       const dv = ev - myV;
       if (!fermo && Math.abs(dv) > 1.5) {
@@ -356,6 +359,11 @@ function radColore(rel, ev, myV) {
     cx.textAlign = 'right';
     if (now - lampoNo < 1400) { cx.fillStyle = COL.rosso; cx.fillText('ANGOLO CIECO!', w - pad, yi); }
     else if (liv === 2) { cx.fillStyle = Math.floor(t * 8) % 2 ? COL.rosso : '#fff'; cx.fillText(`FRENA · ${Math.round(T.gap)} m`, w - pad, yi); }
+    else if (game.gara && game.garaRadar) {                                 // gare.js: distacco e traguardo
+      const GR = game.garaRadar(), dv = Math.round(GR.distacco), dt2 = (dv >= 0 ? '+' : '−') + Math.abs(dv) + ' m';
+      cx.fillStyle = GR.fase !== 'corsa' ? COL.giallo : dv >= 0 ? COL.verde : COL.rosso;
+      cx.fillText(GR.fase === 'corsa' ? (GR.manca != null ? `GARA ${dt2} · ${fmtD(GR.manca)}` : `STACCO ${dt2} / ${GARA.stacco}`) : GR.fase === 'conto' ? 'GARA · PRONTI' : 'SFIDA!', w - pad, yi);
+    }
     else if (mossa && mossa.lane) { cx.fillStyle = Math.floor(t * 8) % 2 ? COL.rosso : '#fff'; cx.fillText(game.pol.presaK > 0.05 ? `PRESA ${Math.round(game.pol.presaK * 100)}% · ESCI!` : `BLOCCO · CORSIA ${mossa.lane}`, w - pad, yi); }
     else if (cs && cs.length) { cx.fillStyle = ph ? '#ff2e4d' : '#ffd23f'; cx.fillText((cs.every((C) => C.fase === 'perso') ? 'RICERCA · ' : '') + 'VOLANTI ' + cs.length, w - pad, yi); }
     else if (game.polState && game.polState().fuga) { cx.fillStyle = ph ? '#ff2e4d' : '#ffd23f'; cx.fillText('RICERCATO', w - pad, yi); }
