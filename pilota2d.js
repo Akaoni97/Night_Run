@@ -133,6 +133,19 @@
   };
 
   // il guidatore. G: geometria dell'auto (hx, hy testa, wy, wr), spr: sprite (con spr.hd), st: stato della vista
+  // tutti i vetri dell'abitacolo nella fascia dei finestrini (anche quelli dietro): la luce interna li accende tutti.
+  // Stesso criterio del vetro riconosciuto qui sopra; in cache sul disegno
+  S.glassAll = function (hd, B) {
+    const key = B.top + ':' + B.bot; if (hd._gmA && hd._gmA.key === key) return hd._gmA.c;
+    const w = hd.width, h = hd.height, d = hd.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    const c = document.createElement('canvas'); c.width = w * F; c.height = h * F; const x = c.getContext('2d'); x.fillStyle = '#fff';
+    for (let y = Math.max(0, B.top - 1); y <= Math.min(h - 1, B.bot + 1); y++) for (let xx = 0; xx < w; xx++) {
+      const i = (y * w + xx) * 4, r = d[i], gg = d[i + 1], b = d[i + 2], L = (r + gg + b) / 3, mx = Math.max(r, gg, b), sat = (mx - Math.min(r, gg, b)) / Math.max(1, mx);
+      if (d[i + 3] > 0 && b >= r + 4 && L > 60 && L < 242 && sat < 0.385) x.fillRect(xx * F, y * F, F, F);
+    }
+    hd._gmA = { key, c }; return c;
+  };
+
   S.drawDriver = function (g, spr, G, st, s, k) {
     const hd = spr.hd || spr, w = hd.width, h = hd.height;
     const M = this.glassMasks(hd, G);
@@ -225,6 +238,51 @@
       sx2.fillStyle = `rgba(6,8,14,${0.5 + 0.2 * nt})`; sx2.fillRect(0, Math.max(0, B.top - 1) * F, Sh.width, ey - Math.max(0, B.top - 1) * F);
       sx2.globalCompositeOperation = 'destination-in'; sx2.drawImage(M.win, 0, 0);
       x.globalCompositeOperation = 'destination-over'; x.drawImage(Sh, 0, 0);
+    }
+    // luce interna (v0.278): di notte l'abitacolo è acceso dietro i vetri. Cruscotto ambra davanti in basso, un velo caldo
+    // in tutto l'abitacolo e, a motore spento (parcheggiato, scendendo), la plafoniera dal tetto. Sotto la figura
+    // (destination-over), solo dove c'è vetro; `this._drvWin` dice a street2d.js dove mettere la pozza di luce
+    M2.dome = (M2.dome || 0) + ((s.ign ? 0 : 1) - (M2.dome || 0)) * Math.min(1, dt * (s.ign ? 3 : 1.6));
+    const ik = nt * (this.luceInterna === false ? 0 : 1);
+    this._drvWin = null;
+    if (ik > 0.05 && B && M.n > 12) {
+      const x0 = B.x0 != null ? B.x0 : (G.hx ?? 108) - 14, x1 = B.x1 != null ? B.x1 : (G.hx ?? 108) + 14, ym = (B.top + B.bot) / 2;
+      const I = this._drvI || (this._drvI = document.createElement('canvas'));
+      if (I.width !== L.width || I.height !== L.height) { I.width = L.width; I.height = L.height; }
+      const ix = I.getContext('2d'); ix.globalCompositeOperation = 'source-over'; ix.clearRect(0, 0, I.width, I.height);
+      const on = s.ign ? 1 : 0.35, dome = M2.dome;
+      ix.fillStyle = `rgba(7,9,16,${0.55 * ik})`; ix.fillRect(0, (B.top - 1) * F, I.width, (bh + 2) * F);                         // di notte dietro il vetro è buio...
+      ix.fillStyle = `rgba(255,176,118,${(0.08 + 0.1 * dome) * ik})`; ix.fillRect(0, (B.top - 1) * F, I.width, (bh + 2) * F);   // ...con un velo caldo
+      const dx0 = x1 * F, dy0 = (B.bot + 1) * F, dr = Math.max(bh * 1.5, (x1 - x0) * 0.7) * F;
+      const dg = ix.createRadialGradient(dx0, dy0, 0, dx0, dy0, dr);                                                         // cruscotto
+      dg.addColorStop(0, `rgba(255,158,70,${0.85 * on * ik})`); dg.addColorStop(0.5, `rgba(255,140,64,${0.38 * on * ik})`); dg.addColorStop(1, 'rgba(255,140,64,0)');
+      ix.fillStyle = dg; ix.fillRect(0, 0, I.width, I.height);
+      if (s.ign) {                                                                                                           // schermo della radio: un filo di azzurro
+        const sg = ix.createRadialGradient(dx0 - 2 * F, dy0, 0, dx0 - 2 * F, dy0, bh * 0.8 * F);
+        sg.addColorStop(0, `rgba(110,210,255,${0.4 * ik})`); sg.addColorStop(1, 'rgba(110,210,255,0)'); ix.fillStyle = sg; ix.fillRect(0, 0, I.width, I.height);
+      }
+      if (dome > 0.02) {                                                                                                     // plafoniera
+        const px = (x0 + (x1 - x0) * 0.1) * F, py = (B.top - 0.5) * F, pr = Math.max(bh * 2.2, (x1 - x0) * 1.1) * F;   // al centro del tetto, tra davanti e dietro
+        const pg = ix.createRadialGradient(px, py, 0, px, py, pr);
+        pg.addColorStop(0, `rgba(255,236,190,${0.7 * dome * ik})`); pg.addColorStop(0.5, `rgba(255,222,165,${0.34 * dome * ik})`); pg.addColorStop(1, 'rgba(255,222,165,0)');
+        ix.fillStyle = pg; ix.fillRect(0, 0, I.width, I.height);
+      }
+      // maschera: il vetro del pilota più tutti gli altri vetri dell'abitacolo
+      const MA = hd.getContext ? this.glassAll(hd, B) : null;
+      if (MA) { const U = this._drvU || (this._drvU = document.createElement('canvas')); if (U.width !== I.width || U.height !== I.height) { U.width = I.width; U.height = I.height; }
+        const ux = U.getContext('2d'); ux.clearRect(0, 0, U.width, U.height); ux.drawImage(M.glass, 0, 0); ux.drawImage(MA, 0, 0);
+        ix.globalCompositeOperation = 'destination-in'; ix.drawImage(U, 0, 0); }
+      else { ix.globalCompositeOperation = 'destination-in'; ix.drawImage(M.glass, 0, 0); }
+      x.globalCompositeOperation = 'destination-over'; x.drawImage(I, 0, 0);
+      // la figura in controluce prende la plafoniera da sopra (source-atop: solo su di lei)
+      if (dome > 0.02) {
+        x.globalCompositeOperation = 'source-atop';
+        const tg = x.createLinearGradient(0, (B.top - 1) * F, 0, (B.bot + 1) * F);
+        tg.addColorStop(0, `rgba(255,228,175,${0.18 * dome * ik})`); tg.addColorStop(1, 'rgba(255,228,175,0)');
+        x.fillStyle = tg; x.fillRect(x0 * F - 20 * F, (B.top - 1) * F, (x1 - x0 + 40) * F, (bh + 2) * F);
+      }
+      const ku = spr.width / w;
+      this._drvWin = { x: (x0 + x1) / 2 * ku, y: ym * ku, rx: (x1 - x0) * 0.8 * ku, ry: bh * 1.4 * ku, a: (0.32 + 0.4 * dome) * ik, dome };
     }
     // riflessi della strada sul vetro: due lame chiare inclinate che scorrono all'indietro
     x.globalCompositeOperation = 'source-over';
