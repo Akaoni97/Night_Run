@@ -270,9 +270,10 @@ function cmpVolScrivi(o) {
 function cmpVol() { const v = cmpVolLeggi().vol; return Math.max(0, Math.min(1.5, v)); }
 // volume del singolo componente (valvola, turbo, scarico...): moltiplica ogni suo colpo e anello, anche nell'ascolto
 function cmpVolSlot(slot) { const v = cmpVolLeggi().slot[slot]; return Number.isFinite(v) ? Math.max(0, Math.min(CMP_VOL_MAX, v)) : 1; }
-// scoppi al limitatore e nel 2-step/3-step (sintesi e campioni «pop & bang» e «limitatore»), v0.158: il livello di prima era
-// troppo forte e copriva il motore; quello diventa il massimo del cursore (200 %, un pelo sotto), il 100 % è la metà
-function cmpLimG() { return 0.95 * cmpVolSlot('scoppiLim') / 2; }
+// scoppi al limitatore e nel 2-step/3-step (sintesi e campioni «pop & bang» e «limitatore»). v0.158: il livello di prima copriva
+// il motore e il 100 % era la metà. v0.270 (Luca: più presenti, col botto pulito non grattano più): il 100 % è il livello che prima
+// era il 200 %, il 200 % il doppio
+function cmpLimG() { return 0.95 * cmpVolSlot('scoppiLim'); }
 function cmpVolSet(slot, v) {
   const o = cmpVolLeggi(), n = Math.max(0, Math.min(slot ? CMP_VOL_MAX : 1.5, +v || 0));
   if (slot) { const sl = Object.assign({}, o.slot); if (Math.abs(n - 1) < 1e-6) delete sl[slot]; else sl[slot] = n; cmpVolScrivi({ vol: o.vol, slot: sl }); }
@@ -468,13 +469,13 @@ class CampioniPlayer {
         const P = CMP_KIT[R.mappa].trig || { rate: 1, over: 0.7 };
         let rate = 0;
         if (lift && (sim.ovr || 0) < 2.8 && st.burR > CMP.popRpm) rate = P.rate * (1 - (sim.ovr || 0) / 2.8) * Math.min(1, rpm / 5000);
-        else if (cut === 2 && X.spark) rate = P.rate * 1.6;
+        else if (cut === 2 && X.spark && !(sim.seqT > 0)) rate = P.rate * 1.6;   // col limitatore a ritmo (v0.270) i botti li dà la sequenza in dsp.js: niente colpi sfasati
         if (rate > 0 && t >= st.popBusy && Math.random() < rate * dt) { const d = this.shotPick('mappa', R.mappa, G.mappa * (0.75 + 0.25 * Math.random()) * (cut === 2 ? cmpLimG() : cmpVolSlot('scoppi'))); st.popBusy = t + (d ? d * P.over : 0.2); }
       }
       if (!lift && st.cut === 1 && thr > 0.12) this.fade('mappa', 0.06);
     }
     // limitatore: un colpo (a volte) a ogni nuovo taglio d'accensione; nelle cambiate col 3-step la fucilata
-    if (R.limitatore && run && X.spark && (cut === 2 || cut === 3) && cut !== st.cut) {
+    if (R.limitatore && run && X.spark && (cut === 2 || cut === 3) && cut !== st.cut && !(sim.seqT > 0)) {
       const P = CMP_KIT[R.limitatore].trig;
       if (t - st.limLast > P.mi) {
         const p = cut === 2 ? P.e2 : still ? P.e3 : P.flat;
@@ -597,7 +598,7 @@ if (typeof window !== 'undefined') Object.assign(window, { CMP, CMP_SLOT, CMP_KI
         + '<p class="of-hint" style="margin-top:-4px">Gli scoppiettii al rilascio li fanno <b>scarico</b> e <b>catalizzatore / collettore</b>: di serie niente, col primo livello cominciano, poi sempre di più. Qui ne regoli solo il volume.</p>';
       const lv = Math.round(cmpVolSlot('scoppiLim') * 100);
       h += `<div class="cmp-vol"><span>SCOPPI AL LIMITATORE</span><input type="range" data-cmp-vol="scoppiLim" min="0" max="${CMP_VOL_MAX * 100}" step="5" value="${lv}" aria-label="Volume degli scoppi al limitatore, nel 2-step e nel 3-step"><b id="cmpVolOut-scoppiLim">${lv} %</b></div>`
-        + '<p class="of-hint" style="margin-top:-4px">I botti al limitatore col taglio d\'accensione e la mappa pop &amp; bang, nel launch (2-step) e nelle cambiate (3-step). Al 200 % sono forti come prima.</p>'; }
+        + '<p class="of-hint" style="margin-top:-4px">I botti al limitatore col taglio d\'accensione e la mappa pop &amp; bang, nel launch (2-step), nelle cambiate (3-step) e nel limitatore a ritmo.</p>'; }
     for (const S of CMP_SLOT) {
       const why = cmpServe(S.id, x), auto = cmpAuto(S.id, x), now = res[S.id], v = m[S.id] || 'auto';
       const spenta = S.id === 'mappa' && now && !((NR().sim || {}).cfg || {}).pops;                 // valvola dello scarico chiusa: niente botti

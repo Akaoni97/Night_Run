@@ -120,7 +120,7 @@ class EngineDSP {
     // schiocco, colpo sordo, boato dell'auto) più l'onda d'urto a N dell'inizio, con un corpo nei medi bassi che si sente anche
     // dalle casse piccole; arriva all'uscita a parte. Senza il flag tutto come prima
     this.popClean = 0; this.pcBP = new BQ(); this.pcLP = new BQ().set('lp', 6500, 0.7, sr); this.pcHP = new BQ().set('hp', 55, 0.7, sr);
-    this.pcCab = new BQ().set('lp', 2400, 0.7, sr); this.popG = 0.72; this.popNext = 0;   // v0.267: 0,72 (era 0,85) con la raffica nuova
+    this.pcCab = new BQ().set('lp', 2400, 0.7, sr); this.popG = 0.82; this.popNext = 0;   // v0.270: 0,82 (Luca: un pelo più presente; v0.267 0,72, prima 0,85)
     // v0.267, misurato sul video di botti che piace a Luca (docs/bang/RIFERIMENTO.md): il botto vero è una raffica di rumore larga
     // (forte da 150 Hz a 6 kHz, il massimo tra 400 Hz e 2,5 kHz) che resta piena 12-20 ms e poi crolla (−10 dB a 30 ms, −15 a 50),
     // più una coda morbida di strada (−7 dB a 30 ms, −21 a 100 ms, sfuma in 0,4-1 s secondo l'ambiente) che non è un'eco a ripetizioni.
@@ -128,9 +128,14 @@ class EngineDSP {
     this.pcPk = [0, 0, 0]; this.pcBoHP = new BQ(); this.pcBoHP2 = new BQ(); this.pcBoLP = new BQ(); this.pcBoLP2 = new BQ();
     this.pcTlL = [new BQ(), new BQ()]; this.pcTlR = [new BQ(), new BQ()]; this.pcTdL = new BQ(); this.pcTdR = new BQ(); this.pcTlCab = [new BQ().set('lp', 1600, 0.7, sr), new BQ().set('lp', 1600, 0.7, sr)];
     this.pcFl = 0; this.pcFlT = 0; this.pcRaf = 4;
-    // il botto «buca» il motore: per un attimo motore e borbottio scendono (fino a −4,4 dB, si riprendono in ~0,25 s), come nel video
+    // il botto «buca» il motore: per un attimo motore e borbottio scendono (fino a −6 dB, si riprendono in ~0,25 s; col ritmo in 0,07 s), come nel video
     // dove il botto sta 10-14 dB sopra il resto. pcDk: inviluppo che segue la raffica
     this.pcDk = 0; this.pcDkA = 1 - Math.exp(-1 / (sr * 0.001)); this.pcDkR = 1 - Math.exp(-1 / (sr * 0.25));
+    this.pcDkR2 = 1 - Math.exp(-1 / (sr * 0.07));   // col limitatore a ritmo il motore torna su in fretta tra un colpo e l'altro: ruggito, BOTTO, ruggito
+    // limitatore a ritmo (v0.270): sequencer con l'orologio del suono (preciso al campione, la fisica arriva a 60 messaggi al secondo).
+    // sq = stato del limitatore vero (T.seq dalla fisica, sequenza in cfg.seq), sqPrev = anteprima; sqOn = ritmo in corso (niente scoppi a caso)
+    this.sq = null; this.sqPrev = null; this.sqOn = false;
+    this.sqG = 1; this.sqGk = 1 - Math.exp(-1 / (sr * 0.15));   // col ritmo il motore scende di 8 dB (in 0,15 s): a gas pieno è quasi al massimo e il botto non avrebbe spazio sopra
     this.botto = { hold: 0.011, holdA: 0.007, tau: 0.009, corpo: 0.42, coda: 1.5, codaRT: [0.38, 0.55, 0.9], codaK: [1, 0.8, 0.6], bur: 0.5 };
     this.pops = []; this.popV = []; this.popEnv = 0; this.popB = { f: 1, crack: 1, len: 1, thump: 1, vary: 1, boom: 0, bf: 1, mid: 1 };
     this.bV = []; for (let q = 0; q < 5; q++) this.bV.push({ e: 0, dec: 0, ph: 0, f: 80, ft: 50, fd: 0, n: 0, lc: 0.1, ne: 0, nd: 0 });   // voci del borbottio (gorgoglio al rilascio)
@@ -195,7 +200,9 @@ class EngineDSP {
 
   msg(m) {
     if (m.pop !== undefined) { this.popAsk = true; this.addPop(!!m.pop); this.popAsk = false; }                       // uno scoppio chiesto dal gioco (fiamma da kit o da cambiata: ogni fiamma ha il suo botto)
-    if (m.p) Object.assign(this.T, m.p);
+    // anteprima del limitatore a ritmo (centralina.js, ▶ Ascolta): la sequenza suonata col botto vero per qualche giro, anche a motore spento
+    if (m.ascolta !== undefined) this.sqPrev = m.ascolta && m.ascolta.passi ? { passi: m.ascolta.passi, ms: m.ascolta.ms, sw: m.ascolta.sw || 0, t: 0, last: -1, fine: (m.ascolta.giri || 2) * m.ascolta.passi.length * m.ascolta.ms / 1000 } : null;
+    if (m.p) { Object.assign(this.T, m.p); if (this.sqOn && this.sq && Math.abs(this.sq.t - (this.T.seqT || 0)) > 0.03) this.sq.t = this.T.seqT || 0; }
     if (m.cfg) this.configure(Object.assign(this.cfg, m.cfg));
     if (m.env !== undefined || m.cfg) this.setEnv(m.env !== undefined ? m.env : this.env);
     // fx: suoni registrati che prendono il posto della sintesi. bov/pop/turbo = campioni caricati dall'utente (samples.js);
@@ -397,6 +404,44 @@ class EngineDSP {
     return o;
   }
 
+  // limitatore a ritmo (v0.270): passo e fase dopo t secondi, come seqPasso di sim.js (qui dentro perché nel worklet arriva solo la classe)
+  seqPasso(q, t) {
+    const ms = q.ms / 1000, sw = Math.min(0.45, Math.max(0, q.sw || 0)), pair = 2 * ms, tp = t % pair, a = ms * (1 + sw), odd = tp >= a;
+    return { k: Math.floor(t / pair) * 2 + (odd ? 1 : 0), fase: odd ? (tp - a) / (ms * (1 - sw)) : tp / a };
+  }
+  seqInizio(q, k) { const ms = q.ms / 1000, sw = Math.min(0.45, Math.max(0, q.sw || 0)); return Math.floor(k / 2) * 2 * ms + (k % 2 ? ms * (1 + sw) : 0); }
+  // un blocco di n campioni: i colpi della sequenza che cominciano qui dentro, ognuno al suo campione
+  seqBlocco(n) {
+    const T = this.T, dt = n / this.sr;
+    let q = null, st = null;
+    if (this.sqPrev) { q = st = this.sqPrev; this.sqOn = false; }
+    else if (T.seq && this.cfg.seq && this.cfg.seq.passi && this.cfg.seq.ms > 0) {
+      q = this.cfg.seq;
+      if (!this.sqOn || !this.sq) this.sq = { t: T.seqT || 0, last: -1 };   // si entra nella zona del limitatore: l'orologio parte da dove è la fisica
+      st = this.sq; this.sqOn = true;
+    } else { this.sqOn = false; return; }
+    const N = q.passi.length, t0 = st.t, t1 = t0 + dt;
+    let k = this.seqPasso(q, t0).k; if (this.seqInizio(q, k) < t0 - 1e-9) k++;
+    for (; this.seqInizio(q, k) < t1; k++) {
+      if (k <= st.last) continue;
+      st.last = k; const v = q.passi[k % N] | 0;
+      if (v) this.addSeqPop(v, Math.round((this.seqInizio(q, k) - t0) * this.sr));
+    }
+    st.t = t1;
+    if (this.sqPrev && st.t > this.sqPrev.fine) this.sqPrev = null;
+  }
+  // un colpo della sequenza: sempre uguale (niente doppi, niente ritardo a caso), l'accento grosso e basso, il colpo secco e più alto
+  addSeqPop(v, off) {
+    if (this.pops.length > 12) return;
+    const big = v >= 2, B = this.popB;
+    let a = (big ? 1.8 : 0.95) * (0.96 + 0.08 * Math.abs(this.r()));
+    a *= 0.55 + 0.45 * Math.min(1.6, this.tn.cat.pop || 0);
+    a *= this.cfg.limPopVol ?? 1;
+    const rk = 0.92 + 0.2 * Math.min(1, (this.S.rpm || 3000) / 7000), f = 68 * B.f * rk * (big ? 0.88 : 1.08), len = B.len * (big ? 1.3 : 0.75);
+    const bk = B.boom > 0 ? B.boom * (big ? 1.2 : 0.5) : 0, bfm = (B.bf || 1) * (big ? 0.82 : 1.25), blm = big ? 1.5 : 0.6;
+    this.pops.push({ bk, bfm, blm, d: Math.max(1, off + Math.round(0.001 * this.sr)), a, f, tf: 88 * B.f, len, br: B.crack * (big ? 1 : 1.15), nc: 1, tk: B.thump * (big ? 1.15 : 0.9) });
+    this.popN = (this.popN || 0) + 1; this.popBig = big; this.popA = a; this.popC = 2; this.popK = 'seq';
+  }
   addPop(big) {
     if (this.pops.length > 12) return;
     // botto pulito: quelli che nascono da soli (rilascio, limitatore) almeno 110-180 ms (v0.267; prima 80-180) l'uno dall'altro: a raffica si fondono e grattano.
@@ -477,7 +522,7 @@ class EngineDSP {
       if (lope > 0 && Math.abs(this.r()) < 0.09 * lope) jitter *= 0.35 + 0.3 * Math.abs(this.r());
       comb = Math.pow(ch, 0.9) * jitter;
       // soft cut: anticipo tolto a caso cilindro per cilindro, il motore ronza e sputacchia contro il limite
-      if (T.soft > 0.04 && Math.abs(this.r()) < T.soft * 0.7) { comb *= 0.12 + 0.2 * Math.abs(this.r()); if (Math.abs(this.r()) < T.soft * 0.25) this.addPop(false); }
+      if (T.soft > 0.04 && Math.abs(this.r()) < T.soft * 0.7) { comb *= 0.12 + 0.2 * Math.abs(this.r()); if (!this.sqOn && Math.abs(this.r()) < T.soft * 0.25) this.addPop(false); }   // col ritmo (v0.271) niente scoppi a caso nei passi «spinge»
       // ogni scoppio dà una piccola spinta all'albero: la velocità oscilla dentro il ciclo
       this.flu += (0.03 + 0.05 * lope) * comb * Math.min(1, 1100 / Math.max(S.rpm, 300));
       if (S.rattle > 0.01) this.rattle += S.rattle * (0.6 + 0.4 * Math.abs(this.r()));
@@ -503,6 +548,7 @@ class EngineDSP {
       if (T.cut === 1 && Math.abs(this.r()) < ch * 0.2) big = true;
       else if (T.cut === 2) { ch = sp ? (this.cfg.pops ? 0.34 : 0.16) * Math.max(pm, this.cfg.pops ? 1 : 0.5) : 0.02 * Math.min(1, pm); big = true; }   // v0.158: di serie niente; col taglio d'accensione ci sono sempre
       else if (T.cut === 3) { ch = (this.cfg.pops ? 0.55 : 0.3) * Math.max(pm, this.cfg.pops ? 1 : 0.5); big = true; }
+      if (this.sqOn && T.cut >= 2) ch = 0;   // limitatore a ritmo: i botti li dà la sequenza, non il caso
       if (Math.abs(this.r()) < ch) this.addPop(big || Math.abs(this.r()) < 0.15);
     }
     // borbottio al rilascio: dopo aver mollato il gas ad alti giri il motore gorgoglia a raffiche (si spegne in qualche secondo, più lungo con le mappe pop & bang)
@@ -586,6 +632,7 @@ class EngineDSP {
 
   render(outL, outR, n) {
     const sr = this.sr, S = this.S, cfg = this.cfg, cyl = this.cyl, tn = this.tn;
+    this.seqBlocco(n);
     const TAU = 6.283185307179586;
     for (let i = 0; i < n; i++) {
       if ((this.k++ & 31) === 0) this.control();
@@ -715,7 +762,7 @@ class EngineDSP {
         pd = this.pcHP.p(pd);
         if (cfg.view === 0) pd = this.pcCab.p(pd) * 1.2; else if (cfg.view === 2) pd *= 0.45;
         popDry = pd * this.popMute;
-        { const tg = Math.min(1, boE * 0.8) * this.popMute; this.pcDk += (tg - this.pcDk) * (tg > this.pcDk ? this.pcDkA : this.pcDkR); }
+        { const rit = this.sqOn || this.sqPrev, tg = (rit ? (boE > 0.05 ? Math.min(1, 0.75 + 0.15 * boE) : 0) : Math.min(1, boE * 0.8)) * this.popMute; this.pcDk += (tg - this.pcDk) * (tg > this.pcDk ? this.pcDkA : rit ? this.pcDkR2 : this.pcDkR); }
         if (tbE + tdE > 1e-4) {   // coda di strada: chiara che si spegne in fretta + cupa che resta, diversa a destra e a sinistra
           const nl = this.r(), nr = this.r();
           let tl = this.pcTlL[1].p(this.pcTlL[0].p(nl)) * tbE + this.pcTdL.p(nl) * tdE * 1.3;
@@ -1007,7 +1054,10 @@ class EngineDSP {
       const eo = cab ? 1 + 4 * wo : 1, ro = cab ? 1 + 2.5 * wo : 1;   // finestrino aperto: l'eco della città e della galleria entra
       // il botto pulito arriva qui da solo: niente eco, niente riverbero, niente tetto del motore (solo uno morbido suo, oltre ~0,5)
       // v0.267: la coda di strada del botto (popTL/popTR) entra qui con lui, diversa per lato
-      const dk = this.popClean ? 1 - 0.4 * this.pcDk : 1;   // v0.267: il motore si fa da parte sotto il botto
+      // v0.267: il motore si fa da parte sotto il botto (v0.270: fino a −6 dB, era −4,4). Col limitatore a ritmo molto di più (−17 dB
+      // sui colpi, −26 sugli accenti): nel taglio d'accensione il motore tace e il botto esce, nei passi «spinge» torna a ruggire
+      this.sqG += ((this.popClean && (this.sqOn || this.sqPrev) ? 0.4 : 1) - this.sqG) * this.sqGk;
+      const dk = this.popClean ? (1 - (this.sqOn || this.sqPrev ? 0.95 : 0.5) * this.pcDk) * this.sqG : 1;
       const pg = cfg.vol * this.popG / 0.98, bd = burDry ? 0.9 * Math.tanh(burDry * g) * dk : 0;
       const pdL = (popDry || popTL ? 0.98 * Math.tanh((popDry + popTL) * pg) : 0) + bd;
       const pdR = (popDry || popTR ? 0.98 * Math.tanh((popDry + popTR) * pg) : 0) + bd;

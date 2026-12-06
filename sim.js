@@ -4,6 +4,12 @@
 // ============================================================================
 const SIM_CLAMP = (x, a, b) => (x < a ? a : x > b ? b : x);
 const SIM_SS = (a, b, x) => { const t = SIM_CLAMP((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+// limitatore a ritmo (v0.270): a che passo della sequenza siamo dopo t secondi e a che punto del passo (fase 0-1). sq.ms = durata
+// di un passo, sq.sw = swing (0-0,45: i passi dispari partono più tardi di sw × ms e durano di meno). dsp.js ha la stessa regola
+function seqPasso(sq, t) {
+  const ms = sq.ms / 1000, sw = SIM_CLAMP(sq.sw || 0, 0, 0.45), pair = 2 * ms, tp = t % pair, a = ms * (1 + sw), odd = tp >= a;
+  return { k: Math.floor(t / pair) * 2 + (odd ? 1 : 0), fase: odd ? (tp - a) / (ms * (1 - sw)) : tp / a };
+}
 
 // turbo (v0.106): fb = quanto la pressione aumenta il flusso allo scarico, over = quanto il compressore potrebbe
 // superare il target, crack = da che frazione del target comincia ad aprire la wastegate, wgLag = ritardo della capsula (s),
@@ -403,9 +409,12 @@ class SupraSim {
       if (this.stutter) { this.stuT = ((this.stuT || 0) + h) % 0.13; this.cutLaunch = rpm > P.launchRpm - 350 && (this.stuT < 0.065 || rpm > P.launchRpm); }
       else if (this.launchArmed) { if (this.cutLaunch) { if (rpm < P.launchRpm - 150) this.cutLaunch = false; } else if (rpm > P.launchRpm) this.cutLaunch = true; }
       else this.cutLaunch = false;
-      // limitatore a ritmo (v0.260, centralina.js): al limitatore o al launch taglia seguendo una sequenza di passi (1 = taglio
-      // d'accensione, cioè uno scoppio; 0 = spinge). Nei passi «spinge» oltre il limite toglie coppia senza tagliare (softK, muto),
-      // così il ritmo non si rompe; oltre il limite + 300 giri taglia comunque. Senza P.limSeq tutto come prima
+      // limitatore a ritmo (v0.260, centralina.js): al limitatore o al launch taglia seguendo una sequenza di passi (0 = spinge,
+      // 1 = colpo, 2 = BOTTO con l'accento). Nei passi «spinge» oltre il limite toglie coppia senza tagliare (softK, muto),
+      // così il ritmo non si rompe; oltre il limite + 300 giri taglia comunque. Senza P.limSeq tutto come prima.
+      // v0.270: ogni colpo taglia solo la prima parte del suo passo (metà; l'accento l'80 %, il motore cala di più), così due
+      // colpi di fila restano due scoppi e non un taglio lungo; swing (sq.sw): i passi dispari partono un po' più tardi.
+      // seqN conta i colpi (seqBig = l'ultimo era un accento); i botti li suona dsp.js col suo orologio (T.seq, T.seqT)
       const sq = P.limSeq;
       if (sq && (lt === 'spark' || lt === 'stutter') && I.thr > 0.5) {
         // si entra a 180 giri dal limite e si resta finché il gas è giù e i giri non crollano (il ritmo non riparte da capo a ogni rimbalzo)
@@ -413,13 +422,15 @@ class SupraSim {
         const zL = sq.lch && Math.abs(this.v) < 1.5 && (this.launchArmed || (lt === 'stutter' && cfg.launch && this.gear === 0)) && rpm > P.launchRpm - giu;
         const zM = sq.lim && !zL && rpm > lim - giu;
         if (zL || zM) {
-          const top = zL ? P.launchRpm : lim, n = sq.passi.length;
+          const top = zL ? P.launchRpm : lim, n = sq.passi.length, st = seqPasso(sq, this.seqT || 0);
           this.seqT = (this.seqT || 0) + h + 1e-9;
-          const taglia = !!sq.passi[Math.floor(this.seqT * 1000 / sq.ms) % n] || rpm > top + 300;
+          const v = sq.passi[st.k % n] | 0;
+          if (v && st.k !== this.seqK) { this.seqK = st.k; this.seqN = (this.seqN | 0) + 1; this.seqBig = v >= 2; }
+          const taglia = (v > 0 && st.fase < (v >= 2 ? 0.8 : 0.5)) || rpm > top + 300;
           if (!taglia && rpm > top) this.softK = Math.min(this.softK, 1 - SIM_SS(top, top + 220, rpm));
           if (zL) { this.cutLaunch = taglia; this.cutLim = false; } else { this.cutLim = taglia; this.cutT = 0; }
-        } else this.seqT = 0;
-      } else this.seqT = 0;
+        } else { this.seqT = 0; this.seqK = -1; }
+      } else { this.seqT = 0; this.seqK = -1; }
       if (this.thr < 0.02 && rpm > 1700 && !this.shiftSeq) this.dfco = true;
       if (this.thr > 0.03 || rpm < 1250) this.dfco = false;
     } else { this.cutLim = this.cutLaunch = this.dfco = false; }
@@ -656,6 +667,7 @@ class SupraSim {
     return {
       knock: (this.tune.knock || 0) * (this.running && this.thr > 0.6 && this.rpm > 2500 ? 1 : 0),   // battito in testa (centralina.js, v0.260)
       rpm: this.rpm, charge: this.charge * (0.35 + 0.65 * (this.softK ?? 1)), soft: 1 - (this.softK ?? 1), air: this.air, thr: this.thr, boost: this.pipeP, turbo: this.tur,
+      seq: this.seqT > 0 ? 1 : 0, seqT: this.seqT || 0,   // limitatore a ritmo (v0.270): dsp.js suona i colpi della sequenza col suo orologio
       cut: this.cut, ovr: this.ovr, running: this.running ? 1 : 0, starter: this.starter ? 1 : 0,
       speed: Math.abs(this.v), spin: Math.max(SIM_CLAMP((Math.abs(vw - this.v) - 1.5) / 5, 0, 1), this.locked ? SIM_CLAMP(Math.abs(this.v) / 10, 0, 0.9) : 0), abs: this.abs ? 1 : 0, tc: this.tcAct ? 1 : 0, iat: this.iat || 0,
       drive: Math.abs(this.Tc * this.ratio(this.gear)) / 3000, gearRpm: this.ww * this.ratio(this.gear) * 9.5493,

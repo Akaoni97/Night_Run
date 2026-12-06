@@ -42,19 +42,25 @@ const ECU_MAPPE = [
   { id: 'pista', nome: 'Pista', nota: 'Tutto per i cavalli in alto, al limite del sicuro.', v: { mix: 1, adv: 2, boost: 1, vvt: 1, pop: 1 } },
   { id: 'show', nome: 'Raduno', nota: 'Scoppi al massimo e miscela ricca per tenere fresco il motore.', v: { mix: -1, adv: 0, boost: 0, vvt: 0, pop: 2 } },
 ];
-// melodie del limitatore: 16 passi, 1 = taglio (scoppio), 0 = il motore spinge. ms = durata di un passo
+// melodie del limitatore: 16 passi, 0 = il motore spinge, 1 = colpo (taglio d'accensione, scoppio secco), 2 = BOTTO (accento: taglio
+// più lungo, scoppio grosso e basso). ms = durata di un passo, sw = swing (i passi dispari arrivano più tardi: 0 dritto, 0,33 shuffle).
+// v0.270: accenti e swing per dare musica al limitatore (prima tutti i colpi uguali e due colpi di fila erano un taglio solo)
 const ECU_RITMI = [
-  { id: 'mitraglia', nome: 'Mitragliatrice', passi: '1010101010101010', ms: 45, nota: 'Ta-ta-ta-ta regolare e fitto.' },
-  { id: 'galoppo', nome: 'Galoppo', passi: '1001001010010010', ms: 55, nota: 'Ta-ta-TAM, ta-ta-TAM.' },
-  { id: 'cuore', nome: 'Battito', passi: '1010000010100000', ms: 60, nota: 'Ba-bum… ba-bum. Da fermo fa paura.' },
-  { id: 'tamburo', nome: 'Tamburo', passi: '1000100010001011', ms: 50, nota: 'Cassa in quattro e rullata in fondo.' },
-  { id: 'valzer', nome: 'Valzer', passi: '1000001000001000', ms: 70, nota: 'Uno-due-tre, uno-due-tre.' },
-  { id: 'trap', nome: 'Trap', passi: '1011101010111010', ms: 40, nota: 'Raffiche a tre come un charleston.' },
-  { id: 'rally', nome: 'Anti-lag', passi: '1101011010110101', ms: 40, nota: 'Sporco e irregolare, da prova speciale.' },
-  { id: 'morse', nome: 'S.O.S.', passi: '1010100110110110', ms: 50, nota: 'Tre corti, tre lunghi… lo capisce solo chi sa.' },
+  { id: 'mitraglia', nome: 'Mitragliatrice', passi: '2111211121112111', ms: 42, sw: 0, nota: 'TA-ta-ta-ta fitto, l\'accento su ogni battuta.' },
+  { id: 'galoppo', nome: 'Galoppo', passi: '2011201120112011', ms: 55, sw: 0, nota: 'TAM-ta-ta, TAM-ta-ta: il cavallo che parte.' },
+  { id: 'cuore', nome: 'Battito', passi: '1200000012000000', ms: 70, sw: 0, nota: 'tu-TUM… tu-TUM. Da fermo fa paura.' },
+  { id: 'tamburo', nome: 'Cassa e rullata', passi: '2000100020001112', ms: 50, sw: 0, nota: 'Cassa dritta in quattro e la rullata che rientra.' },
+  { id: 'dembow', nome: 'Reggaeton', passi: '2001201020012010', ms: 75, sw: 0, nota: 'BUM-ta-BUM-ta: il dembow del raduno.' },
+  { id: 'clave', nome: 'Clave', passi: '2002002000202000', ms: 60, sw: 0, nota: 'Tre e due, il giro latino: tre botti, pausa, due.' },
+  { id: 'shuffle', nome: 'Shuffle', passi: '2010201020102012', ms: 55, sw: 0.33, nota: 'Ondeggia: i colpi in levare arrivano in ritardo.' },
+  { id: 'trap', nome: 'Trap', passi: '2001011120010111', ms: 38, sw: 0, nota: 'Botto grosso e raffiche fitte come un charleston.' },
+  { id: 'rally', nome: 'Anti-lag', passi: '2101101211010110', ms: 40, sw: 0.1, nota: 'Sporco e irregolare, da prova speciale.' },
+  { id: 'stomp', nome: 'Stomp', passi: '1010200010102000', ms: 75, sw: 0, nota: 'Pum-pum-BAM, pum-pum-BAM: lo stadio.' },
+  { id: 'morse', nome: 'S.O.S.', passi: '1010102002002000', ms: 55, sw: 0, nota: 'Tre corti, tre lunghi… lo capisce solo chi sa.' },
 ];
+const ECU_SWING = [[0, 'Dritto'], [0.15, 'Morbido'], [0.33, 'Shuffle']];
 const ECU = {
-  passi: 16, msMin: 25, msMax: 120,     // tempo di un passo del ritmo
+  passi: 16, msMin: 25, msMax: 160,     // tempo di un passo del ritmo (v0.270: fino a 160 ms per i giri lenti)
   sicurezza: 280,                       // giri sopra il limitatore (o il launch) dove taglia comunque: il motore non si stacca
   zona: 180,                            // il ritmo comincia sotto il limitatore di tanti giri
 };
@@ -123,14 +129,18 @@ function ecuApplica(TP, m, info) {
   s.ecuPopK = e.popK;
   return TP;
 }
-// il ritmo del limitatore per la fisica: { passi: [1,0,…], ms, lim, lch } o null (spento, o senza taglio d'accensione)
+// il ritmo del limitatore per la fisica: { passi: [2,0,1,…], ms, sw, lim, lch } o null (spento, o senza taglio d'accensione)
+const ECU_PASSI_RE = /^[012]{16}$/;
 function ecuRitmo(r, spark) {
   if (!r || !r.on || !spark) return null;
-  const p = String(r.passi || '').replace(/[^01]/g, '').slice(0, ECU.passi);
-  if (p.length < 2 || p.indexOf('1') < 0) return null;
+  const p = String(r.passi || '').replace(/[^012]/g, '').slice(0, ECU.passi);
+  if (p.length < 2 || !/[12]/.test(p)) return null;
   const ms = Math.max(ECU.msMin, Math.min(ECU.msMax, Math.round(+r.ms || 50)));
-  return { passi: p.split('').map(Number), ms, lim: r.dove !== 'launch', lch: r.dove !== 'lim' };
+  const sw = Math.max(0, Math.min(0.45, +r.sw || 0));
+  return { passi: p.split('').map(Number), ms, sw, lim: r.dove !== 'launch', lch: r.dove !== 'lim' };
 }
+// anteprima: quando suona ogni passo (secondi dall'inizio), con lo swing; stessa regola di seqPasso in sim.js e dsp.js
+function ecuTempi(n, ms, sw) { const t = [], m = ms / 1000; for (let k = 0; k < n; k++) t.push(Math.floor(k / 2) * 2 * m + (k % 2 ? m * (1 + (sw || 0)) : 0)); return t; }
 
 const NightCentralina = (() => {
   const base = {};                                                   // auto → parametri della fisica prima della mappa (per i CV in anteprima)
@@ -222,6 +232,12 @@ const NightCentralina = (() => {
 .ecu-seq button { aspect-ratio: 1 / 1.25; padding: 0; border: 0; cursor: pointer; background: #1b1724; box-shadow: inset 0 0 0 1px #3a3348; position: relative; }
 .ecu-seq button:nth-child(4n+1) { box-shadow: inset 0 0 0 1px #5a5068; }
 .ecu-seq button.x { background: radial-gradient(circle at 50% 60%, #fff3c8, #ff8a2a 45%, #c2300a); box-shadow: 0 0 10px rgba(255,120,40,.6); }
+.ecu-seq button.xx { background: radial-gradient(circle at 50% 55%, #ffffff, #ffd06a 30%, #ff3d2a 70%, #7a0c06); box-shadow: 0 0 16px rgba(255,80,40,.9), inset 0 0 0 2px #fff3c8; }
+.ecu-seq button.xx::after { content: '!'; position: absolute; inset: 0; display: grid; place-items: center; font: 900 12px/1 var(--f-data, monospace); color: #3a0a04; }
+.ecu-seq button.xx.pl { transform: scale(1.2); }
+.ecu-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -2px 0 8px; font: 700 10px/1.2 var(--f-data, monospace); letter-spacing: .06em; color: var(--e-dim); text-transform: uppercase; }
+.ecu-leg i { display: inline-block; width: 10px; height: 12px; margin-right: 5px; vertical-align: -2px; background: #1b1724; box-shadow: inset 0 0 0 1px #3a3348; }
+.ecu-leg i.x { background: #ff8a2a; box-shadow: none; } .ecu-leg i.xx { background: #ff3d2a; box-shadow: 0 0 6px #ff3d2a; }
 .ecu-seq button.pl { outline: 2px solid #6cf0a0; outline-offset: 1px; }
 .ecu-seq button.x.pl { transform: scale(1.12); }
 .ecu-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
@@ -294,9 +310,9 @@ const NightCentralina = (() => {
     h += '</div>';
     // ---- limitatore a ritmo
     const R = s.rit || {}, spark = !!(ctx.sim.tune && ctx.sim.tune.sparkCut), puo = livNow >= 2 || spark;
-    const passi = (R.passi && /^[01]{16}$/.test(R.passi)) ? R.passi : ECU_RITMI[0].passi, ms = R.ms || ECU_RITMI[0].ms;
+    const passi = (R.passi && ECU_PASSI_RE.test(R.passi)) ? R.passi : ECU_RITMI[0].passi, ms = R.ms || ECU_RITMI[0].ms, sw = +R.sw || 0;
     h += `<div class="ecu-card" style="--c:#ff5c8a"><div class="ecu-t"><i>03</i>Limitatore a ritmo<em>${R.on && spark ? 'acceso' : 'spento'}</em></div>`
-      + '<p class="ecu-p">Al limitatore (o al launch) il motore non rimbalza a caso: taglia seguendo la tua sequenza. Ogni casella accesa è un taglio d\'accensione, cioè uno scoppio. Da fermo, gas a fondo: suona.</p>';
+      + '<p class="ecu-p">Al limitatore (o al launch) il motore non rimbalza a caso: taglia seguendo la tua sequenza. Ogni casella accesa è un taglio d\'accensione, cioè uno scoppio; quelle col punto esclamativo sono i BOTTI, più grossi e più bassi: sono loro a fare la melodia. Da fermo, gas a fondo: suona.</p>';
     // tipo di limitatore (il reparto Limitatore, comprato qui)
     const LI = (T.limiter && T.limiter.items) || [];
     if (LI.length) {
@@ -310,10 +326,12 @@ const NightCentralina = (() => {
       h += '</div>';
     }
     if (!spark) h += '<p class="ecu-lock">Il ritmo vuole il taglio d\'accensione: monta un limitatore MSD, 2-step, 3-step o stutter (qui sopra) o una centralina stand-alone.</p>';
-    h += `<div class="ecu-chips">${ECU_RITMI.map((Q) => `<button type="button" class="ecu-chip${R.on && passi === Q.passi && ms === Q.ms ? ' on' : ''}" style="--c:#ff5c8a" data-ecu-rit="${Q.id}" title="${E(Q.nota)}">${E(Q.nome)}</button>`).join('')}</div>`;
-    h += `<div class="ecu-seq" data-ecu-seq>${passi.split('').map((c, i) => `<button type="button" class="${c === '1' ? 'x' : ''}" data-ecu-step="${i}" aria-label="passo ${i + 1}"></button>`).join('')}</div>`;
+    h += `<div class="ecu-chips">${ECU_RITMI.map((Q) => `<button type="button" class="ecu-chip${R.on && passi === Q.passi && ms === Q.ms && Math.abs(sw - Q.sw) < 0.01 ? ' on' : ''}" style="--c:#ff5c8a" data-ecu-rit="${Q.id}" title="${E(Q.nota)}">${E(Q.nome)}</button>`).join('')}</div>`;
+    h += `<div class="ecu-seq" data-ecu-seq>${passi.split('').map((c, i) => `<button type="button" class="${c === '2' ? 'xx' : c === '1' ? 'x' : ''}" data-ecu-step="${i}" aria-label="passo ${i + 1}"></button>`).join('')}</div>`;
+    h += '<div class="ecu-leg"><span><i></i>spinge</span><span><i class="x"></i>colpo</span><span><i class="xx"></i>botto</span><span>tocca la casella per cambiarla</span></div>';
     h += `<div class="ecu-row"><label class="ecu-sw" style="--c:#ff5c8a"><input type="checkbox" data-ecu-ron ${R.on ? 'checked' : ''} ${spark ? '' : 'disabled'}><span class="lv"></span>Ritmo acceso</label>`
       + `<label>Tempo <input type="range" min="${ECU.msMin}" max="${ECU.msMax}" step="5" value="${ms}" data-ecu-ms style="direction:rtl"><output data-ecu-mso>${Math.round(60000 / (ms * 4))} bpm</output></label>`
+      + `<label>Swing <select data-ecu-sw style="background:#0e0c14;color:#fff;border:1px solid #3a3348;padding:5px">${ECU_SWING.map(([v, n]) => `<option value="${v}" ${Math.abs(sw - v) < 0.01 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`
       + `<label>Dove <select data-ecu-dove style="background:#0e0c14;color:#fff;border:1px solid #3a3348;padding:5px">${[['entrambi', 'Limitatore e launch'], ['lim', 'Solo limitatore'], ['launch', 'Solo launch']].map(([v, n]) => `<option value="${v}" ${(R.dove || 'entrambi') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`
       + `<button type="button" class="ecu-go sec" data-ecu-play>▶ Ascolta</button><button type="button" class="ecu-go sec" data-ecu-clear>Svuota</button></div>`;
     h += '</div>';
@@ -323,18 +341,21 @@ const NightCentralina = (() => {
     return h;
   }
 
-  // ascolta il ritmo senza guidare: i botti della libreria (bang.js) suonati sulla sequenza, con la casella che si accende
+  // ascolta il ritmo senza guidare (v0.270): il botto vero del gioco (dsp.js suona la sequenza col suo orologio, anche a motore
+  // spento); se l'audio non gira ancora, i file della libreria (bang.js). Le caselle si accendono a tempo, swing compreso
   let play = null;
-  function ascolta(box, passi, ms) {
-    if (play) { clearInterval(play); play = null; box.querySelectorAll('.pl').forEach((b) => b.classList.remove('pl')); return false; }
-    if (!window.NightBang || !NightBang.colpo) return null;
-    const p = passi.split(''); let i = 0, giri = 0;
-    play = setInterval(() => {
+  function ascolta(box, passi, ms, sw) {
+    const ferma = () => { if (play) play.forEach(clearTimeout); play = null; box.querySelectorAll('.pl').forEach((b) => b.classList.remove('pl')); };
+    if (play) { ferma(); if (window.nightRun && nightRun.dspMsg) nightRun.dspMsg({ ascolta: null }); return false; }
+    const p = passi.split('').map(Number), giri = 2, n = p.length, tt = ecuTempi(n * giri, ms, sw);
+    const vero = !!(window.nightRun && nightRun.dspMsg && nightRun.dspMsg({ ascolta: { passi: p, ms, sw, giri } }));
+    if (!vero && !(window.NightBang && NightBang.colpo)) return null;
+    play = tt.map((t, k) => setTimeout(() => {
       const bs = box.querySelectorAll('[data-ecu-step]'); bs.forEach((b) => b.classList.remove('pl'));
-      if (bs[i]) bs[i].classList.add('pl');
-      if (p[i] === '1') NightBang.colpo(i % 4 === 0 ? 'pieno' : 'secco', 0, i % 4 === 0 ? 1 : 0.8);
-      i = (i + 1) % p.length; if (i === 0 && ++giri >= 3) { clearInterval(play); play = null; setTimeout(() => bs.forEach((b) => b.classList.remove('pl')), ms); }
-    }, ms);
+      if (bs[k % n]) bs[k % n].classList.add('pl');
+      const v = p[k % n]; if (!vero && v) NightBang.colpo(v === 2 ? 'pieno' : 'secco', 0, v === 2 ? 1 : 0.7);
+    }, t * 1000));
+    play.push(setTimeout(ferma, (tt[tt.length - 1] + ms / 1000) * 1000 + 60));
     return true;
   }
 
@@ -346,16 +367,18 @@ const NightCentralina = (() => {
     if (el.dataset.limBuy) { ctx.mount('limiter', el.dataset.limBuy); return true; }
     if (el.dataset.ecuMappa) { const M = ECU_MAPPE.find((q) => q.id === el.dataset.ecuMappa); Object.assign(s, ecuNorm(M.v, livNow, infoNow)); salva(ctx); ctx.flash && ctx.flash('Mappa ' + M.nome + ' caricata', 1.8); return true; }
     if (el.dataset.ecuK) { s[el.dataset.ecuK] = +el.dataset.v; salva(ctx); return true; }
-    const R = (s.rit = s.rit || { passi: ECU_RITMI[0].passi, ms: ECU_RITMI[0].ms, dove: 'entrambi' });
-    if (!/^[01]{16}$/.test(R.passi || '')) R.passi = ECU_RITMI[0].passi;
-    if (el.dataset.ecuRit) { const Q = ECU_RITMI.find((q) => q.id === el.dataset.ecuRit); R.passi = Q.passi; R.ms = Q.ms; if (ctx.sim.tune && ctx.sim.tune.sparkCut) R.on = true; salva(ctx); return true; }
-    if (el.dataset.ecuStep !== undefined) { const i = +el.dataset.ecuStep, a = R.passi.split(''); a[i] = a[i] === '1' ? '0' : '1'; R.passi = a.join(''); salva(ctx); el.classList.toggle('x'); return false; }
+    const R = (s.rit = s.rit || { passi: ECU_RITMI[0].passi, ms: ECU_RITMI[0].ms, sw: 0, dove: 'entrambi' });
+    if (!ECU_PASSI_RE.test(R.passi || '')) R.passi = ECU_RITMI[0].passi;
+    if (el.dataset.ecuRit) { const Q = ECU_RITMI.find((q) => q.id === el.dataset.ecuRit); R.passi = Q.passi; R.ms = Q.ms; R.sw = Q.sw || 0; if (ctx.sim.tune && ctx.sim.tune.sparkCut) R.on = true; salva(ctx); return true; }
+    // una casella: spinge → colpo → BOTTO → spinge
+    if (el.dataset.ecuStep !== undefined) { const i = +el.dataset.ecuStep, a = R.passi.split(''); a[i] = a[i] === '0' ? '1' : a[i] === '1' ? '2' : '0'; R.passi = a.join(''); salva(ctx); el.classList.toggle('x', a[i] === '1'); el.classList.toggle('xx', a[i] === '2'); return false; }
     if (el.dataset.ecuClear !== undefined) { R.passi = '0'.repeat(16); salva(ctx); return true; }
-    if (el.dataset.ecuPlay !== undefined) { const r = ascolta(el.closest('.ecu'), R.passi, R.ms || 50); if (r === null) ctx.flash && ctx.flash("Accendi il motore: l'audio parte col primo gesto", 2); return false; }
+    if (el.dataset.ecuPlay !== undefined) { const r = ascolta(el.closest('.ecu'), R.passi, R.ms || 50, +R.sw || 0); if (r === null) ctx.flash && ctx.flash("Accendi il motore: l'audio parte col primo gesto", 2); return false; }
     return false;
   }
   function input(el, ctx) {
-    const g = ctx.game, s = st(g, g.car), R = (s.rit = s.rit || { passi: ECU_RITMI[0].passi, ms: ECU_RITMI[0].ms, dove: 'entrambi' });
+    const g = ctx.game, s = st(g, g.car), R = (s.rit = s.rit || { passi: ECU_RITMI[0].passi, ms: ECU_RITMI[0].ms, sw: 0, dove: 'entrambi' });
+    if (el.matches('[data-ecu-sw]')) { R.sw = +el.value || 0; salva(ctx); return false; }
     if (el.matches('[data-ecu-ms]')) { R.ms = +el.value; const o = el.parentElement.querySelector('[data-ecu-mso]'); if (o) o.textContent = Math.round(60000 / (R.ms * 4)) + ' bpm'; salva(ctx); return false; }
     if (el.matches('[data-ecu-ron]')) { R.on = el.checked; salva(ctx); ctx.flash && ctx.flash(R.on ? 'Ritmo del limitatore acceso: da fermo, gas a fondo' : 'Limitatore normale', 2); return true; }
     if (el.matches('[data-ecu-dove]')) { R.dove = el.value; salva(ctx); return false; }
@@ -365,4 +388,4 @@ const NightCentralina = (() => {
 })();
 
 if (typeof window !== 'undefined') window.NightCentralina = NightCentralina;
-if (typeof module !== 'undefined') module.exports = { ECU_PAR, ECU_MAPPE, ECU_RITMI, ECU, ecuLivello, ecuRange, ecuNorm, ecuEffetti, ecuApplica, ecuRitmo };
+if (typeof module !== 'undefined') module.exports = { ECU_PAR, ECU_MAPPE, ECU_RITMI, ECU_SWING, ECU, ecuLivello, ecuRange, ecuNorm, ecuEffetti, ecuApplica, ecuRitmo, ecuTempi };

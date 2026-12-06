@@ -1428,7 +1428,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     // progetto bang (v0.253, bang.js): i botti li suona la libreria di file puliti; dsp.js li conta e basta
     const bangOn = window.NightBang && typeof cmpInfo === 'function' ? NightBang.sync(cmpInfo(typeof TUNING !== 'undefined' ? TUNING : {}, S.tune || {}, TP, game.car), { vol: S.muted ? 0 : S.vol / 100 * (exhClosed() ? 0.72 : exhValve() ? 1.25 : 1), view: viewNow() }) : false;
     const popVol = typeof cmpVolSlot === 'function' ? cmpVolSlot('scoppi') : 1, limPopVol = typeof cmpLimG === 'function' ? cmpLimG() : 1;
-    return { tune: tuneD, popVol, limPopVol, pops: TP.sim.ecuPops && !exhClosed() ? 1 : 0, view: viewNow(), vol: S.muted ? 0 : S.vol / 100 * synth * (exhClosed() ? 0.72 : exhValve() ? 1.25 : 1),
+    return { tune: tuneD, popVol, limPopVol, seq: sim.P.limSeq || null, pops: TP.sim.ecuPops && !exhClosed() ? 1 : 0, view: viewNow(), vol: S.muted ? 0 : S.vol / 100 * synth * (exhClosed() ? 0.72 : exhValve() ? 1.25 : 1),
       fx: { bov: has('bov') | has('flutter'), pop: has('pop'), turbo: has('whine'), valv: cmp.valv | 0, turb: cmp.turb | 0, bur: cmp.bur | 0, bang: bangOn ? 1 : 0, popClean: bottiVecchi() ? 0 : 1 } };
   }
   function ensureAudio() {
@@ -3439,7 +3439,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     ultimoRilascio: () => FE_FLAG && fe && fe.car === game.car && fe.lastLift ? { ...fe.lastLift } : null,
     applica: () => applySettings(),                                                   // rifà i parametri dai pezzi scelti (prove e Sviluppatori)
     feVisto: (id) => { const t = feTempi[id]; if (t && !t.vis) t.vis = performance.now(); },
-    popEvent: (b) => popBus.ev(b), askPop: (b) => popBus.askPop(b), exh: () => ({ valve: exhValve(), closed: exhClosed(), flame: flameT, tier: flameTier(sim, TP.dsp.cat.pop || 0) }), leva: (L) => setLeva(L), get levaNow() { return S.gearbox === 'auto' ? leva : null; }, gearLabel: (short) => gearLabel(short), get radioOn() { return !!(radio && radio.on && !S.muted); },
+    popEvent: (b) => popBus.ev(b), askPop: (b) => popBus.askPop(b), dspMsg: (m) => { if (!popBus.vivo) return false; audio.send(m); return true; }, exh: () => ({ valve: exhValve(), closed: exhClosed(), flame: flameT, tier: flameTier(sim, TP.dsp.cat.pop || 0) }), leva: (L) => setLeva(L), get levaNow() { return S.gearbox === 'auto' ? leva : null; }, gearLabel: (short) => gearLabel(short), get radioOn() { return !!(radio && radio.on && !S.muted); },
     get radioPlaying() { const st = radio && radio.station; return !!(radio && radio.on && !S.muted && st && st.id !== 'off' && (st.gen || (radio.el && !radio.el.paused))); },
     get radioTrack() { const st = radio && radio.station, e = radio && radio.on && st && !st.gen && st.id !== 'off' && radio.el; return e && e.duration ? { t: e.currentTime, d: e.duration } : null; }, pgSave: (look) => { if (game.s.vg) { game.s.vg.pg = look; saveGame(); } }, sim, game, get view() { return street3d; }, get view2d() { return street2d; }, get player() { return player; }, save: () => saveGame(), engineTap: () => engineTap(), applySettings: () => applySettings(), autoState: () => ({ on: auto.on, assist: auto.assist, mode: autoMode(), v: auto.v }), audioCfg: () => { if (audio.ready) audio.send({ cfg: dspCfg() }); },
     audioOn: () => ensureAudio(), get tp() { return TP; }, get sel() { return S.tune; } };   // per i campioni dei pezzi (campioni.js): accendere l'audio dall'officina, parti montate
@@ -3640,7 +3640,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
           ecu: S.tune.ecu, pops: !!TP.sim.ecuPops, cat: S.tune.cat, exhaust: S.tune.exhaust, limType: tn.limType || '', sparkCut: !!tn.sparkCut,
           when: qd, cutN: sim.cutN | 0, shiftN: sim.shiftN | 0, shiftDown: !!sim.shiftDownLast, shiftFlat: !!sim.shiftFlatLast });
         for (const e of fr.events) {
-          if (e.sound && popBus.vivo) { popBus.askPop(e.big); fe.n.suoni++; }
+          if (e.sound && popBus.vivo && !(e.kind === 'limiter' && sim.seqT > 0)) { popBus.askPop(e.big); fe.n.suoni++; }   // col limitatore a ritmo i botti li suona dsp.js sulla sequenza (v0.270)
           feTempi[e.id] = { ask: performance.now(), vis: 0 }; const ks = Object.keys(feTempi); if (ks.length > 48) delete feTempi[ks[0]];
         }
       }

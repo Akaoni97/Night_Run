@@ -111,3 +111,33 @@ test('botto pulito: senza il flag dsp.js resta quello di prima (Supra e V40 come
   const ix = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(/popClean: bottiVecchi\(\) \? 0 : 1/.test(ix), 'nel gioco è acceso di serie');
 });
+
+// v0.270: limitatore a ritmo suonato da dsp.js col suo orologio: un botto per ogni colpo della sequenza, a tempo, niente scoppi a caso
+test('limitatore a ritmo nel DSP: un botto per colpo, a tempo col passo, accenti più forti, anteprima anche a motore spento', () => {
+  const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'suoni.js', 'cars.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+  const { EngineDSP, CARS } = new Function(src + ';return { EngineDSP, CARS };')();
+  const c = CARS.v40, tp = c.params(Object.assign({}, c.presets[0].sel, { ecu: 'popbang' }));
+  const SR = 48000, B = 128, seq = { passi: [2, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 1, 1, 0, 0, 0], ms: 50, sw: 0 };
+  const corri = (anteprima) => {
+    const d = new EngineDSP(SR), L = new Float32Array(B), R = new Float32Array(B), colpi = [];
+    d.msg({ cfg: { tune: tp.dsp, view: 1, vol: 0.8, pops: 1, seq: anteprima ? null : seq, fx: { popClean: 1 } } });
+    const p = { rpm: anteprima ? 0 : 6200, charge: 0.6, air: 0.8, thr: 1, boost: 0, turbo: 0, cut: anteprima ? 0 : 2, ovr: 0, running: anteprima ? 0 : 1, starter: 0, speed: 0, seq: anteprima ? 0 : 1, seqT: 0 };
+    if (anteprima) d.msg({ ascolta: { passi: seq.passi, ms: seq.ms, sw: 0, giri: 2 } });
+    let n0 = 0;
+    for (let i = 0; i < Math.round(1.6 * SR / B); i++) {
+      if (!anteprima) { p.seqT = i * B / SR; d.msg({ p, ev: [] }); }
+      d.render(L, R, B);
+      if ((d.popN | 0) > n0) { colpi.push({ t: i * B / SR, big: d.popBig, a: d.popA, k: d.popK }); n0 = d.popN | 0; }
+    }
+    return colpi;
+  };
+  for (const ant of [false, true]) {
+    const k = corri(ant), atteso = 8 * 2;   // 8 colpi a giro (2 accenti), giri da 0,8 s: in 1,6 s due giri
+    assert.ok(Math.abs(k.length - atteso) <= 1, `${ant ? 'anteprima' : 'limitatore'}: ${k.length} botti (attesi ${atteso})`);
+    assert.ok(k.every((x) => x.k === 'seq'), 'tutti della sequenza: niente scoppi a caso in mezzo');
+    const big = k.filter((x) => x.big), pic = k.filter((x) => !x.big);
+    assert.ok(big.length >= 3 && Math.min(...big.map((x) => x.a)) > 1.5 * Math.max(...pic.map((x) => x.a)), 'gli accenti sono molto più forti');
+    // a tempo: ogni botto cade su un passo da 50 ms (entro un blocco di 2,7 ms)
+    for (const x of k) { const r = (x.t * 1000) % 50; assert.ok(r < 3.5 || r > 47, `fuori tempo di ${r.toFixed(1)} ms`); }
+  }
+});

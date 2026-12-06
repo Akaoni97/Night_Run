@@ -10,4 +10,3 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
-| Claude (per Luca) | Botti più presenti e limitatore a ritmo più musicale | `dsp.js`, `sim.js`, `centralina.js`, `campioni.js`, `index.html`, `bang.js`, `officina.js`, `lingue/`, `strumenti/`, test, `docs/bang/` | 06/12/2026 20:45 |

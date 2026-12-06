@@ -64,7 +64,11 @@ test('ritmo: serve il taglio d\'accensione, passi validi, tempo nei limiti', () 
   assert.strictEqual(C.ecuRitmo({ on: true, passi: '0000000000000000', ms: 45 }, true), null);
   const r = C.ecuRitmo({ on: true, passi: '1000100010001000', ms: 999, dove: 'lim' }, true);
   assert.strictEqual(r.ms, C.ECU.msMax); assert.strictEqual(r.passi.length, 16); assert.ok(r.lim && !r.lch);
-  for (const Q of C.ECU_RITMI) { assert.ok(/^[01]{16}$/.test(Q.passi), Q.id); assert.ok(Q.ms >= C.ECU.msMin && Q.ms <= C.ECU.msMax); }
+  for (const Q of C.ECU_RITMI) { assert.ok(/^[012]{16}$/.test(Q.passi), Q.id); assert.ok(Q.ms >= C.ECU.msMin && Q.ms <= C.ECU.msMax); assert.ok(Q.sw >= 0 && Q.sw <= 0.45); }
+  assert.ok(C.ECU_RITMI.filter((Q) => Q.passi.includes('2')).length >= 8, 'le melodie hanno gli accenti (v0.270)');
+  const q = C.ecuRitmo({ on: true, passi: '2010201020102010', ms: 60, sw: 0.9 }, true);
+  assert.deepStrictEqual(q.passi.slice(0, 4), [2, 0, 1, 0]); assert.strictEqual(q.sw, 0.45, 'swing nei limiti');
+  const tt = C.ecuTempi(4, 100, 0.33); assert.ok(Math.abs(tt[1] - 0.133) < 1e-9 && Math.abs(tt[2] - 0.2) < 1e-9, 'swing: il passo dispari arriva dopo');
 });
 
 test('limitatore a ritmo nella fisica: taglia quante volte dice la sequenza e il motore non scappa', () => {
@@ -78,8 +82,28 @@ test('limitatore a ritmo nella fisica: taglia quante volte dice la sequenza e il
     for (let t = 0; t < 3; t += 1 / 60) { s.in.thr = 1; s.update(1 / 60); mx = Math.max(mx, s.rpm); }
     return { tagli: (s.cutN | 0) - n0, mx, lim: s.P.limiter };
   };
-  const radi = prova('1000000010000000', 60), fitti = prova('1010101010101010', 45);
+  const radi = prova('1000000010000000', 60), fitti = prova('1010101010101010', 45), fila = prova('1111000011110000', 50);
   assert.ok(Math.abs(radi.tagli - 3 / 0.48) <= 2, `radi: ${radi.tagli} tagli in 3 s (attesi ~6)`);
   assert.ok(fitti.tagli > radi.tagli * 3, `fitti: ${fitti.tagli}`);
-  assert.ok(radi.mx < radi.lim + 400 && fitti.mx < fitti.lim + 400, 'oltre il limitatore + 300 taglia comunque');
+  // v0.270: quattro colpi di fila sono quattro tagli (prima un taglio lungo solo): 8 colpi a giro di 0,8 s → ~30 in 3 s
+  assert.ok(Math.abs(fila.tagli - 30) <= 4, `colpi di fila: ${fila.tagli} tagli in 3 s (attesi ~30)`);
+  assert.ok(radi.mx < radi.lim + 400 && fitti.mx < fitti.lim + 400 && fila.mx < fila.lim + 400, 'oltre il limitatore + 300 taglia comunque');
+});
+
+test('limitatore a ritmo: l\'accento taglia più a lungo, i colpi si contano (seqN), il suono parte dalla fisica (T.seq)', () => {
+  const { SupraSim, CARS } = carica(), c = CARS.v40, TP = c.params(Object.assign({}, c.presets[0].sel, { ecu: 'standalone' }));
+  const prova = (passi) => {
+    const s = new SupraSim(); s.setCar(Object.assign({}, c.P)); s.setTune(TP.sim); s.P.mass = c.mass;
+    s.setIgnition(true); for (let t = 0; t < 4; t += 1 / 60) { s.setStarter(t < 1.2); s.update(1 / 60); }
+    s.P.limSeq = C.ecuRitmo({ on: true, passi, ms: 60 }, true);
+    for (let t = 0; t < 1.5; t += 1 / 60) { s.in.thr = 1; s.update(1 / 60); }
+    let tagliato = 0, tot = 0, seq = 0; const n0 = s.seqN | 0;
+    for (let t = 0; t < 3; t += 1 / 400) { s.in.thr = 1; s.update(1 / 400); tot++; if (s.cut === 2) tagliato++; if (s.audioParams().seq) seq++; }
+    return { quota: tagliato / tot, colpi: (s.seqN | 0) - n0, seq: seq / tot, big: s.seqBig };
+  };
+  const piano = prova('1000100010001000'), forte = prova('2000200020002000');
+  assert.ok(forte.quota > piano.quota * 1.3, `accento: taglio ${(forte.quota * 100).toFixed(0)} % contro ${(piano.quota * 100).toFixed(0)} %`);
+  assert.ok(Math.abs(piano.colpi - 3 / 0.24) <= 2, `colpi contati: ${piano.colpi} (attesi ~12)`);
+  assert.ok(forte.big === true && piano.big === false, 'seqBig dice se l\'ultimo colpo era un accento');
+  assert.ok(piano.seq > 0.95, 'audioParams.seq acceso per tutto il ritmo');
 });

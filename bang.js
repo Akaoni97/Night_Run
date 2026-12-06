@@ -84,7 +84,7 @@ const NightBang = (() => {
   // un botto dal motore audio: { pop: quanti, big, a: forza, c: tipo di taglio (1 rilascio, 2 limitatore, 3 launch), k: 'bur' se è il borbottio }
   function pop(m) {
     if (!ctx || !m || !m.pop || (!on && !m.id) || m.k === 'bur') return;
-    if (ritmo && (m.c === 2 || m.c === 3) && m.k !== 'ask' && !m.id) return;   // col limitatore a ritmo suonano solo i tagli della sequenza (eventi chiesti), non gli scoppi a caso   // il borbottio resta sintetizzato
+    if (ritmo && (m.c === 2 || m.c === 3) && m.k !== 'ask' && m.k !== 'seq' && !m.id) return;   // col limitatore a ritmo suonano solo i tagli della sequenza (eventi chiesti), non gli scoppi a caso   // il borbottio resta sintetizzato
     const lim = m.c === 2 || m.c === 3, big = !!m.big;
     const t = ctx.currentTime; if (t - last < (lim ? BANG.gapLim : wait)) return;   // al limitatore conta il ritmo dei tagli (centralina.js): niente attesa a caso
     const id = (m.id && BANG_LIB[m.id] ? m.id : null) || forza() || bangScegli(info, lim ? 'limitatore' : 'rilascio', big), L = BANG_LIB[id];

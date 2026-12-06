@@ -45,3 +45,10 @@
   `strumenti/campioni_pezzi.py`, senza saturazione né slap), `CMP_VER` 6.
 - `strumenti/ascolta.mjs`: l'ambiente (5° argomento) e `POPS` non arrivavano più alla prova (erano finiti in un commento).
 
+## v0.271 · 06/12/2026 · cognato (Luca)
+- Luca: botti «bellissimi, nitidi, corposi», ma un pelo più presenti. `popG` 0,82 (era 0,72), duck sotto il botto −6 dB (era −4,4),
+  `cmpLimG`: il 100 % è il vecchio 200 % (al limitatore erano a metà: con il motore a gas pieno non uscivano).
+- Il limite vero: a gas pieno il motore è quasi al massimo dell'uscita e il botto (tetto 0,98) non può stargli sopra di molto;
+  nel limitatore a ritmo il motore scende di 8 dB e quasi tace sotto ogni colpo, così il botto esce (stacco 300 Hz-8 kHz ~11 dB contro ~5).
+- Limitatore a ritmo suonato da `dsp.js` (sequencer al campione, `addSeqPop`): accenti, swing, un botto per colpo esatto. Dettagli in `DIARIO.md`.
+

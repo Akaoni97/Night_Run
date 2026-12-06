@@ -292,9 +292,9 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     if (!document.getElementById('ofCss')) { const st = document.createElement('style'); st.id = 'ofCss'; st.textContent = css; document.head.appendChild(st); }
     const box = document.createElement('div'); box.className = 'of'; body.appendChild(box);
     const render = () => draw(box, ctx);
-    const ecuIn = (e) => { if (window.NightCentralina && e.target.matches('[data-ecu-ms], [data-ecu-ron], [data-ecu-dove]') && NightCentralina.input(e.target, ctx)) render(); };   // centralina.js
+    const ecuIn = (e) => { if (window.NightCentralina && e.target.matches('[data-ecu-ms], [data-ecu-ron], [data-ecu-dove], [data-ecu-sw]') && NightCentralina.input(e.target, ctx)) render(); };   // centralina.js
     box.addEventListener('input', (e) => { if (e.target.matches('[data-ecu-ms]')) ecuIn(e); });
-    box.addEventListener('change', (e) => { if (e.target.matches('[data-ecu-ron], [data-ecu-dove]')) ecuIn(e); });
+    box.addEventListener('change', (e) => { if (e.target.matches('[data-ecu-ron], [data-ecu-dove], [data-ecu-sw]')) ecuIn(e); });
     box.addEventListener('change', (e) => {                      // lunghezza della fiamma per quest'auto (v0.200, Luca): gratis, separata dal tipo
       if (!e.target.matches('[data-flen]')) return;
       fiammeRegola(ctx.game.s, ctx.game.car, e.target.value);

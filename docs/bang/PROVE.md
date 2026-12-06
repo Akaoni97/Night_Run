@@ -16,4 +16,8 @@
   poi `python3 strumenti/bang/misura.py /tmp/golf.wav 7.6 10.2` (rilascio): forma, bande e stacco da confrontare con
   `RIFERIMENTO.md`. Solo `dsp.js`: `SEL='{"ecu":"popbang"}' POPS=1 PULITO=1 node strumenti/ascolta.mjs golf rilascio /tmp/r.wav 1 1`.
 - Rifare i campioni della stessa famiglia: `python3 strumenti/campioni_pezzi.py mappa/pop_bang limitatore/colpi` (poi `CMP_VER`).
+- **Video col suono del gioco** (v0.271, per farlo vedere a chi non ha il computer): `NODE_PATH=/opt/npm-tools/node_modules node strumenti/filmato_botti.js out.mp4 [auto] ['{pezzi}']`
+  (di serie 106 Rallye con pop & bang, scarico da gara, decat, MSD: prima, seconda, terza e quarta al limitatore, poi rilascio);
+  `RITMI=mitraglia,dembow,shuffle SEC=3.6` = limitatore a ritmo da fermo, un ritmo dopo l'altro. Circa 5 minuti per 30 secondi.
+- Limitatore a ritmo misurato: `ascolta_campioni.js p106 '{"ecu":"popbang","limiter":"msd","__pops":1,"__ritmo":{"passi":"2001201020012010","ms":75}}' limitatore /tmp/r.wav 1 1`.
 

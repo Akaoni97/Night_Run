@@ -44,7 +44,8 @@ let ritmoN = 0;
 if (process.env.RITMO) {
   const Cm = createRequire(import.meta.url)('../centralina.js'), Q = Cm.ECU_RITMI.find((q) => q.id === process.env.RITMO);
   if (!Q) { console.error('ritmo sconosciuto: ' + process.env.RITMO + ' (' + Cm.ECU_RITMI.map((q) => q.id).join(', ') + ')'); process.exit(1); }
-  sim.P.limSeq = Cm.ecuRitmo({ on: true, passi: Q.passi, ms: Q.ms }, true);
+  sim.P.limSeq = Cm.ecuRitmo({ on: true, passi: Q.passi, ms: Q.ms, sw: Q.sw }, true);
+  if (!process.env.BANG) dsp.msg({ cfg: { seq: sim.P.limSeq } });   // v0.270: i colpi della sequenza li suona dsp.js col suo orologio, come nel gioco
 }
 const lim = tp.sim.limiter || 7000, cyl = (tp.dsp && tp.dsp.cyl) || 6;
 // copioni: (t, sim) → gas, e intanto cambiano marcia; durata in secondi
@@ -95,8 +96,7 @@ for (let i = 0; i < N; i += B, k++) {
   if (C.ev) for (const [te, e] of C.ev) if (te >= t && te < t + dt) evs.push(Object.assign({}, e));
   dsp.msg({ p: sim.audioParams(), ev: evs });
   dsp.render(bl, br, B);
-  // ritmo senza libreria: come nel gioco ogni taglio è un evento di after-fire che chiede il suo botto (popBus.askPop)
-  if (!bangLib && sim.P.limSeq && (sim.cutN | 0) !== ritmoN) { ritmoN = sim.cutN | 0; dsp.msg({ pop: 0 }); }
+  // ritmo senza libreria (v0.270): i botti li suona dsp.js sulla sequenza (cfg.seq), il gioco non chiede quelli degli eventi del limitatore
   if (bangLib && sim.P.limSeq && (sim.cutN | 0) !== ritmoN) {     // ritmo: un botto per taglio, gli scoppi a caso del limitatore no
     ritmoN = sim.cutN | 0; const x = bangLib.file('secco', 1 + (bangLib.n++ % 4)); bangLib.mix = bangLib.mix || []; bangLib.mix.push({ i, x, g: bangLib.Bm.bangGain(1.1, false) * bangLib.vg });
   }

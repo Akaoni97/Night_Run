@@ -6,7 +6,8 @@
 //   node strumenti/ascolta_campioni.js <auto> '<pezzi in JSON>' <copione> <file.wav> [vista 0|1|2] [ambiente 0|1|2]
 //   copioni: giro (minimo, gas a fondo tre marce, rilascio lungo, un colpo di gas, rilascio), launch (2-step da fermo,
 //            partenza, cambiate, rilascio), limitatore (in folle contro il limitatore, poi rilascio)
-//   nei pezzi: "__pops":1 accende la mappa pop & bang, "__launch":1 il launch; "__kit":{"valvola":"valvola/gufo"} forza dei kit
+//   nei pezzi: "__pops":1 accende la mappa pop & bang, "__launch":1 il launch; "__kit":{"valvola":"valvola/gufo"} forza dei kit;
+//   "__ritmo":{"passi":"2010201020102010","ms":50,"sw":0} il limitatore a ritmo
 //   PULITO=1 il botto pulito di dsp.js (di serie nel gioco dalla v0.262)
 // Esempio:
 //   node strumenti/ascolta_campioni.js v40 '{"turbo":"td04","exhaust":"turboback","ecu":"standalone","__pops":1}' giro /tmp/v40.wav
@@ -34,10 +35,12 @@ async function rendi(o) {
   const TP = tuningParams(sel), sim = new SupraSim();
   sim.setCar(car === 'supra' ? null : Object.assign({}, CARS[car].P)); sim.setTune(TP.sim);
   Object.assign(sim.cfg, { pops: !!pezzi.__pops && !!TP.sim.ecuPops, launch: !!pezzi.__launch, autoClutch: true, revMatch: true, tc: true });
+  // "__ritmo":{"passi":"2010…","ms":50,"sw":0} = limitatore a ritmo della centralina (v0.270): la fisica taglia sulla sequenza, dsp.js suona i colpi
+  if (pezzi.__ritmo) sim.P.limSeq = { passi: String(pezzi.__ritmo.passi).split('').map(Number), ms: pezzi.__ritmo.ms || 50, sw: pezzi.__ritmo.sw || 0, lim: true, lch: true };
   const info = cmpInfo(TUNING, sel, TP, car), res = cmpRisolvi({ mode: 'free', s: {} }, car, info);
   Object.assign(res, pezzi.__kit || {});
   const dsp = new EngineDSP(SR);
-  dsp.msg({ cfg: { tune: TP.dsp, view: o.view, vol: 0.8, pops: sim.cfg.pops ? 1 : 0, fx: Object.assign(cmpFx(res), o.pulito ? { popClean: 1 } : {}) } }); dsp.msg({ env: o.env });   // PULITO=1: il botto pulito come nel gioco (v0.262)
+  dsp.msg({ cfg: { tune: TP.dsp, view: o.view, vol: 0.8, pops: sim.cfg.pops ? 1 : 0, seq: sim.P.limSeq || null, popVol: cmpVolSlot('scoppi'), limPopVol: cmpLimG(), fx: Object.assign(cmpFx(res), o.pulito ? { popClean: 1 } : {}) } }); dsp.msg({ env: o.env });   // PULITO=1: il botto pulito come nel gioco (v0.262)
   // avviamento (non registrato)
   sim.setIgnition(true); sim.setStarter(true);
   const tmp = new Float32Array(Math.ceil(SR * dt) + 2), tmp2 = new Float32Array(tmp.length);
