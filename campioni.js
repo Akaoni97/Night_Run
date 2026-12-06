@@ -357,6 +357,7 @@ class CampioniPlayer {
   }
   // un colpo: dà la durata (s) o 0 se non c'è (file non ancora scaricato, troppe voci)
   shot(slot, id, f, gain, o = {}) {
+    if (this.silenzio && (slot === 'mappa' || slot === 'limitatore' || slot === 'scarico')) return 0;   // scarico silenzioso (v0.283): niente botti né borbottio
     if (slot === 'mappa' || slot === 'limitatore' || slot === 'scarico') { const n = typeof window !== 'undefined' ? window.nightRun : null; if (n && n.popEvent) n.popEvent(slot !== 'scarico'); }   // un botto sentito: la fiamma esce insieme (index.html, popBus)
     gain *= cmpVolSlot(slot);
     const b = this.get(id, f); if (!b || gain <= 0) return 0;
@@ -408,10 +409,11 @@ class CampioniPlayer {
     dt = Math.min(0.1, Math.max(0, dt || 0));
     const view = o.view === 0 || o.view === 2 ? o.view : 1;
     this.master = Math.max(0, o.vol || 0) * cmpVol() * CMP.k;
+    this.silenzio = !!o.silenzio;   // scarico silenzioso (v0.283, Luca): zitti scarico e botti, motore (turbo, valvola, aspirazione) più basso
     this.out.gain.setTargetAtTime(this.master, t, 0.05);
     for (const b in this.bus) {
       const B = this.bus[b], V = CMP_VISTA[b];
-      B.g.gain.setTargetAtTime(V.g[view] * (b === 'scarico' || b === 'botti' ? (o.exh || 1) : 1), t, 0.08);
+      B.g.gain.setTargetAtTime(V.g[view] * (this.silenzio ? (b === 'scarico' || b === 'botti' ? 0 : b === 'motore' ? 0.5 : 1) : b === 'scarico' || b === 'botti' ? (o.exh || 1) : 1), t, 0.08);
       B.f.frequency.setTargetAtTime(V.lp[view], t, 0.08);
     }
     if ((o.env | 0) !== this.env || this._view !== view) { this._view = view; this.setEnv(o.env | 0, view); }

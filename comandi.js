@@ -3,7 +3,7 @@
 //  Una seconda fila di pulsanti sotto quelli di guida (AUTO, TC, LAUNCH...), accanto al cambio e ai pedali. Compaiono solo quando servono:
 //    RIMORCHIO  aggancia / sgancia (se hai comprato il gancio; lo sgancio controlla slot e chili rimasti in auto)
 //    TURBO      pressione vera della turbina (cambia bar, coppia, fischio e calore): ECO 60 % · NORMALE · FORTE 120 % (solo con un turbo montato)
-//    SCARICO    valvola di scarico: APERTO (rumore pieno e forte, scoppi e fiammate) o SILENZIO (niente fiamme, rumore più basso, scoppi rarissimi e smorzati) (dopo un po' di potenziamento)
+//    SCARICO    valvola di scarico: APERTO (rumore pieno e forte, scoppi e fiammate) o SILENZIO (v0.283: suono dell'auto originale, scarico, aspirazione e valvola di serie, niente scoppi, botti né fiamme, fischio del turbo più basso, qualche dB in meno: silenzioDsp in index.html) (dopo un po' di potenziamento)
 //    NEON       accende e spegne il neon sotto l'auto (se l'hai montato da Russian Kùstòm)
 //  Lo stato sta in `game.s.cmd` e si salva con la partita. Funzioni pure provate in test/comandi.test.js.
 // ============================================================================

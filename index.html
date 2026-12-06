@@ -1418,18 +1418,48 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   let sentView = -1, sentEnv = -1;
   // botto pulito (v0.262, dsp.js fx.popClean): di serie. localStorage nr_botti_vecchi = '1' (Sviluppatori) rimette quello di prima, con tubo ed eco
   const bottiVecchi = () => { try { return localStorage.getItem('nr_botti_vecchi') === '1'; } catch (e) { return false; } };
+  // scarico silenzioso (v0.283, Luca, chiesto più volte): con la valvola chiusa il suono torna quello ORIGINALE dell'auto, solo il
+  // motore che sale di giri: scarico, catalizzatore, aspirazione, valvola e wastegate di serie, niente scoppi, botti, ritmo del
+  // limitatore né borbottio dei campioni, fischio del turbo più basso (SILENZIO.fischio), qualche dB in meno (SILENZIO.vol).
+  // Aprendo la valvola torna tutto: botti, fiamme e il suono dei pezzi montati.
+  const SILENZIO = { vol: 0.65, fischio: 0.55, aria: 0.6, serie: ['exhaust', 'cat', 'intake', 'bov', 'wastegate'] };
+  let silenzioC = null;
+  function silenzioDsp(tune) {
+    const key = game.car + '|' + JSON.stringify(S.tune);
+    if (!silenzioC || silenzioC.key !== key) {
+      let st = null;
+      try {
+        const sel = Object.assign({}, S.tune);
+        for (const k of SILENZIO.serie) if (TUNING[k] && TUNING[k].items && TUNING[k].items[0]) sel[k] = TUNING[k].items[0].id;
+        st = tuningParams(sel, adjOf()).dsp;
+      } catch (e) { st = null; }
+      silenzioC = { key, st };
+    }
+    const st = silenzioC.st || {}, d = Object.assign({}, tune);
+    if (st.ex) d.ex = st.ex;
+    d.cat = Object.assign({}, st.cat || tune.cat, { pop: 0 });
+    if (st.intake) d.intake = st.intake;
+    if (st.bov) d.bov = st.bov;
+    d.scream = st.scream || 0;
+    if (tune.voice && tune.voice.howl && !(st.voice && st.voice.howl)) d.voice = Object.assign({}, tune.voice, { howl: 0 });   // niente ululato dei cornetti
+    if (tune.tb) d.tb = Object.assign({}, tune.tb, { w: (tune.tb.w || 0) * SILENZIO.fischio, wh: (tune.tb.wh || 0) * SILENZIO.aria });
+    return d;
+  }
+  const exhVol = () => exhClosed() ? SILENZIO.vol : exhValve() ? 1.25 : 1;
   function dspCfg() {
     const eng = player && game.car === 'supra' ? player.items.filter((i) => !i.fx && !i.mute).length : 0;
     const synth = eng ? 1 - S.mix / 100 : 1;
     const has = (r) => (player && eng && player.has(r) ? 1 : 0);
     const cmp = window.NightCampioni ? NightCampioni.sync(game, TP, S.tune) : {};   // campioni dei pezzi montati (campioni.js): cosa suona e cosa abbassare nella sintesi
     // scoppiettii dai pezzi di scarico (tuning.js scoppiPop, v0.158) e loro volume dalla scheda Suoni di Luca (campioni.js, slot «scoppi»)
-    const tuneD = typeof scoppiPop === 'function' ? Object.assign({}, TP.dsp, { cat: Object.assign({}, TP.dsp.cat, { pop: scoppiPop(TUNING, S.tune, TP.sim) * (TP.sim.ecuPopK ?? 1) }) }) : TP.dsp;
+    const zitto = exhClosed();
+    let tuneD = typeof scoppiPop === 'function' ? Object.assign({}, TP.dsp, { cat: Object.assign({}, TP.dsp.cat, { pop: scoppiPop(TUNING, S.tune, TP.sim) * (TP.sim.ecuPopK ?? 1) }) }) : TP.dsp;
+    if (zitto) tuneD = silenzioDsp(tuneD);
     // progetto bang (v0.253, bang.js): i botti li suona la libreria di file puliti; dsp.js li conta e basta
-    const bangOn = window.NightBang && typeof cmpInfo === 'function' ? NightBang.sync(cmpInfo(typeof TUNING !== 'undefined' ? TUNING : {}, S.tune || {}, TP, game.car), { vol: S.muted ? 0 : S.vol / 100 * (exhClosed() ? 0.72 : exhValve() ? 1.25 : 1), view: viewNow() }) : false;
-    const popVol = typeof cmpVolSlot === 'function' ? cmpVolSlot('scoppi') : 1, limPopVol = typeof cmpLimG === 'function' ? cmpLimG() : 1;
-    return { tune: tuneD, popVol, limPopVol, seq: sim.P.limSeq || null, pops: TP.sim.ecuPops && !exhClosed() ? 1 : 0, view: viewNow(), vol: S.muted ? 0 : S.vol / 100 * synth * (exhClosed() ? 0.72 : exhValve() ? 1.25 : 1),
-      fx: { bov: has('bov') | has('flutter'), pop: has('pop'), turbo: has('whine'), valv: cmp.valv | 0, turb: cmp.turb | 0, bur: cmp.bur | 0, bang: bangOn ? 1 : 0, popClean: bottiVecchi() ? 0 : 1 } };
+    const bangOn = window.NightBang && typeof cmpInfo === 'function' ? NightBang.sync(cmpInfo(typeof TUNING !== 'undefined' ? TUNING : {}, S.tune || {}, TP, game.car), { vol: S.muted || zitto ? 0 : S.vol / 100 * exhVol(), view: viewNow() }) : false;
+    const popVol = zitto ? 0 : typeof cmpVolSlot === 'function' ? cmpVolSlot('scoppi') : 1, limPopVol = zitto ? 0 : typeof cmpLimG === 'function' ? cmpLimG() : 1;
+    return { tune: tuneD, popVol, limPopVol, seq: zitto ? null : sim.P.limSeq || null, pops: TP.sim.ecuPops && !zitto ? 1 : 0, view: viewNow(), vol: S.muted ? 0 : S.vol / 100 * synth * exhVol(),
+      fx: { bov: has('bov') | has('flutter'), pop: has('pop'), turbo: has('whine'), valv: zitto ? 0 : cmp.valv | 0, turb: zitto ? 0 : cmp.turb | 0, bur: zitto ? 0 : cmp.bur | 0, bang: bangOn ? 1 : 0, popClean: bottiVecchi() ? 0 : 1 } };
   }
   function ensureAudio() {
     if (audio.ctx) { if (audio.ctx.state !== 'running') audio.ctx.resume(); return audio.starting; }
@@ -3244,7 +3274,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     let rate = 0, big = false;
     if ((sm.cut === 2 || sm.cut === 3) && spark) { rate = sm.cfg.pops ? 9 : 6; big = true; }
     else if (sm.cut === 1 && sm.ovr < liftT && sm.rpm > 2200) rate = (sm.cfg.pops ? 3 : 1.3) * (1 - sm.ovr / liftT) * Math.min(1, sm.rpm / 4500) * (typeof scoppiPop === 'function' ? scoppiPop(TUNING, S.tune, TP.sim) : TP.dsp.cat.pop) * (player.surging() ? 0.25 : 1);
-    if (exhClosed()) { rate *= 0.12; big = false; }                       // valvola chiusa: ogni tanto uno scoppio smorzato, niente raffica
+    if (exhClosed()) { rate = 0; big = false; }   // v0.283: scarico silenzioso = nessuno scoppio
     if (rate && Math.random() < rate * dt) {
       const k = Math.random();
       player.shot('pop', (big ? 0.6 : k < 0.15 ? 0.45 : 0.18 + 0.2 * k) * (sm.cfg.pops ? 1 : 0.75) * (exhClosed() ? 0.45 : 1), { rate: big ? 0.92 : 1.05 });
@@ -3441,7 +3471,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     feVisto: (id) => { const t = feTempi[id]; if (t && !t.vis) t.vis = performance.now(); },
     popEvent: (b) => popBus.ev(b), askPop: (b) => popBus.askPop(b), dspMsg: (m) => { if (!popBus.vivo) return false; audio.send(m); return true; }, exh: () => ({ valve: exhValve(), closed: exhClosed(), flame: flameT, tier: flameTier(sim, TP.dsp.cat.pop || 0) }), leva: (L) => setLeva(L), get levaNow() { return S.gearbox === 'auto' ? leva : null; }, gearLabel: (short) => gearLabel(short), get radioOn() { return !!(radio && radio.on && !S.muted); },
     get radioPlaying() { const st = radio && radio.station; return !!(radio && radio.on && !S.muted && st && st.id !== 'off' && (st.gen || (radio.el && !radio.el.paused))); },
-    get radioTrack() { const st = radio && radio.station, e = radio && radio.on && st && !st.gen && st.id !== 'off' && radio.el; return e && e.duration ? { t: e.currentTime, d: e.duration } : null; }, pgSave: (look) => { if (game.s.vg) { game.s.vg.pg = look; saveGame(); } }, sim, game, get view() { return street3d; }, get view2d() { return street2d; }, get player() { return player; }, save: () => saveGame(), engineTap: () => engineTap(), applySettings: () => applySettings(), autoState: () => ({ on: auto.on, assist: auto.assist, mode: autoMode(), v: auto.v }), audioCfg: () => { if (audio.ready) audio.send({ cfg: dspCfg() }); },
+    get radioTrack() { const st = radio && radio.station, e = radio && radio.on && st && !st.gen && st.id !== 'off' && radio.el; return e && e.duration ? { t: e.currentTime, d: e.duration } : null; }, pgSave: (look) => { if (game.s.vg) { game.s.vg.pg = look; saveGame(); } }, sim, game, get view() { return street3d; }, get view2d() { return street2d; }, get player() { return player; }, save: () => saveGame(), engineTap: () => engineTap(), applySettings: () => applySettings(), autoState: () => ({ on: auto.on, assist: auto.assist, mode: autoMode(), v: auto.v }), audioCfg: () => { if (audio.ready) audio.send({ cfg: dspCfg() }); }, dspCfg: () => dspCfg(),
     audioOn: () => ensureAudio(), get tp() { return TP; }, get sel() { return S.tune; } };   // per i campioni dei pezzi (campioni.js): accendere l'audio dall'officina, parti montate
   // cambio auto dall'esterno (concessionario: giro di prova, carro attrezzi): passa dalla stessa strada del selettore
   window.nightRun.swapCar = (id) => { if (game.car === id) return true; game._dlForce = game.inside && game.inside.id === 'dealer' ? null : id; const sel = $('carSw'); sel.value = id; sel.dispatchEvent(new Event('change')); game._dlForce = null; if (placeOpen && game.car === id) renderPlaceCash(); return game.car === id; };
@@ -3577,7 +3607,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     if (wasRunning && !sim.running && sim.stalled) flash('Motore spento: stallo. Folle e riavvia', 3);
     wasRunning = sim.running;
     if (audio.ready) audio.send({ p: sim.audioParams(), ev });
-    if (audio.ready && window.NightCampioni) NightCampioni.tick(sim, ev, dt, { view: viewNow(), env: envNow(), vol: S.muted ? 0 : S.vol / 100, exh: exhClosed() ? 0.72 : exhValve() ? 1.25 : 1 });
+    if (audio.ready && window.NightCampioni) NightCampioni.tick(sim, ev, dt, { view: viewNow(), env: envNow(), vol: S.muted ? 0 : S.vol / 100, exh: exhVol(), silenzio: exhClosed() });
     if (audio.ready) {
       const vn = viewNow(), en = envNow();
       if (vn !== sentView) { sentView = vn; audio.send({ cfg: dspCfg() }); }

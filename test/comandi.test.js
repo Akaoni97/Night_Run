@@ -59,3 +59,19 @@ test('comandi: ECO, NORMALE e FORTE cambiano la pressione in tubo e la potenza',
   // v0.106: la wastegate fa un picco di un attimo sopra il target, come sulle auto vere (ritardo della capsula), poi si assesta
   assert.ok(forte.bar <= 0.9 * 1.2 * 1.18, `FORTE: il picco della wastegate resta contenuto (${forte.bar.toFixed(2)} bar)`);
 });
+
+// v0.283 (Luca, chiesto più volte): scarico SILENZIO = suono dell'auto originale, niente botti; APERTO = botti e fiamme
+test('comandi: scarico silenzioso = suono originale senza botti, fischio più basso (v0.283)', () => {
+  const html = readFileSync(new URL('index.html', dir), 'utf8'), cmp = readFileSync(new URL('campioni.js', dir), 'utf8');
+  const cfg = html.slice(html.indexOf('function dspCfg()'), html.indexOf('function ensureAudio()'));
+  assert.ok(/if \(zitto\) tuneD = silenzioDsp\(tuneD\)/.test(cfg), 'col silenzioso il suono passa a quello di serie');
+  assert.ok(/popVol = zitto \? 0/.test(cfg) && /limPopVol = zitto \? 0/.test(cfg), 'scoppi e botti del limitatore a zero');
+  assert.ok(/seq: zitto \? null/.test(cfg) && /pops: TP\.sim\.ecuPops && !zitto/.test(cfg), 'niente ritmo del limitatore né pop & bang');
+  const sil = html.slice(html.indexOf('const SILENZIO'), html.indexOf('function dspCfg()'));
+  assert.ok(/serie: \['exhaust', 'cat', 'intake', 'bov', 'wastegate'\]/.test(sil), 'scarico, catalizzatore, aspirazione, valvola e wastegate di serie');
+  assert.ok(/pop: 0/.test(sil) && /SILENZIO\.fischio/.test(sil), 'catalizzatore senza scoppi, fischio del turbo abbassato');
+  const S = new Function(sil.slice(0, sil.indexOf(';')) + ';return SILENZIO;')();
+  assert.ok(S.vol < 1 && S.fischio < 1, 'qualche dB in meno e fischio più basso');
+  assert.ok(/if \(this\.silenzio && \(slot === 'mappa' \|\| slot === 'limitatore' \|\| slot === 'scarico'\)\) return 0/.test(cmp), 'campioni: niente botti né borbottio');
+  assert.ok(/if \(exhClosed\(\)\) \{ rate = 0;/.test(html), 'registrazioni della Supra: nessuno scoppio');
+});
