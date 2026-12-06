@@ -61,8 +61,8 @@
   'motore spento': 'motor desligado', 'in moto': 'ligado', 'avviamento…': 'dando a partida…', 'in pausa': 'em pausa', 'Riprendi': 'Continuar',
   'Il browser non sta usando la scheda video: il gioco va a scatti. Chrome/Edge → Impostazioni → Sistema → «Usa accelerazione grafica» acceso, poi riavvia il browser.':
     'O navegador não está usando a placa de vídeo: o jogo vai travar. Chrome/Edge → Configurações → Sistema → ative «Usar aceleração gráfica» e reinicie o navegador.',
-  'Da adesso in poi, se oltrepassi l\'uscita di una consegna, la missione viene annullata. Guarda la barra dell\'autostrada e tieni la destra.':
-    'A partir de agora, se você passar da saída de uma entrega, a missão é cancelada. Olhe a barra da rodovia e mantenha a direita.',
+  'Da adesso in poi, se oltrepassi l\'uscita di una consegna, la missione viene annullata. Guarda la strada avanti nel radar e tieni la destra.':
+    'A partir de agora, se você passar da saída de uma entrega, a missão é cancelada. Olhe a estrada à frente no radar e mantenha a direita.',
   'Primo lavoro: Ritira il pacco a Bar Sport (bacheca)': 'Primeiro trabalho: pegue o pacote no Bar Sport (quadro de avisos)',
   'Ritira il pacco a Bar Sport (bacheca)': 'Pegue o pacote no Bar Sport (quadro de avisos)',
   'Bicchieri di cristallo · bacheca di Bar Sport': 'Copos de cristal · quadro do Bar Sport',
@@ -142,8 +142,8 @@
   'I pezzi e lo swap del motore si fanno da Luca Tuning (sulla mappa, tasto L): un clic e sono montati.': 'Peças e troca de motor se fazem no Luca Tuning (no mapa, tecla L): um clique e estão montadas.',
   'Le auto nuove e usate le vende l\'Autosalone Notte, più avanti lungo la strada: lì si provano, si comprano anche a rate e si vendono le tue.':
     'Carros novos e usados são vendidos na Concessionária Noite, mais adiante na estrada: lá você testa, compra (também parcelado) e vende os seus.',
-  'Polizia: il limite è {0} km/h; se passi accanto a una volante oltre i {1} ti ferma (paga, contesta o scappa). Autovelox (V) e Tutor (T) sono segnati sulla mappa in basso; un bar su cinque ha l\'etilometro fuori. Ogni multa alza il livello di ricercato e le prossime costano di più.':
-    'Polícia: o limite é {0} km/h; se passar por uma viatura acima de {1} ela te para (pague, conteste ou fuja). Radares (V) e trechos de velocidade média (T) aparecem no mapa embaixo; um bar em cada cinco tem bafômetro na porta. Cada multa aumenta o nível de procurado e as próximas custam mais.',
+  'Polizia: il limite è {0} km/h; se passi accanto a una volante oltre i {1} ti ferma (paga, contesta o scappa). Autovelox (V) e Tutor (T) sono segnati nel radar in alto a destra; un bar su cinque ha l\'etilometro fuori. Ogni multa alza il livello di ricercato e le prossime costano di più.':
+    'Polícia: o limite é {0} km/h; se passar por uma viatura acima de {1} ela te para (pague, conteste ou fuja). Radares (V) e trechos de velocidade média (T) aparecem no radar no canto superior direito; um bar em cada cinco tem bafômetro na porta. Cada multa aumenta o nível de procurado e as próximas custam mais.',
   'Tab apre il menu (officina, bagagliaio, impostazioni), {0} il telefono, T la mappa del mondo. Esc chiude.': 'Tab abre o menu (oficina, porta-malas, configurações), {0} o celular, T o mapa-múndi. Esc fecha.',
   'Lungo la strada arrivano domande: rispondi con i pulsanti o con': 'Ao longo da estrada surgem perguntas: responda com os botões ou com',
   'Il viaggio si salva in questo browser. Dal menu (Tab) ci sono anche le modalità libere: città libera e montagna.': 'A viagem é salva neste navegador. No menu (Tab) também há os modos livres: cidade livre e montanha.',
@@ -5455,7 +5455,7 @@ Object.assign(window.NR_LINGUA_DATI.pt, {
   "Entra ·": "Entrar ·",
   "Rallenta per entrare ·": "Diminua para entrar ·",
   "Piazzetta:": "Pracinha:",
-  "Nessun ingresso qui: guarda la mappa in basso": "Nenhuma entrada aqui: olhe o mapa embaixo",
+  "Nessun ingresso qui: guarda la strada avanti nel radar": "Nenhuma entrada aqui: veja a estrada à frente no radar",
   "Troppo veloce: rallenta per entrare": "Rápido demais: diminua para entrar",
   "Consegna": "Entrega",
   "Consegna:": "Entrega:",
@@ -5638,6 +5638,14 @@ Object.assign(window.NR_LINGUA_DATI.pt, {
   "Scegli la lingua: il gioco salva la partita, si riavvia e ti rimette dove eri.": "Escolha o idioma: o jogo salva a partida, reinicia e te coloca de volta onde você estava.",
   "Esci prima dal locale: la lingua si cambia in strada.": "Saia do local primeiro: o idioma se troca na estrada.",
   // Frasi rimaste in italiano trovate giocando in lingua (v0.250)
+  // Radar con la strada avanti e contachilometri nuovo (v0.263)
+  "nuovo, in basso al centro": "novo, embaixo no centro",
+  "Tutor": "Velocidade média",
+  "Volante": "Viatura",
+  "×1000 GIRI": "×1000 RPM",
+  "Marcia": "Marcha",
+  "Riserva": "Reserva",
+  "Meta": "Meta",
   // Impostazioni premium: sottoschede, testate e righe che spiegano (v0.261)
   'Strumenti a schermo': 'Instrumentos na tela',
   'Qualità, mondo, schermo': 'Qualidade, mundo, tela',

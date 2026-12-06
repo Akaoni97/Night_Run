@@ -1,0 +1,377 @@
+'use strict';
+// ============================================================================
+//  Night Run · Il contachilometri (v0.263, prima di leggibilita.js, di cui usa legGiri, legLimite e le scelte)
+//  In basso al centro, dove prima c'era la mappa a barra (le tappe e la polizia ora stanno nel radar: radar.js).
+//  Una plancia di vetro scuro a forma di cupola con le ali, disegnata a codice su una tela sua alla risoluzione vera
+//  dello schermo (fuori dallo zoom della strada):
+//  - arco dei giri a LED (TACH.seg segmenti) che va dal ghiaccio al bianco, all'ambra e al rosso della zona rossa; la tacca
+//    del limitatore, i numeri delle migliaia, la lancetta di luce col picco che resta un attimo;
+//  - luci della cambiata: nella zona della cambiata perfetta (come shiftZone di index.html) l'arco lampeggia verde, al
+//    limitatore rosso e blu;
+//  - velocità grande in corsivo con le cifre spente dietro (come un display vero), KM/H, contachilometri totale dell'auto;
+//  - ala sinistra: cartello del limite (arancio oltre il limite, rosso quando scatterebbe la multa: legLimite) e benzina a
+//    tacche coi litri; ala destra: la marcia grande (leva P R N D S col cambio automatico) e la pressione del turbo
+//    (o la temperatura dell'acqua senza turbo);
+//  - accendendo il quadro i LED fanno il giro di prova; a quadro spento la plancia si spegne;
+//  - il bordo prende la luce del colore della tua auto.
+//  Si vede quando si vedeva il contachilometri digitale (Impostazioni → Grafica → Contachilometri: «nuovo», o «tutti e
+//  due»; tasto J), solo sul computer. La grandezza segue «Grandezza radar e km/h». Parte statica (vetro, LED spenti,
+//  numeri) in una tela d'appoggio rifatta solo quando cambia la misura, il limitatore o lo stile.
+//  Pure e provate in test/tachimetro.test.js: tachScala, tachLed, tachColore, tachBenzina.
+// ============================================================================
+const TACH = {
+  W: 760, H: 156,                     // unità logiche della plancia (larga e bassa: lascia libera la strada)
+  larghezza: [520, 0.37, 780],        // px: minimo, frazione della larghezza della strada, massimo
+  seg: 48,                            // LED dell'arco
+  a0: Math.PI * 1.13, a1: Math.PI * 1.87,   // l'arco: da sinistra in basso a destra in basso passando sopra
+  prova: 1.5,                         // s del giro di prova all'accensione
+  picco: 0.9,                         // s che il picco dei giri resta acceso
+  misura: 400,                        // ms tra una misura e l'altra della posizione
+  riflesso: 8,                        // s tra un riflesso sul vetro e l'altro
+};
+
+// fondo scala dei giri: il limitatore più un po', arrotondato alle mille sopra (almeno 6.000)
+function tachScala(lim) {
+  return Math.max(6000, Math.ceil(((lim || 7000) + 500) / 1000) * 1000);
+}
+// quanti LED accesi (0..n) per i giri, sul fondo scala
+function tachLed(rpm, max, n = TACH.seg) {
+  return Math.max(0, Math.min(n, Math.round((rpm / max) * n)));
+}
+// colore del LED i-esimo: f = frazione dell'arco, rosso = dove comincia la zona rossa (frazione)
+function tachColore(f, rosso) {
+  if (f >= rosso) return '#ff2f45';
+  if (f >= rosso - 0.12) return '#ffb02e';
+  if (f >= 0.45) return '#f4f8ff';
+  return '#5fe3ff';
+}
+// la benzina a tacche: { tacche accese su n, litri, riserva }
+function tachBenzina(fuel, tank, n = 10) {
+  const l = Math.max(0, (fuel || 0) * (tank || 50));
+  return { on: Math.max(0, Math.min(n, Math.ceil((fuel || 0) * n - 0.001))), litri: l, riserva: l < 15 };
+}
+
+(function () {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  const HTML = document.documentElement, $ = (id) => document.getElementById(id);
+  const radio = $('radioBtn'), hud = radio && radio.parentElement;
+  if (!hud) return;
+
+  const cv = document.createElement('canvas'); cv.id = 'tachimetro'; cv.className = 'nr-tachimetro'; cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:absolute;left:50%;bottom:2px;transform:translateX(-50%);pointer-events:none;z-index:3;display:none';
+  hud.appendChild(cv);
+  const cx = cv.getContext('2d');
+  const css = document.createElement('style');
+  css.textContent = 'body.buio #tachimetro{opacity:0!important;transition:opacity 1.2s}';
+  document.head.appendChild(css);
+
+  let W = 0, Hh = 0, k = 1, dpr = 1, base = null, baseKey = '', misT = 0, strada = 0, ultimo = 0;
+  let accT = -9, accPrima = false, picco = 0, piccoT = 0, rpmV = 0, vV = 0, boostV = 0, marciaPrima = '', marciaT = -9;
+
+  // la strada si sta disegnando? lo dice il radar, chiamato a ogni fotogramma (come in leggibilita.js)
+  if (typeof Street2D !== 'undefined') {
+    const P = Street2D.prototype, prima = P.drawLaneRadar;
+    P.drawLaneRadar = function (...a) { if (window.nightRun && this === window.nightRun.view2d) strada = performance.now(); return prima.apply(this, a); };
+  }
+
+  const calmo = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const pix = () => HTML.classList.contains('pixel') && !HTML.classList.contains('classico');
+  const F = {
+    num: () => (pix() ? '"VT323", monospace' : '"Russo One", "Saira Stencil One", "Arial Black", sans-serif'),
+    mono: () => (pix() ? '"VT323", monospace' : '"Share Tech Mono", ui-monospace, monospace'),
+    lab: () => (pix() ? '"Silkscreen", monospace' : '"Barlow Semi Condensed", "Share Tech Mono", sans-serif'),
+  };
+  // geometria in unità logiche
+  const G = { cx: 380, cy: 176, R: 158, ali: 96 };
+
+  function misura() {
+    const h = hud.getBoundingClientRect();
+    const sc = (window.NightRadar && NightRadar.scala) || 1;
+    const w = Math.round(Math.max(TACH.larghezza[0], Math.min(TACH.larghezza[2], h.width * TACH.larghezza[1])) * Math.min(1.15, sc));
+    const hh = Math.round(w * TACH.H / TACH.W);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (w !== W || hh !== Hh) { W = w; Hh = hh; cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); cv.style.width = w + 'px'; cv.style.height = hh + 'px'; baseKey = ''; }
+    k = W / TACH.W;
+  }
+
+  // il contorno della plancia: ali basse ai lati e la cupola al centro
+  function sagoma(g, inset = 0) {
+    const { cx: X, cy: Y, R, ali } = G, r = R - inset, yA = ali + inset;
+    const dy = Y - yA, dx = Math.sqrt(Math.max(0, r * r - dy * dy)), aL = Math.atan2(yA - Y, -dx), aR = Math.atan2(yA - Y, dx);
+    g.beginPath();
+    g.moveTo(6 + inset, TACH.H - inset);
+    g.lineTo(30 + inset, yA + 6);
+    g.quadraticCurveTo(34 + inset, yA, 44 + inset, yA);
+    g.lineTo(X - dx - 18, yA);
+    g.quadraticCurveTo(X - dx - 4, yA, X - dx + 2, yA - 4);
+    g.arc(X, Y, r, aL - 0.02, aR + 0.02);
+    g.quadraticCurveTo(X + dx + 4, yA, X + dx + 18, yA);
+    g.lineTo(TACH.W - 44 - inset, yA);
+    g.quadraticCurveTo(TACH.W - 34 - inset, yA, TACH.W - 30 - inset, yA + 6);
+    g.lineTo(TACH.W - 6 - inset, TACH.H - inset);
+    g.closePath();
+  }
+  const ang = (f) => TACH.a0 + (TACH.a1 - TACH.a0) * f;
+  const RL = 140, RL2 = 128;                       // raggi esterno e interno dei LED
+
+  // ---- la parte ferma: vetro, LED spenti, numeri, cornici delle ali
+  function disegnaBase(lim, accento) {
+    const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+    const g = c.getContext('2d'); g.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+    const max = tachScala(lim), rosso = lim / max;
+    // ombra sotto
+    g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 18; g.shadowOffsetY = 4; sagoma(g); g.fillStyle = '#07080d'; g.fill(); g.restore();
+    // vetro scuro con la luce che viene dall'alto
+    sagoma(g);
+    let gr = g.createLinearGradient(0, 10, 0, TACH.H);
+    gr.addColorStop(0, 'rgba(34,36,52,.97)'); gr.addColorStop(0.45, 'rgba(14,15,24,.97)'); gr.addColorStop(1, 'rgba(6,6,11,.98)');
+    g.fillStyle = gr; g.fill();
+    // trama di fibra di carbonio sulle ali
+    g.save(); sagoma(g); g.clip();
+    g.globalAlpha = 0.07; g.fillStyle = '#9aa3c0';
+    for (let y = 0; y < TACH.H; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < TACH.W; x += 4) g.fillRect(x, y, 2, 2);
+    g.globalAlpha = 1;
+    // vignettatura al centro (dove stanno i numeri)
+    gr = g.createRadialGradient(G.cx, 118, 10, G.cx, 118, 150);
+    gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, TACH.W, TACH.H);
+    // riflesso obliquo sul vetro
+    gr = g.createLinearGradient(160, 0, 300, 120);
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.07)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(180, 0); g.lineTo(250, 0); g.lineTo(140, TACH.H); g.lineTo(70, TACH.H); g.closePath(); g.fill();
+    g.restore();
+    // bordo: filo chiaro sopra, colore dell'auto ai lati
+    sagoma(g, 0.5);
+    gr = g.createLinearGradient(0, 0, TACH.W, 0);
+    gr.addColorStop(0, accento + '00'); gr.addColorStop(0.18, accento + 'cc'); gr.addColorStop(0.5, 'rgba(255,236,210,.85)'); gr.addColorStop(0.82, accento + 'cc'); gr.addColorStop(1, accento + '00');
+    g.lineWidth = 1.6; g.strokeStyle = gr; g.stroke();
+    sagoma(g, 3); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.06)'; g.stroke();
+    // binario dei LED e LED spenti
+    g.lineWidth = RL - RL2 + 6; g.strokeStyle = 'rgba(0,0,0,.55)';
+    g.beginPath(); g.arc(G.cx, G.cy, (RL + RL2) / 2, ang(0) - 0.02, ang(1) + 0.02); g.stroke();
+    for (let i = 0; i < TACH.seg; i++) {
+      const f = (i + 0.5) / TACH.seg, col = tachColore(f, rosso);
+      led(g, i, col, 0.13);
+    }
+    // binario dell'alone della velocità (fuori dai LED)
+    g.lineWidth = 2.4; g.strokeStyle = 'rgba(255,255,255,.06)';
+    g.beginPath(); g.arc(G.cx, G.cy, RL + 10, ang(0), ang(1)); g.stroke();
+    // zona rossa: filo rosso all'esterno
+    g.lineWidth = 2; g.strokeStyle = 'rgba(255,47,69,.8)';
+    g.beginPath(); g.arc(G.cx, G.cy, RL + 5, ang(rosso), ang(1)); g.stroke();
+    // tacche e numeri delle migliaia
+    g.font = `400 11px ${F.num()}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let m = 0; m <= max; m += 1000) {
+      const f = m / max, a = ang(f), r1 = RL2 - 4, r2 = RL2 - (m % 2000 ? 7 : 10);
+      g.strokeStyle = f >= rosso ? '#ff4d5e' : 'rgba(230,226,240,.6)'; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(G.cx + Math.cos(a) * r1, G.cy + Math.sin(a) * r1); g.lineTo(G.cx + Math.cos(a) * r2, G.cy + Math.sin(a) * r2); g.stroke();
+      const nx = G.cx + Math.cos(a) * (RL2 - 19);
+      g.fillStyle = f >= rosso ? '#ff5d6c' : Math.abs(nx - G.cx) < 60 ? 'rgba(225,220,236,.32)' : 'rgba(225,220,236,.78)';   // dietro la velocità: più tenui
+      g.fillText(String(m / 1000), G.cx + Math.cos(a) * (RL2 - 19), G.cy + Math.sin(a) * (RL2 - 19));
+    }
+    for (let m = 500; m < max; m += 1000) {
+      const a = ang(m / max); g.strokeStyle = 'rgba(230,226,240,.28)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(G.cx + Math.cos(a) * (RL2 - 4), G.cy + Math.sin(a) * (RL2 - 4)); g.lineTo(G.cx + Math.cos(a) * (RL2 - 6.5), G.cy + Math.sin(a) * (RL2 - 6.5)); g.stroke();
+    }
+    // le cifre spente dietro alla velocità
+    g.save(); g.translate(G.cx, 104); g.transform(1, 0, -0.14, 1, 0, 0);
+    g.font = `400 54px ${F.num()}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(255,255,255,.045)'; g.fillText('888', 0, 0);
+    g.restore();
+    g.font = `700 9px ${F.lab()}`; g.textAlign = 'center'; g.fillStyle = 'rgba(255,190,110,.75)'; g.fillText('KM/H', G.cx, 116);
+    // linea sottile sotto la velocità
+    gr = g.createLinearGradient(G.cx - 70, 0, G.cx + 70, 0);
+    gr.addColorStop(0, 'rgba(255,176,60,0)'); gr.addColorStop(0.5, 'rgba(255,176,60,.5)'); gr.addColorStop(1, 'rgba(255,176,60,0)');
+    g.fillStyle = gr; g.fillRect(G.cx - 70, 124, 140, 1);
+    // ali: riquadri
+    const box = (x, y, w, h) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 5) : g.rect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,.35)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; g.stroke(); };
+    box(98, 103, 132, 48); box(530, 103, 132, 48);
+    const filo = (x, col) => { const f = g.createLinearGradient(x, 0, x + 132, 0); f.addColorStop(0, col + '00'); f.addColorStop(0.5, col + 'aa'); f.addColorStop(1, col + '00'); g.fillStyle = f; g.fillRect(x + 6, 103, 120, 1.5); };
+    filo(98, '#7dffb0'); filo(530, '#8f9bff');
+    // icone: pompa della benzina e lancetta (turbo o acqua)
+    g.strokeStyle = 'rgba(210,200,225,.7)'; g.fillStyle = 'rgba(210,200,225,.7)'; g.lineWidth = 1.2;
+    g.strokeRect(209.5, 108.5, 7, 9); g.fillRect(211, 110, 4, 3); g.beginPath(); g.moveTo(216.5, 110); g.lineTo(220, 112); g.lineTo(220, 116); g.stroke();
+    g.beginPath(); g.arc(648, 115, 5, Math.PI, 0); g.stroke(); g.beginPath(); g.moveTo(648, 115); g.lineTo(651, 111.5); g.stroke();
+    g.font = `700 10px ${F.lab()}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(210,200,225,.7)';
+    g.fillText('BENZINA', 106, 113);
+    return c;
+  }
+  // un LED dell'arco: trapezio sottile
+  function led(g, i, col, alpha) {
+    const s = (TACH.a1 - TACH.a0) / TACH.seg, a = TACH.a0 + s * i + s * 0.16, b = TACH.a0 + s * (i + 1) - s * 0.16;
+    g.globalAlpha = alpha; g.fillStyle = col;
+    g.beginPath(); g.arc(G.cx, G.cy, RL, a, b); g.arc(G.cx, G.cy, RL2, b, a, true); g.closePath(); g.fill();
+    g.globalAlpha = 1;
+  }
+
+  function disegna(R, sim, game, dt, now) {
+    if (now - misT > TACH.misura) { misT = now; misura(); }
+    const lim = (sim.P && sim.P.limiter) || 7000, accento = /^#[0-9a-f]{6}$/i.test(game.paintHex || '') ? game.paintHex : '#ff8a3a';
+    const key = [W, Hh, dpr, lim, accento, pix()].join('|');
+    if (key !== baseKey) { base = disegnaBase(lim, accento); baseKey = key; }
+    const t = now / 1000, acceso = !!sim.ign, max = tachScala(lim), rosso = lim / max;
+    // giro di prova all'accensione
+    if (acceso && !accPrima) accT = t;
+    accPrima = acceso;
+    const pr = t - accT < TACH.prova ? (t - accT) / TACH.prova : -1;
+    const rpmVero = acceso ? sim.rpm || 0 : 0;
+    rpmV += (rpmVero - rpmV) * Math.min(1, dt * 22);
+    const rpm = pr >= 0 ? max * Math.sin(Math.PI * Math.min(1, pr)) : rpmV;
+    if (rpm >= picco || t - piccoT > TACH.picco) { if (rpm >= picco) piccoT = t; picco = rpm >= picco ? rpm : Math.max(rpm, picco - max * dt * 1.6); }
+    const kmh = Math.abs(sim.v || 0) * 3.6; vV += (kmh - vV) * Math.min(1, dt * 12);
+    const zona = typeof legGiri === 'function' ? legGiri(rpmVero, lim, acceso && sim.cut === 2).zona : 'normale';
+    const blink = Math.floor(t * 14) % 2;
+
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
+    cx.drawImage(base, 0, 0);
+    cx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+    if (!acceso) cx.globalAlpha = 0.72;
+
+    // ---- la luce dei LED accesi che si riflette sul vetro dietro i numeri
+    const n0 = tachLed(rpm, max);
+    if (n0 > 0) {
+      const cl = tachColore(Math.max(0, n0 - 0.5) / TACH.seg, rosso), wash = cx.createRadialGradient(G.cx, 96, 6, G.cx, 96, 128);
+      wash.addColorStop(0, cl + Math.round(10 + 34 * n0 / TACH.seg).toString(16).padStart(2, '0')); wash.addColorStop(1, cl + '00');
+      cx.fillStyle = wash; cx.beginPath(); cx.arc(G.cx, G.cy, RL2 - 2, Math.PI, 0); cx.fill();
+    }
+    // ---- LED accesi (una passata col bagliore per colore)
+    const n = n0, cambia = pr < 0 && zona === 'cambia' && sim.gear > 0, taglio = pr < 0 && zona === 'taglio';
+    const colori = {};
+    for (let i = 0; i < n; i++) {
+      const f = (i + 0.5) / TACH.seg;
+      let c = tachColore(f, rosso);
+      if (cambia) c = blink ? '#7dff5a' : '#d8ffc0';
+      if (taglio) c = blink ? '#ff2f45' : '#4f7bff';
+      (colori[c] || (colori[c] = [])).push(i);
+    }
+    for (const c in colori) {
+      cx.save(); cx.shadowColor = c; cx.shadowBlur = 9;
+      for (const i of colori[c]) led(cx, i, c, 1);
+      cx.restore();
+    }
+    // picco: un LED che resta acceso
+    const ip = Math.min(TACH.seg - 1, tachLed(picco, max) - 1);
+    if (ip >= n && ip >= 0) led(cx, ip, tachColore((ip + 0.5) / TACH.seg, rosso), 0.75);
+    // lancetta di luce: un filo bianco che entra verso il centro
+    if (acceso && rpm > 30) {
+      const a = ang(Math.min(1, rpm / max)), x1 = G.cx + Math.cos(a) * (RL + 4), y1 = G.cy + Math.sin(a) * (RL + 4), x2 = G.cx + Math.cos(a) * (RL2 - 12), y2 = G.cy + Math.sin(a) * (RL2 - 12);
+      cx.save(); cx.shadowColor = '#fff'; cx.shadowBlur = 8; cx.strokeStyle = '#ffffff'; cx.lineWidth = 2; cx.lineCap = 'round';
+      cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); cx.restore();
+    }
+    // alone della velocità: filo fuori dai LED, dall'ambra al colore della tua auto, fino a 300 km/h
+    const fv = Math.max(0, Math.min(1, (pr >= 0 ? rpm / max : vV / 300)));
+    if (fv > 0.004) {
+      const p0 = G.cx + Math.cos(ang(0)) * (RL + 10), p1 = G.cx + Math.cos(ang(1)) * (RL + 10), gs = cx.createLinearGradient(p0, 0, p1, 0);
+      gs.addColorStop(0, '#ffb347'); gs.addColorStop(1, accento);
+      cx.save(); cx.shadowColor = accento; cx.shadowBlur = 8; cx.strokeStyle = gs; cx.lineWidth = 2.4; cx.lineCap = 'round';
+      cx.beginPath(); cx.arc(G.cx, G.cy, RL + 10, ang(0), ang(fv)); cx.stroke(); cx.restore();
+    }
+    // luci della cambiata: puntini sopra la cupola
+    if (cambia || taglio) {
+      const c = cambia ? '#7dff5a' : blink ? '#ff2f45' : '#4f7bff';
+      cx.save(); cx.shadowColor = c; cx.shadowBlur = 12; cx.fillStyle = c;
+      for (const dx of [-26, -9, 9, 26]) { cx.beginPath(); cx.arc(G.cx + dx, 30, 3, 0, Math.PI * 2); cx.fill(); }
+      cx.restore();
+    }
+
+    // ---- velocità
+    const lim0 = typeof GAME_SPEED_LIMIT !== 'undefined' ? GAME_SPEED_LIMIT : 130;
+    const L = typeof legLimite === 'function' ? legLimite(Math.round(kmh), lim0) : 0;
+    const vTxt = String(Math.round(pr >= 0 ? (rpm / max) * 288 : vV));
+    cx.save(); cx.translate(G.cx, 104); cx.transform(1, 0, -0.14, 1, 0, 0);
+    cx.font = `400 54px ${F.num()}`; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
+    const vc = L === 2 ? '#ff6b6b' : L === 1 ? '#ffc56a' : '#fff6e8';
+    cx.shadowColor = L === 2 ? 'rgba(255,60,60,.8)' : 'rgba(255,190,120,.45)'; cx.shadowBlur = 14;
+    const gv = cx.createLinearGradient(0, -44, 0, 0); gv.addColorStop(0, '#ffffff'); gv.addColorStop(1, vc);
+    cx.fillStyle = gv; cx.fillText(vTxt, 0, 0);
+    cx.restore();
+    // contachilometri dell'auto
+    const odo = Math.max(0, game.odo || 0);
+    cx.font = `400 10px ${F.mono()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = 'rgba(205,198,220,.7)';
+    cx.fillText('ODO ' + odo.toFixed(1).padStart(7, '0').replace('.', ',') + ' KM', G.cx, 137);
+
+    // ---- ala sinistra: limite e benzina
+    const lx = 58, ly = 126, lr = 22 + (L === 2 ? Math.sin(t * 20) * 1.2 : 0);
+    cx.save();
+    if (L) { cx.shadowColor = L === 2 ? '#ff3b30' : '#ff9a1f'; cx.shadowBlur = 14; }
+    cx.beginPath(); cx.arc(lx, ly, lr, 0, Math.PI * 2); cx.fillStyle = L === 2 ? (blink ? '#ff3b30' : '#ffefe9') : '#f4f0e6'; cx.fill();
+    cx.restore();
+    cx.beginPath(); cx.arc(lx, ly, lr - 2.8, 0, Math.PI * 2); cx.lineWidth = 5.4; cx.strokeStyle = L === 1 ? '#ff9a1f' : L === 2 ? '#ffd0cc' : '#d8282b'; cx.stroke();
+    cx.font = `400 16px ${F.num()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = L === 2 && blink ? '#fff' : '#111';
+    cx.fillText(String(lim0), lx, ly + 1);
+    const B = tachBenzina(sim.fuel, sim.P && sim.P.tank);
+    for (let i = 0; i < 10; i++) {
+      const on = i < B.on, c = B.riserva ? (blink && i < B.on ? '#ff4d4d' : '#ffb43c') : i < 2 ? '#ffb43c' : '#7dffb0';
+      cx.globalAlpha = (acceso ? 1 : 0.72) * (on ? 1 : 0.14);
+      cx.fillStyle = c; cx.fillRect(106 + i * 11.6, 121, 9, 11);
+    }
+    cx.globalAlpha = acceso ? 1 : 0.72;
+    cx.font = `400 13px ${F.mono()}`; cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.fillStyle = B.riserva ? '#ffb43c' : 'rgba(235,230,245,.92)';
+    cx.fillText(B.riserva ? 'RISERVA · ' + Math.round(B.litri) + ' L' : Math.round(B.litri) + ' L', 222, 142);
+
+    // ---- ala destra: marcia e turbo (o acqua)
+    const gear = R.gearLabel ? String(R.gearLabel(true)) : String(sim.gear);
+    const auto = typeof R.levaNow !== 'undefined' && R.levaNow !== null && R.levaNow !== undefined && /^[PRNDS]/.test(gear);
+    const gc = taglio ? '#ff5a4a' : cambia ? '#7dff5a' : '#ffb347';
+    if (gear !== marciaPrima) { if (marciaPrima) marciaT = t; marciaPrima = gear; }
+    const salto = Math.max(0, 1 - (t - marciaT) / 0.28), sg = 1 + 0.3 * salto * salto;
+    cx.save(); cx.shadowColor = gc; cx.shadowBlur = 12 + 18 * salto;
+    cx.translate(708, 134); cx.scale(sg, sg);
+    cx.font = `400 44px ${F.num()}`; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = salto > 0.6 ? '#fff' : gc;
+    cx.fillText(gear.length > 2 ? gear.slice(0, 2) : gear, 0, 16);
+    cx.restore();
+    cx.font = `700 10px ${F.lab()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = 'rgba(210,200,225,.7)'; cx.fillText(auto ? 'P R N D S' : 'MARCIA', 708, 107);
+    if (auto) {   // la lettera della leva accesa
+      const idx = 'PRNDS'.indexOf(gear[0]);
+      if (idx >= 0) { const wl = cx.measureText('P R N D S').width, x0 = 708 - wl / 2, step = wl / 4.6; cx.fillStyle = gc; cx.fillRect(x0 + idx * step * 1.0 + 0.5, 113, step * 0.55, 2); }
+    }
+    const tune = sim.tune && sim.tune.turbo, turbo = !!(tune && tune.max > 0.05);
+    if (turbo) {
+      const b = Math.max(-0.9, sim.mapB ?? sim.pipeP ?? 0), bm = Math.max(0.5, tune.max * 1.2);
+      boostV += (b - boostV) * Math.min(1, dt * 10);
+      cx.font = `700 10px ${F.lab()}`; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillStyle = 'rgba(200,190,215,.6)'; cx.fillText('TURBO', 538, 113);
+      cx.fillStyle = 'rgba(255,255,255,.08)'; cx.fillRect(538, 122, 116, 7);
+      const f = Math.max(0, Math.min(1, boostV / bm)), gb = cx.createLinearGradient(538, 0, 654, 0);
+      gb.addColorStop(0, '#2ee6ff'); gb.addColorStop(0.7, '#b38bff'); gb.addColorStop(1, '#ff4fd8');
+      cx.save(); cx.shadowColor = '#7a8bff'; cx.shadowBlur = f > 0.05 ? 8 : 0; cx.fillStyle = gb; cx.fillRect(538, 122, 116 * f, 7); cx.restore();
+      cx.font = `400 13px ${F.mono()}`; cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.fillStyle = 'rgba(225,220,236,.85)';
+      cx.fillText((boostV >= 0 ? '+' : '') + boostV.toFixed(2).replace('.', ',') + ' BAR', 654, 142);
+    } else {
+      const wt = sim.waterT || 0, f = Math.max(0, Math.min(1, (wt - 40) / 80)), caldo = wt > 108;
+      cx.font = `700 10px ${F.lab()}`; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillStyle = 'rgba(200,190,215,.6)'; cx.fillText('ACQUA', 538, 113);
+      cx.fillStyle = 'rgba(255,255,255,.08)'; cx.fillRect(538, 122, 116, 7);
+      const gb = cx.createLinearGradient(538, 0, 654, 0); gb.addColorStop(0, '#2e8bff'); gb.addColorStop(0.55, '#7dffb0'); gb.addColorStop(1, '#ff4d4d');
+      cx.fillStyle = gb; cx.fillRect(538, 122, 116 * f, 7);
+      cx.font = `400 13px ${F.mono()}`; cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.fillStyle = caldo ? (blink ? '#ff4d4d' : '#ffb43c') : 'rgba(225,220,236,.85)';
+      cx.fillText(Math.round(wt) + ' °C', 654, 142);
+    }
+    // un riflesso che attraversa il vetro ogni TACH.riflesso secondi
+    const ph = (t % TACH.riflesso) / 1.4;
+    if (ph < 1 && !calmo) {
+      const xs = -120 + ph * (TACH.W + 240);
+      cx.save(); sagoma(cx); cx.clip();
+      const gr = cx.createLinearGradient(xs - 60, 0, xs + 60, 0);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.075)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      cx.fillStyle = gr; cx.beginPath(); cx.moveTo(xs - 40, 0); cx.lineTo(xs + 60, 0); cx.lineTo(xs + 10, TACH.H); cx.lineTo(xs - 90, TACH.H); cx.closePath(); cx.fill();
+      cx.restore();
+    }
+    cx.globalAlpha = 1;
+  }
+
+  let tPrima = performance.now();
+  function passo() {
+    requestAnimationFrame(passo);
+    const now = performance.now(), dt = Math.min(0.1, (now - tPrima) / 1000); tPrima = now;
+    const R = window.nightRun, sim = R && R.sim, g = R && R.game;
+    const L = window.NightLeggibilita && NightLeggibilita.scelte;
+    const hp = $('hudP'), hg = $('hudG'), strum = (hp && !hp.hidden) || (hg && !hg.hidden);   // tasto J: spegne quadro e contachilometri
+    const show = !!((!L || L.tach !== 'vecchio') && !HTML.classList.contains('tdash') && sim && g && !g.inside && now - strada < 200 && strum && !document.body.classList.contains('buio'));
+    if ((cv.style.display !== 'none') !== show) cv.style.display = show ? '' : 'none';
+    if (!show) return;
+    ultimo = now;
+    try { disegna(R, sim, g, dt, now); } catch (err) { console.warn('Contachilometri:', err); cv.style.display = 'none'; window.NightTachimetro.rotto = true; }
+  }
+  window.NightTachimetro = { TACH, get tela() { return cv; }, rotto: false, get attivo() { return !this.rotto && cv.style.display !== 'none'; } };
+  requestAnimationFrame(passo);
+})();
+
+if (typeof module !== 'undefined') module.exports = { TACH, tachScala, tachLed, tachColore, tachBenzina };

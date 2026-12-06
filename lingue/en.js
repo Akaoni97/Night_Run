@@ -61,8 +61,8 @@
   'motore spento': 'engine off', 'in moto': 'running', 'avviamento…': 'starting…', 'in pausa': 'paused', 'Riprendi': 'Resume',
   'Il browser non sta usando la scheda video: il gioco va a scatti. Chrome/Edge → Impostazioni → Sistema → «Usa accelerazione grafica» acceso, poi riavvia il browser.':
     'The browser is not using the graphics card: the game will stutter. Chrome/Edge → Settings → System → turn on «Use graphics acceleration», then restart the browser.',
-  'Da adesso in poi, se oltrepassi l\'uscita di una consegna, la missione viene annullata. Guarda la barra dell\'autostrada e tieni la destra.':
-    "From now on, if you drive past a delivery's exit, the job is cancelled. Watch the motorway bar and keep right.",
+  'Da adesso in poi, se oltrepassi l\'uscita di una consegna, la missione viene annullata. Guarda la strada avanti nel radar e tieni la destra.':
+    "From now on, if you drive past a delivery's exit, the job is cancelled. Watch the road ahead on the radar and keep right.",
   'Primo lavoro: Ritira il pacco a Bar Sport (bacheca)': 'First job: pick up the parcel at Bar Sport (job board)',
   'Ritira il pacco a Bar Sport (bacheca)': 'Pick up the parcel at Bar Sport (job board)',
   'Bicchieri di cristallo · bacheca di Bar Sport': 'Crystal glasses · Bar Sport job board',
@@ -142,8 +142,8 @@
   'I pezzi e lo swap del motore si fanno da Luca Tuning (sulla mappa, tasto L): un clic e sono montati.': "Parts and engine swaps are done at Luca Tuning (on the map, key L): one click and they're fitted.",
   'Le auto nuove e usate le vende l\'Autosalone Notte, più avanti lungo la strada: lì si provano, si comprano anche a rate e si vendono le tue.':
     'New and used cars are sold at Night Motors, further down the road: there you test them, buy them (in instalments too) and sell yours.',
-  'Polizia: il limite è {0} km/h; se passi accanto a una volante oltre i {1} ti ferma (paga, contesta o scappa). Autovelox (V) e Tutor (T) sono segnati sulla mappa in basso; un bar su cinque ha l\'etilometro fuori. Ogni multa alza il livello di ricercato e le prossime costano di più.':
-    'Police: the limit is {0} km/h; drive past a patrol car above {1} and it pulls you over (pay, argue or run). Speed cameras (V) and average-speed zones (T) are on the map at the bottom; one bar in five has a breathalyser outside. Every fine raises your wanted level and the next ones cost more.',
+  'Polizia: il limite è {0} km/h; se passi accanto a una volante oltre i {1} ti ferma (paga, contesta o scappa). Autovelox (V) e Tutor (T) sono segnati nel radar in alto a destra; un bar su cinque ha l\'etilometro fuori. Ogni multa alza il livello di ricercato e le prossime costano di più.':
+    'Police: the limit is {0} km/h; drive past a patrol car above {1} and it pulls you over (pay, argue or run). Speed cameras (V) and average-speed zones (T) are marked on the radar at the top right; one bar in five has a breathalyser outside. Every fine raises your wanted level and the next ones cost more.',
   'Tab apre il menu (officina, bagagliaio, impostazioni), {0} il telefono, T la mappa del mondo. Esc chiude.': 'Tab opens the menu (garage, trunk, settings), {0} the phone, T the world map. Esc closes.',
   'Lungo la strada arrivano domande: rispondi con i pulsanti o con': 'Questions come up along the road: answer with the buttons or with',
   'Il viaggio si salva in questo browser. Dal menu (Tab) ci sono anche le modalità libere: città libera e montagna.': 'The journey is saved in this browser. The menu (Tab) also has the free modes: free city and mountain.',
@@ -5461,7 +5461,7 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "Entra ·": "Enter ·",
   "Rallenta per entrare ·": "Slow down to enter ·",
   "Piazzetta:": "Square:",
-  "Nessun ingresso qui: guarda la mappa in basso": "No entrance here: look at the map below",
+  "Nessun ingresso qui: guarda la strada avanti nel radar": "No entrance here: check the road ahead on the radar",
   "Troppo veloce: rallenta per entrare": "Too fast: slow down to enter",
   "Consegna": "Delivery",
   "Consegna:": "Delivery:",
@@ -5644,6 +5644,14 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "Scegli la lingua: il gioco salva la partita, si riavvia e ti rimette dove eri.": "Pick a language: the game saves your progress, restarts and puts you back where you were.",
   "Esci prima dal locale: la lingua si cambia in strada.": "Leave the place first: the language is changed out on the road.",
   // Frasi rimaste in italiano trovate giocando in lingua (v0.250)
+  // Radar con la strada avanti e contachilometri nuovo (v0.263)
+  "nuovo, in basso al centro": "new, bottom centre",
+  "Tutor": "Average speed",
+  "Volante": "Patrol car",
+  "×1000 GIRI": "×1000 RPM",
+  "Marcia": "Gear",
+  "Riserva": "Reserve",
+  "Meta": "Goal",
   // Impostazioni premium: sottoschede, testate e righe che spiegano (v0.261)
   'Strumenti a schermo': 'On-screen tools',
   'Qualità, mondo, schermo': 'Quality, world, screen',

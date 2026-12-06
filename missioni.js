@@ -196,7 +196,7 @@ const TUT_FIRST = { from: 0, to: 1, over: 45 };           // tappe del primo lav
 const TUT_TESTI = {
   start: 'Tutorial · Il primo lavoro si fa per intero: ritira il pacco al Bar Sport (rallenta, fermati davanti e premi U), poi consegnalo alla tappa dopo.',
   blocco: 'Non puoi saltare questo lavoro: ti riporto davanti al locale. Rallenta, fermati e premi U per entrare.',
-  fine: 'Da adesso in poi, se oltrepassi l\'uscita di una consegna, la missione viene annullata. Guarda la barra dell\'autostrada e tieni la destra.',
+  fine: 'Da adesso in poi, se oltrepassi l\'uscita di una consegna, la missione viene annullata. Guarda la strada avanti nel radar e tieni la destra.',
   persa: 'Hai saltato l\'uscita: la consegna è annullata. Niente paga, il carico torna a chi l\'aveva.',
 };
 (function () {

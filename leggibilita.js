@@ -168,7 +168,7 @@ html:not(.tdash) body.inplace #roadStage>.hud::before{display:none}
     requestAnimationFrame(passo);
     const R = window.nightRun, sim = R && R.sim, g = R && R.game, now = performance.now();
     const hp = $('hudP'), hg = $('hudG'), strum = (hp && !hp.hidden) || (hg && !hg.hidden);
-    const vedi = S.tach !== 'vecchio' && !H.classList.contains('tdash') && sim && g && !g.inside && now - strada < 200 && strum && !document.body.classList.contains('buio');
+    const vedi = !(window.NightTachimetro && !NightTachimetro.rotto) && S.tach !== 'vecchio' && !H.classList.contains('tdash') && sim && g && !g.inside && now - strada < 200 && strum && !document.body.classList.contains('buio');
     if (tach.hidden === vedi) tach.hidden = !vedi;
     if (!vedi) return;
     if (now - misT > LEG.misura) { misT = now; misura(); }
@@ -206,7 +206,7 @@ html:not(.tdash) body.inplace #roadStage>.hud::before{display:none}
   // le scelte in Impostazioni → Grafica, accanto a «Interfaccia»
   const vicino = $('hudModeSel') && $('hudModeSel').closest('label');
   const VOCI = [
-    ['tach', 'Contachilometri', 'Contachilometri sulla strada', [['nuovo', 'digitale sotto l\'auto'], ['vecchio', 'quadranti, come prima'], ['tutti', 'tutti e due']]],
+    ['tach', 'Contachilometri', 'Contachilometri sulla strada', [['nuovo', 'nuovo, in basso al centro'], ['vecchio', 'quadranti, come prima'], ['tutti', 'tutti e due']]],
     ['btn', 'Pulsanti di guida', 'Pulsanti di guida in alto a sinistra', [['compatti', 'compatti · icone'], ['grandi', 'grandi · con le scritte']]],
     ['radio', 'Radio', 'Riquadro della radio', [['auto', 'si rimpicciolisce'], ['grande', 'sempre grande']]],
     ['barra', 'Barra in alto', 'Pulsanti della barra in alto', [['pulita', 'MENU, BAGAGLIAIO, TELEFONO'], ['completa', 'anche TASTI e RIAVVIA']]],

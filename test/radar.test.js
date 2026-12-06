@@ -39,3 +39,14 @@ test('radar (v0.193): la portata segue la velocità, le tacche seguono la portat
   const T = radTtc([auto(260, 2, 10)], 1000, 60, 0, zOf);
   assert.ok(T && T.gap > 250);
 });
+
+test('radar: la strada avanti scrive prima la meta, poi la polizia vicina, poi i locali una volta ciascuno (v0.263)', () => {
+  const { radProssimi } = new Function(src + ';return { radProssimi };')();
+  const d = 1000, voci = [
+    { x: 900, t: 'posto', id: 'fuel' },                 // dietro: non conta
+    { x: 1400, t: 'posto', id: 'fuel' }, { x: 1600, t: 'posto', id: 'fuel' }, { x: 1800, t: 'posto', id: 'bar' },
+    { x: 1200, t: 'pol', id: 'velox' }, { x: 3200, t: 'meta', id: 'meta' }];
+  const L = radProssimi(voci, d, 4);
+  assert.deepEqual(L.map((v) => v.t + ':' + v.x), ['meta:3200', 'pol:1200', 'posto:1400', 'posto:1800']);
+  assert.equal(radProssimi([{ x: d + RAD.strada.lontano + 100, t: 'pol', id: 'velox' }], d).length, 0, 'polizia troppo lontana');
+});

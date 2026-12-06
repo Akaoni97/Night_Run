@@ -15,9 +15,30 @@
 // - Ostacoli fermi in corsia (incidenti, controlli) col triangolo e i metri, prima di vederli.
 // - In fondo una riga: corsia, metri dall'auto davanti e la sua velocità rispetto alla tua; CODA; VOLANTI n negli inseguimenti.
 // - Strada libera: si fa più trasparente. Pure e provate in test/radar.test.js: radCorsiaLibera, radTtc, radColore.
+// - STRADA AVANTI (v0.263, al posto della mappa a barra in basso al centro, che non c'è più): sotto le corsie una striscia da
+//   RAD.strada.dietro m dietro a RAD.strada.avanti m davanti con le tappe (lettera e colore del locale), le consegne, la meta
+//   del lavoro (bandierina; oltre la striscia resta sul bordo coi km), la polizia (pattuglie, controlli, blocchi, volanti che
+//   ti inseguono, autovelox, Tutor col tratto controllato in blu) e, in ambra, il pezzo di strada che si vede nelle corsie.
+//   Sotto, una riga con le prossime cose e i metri (`radProssimi`). Autovelox, Tutor e locali vicini compaiono anche nella
+//   corsia d'emergenza della vista delle corsie, prima di vederli sulla strada.
 const RAD = { da: -60, a: 200, tacche: [-50, 50, 100, 150], ttcGiallo: 3.5, ttcRosso: 1.8, scia: 1.6, libero: { dietro: 7, davanti: 7, kDietro: 2.6, kDavanti: 1.4 },
   // v0.193: la portata segue la velocità (secondi di strada, non metri): davanti `avanti` s (tra min e max m), dietro `dietro` s più `dietro0` m
-  portata: { avanti: 5.5, aMin: 120, aMax: 320, dietro: 1.3, dietro0: 45, dMin: 60, dMax: 115 } };
+  portata: { avanti: 5.5, aMin: 120, aMax: 320, dietro: 1.3, dietro0: 45, dMin: 60, dMax: 115 },
+  // v0.263: la striscia della strada avanti (metri) e oltre quanti metri un segno si fa più tenue
+  strada: { dietro: 300, avanti: 3000, lontano: 1500 } };
+// lettere dei locali sulla striscia (come la vecchia mappa in basso; bar, autogrill e motel ora hanno la loro)
+const RAD_POSTI = { fuel: 'B', shop: 'L', niko: 'O', style: 'E', dealer: 'A', junk: 'S', casino: 'C', meet: 'R', bar: 'BAR', grill: 'G', motel: 'M', motori: 'N' };
+const RAD_POL = { velox: 'AUTOVELOX', tutor0: 'TUTOR', check: 'CONTROLLO', block: 'BLOCCO', patrol: 'POLIZIA', tail: 'POLIZIA', alcol: 'ETILOMETRO', chase: 'VOLANTE' };
+// le prossime cose da scrivere sotto la striscia: la meta, la polizia più vicina (entro `lontano`), poi i locali, ognuno una volta
+// voci: { x, t: 'meta'|'pol'|'posto', id, nome }; d = dove sei. Ritorna al massimo `n` voci in ordine d'importanza.
+function radProssimi(voci, d, n = 3) {
+  const avanti = voci.filter((v) => v.x - d > -5).sort((a, b) => a.x - b.x), out = [], visti = new Set();
+  const meta = avanti.find((v) => v.t === 'meta'); if (meta) out.push(meta);
+  const pol = avanti.find((v) => v.t === 'pol' && v.x - d < RAD.strada.lontano); if (pol) out.push(pol);
+  for (const v of avanti) { if (out.length >= n) break; if (v.t !== 'posto' || visti.has(v.id)) continue; visti.add(v.id); out.push(v); }
+  return out.slice(0, n);
+}
+
 // quanto vede il radar alla velocità v (m/s): { da, a } in metri (da è negativo, dietro di noi)
 function radPortata(v) {
   const P = RAD.portata, s = Math.abs(v || 0);
@@ -90,7 +111,7 @@ function radColore(rel, ev, myV) {
     const w = Math.round(tocco ? Math.max(180, Math.min(240, r.width || 300)) : Math.min(Math.max(240, Math.min(330, h.width * 0.48 - 12)) * k, Math.max(240, h.width * 0.27)));   // mai fino alla striscia gialla al centro
     const fSopra = f && f.height && f.right > r.right - w - 4;     // il pulsante dello schermo intero conta solo se sta sopra il radar
     const top = Math.round(Math.max(r.bottom, fSopra ? f.bottom : 0) - h.top + 8), left = Math.round(Math.min(r.right, innerWidth - 4) - w - h.left - (hud.clientLeft || 0));
-    const hh = Math.round(w * 0.42);
+    const fs0 = Math.max(10, Math.round(w / 28)), hh = Math.round(w * 0.42) + striscia(fs0);   // v0.263: più la striscia della strada avanti
     dpr = Math.min(2, window.devicePixelRatio || 1);
     if (W !== w || H !== hh) { W = w; H = hh; cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); cv.style.width = w + 'px'; cv.style.height = hh + 'px'; }
     cv.style.top = top + 'px'; cv.style.left = left + 'px';
@@ -101,7 +122,113 @@ function radColore(rel, ev, myV) {
     if (fontUtente) return `${w} ${px}px ${fontUtente}`;
     return pix() ? `400 ${Math.round(px * 1.35)}px "VT323", "Share Tech Mono", monospace` : `${w} ${px}px "Share Tech Mono", monospace`;
   };
+  const striscia = (fs) => Math.round(fs * 1.9) + fs + 14;   // altezza della striscia della strada avanti e della sua riga
   const rr = (x, y, w, h, r) => { if (pix()) r = 0; cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); };
+
+  // ---- la strada avanti (v0.263) ----
+  const fmtD = (m) => (m < 1000 ? Math.max(0, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km');
+  // tutto quello che c'era sulla mappa in basso: locali, consegne, carichi, meta del lavoro, polizia
+  function raccogli(game, d) {
+    const S = RAD.strada, a = d - S.dietro, b = d + S.avanti, out = [];
+    if (game.placesOn && game.placesBetween) for (const p of game.placesBetween(a, b)) out.push({ x: p.x, t: 'posto', id: p.id, nome: p.what || p.name, col: p.col, txt: RAD_POSTI[p.id] || '•' });
+    for (const e of game.ents || []) if (e.kind === 'drop' && e.x > a) out.push({ x: e.x, t: 'consegna', id: 'drop', nome: 'consegna', col: '#b8ff3a', txt: 'C' });
+    if (game.polMap) for (const q of game.polMap(a, b)) out.push(q.t === 'span' ? { x: q.x, x2: q.x2, t: 'span', id: 'span' } : { x: q.x, t: 'pol', id: q.t, nome: RAD_POL[q.t] || 'POLIZIA' });
+    if (game.s && game.s.vg && typeof VG !== 'undefined') {
+      const seen = new Set();
+      for (const it of game.s.trunk || []) if ((it.kind === 'scatola' || it.kind === 'bancale') && !it.first && !seen.has(it.to)) {
+        seen.add(it.to); const x = VG.stop(it.to).x; if (x > a && x < b) out.push({ x, t: 'carico', id: 'carico', nome: 'scarico', col: '#2ee6ff', txt: 'P' });
+      }
+      const G = game.vgGoal && game.vgGoal();
+      if (G && Number.isFinite(G.x) && G.x - d > -S.dietro + 10) out.push({ x: G.x, t: 'meta', id: 'meta', nome: (G.title || 'meta').toUpperCase() });
+    }
+    return out;
+  }
+  // i segni della polizia, piccoli e netti (come quelli della vecchia mappa): volante coi lampeggianti, controllo, blocco, autovelox, Tutor
+  function polIco(id, x, y, s, t) {
+    const u = s / 16, X = Math.round(x - s / 2), Y = Math.round(y - s / 2), R = (a, b, c, d, col) => { cx.fillStyle = col; cx.fillRect(X + a * u, Y + b * u, c * u, d * u); };
+    const lb = Math.floor(t * 4) % 2, blu = lb ? '#2a6bff' : '#123', ros = lb ? '#311' : '#ff2a3a';
+    const car = (o, w) => { R(o, 8, w, 4, '#f2f4f8'); R(o + 1, 6, w - 2, 2, '#f2f4f8'); R(o, 10, w, 1, '#1c3cff'); R(o + 1, 12, 2, 2, '#111'); R(o + w - 3, 12, 2, 2, '#111'); };
+    if (id === 'velox') { R(7, 9, 2, 7, '#7d8590'); R(2, 0, 12, 10, '#101216'); R(3, 1, 10, 8, '#bfc5ce'); R(3, 1, 10, 2, '#ff8a1a'); R(4, 4, 4, 4, '#0d1224'); R(10, 4, 2, 4, '#ffd75a'); return; }
+    if (id === 'tutor0' || id === 'tutor1') { R(7, 8, 2, 8, '#7d8590'); R(1, 1, 12, 7, '#101216'); R(2, 2, 10, 5, '#2a4fb8'); R(3, 3, 3, 3, '#9fe7ff'); R(9, 3, 2, 2, id === 'tutor0' ? '#39ff7a' : '#ff4030'); return; }
+    if (id === 'check') { R(1, 6, 14, 4, '#f2f2f2'); for (const k of [2, 6, 10]) R(k, 6, 2, 4, '#d9222a'); R(2, 10, 2, 5, '#555'); R(12, 10, 2, 5, '#555'); R(6, 2, 2, 3, blu); R(8, 2, 2, 3, ros); return; }
+    if (id === 'block') { car(0, 7); car(9, 7); R(2, 3, 1, 3, blu); R(4, 3, 1, 3, ros); R(11, 3, 1, 3, blu); R(13, 3, 1, 3, ros); return; }
+    car(1, 14); R(4, 6, 3, 2, '#243a5e'); R(9, 6, 3, 2, '#243a5e'); R(5, 3, 2, 3, blu); R(9, 3, 2, 3, ros);
+  }
+  function strada(voci, game, d, t, DA, A, y0, fs, pad, w) {
+    const ga = cx.globalAlpha, S = RAD.strada, th = Math.round(fs * 1.9), x0 = pad, x1 = w - pad, y1 = y0 + th, yc = (y0 + y1) / 2;
+    const sx = (m) => x0 + (m + S.dietro) / (S.avanti + S.dietro) * (x1 - x0);
+    // fondo, riga che scorre, tacche dei km
+    rr(x0, y0, x1 - x0, th, 3); cx.fillStyle = '#0c0e17'; cx.fill(); cx.strokeStyle = 'rgba(255,176,60,.22)'; cx.lineWidth = 1; cx.stroke();
+    cx.save(); rr(x0, y0, x1 - x0, th, 3); cx.clip();
+    cx.fillStyle = 'rgba(240,236,220,.22)'; const pp = (x1 - x0) / ((S.avanti + S.dietro) / 60), off = ((d / 60) % 1) * pp;
+    for (let x = x0 - off; x < x1; x += pp) cx.fillRect(Math.round(x), Math.round(yc), Math.round(pp * 0.55), 1);
+    cx.fillStyle = 'rgba(255,255,255,.12)';
+    for (let m = 500; m < S.avanti; m += 500) cx.fillRect(Math.round(sx(m)), m % 1000 ? y1 - 3 : y0 + 2, 1, m % 1000 ? 2 : th - 4);
+    // il pezzo di strada che si vede nelle corsie
+    cx.fillStyle = 'rgba(255,176,60,.12)'; cx.fillRect(sx(DA), y0, sx(A) - sx(DA), th);
+    cx.fillStyle = 'rgba(255,176,60,.45)'; cx.fillRect(Math.round(sx(A)), y0, 1, th);
+    // Tutor: il tratto controllato
+    for (const q of voci) if (q.t === 'span') {
+      const a = Math.max(x0, sx(q.x - d)), b = Math.min(x1, sx(q.x2 - d)), dentro = d > q.x && d < q.x2;
+      cx.fillStyle = dentro ? 'rgba(70,120,255,.5)' : 'rgba(47,98,255,.26)'; cx.fillRect(a, y0 + 3, b - a, th - 6);
+      cx.fillStyle = 'rgba(120,160,255,.85)'; cx.fillRect(a, y0 + 3, b - a, 1); cx.fillRect(a, y1 - 4, b - a, 1);
+    }
+    // segni: locali e consegne a etichetta, polizia a icona; i lontani più tenui
+    cx.font = fnt(700, Math.max(8, fs - 2)); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    const ord = voci.filter((q) => q.t !== 'span' && q.t !== 'meta').sort((a, b) => (a.t === 'pol') - (b.t === 'pol'));
+    for (const q of ord) {
+      const rel = q.x - d; if (rel < -S.dietro || rel > S.avanti) continue;
+      const x = sx(rel); cx.globalAlpha = ga * (rel > S.lontano ? 0.55 : 1);
+      if (q.t === 'pol') {
+        if (q.id === 'chase' && Math.floor(t * 4) % 2) { cx.save(); cx.shadowColor = '#ff2a3a'; cx.shadowBlur = 8; polIco(q.id, x, yc, th - 2, t); cx.restore(); }
+        else polIco(q.id, x, yc, th - 2, t);
+        continue;
+      }
+      const small = q.t === 'carico', hh = small ? th * 0.5 : th - 5, ww = Math.max(hh, cx.measureText(q.txt).width + 6);
+      const yy = small ? y0 + 1 : yc - hh / 2;
+      cx.fillStyle = '#000'; cx.fillRect(Math.round(x - ww / 2) - 1, Math.round(yy) - 1, Math.round(ww) + 2, Math.round(hh) + 2);
+      cx.fillStyle = q.col || '#ffb347'; cx.fillRect(Math.round(x - ww / 2), Math.round(yy), Math.round(ww), Math.round(hh));
+      cx.fillStyle = '#0a0d18'; cx.fillText(q.txt, x, yy + hh / 2 + 0.5);
+    }
+    cx.globalAlpha = ga;
+    // tu
+    const ux = Math.round(sx(0));
+    cx.save(); cx.shadowColor = '#ffb347'; cx.shadowBlur = 6; cx.fillStyle = '#fff6e4'; cx.fillRect(ux - 2, y0 + 1, 4, th - 2); cx.restore();
+    // la meta del lavoro: bandierina che pulsa, o sul bordo coi km se è più in là
+    const meta = voci.find((q) => q.t === 'meta');
+    if (meta) {
+      const rel = meta.x - d, k = 0.6 + 0.4 * Math.sin(t * 5);
+      cx.save(); cx.shadowColor = '#b8ff3a'; cx.shadowBlur = 10 * k;
+      if (rel > S.avanti - 120) {
+        const s = '⚑ ' + fmtD(rel) + ' ▸', ww = cx.measureText(s).width + 10;
+        cx.fillStyle = '#b8ff3a'; cx.fillRect(x1 - ww - 1, y0 + 1, ww, th - 2); cx.fillStyle = '#141a04'; cx.fillText(s, x1 - ww / 2 - 1, yc + 0.5);
+      } else {
+        const x = Math.round(sx(rel)); cx.fillStyle = '#b8ff3a'; cx.fillRect(x - 1, y0 + 1, 2, th - 2);
+        cx.beginPath(); cx.moveTo(x + 1, y0 + 1); cx.lineTo(x + 9, y0 + 4); cx.lineTo(x + 1, y0 + 7); cx.closePath(); cx.fill();
+      }
+      cx.restore();
+    }
+    cx.restore();
+    // la riga delle prossime cose
+    const yt = y1 + fs / 2 + 4, lista = radProssimi(voci, d, 4);
+    cx.font = fnt(600, fs - 1); cx.textAlign = 'left'; cx.textBaseline = 'middle';
+    let x = x0;
+    const low = game.sim && game.sim.P && game.sim.fuel * game.sim.P.tank < 15;
+    const pezzi = [];
+    if (low) pezzi.push([['RISERVA', Math.floor(t * 3) % 2 ? '#ffb43c' : '#ff4d4d']]);
+    for (const v of lista) {
+      const dist = fmtD(v.x - d);
+      if (v.t === 'meta') pezzi.push([['⚑', '#b8ff3a'], [dist, '#e9dccb']]);
+      else if (v.t === 'pol') pezzi.push([[v.nome, v.id === 'velox' ? '#ff9a2e' : /tutor/.test(v.id) ? '#6c9bff' : '#ff6a7a'], [dist, '#e9dccb']]);
+      else pezzi.push([[v.txt || '', v.col || '#ffb347'], [String(v.nome || '').toUpperCase(), '#9a8f86'], [dist, '#e9dccb']]);
+    }
+    for (let i = 0; i < pezzi.length; i++) {
+      const sp = cx.measureText(' ').width, tot = pezzi[i].reduce((s, [txt]) => s + cx.measureText(txt).width + sp, -sp) + (i ? cx.measureText(' · ').width : 0);
+      if (x + tot > x1) break;
+      if (i) { cx.fillStyle = '#5d5560'; cx.fillText(' · ', x, yt); x += cx.measureText(' · ').width; }
+      pezzi[i].forEach(([txt, col], j) => { cx.fillStyle = col; cx.fillText(txt, x, yt); x += cx.measureText(txt).width + (j < pezzi[i].length - 1 ? sp : 0); });
+    }
+  }
 
   function disegna(game, dist, t, paint) {
     const now = performance.now();
@@ -112,7 +239,7 @@ function radColore(rel, ev, myV) {
     // portata che segue la velocità, ammorbidita (niente salti della scala)
     const por = radPortata(myV); vDa += (por.da - vDa) * 0.04; vA += (por.a - vA) * 0.04;
     const DA = Math.round(vDa), A = Math.round(vA), tacche = radTacche(DA, A);
-    const rx0 = pad + 18, rx1 = w - pad - 4, ry0 = fs + 8, ry1 = h - info - 4;
+    const sH = striscia(fs), rx0 = pad + 18, rx1 = w - pad - 4, ry0 = fs + 8, ry1 = h - info - 4 - sH;
     const emH = Math.max(4, Math.round((ry1 - ry0) * 0.1)), laneH = (ry1 - ry0 - emH) / 3;
     const mx = (m) => rx0 + (m - DA) / (A - DA) * (rx1 - rx0);
     const ly = (z) => { if (z > 4.5) return ry1 - emH / 2; const k = (Math.max(-3.5, Math.min(3.5, z)) + 3.5) / 7; return ry0 + laneH / 2 + k * laneH * 2; };
@@ -157,6 +284,16 @@ function radColore(rel, ev, myV) {
       const xe = mx(mossa.e.x - dist), x0 = Math.round(mx(0)), blink = Math.floor(t * (mossa.fase === 'preavviso' ? 6 : 10)) % 2;
       cx.fillStyle = `rgba(255,46,77,${(mossa.fase === 'preavviso' ? 0.12 : 0.26) + (blink ? 0.12 : 0)})`;
       cx.fillRect(Math.min(x0, xe), ly(zOf(mossa.lane)) - laneH / 2, Math.abs(xe - x0) + 6, laneH);
+    }
+    // cose sul ciglio (v0.263): locali, autovelox e Tutor nella corsia d'emergenza
+    const voci = raccogli(game, dist);
+    for (const q of voci) {
+      const rel = q.x - dist; if (rel < DA || rel > A || q.t === 'span' || q.t === 'carico') continue;
+      if (q.t === 'pol' && !/velox|tutor/.test(q.id)) continue;
+      const x = mx(rel), y = ry1 - emH / 2, s = Math.max(6, emH + 2);
+      if (q.t === 'pol') polIco(q.id, x, y - 1, s + 3, t);
+      else if (q.t === 'posto') { cx.fillStyle = q.col || '#ffb347'; cx.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), s, s); cx.strokeStyle = '#000'; cx.lineWidth = 1; cx.strokeRect(Math.round(x - s / 2) + 0.5, Math.round(y - s / 2) + 0.5, s - 1, s - 1); }
+      else if (q.t === 'meta') { cx.fillStyle = '#b8ff3a'; cx.fillRect(Math.round(x), ry0, 1, ry1 - ry0); }
     }
     // veicoli
     const pxm = (rx1 - rx0) / (A - DA), vh = Math.max(5, Math.round(laneH * 0.5));
@@ -210,6 +347,7 @@ function radColore(rel, ev, myV) {
       cx.fillStyle = c; cx.beginPath(); cx.moveTo(ax - 5.5, ay); cx.lineTo(ax + 5.5, ay); cx.lineTo(ax, ay + dir * 8); cx.closePath(); cx.fill();
       cx.globalAlpha = 0.55 + 0.45 * scuro;
     }
+    strada(voci, game, dist, t, DA, A, ry1 + 6, fs, pad, w);
     // riga in fondo
     cx.textBaseline = 'middle'; const yi = h - info / 2 - 2;
     cx.font = fnt(600, fs); cx.textAlign = 'left';

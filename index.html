@@ -236,28 +236,6 @@ body.inplace.pb-sotto .trg-pop { top: 8px; bottom: auto; }   /* telefono: il pan
 .prompt .opts button:first-child { background: var(--lime); color: #141a04; }
 .prompt .opts button kbd { margin-left: 6px; }
 .prompt .timer { height: 3px; background: #24201a; } .prompt .timer i { display: block; height: 100%; background: var(--amber); }
-.minimap { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(380px, calc(100% - 150px)); display: grid; gap: 3px; pointer-events: none; }
-.mm-track { position: relative; height: 22px; background: rgba(10,9,7,.72); box-shadow: inset 0 0 0 1px #4a4234; overflow: hidden; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-.mm-track::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: repeating-linear-gradient(90deg, #6b5f4a 0 10px, transparent 10px 18px); background-position: var(--mm-off, 0) 0; }
-.mm-you { position: absolute; left: 10%; top: 3px; width: 6px; height: 16px; margin-left: -3px; background: var(--fg); box-shadow: 0 0 0 1px #000, 0 0 8px var(--amber); z-index: 1; }
-.mm-pin { position: absolute; top: 2px; transform: translateX(-50%); min-width: 18px; height: 18px; padding: 0 3px; display: grid; place-items: center; font: 400 11px/1 var(--f-display); font-style: normal; color: #0a0d18; box-shadow: 0 0 0 1px #000; }
-.mm-pin.far { opacity: .55; }
-.mm-pin.ico { background: none; box-shadow: none; padding: 0; min-width: 18px; top: 2px; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
-.mm-pin.ico svg { width: 18px; height: 18px; display: block; }
-.mm-pin.chase { z-index: 3; filter: drop-shadow(0 0 3px #ff2a3a) drop-shadow(0 0 3px #2a6bff); animation: mmChase .5s steps(1) infinite; }
-.mm-pin.block { z-index: 2; filter: drop-shadow(0 0 2px #ff2a3a) drop-shadow(0 0 1px #000); }
-.mm-pin.velox, .mm-pin.tutor0, .mm-pin.tutor1 { z-index: 2; }
-.mm-span { position: absolute; top: 5px; height: 12px; background: rgba(47,98,255,.26); border-top: 1px solid rgba(120,160,255,.85); border-bottom: 1px solid rgba(120,160,255,.85); z-index: 0; }
-.mm-span.in { background: rgba(47,98,255,.5); box-shadow: 0 0 8px rgba(80,130,255,.9); }
-.mm-pin svg .lb1 { fill: #2a6bff; animation: mmLb .5s steps(1) infinite; }
-.mm-pin svg .lb2 { fill: #ff2a3a; animation: mmLb .5s steps(1) infinite reverse; }
-@keyframes mmLb { 50% { opacity: .15; } }
-@keyframes mmChase { 50% { transform: translateX(-50%) scale(1.18); } }
-@media (prefers-reduced-motion: reduce) { .mm-pin svg .lb1, .mm-pin svg .lb2, .mm-pin.chase { animation: none; } }
-.mm-pin.police { color: #fff; background: linear-gradient(90deg, #c4001f, #1c3cff); }
-.mm-pin.cargo { z-index: 1; min-width: 11px; height: 11px; padding: 0 1px; top: 0; transform: translateX(45%); font-size: 8px; }
-.mm-goal { z-index: 2; top: 0; height: 22px; min-width: 20px; color: #141a04; background: var(--lime, #b8ff3a); font-size: 13px; box-shadow: 0 0 0 1px #000, 0 0 10px rgba(184,255,58,.8); animation: mmGoal 1.2s ease-in-out infinite; }
-.mm-goal.edge { transform: none; padding: 0 6px; font: 400 11px/22px var(--f-data); white-space: nowrap; }
 @keyframes mmGoal { 50% { box-shadow: 0 0 0 1px #000, 0 0 2px rgba(184,255,58,.3); } }
 @media (prefers-reduced-motion: reduce) { .mm-goal { animation: none; } }
 .mm-next { font: 400 12px/1.2 var(--f-data); color: #f7d9ad; text-align: center; text-shadow: 0 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -299,7 +277,7 @@ body.travel .road canvas { opacity: 0; transition: opacity .35s; }
 .place .cos .opt small { opacity: .75; }
 .place p.hint { margin: 0; }
 body.inplace .lanebtn { display: none; }
-@media (max-width: 600px) { .place { width: 100%; top: 30%; } .minimap { width: calc(100% - 140px); bottom: 20px; } .mm-next { display: none; } .enterbtn { bottom: auto; top: 46px; left: auto; right: 8px; transform: skewX(-8deg); font-size: 12px; padding: 6px 10px; } }
+@media (max-width: 600px) { .place { width: 100%; top: 30%; } .enterbtn { bottom: auto; top: 46px; left: auto; right: 8px; transform: skewX(-8deg); font-size: 12px; padding: 6px 10px; } }
 .gearbox { display: grid; gap: 4px; padding: 10px 12px; background: #0b0a08; box-shadow: inset 0 0 0 1px #2a251d; }
 .gearbox h4 { margin: 0 0 4px; font: 400 14px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
 .gearbox h4 span { font: 400 12.5px/1 var(--f-data); text-transform: none; letter-spacing: .02em; color: var(--fg); }
@@ -710,7 +688,6 @@ html.game #roadStage > .msg { position: absolute; top: 56px; z-index: 6; }
 @media (pointer: coarse) {
   .touchpedals { display: grid; } .tp-start { display: grid; } .tp-start[hidden] { display: none; } #dbEngine { display: none; }
   .lanebtn.r { right: auto; left: 74px; }                                      /* ◀ ▶ affiancati sotto il pollice sinistro */
-  html.game .minimap { left: 144px; right: 198px; width: auto; max-width: 380px; margin: 0 auto; transform: none; }   /* il radar delle corsie sta tra frecce e pedali */
 }
 @media (pointer: coarse) and (max-width: 700px) { .lanebtn.r { left: 52px; } }
 /* schermi bassi (telefono in orizzontale): barra e riquadri più piccoli, niente sovrapposizioni col cruscotto */
@@ -728,7 +705,6 @@ html.game #roadStage > .msg { position: absolute; top: 56px; z-index: 6; }
   html.game .dash { width: min(30vw, 210px); left: 6px; bottom: 44px; gap: 3px; }
   html.game .dash-btns button { font-size: 8px; padding: 3px 0; }
   html.game .lanebtn { width: 40px; height: 40px; bottom: 6px; font-size: 18px; }
-  html.game .minimap { bottom: 6px; }
   html.game .mm-next { display: none; }
   .touchpedals { bottom: max(8px, env(safe-area-inset-bottom)); right: max(8px, env(safe-area-inset-right)); --tp-w: 56px; --tp-g: 26px; --tp-sh: 38px; --tp-bh: 60px; --tp-gh: 74px; column-gap: 6px; row-gap: 6px; }
   .touchpedals .tp-brk, .touchpedals .tp-gas { font-size: 11px; } .tp-start { --tp-st: 54px; left: calc(100% + 10px); }
@@ -823,7 +799,7 @@ html.tdash .tpan-dati .hud-tag { max-width: none; width: auto; }
   html.tdash .tpan-str .dash-btns button { min-height: 50px; }
   html.tdash #roadStage > .msg { left: calc(clamp(170px, 26vw, 230px) + 84px); right: 8px; top: 44px; }
 }
-@media (pointer: coarse) and (max-height: 520px) { .lanebtn.r { left: 60px; } html.game .minimap { left: 114px; right: 168px; } }
+@media (pointer: coarse) and (max-height: 520px) { .lanebtn.r { left: 60px; } }
 @media (pointer: coarse) and (max-height: 520px) and (max-width: 700px) { .lanebtn.r { left: 54px; } }
 @media (max-width: 700px) { html.game .chip:not(.money), html.game .audio-state { display: none; } html.game h1 { font-size: 18px; } }
 
@@ -1060,10 +1036,6 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       <div class="anime-shift" id="animeShift" aria-hidden="true"><i class="as-lines"></i><b class="as-main">PERFETTA!</b><span class="as-sub">シフト完璧!</span></div>
       <button class="fsbtn" type="button" id="fsBtn" aria-label="Schermo intero (tasto Z)" title="Schermo intero (Z)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
       <button class="enterbtn" type="button" id="enterBtn" hidden></button>
-      <div class="minimap" id="miniMap" hidden aria-label="Mappa: luoghi lungo la strada">
-        <div class="mm-track" id="mmTrack"><i class="mm-you" aria-hidden="true"></i></div>
-        <div class="mm-next" id="mmNext"></div>
-      </div>
       <div class="prompt" id="promptBox" hidden>
         <h3 id="promptTitle"></h3>
         <p id="promptText"></p>
@@ -1224,7 +1196,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
         <li>Al bar e all'autogrill c'è la bacheca: prendi un lavoro e porta il carico alla tappa giusta. Il primo è obbligatorio; dopo, se salti l'uscita, la consegna salta.</li>
         <li>Fame, sete, sonno e igiene calano guidando: mangia, bevi e lavati nelle tappe. Si dorme al Motel 4Ever, ed è lì che il viaggio si salva.</li>
         <li>Benzina, gomme e danni si consumano davvero. Assicurazione e bollo si pagano dal telefono (app Libretto), la revisione da Nico.</li>
-        <li>Polizia: il limite è 130 km/h; se passi accanto a una volante oltre i 136 ti ferma (paga, contesta o scappa). Autovelox (V) e Tutor (T) sono segnati sulla mappa in basso; un bar su cinque ha l'etilometro fuori. Ogni multa alza il livello di ricercato e le prossime costano di più.</li>
+        <li>Polizia: il limite è 130 km/h; se passi accanto a una volante oltre i 136 ti ferma (paga, contesta o scappa). Autovelox (V) e Tutor (T) sono segnati nel radar in alto a destra; un bar su cinque ha l'etilometro fuori. Ogni multa alza il livello di ricercato e le prossime costano di più.</li>
         <li>Cambio automatico: la leva parte in P, <kbd>E</kbd> la porta verso D, <kbd>Q</kbd> verso P. Superato un locale, in retro puoi tornare indietro di qualche decina di metri.</li>
         <li>Lungo la strada arrivano domande: rispondi con i pulsanti o con <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. Il telefono (<kbd>0</kbd>) ha messaggi, mappa e app; il menu (<kbd>Tab</kbd>) officina, bagagliaio e impostazioni.</li>
       </ul>
@@ -2760,14 +2732,11 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   }
   const vgKm = (g) => (g.s.dist || 0) / 1000;
   function cosView(c) { return Object.assign({}, c || S.cos, { dirt: Math.round(game.maint().dirt * 10) / 10 }); }
-  const PLACE_ICON = { fuel: 'B', shop: 'L', niko: 'O', style: 'E', dealer: 'A', junk: 'S', casino: 'C', meet: 'R' };
-  let mmT = 0, placeOpen = null, cosPrev = null;
+  let placeOpen = null, cosPrev = null;
   const moved = [];
-  const fmtDist = (m) => (m < 1000 ? Math.max(0, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km');
   function placesTick(dt) {
     game.placesOn = game.track === 'city' && (!!(game.loc && game.loc.places) || !!game.s.vg);   // in città libera dove ci sono, nel Viaggio sempre
-    const mm = $('miniMap'), eb = $('enterBtn'), I = game.inside;
-    mm.hidden = !game.placesOn || !!I;
+    const eb = $('enterBtn'), I = game.inside;   // v0.263: la mappa a barra in basso non c'è più, le tappe stanno nel radar (radar.js)
     const p = game.placesOn && !I ? game.nearPlace() : null;
     eb.hidden = !p;
     if (p) {
@@ -2775,7 +2744,6 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       if (eb.dataset.h !== h) { eb.innerHTML = h; eb.dataset.h = h; }
       eb.disabled = !p.ok;
     }
-    if (!mm.hidden) { mmT -= dt; if (mmT <= 0) { mmT = 0.1; renderMiniMap(); } }
     document.body.classList.toggle('inplace', !!I);
     { const np = !I && game.placesOn && Math.abs(sim.v) < 6 && game.placesBetween(game.s.dist - 12, game.s.dist + 40).length > 0; document.body.classList.toggle('nearplace', np); }   // fermi davanti a un locale: gli avvisi vanno a sinistra
     if (I && I.phase === 'shop' && placeOpen !== I) openPlace(I);
@@ -2785,7 +2753,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   function placeKey() {
     if (game.inside) { if (game.inside.phase === 'shop') game.exitPlace(); else if (game.entSkip) game.entSkip(); return; }   // U mentre cammina: salta la camminata
     const p = game.placesOn ? game.nearPlace() : null;
-    if (!p) { if (game.placesOn) flash('Nessun ingresso qui: guarda la mappa in basso', 1.6); return; }
+    if (!p) { if (game.placesOn) flash('Nessun ingresso qui: guarda la strada avanti nel radar', 1.6); return; }
     if (!p.ok) { flash('Troppo veloce: rallenta per entrare', 1.6); return; }
     if (p.twin && window.NightPiazza) { NightPiazza.choose(game, p); return; }   // piazzetta (piazzetta.js): due negozi, si sceglie dove entrare
     game.enterPlace(p);
@@ -2793,62 +2761,6 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   document.body.appendChild($('placeBox'));       // fuori dai riquadri ritagliati: il pannello copre davvero lo schermo
   $('enterBtn').addEventListener('click', placeKey);
   $('placeExit').addEventListener('click', () => game.exitPlace());
-  // mappa a barra: 300 m dietro, 2,7 km davanti; scorre mentre si guida
-  // segni della polizia sulla mappa in basso (16×16 a pixel netti): volante coi lampeggianti che alternano blu e rosso, posto di controllo (sbarra a strisce
-  // con la luce), posto di blocco (due volanti affiancate), autovelox (palo con la cassetta quadrata), Tutor (palo con la telecamera, spia verde all'inizio e rossa alla fine)
-  const MM_SVG = (b) => `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${b}</svg>`;
-  const MM_CAR = (x, w) => `<rect x="${x}" y="9" width="${w}" height="3" fill="#f2f4f8"/><rect x="${x + 1}" y="7" width="${w - 2}" height="2" fill="#f2f4f8"/><rect x="${x + 1}" y="10" width="${w - 2}" height="1" fill="#1c3cff"/><rect x="${x + 2}" y="7" width="1" height="1" fill="#243a5e"/><rect x="${x + w - 3}" y="7" width="1" height="1" fill="#243a5e"/><rect x="${x + 1}" y="12" width="2" height="2" fill="#111"/><rect x="${x + w - 3}" y="12" width="2" height="2" fill="#111"/>`;
-  const MM_ICON = {
-    patrol: MM_SVG(`<rect x="1" y="8" width="14" height="4" fill="#f2f4f8"/><rect x="3" y="5" width="9" height="3" fill="#f2f4f8"/><rect x="4" y="6" width="3" height="2" fill="#243a5e"/><rect x="8" y="6" width="3" height="2" fill="#243a5e"/><rect x="1" y="10" width="14" height="1" fill="#1c3cff"/><rect x="5" y="2" width="2" height="3" class="lb1"/><rect x="8" y="2" width="2" height="3" class="lb2"/><rect x="3" y="12" width="3" height="3" fill="#111"/><rect x="10" y="12" width="3" height="3" fill="#111"/>`),
-    check: MM_SVG(`<rect x="1" y="6" width="14" height="4" fill="#f2f2f2"/><rect x="2" y="6" width="2" height="4" fill="#d9222a"/><rect x="6" y="6" width="2" height="4" fill="#d9222a"/><rect x="10" y="6" width="2" height="4" fill="#d9222a"/><rect x="2" y="10" width="2" height="5" fill="#555"/><rect x="12" y="10" width="2" height="5" fill="#555"/><rect x="6" y="2" width="2" height="3" class="lb1"/><rect x="8" y="2" width="2" height="3" class="lb2"/>`),
-    block: MM_SVG(`${MM_CAR(0, 7)}${MM_CAR(9, 7)}<rect x="2" y="4" width="1" height="3" class="lb1"/><rect x="4" y="4" width="1" height="3" class="lb2"/><rect x="11" y="4" width="1" height="3" class="lb1"/><rect x="13" y="4" width="1" height="3" class="lb2"/>`),
-    velox: MM_SVG(`<rect x="7" y="9" width="2" height="7" fill="#7d8590"/><rect x="2" y="0" width="12" height="10" fill="#101216"/><rect x="3" y="1" width="10" height="8" fill="#bfc5ce"/><rect x="3" y="1" width="10" height="2" fill="#ff8a1a"/><rect x="4" y="4" width="4" height="4" fill="#0d1224"/><rect x="5" y="5" width="1" height="1" fill="#6fa8ff"/><rect x="10" y="4" width="2" height="4" fill="#ffd75a"/><rect x="6" y="14" width="4" height="2" fill="#e8c020"/>`),
-    tutor0: MM_SVG(`<rect x="7" y="8" width="2" height="8" fill="#7d8590"/><rect x="1" y="1" width="12" height="7" fill="#101216"/><rect x="2" y="2" width="10" height="5" fill="#2a4fb8"/><rect x="3" y="3" width="3" height="3" fill="#9fe7ff"/><rect x="9" y="3" width="2" height="2" fill="#39ff7a"/><rect x="6" y="14" width="4" height="2" fill="#e8c020"/>`),
-    tutor1: MM_SVG(`<rect x="7" y="8" width="2" height="8" fill="#7d8590"/><rect x="1" y="1" width="12" height="7" fill="#101216"/><rect x="2" y="2" width="10" height="5" fill="#2a4fb8"/><rect x="3" y="3" width="3" height="3" fill="#9fe7ff"/><rect x="9" y="3" width="2" height="2" fill="#ff4030"/><rect x="6" y="14" width="4" height="2" fill="#e8c020"/>`),
-  };
-  MM_ICON.tail = MM_ICON.alcol = MM_ICON.chase = MM_ICON.patrol;
-  function renderMiniMap() {
-    const tr = $('mmTrack'), d = game.s.dist, back = 300, ahead = 2700, span = back + ahead;
-    const pos = (x) => ((x - d + back) / span * 100).toFixed(2) + '%';
-    tr.style.setProperty('--mm-off', (-(d * 0.6) % 18).toFixed(1) + 'px');
-    tr.querySelectorAll('.mm-pin').forEach((n) => n.remove());
-    const add = (x, txt, bg, cls = '', title = '') => { const i = document.createElement('i'); i.className = 'mm-pin ' + cls; i.textContent = txt; i.style.left = pos(x); if (bg) i.style.background = bg; if (title) i.title = title; tr.appendChild(i); };
-    const next = {};
-    for (const p of game.placesBetween(d - back, d + ahead)) { add(p.x, PLACE_ICON[p.id], p.col, p.x - d > 1500 ? 'far' : '', p.name); if (p.x - d > -5 && !next[p.id]) next[p.id] = p; }
-    for (const e of game.ents) if (e.kind === 'drop' && e.x - d > -back) add(Math.min(e.x, d + ahead - 30), 'C', '#b8ff3a', '', 'Consegna');
-    // la polizia (polizia.js, polMap): pattuglie, posti di controllo e di blocco, volanti che ti inseguono, autovelox e Tutor (inizio, fine e il tratto in mezzo)
-    let nearPol = null;
-    if (game.polMap) for (const q of game.polMap(d - back, d + ahead)) {
-      if (q.t === 'span') {
-        const l = Math.max(0, (q.x - d + back) / span), r = Math.min(1, (q.x2 - d + back) / span), i = document.createElement('i');
-        i.className = 'mm-span' + (d > q.x && d < q.x2 ? ' in' : ''); i.title = q.name; i.style.left = (l * 100).toFixed(2) + '%'; i.style.width = ((r - l) * 100).toFixed(2) + '%'; tr.appendChild(i); continue;
-      }
-      const i = document.createElement('i'); i.className = 'mm-pin ico ' + q.t + (q.x - d > 1500 ? ' far' : ''); i.title = q.name; i.innerHTML = MM_ICON[q.t] || MM_ICON.patrol; i.style.left = pos(q.x); tr.appendChild(i);
-      if (q.x > d && q.t !== 'tutor1' && (!nearPol || q.x < nearPol.x)) nearPol = q;
-    }
-    else if (game.polPins) for (const q of game.polPins(d - back, d + ahead)) add(q.x, q.t, q.end ? '#7f8aa8' : '#ff9a2e', q.x - d > 1500 ? 'far' : '', q.name);
-    // il Viaggio: la meta del lavoro in corso (bandierina che pulsa; oltre la barra resta sul bordo con la distanza)
-    // e le soste dove vanno consegnati scatole e bancali caricati
-    if (game.s.vg && typeof VG !== 'undefined') {
-      const seen = new Set();
-      for (const it of game.s.trunk || []) if ((it.kind === 'scatola' || it.kind === 'bancale') && !it.first && !seen.has(it.to)) {
-        seen.add(it.to); const x = VG.stop(it.to).x; if (x - d > -back && x - d < ahead - 60) add(x, 'P', '#2ee6ff', 'cargo', 'Consegna: ' + VG.stop(it.to).name);
-      }
-      const G = game.vgGoal && game.vgGoal();
-      if (G && Number.isFinite(G.x) && G.x - d > -back + 10) {               // superata: nel viaggio non si torna indietro
-        const far = G.x - d > ahead - 90, i = document.createElement('i');
-        i.className = 'mm-pin mm-goal' + (far ? ' edge' : ''); i.title = G.title + ': ' + G.text;
-        i.innerHTML = far ? '&#9873; ' + fmtDist(G.x - d) + ' &#9656;' : '&#9873;';
-        if (far) i.style.right = '2px'; else i.style.left = pos(G.x);
-        tr.appendChild(i);
-      }
-    }
-    const low = sim.fuel * sim.P.tank < 15;
-    const parts = ['fuel', 'shop', 'niko', 'style', 'dealer', 'junk', 'casino', 'meet', 'motori'].filter((k) => next[k]).map((k) => `<b style="color:${next[k].col}">${PLACE_ICON[k]}</b> ${next[k].what} ${fmtDist(next[k].x - d)}`);
-    if (nearPol && nearPol.x - d < 1500) parts.push(`<b style="color:${nearPol.t === 'velox' ? '#ff9a2e' : nearPol.t === 'tutor0' ? '#6c9bff' : '#ff6a7a'}">${nearPol.t === 'velox' ? 'Autovelox' : nearPol.t === 'tutor0' ? 'Tutor' : nearPol.t === 'check' ? 'Controllo' : nearPol.t === 'block' ? 'Blocco' : 'Polizia'}</b> ${fmtDist(nearPol.x - d)}`);
-    const html = (low ? '<b style="color:var(--warn)">Riserva!</b> ' : '') + parts.join(' · ');
-    if ($('mmNext').innerHTML !== html) $('mmNext').innerHTML = html;
-  }
   function renderPlaceCash() { $('placeCash').textContent = game.mode === 'career' ? '€ ' + fmt(Math.floor(game.s.money)) : 'modalità libera'; }
   function openPlace(I) {
     placeOpen = I;
@@ -4057,6 +3969,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <script src="classifiche.js"></script>   <!-- classifiche online (Supabase): app Classifiche del telefono -->
 <script src="pausa.js"></script>
 <script src="impostazioni.js"></script>   <!-- v0.261: Impostazioni del menu a banner, righe con icona e descrizione -->
+<script src="tachimetro.js"></script>
 <script src="leggibilita.js"></script>   <!-- leggibilità da pilota: contachilometri digitale, pulsanti compatti, radio piccola (v0.193) -->
 <script src="leggibile.js"></script>
 </body>
