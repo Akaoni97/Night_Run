@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.276**
+**Versione attuale: v0.277**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -301,4 +301,5 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.273 · 06/12/2026 · cognato · **Limiti variabili dell'autostrada**: a tratti sempre uguali per partita, libero (come l'Autobahn) 4-7 km, 150 e 160, 130, lavori a 80 di 0,5-1 km col 110 prima e i coni; 80 davanti a incidenti, controlli e posti di blocco; multe, volanti, autovelox e Tutor col limite del tratto (nel libero niente multa); cartelli sulla strada e cartello del contachilometri che segue il limite vero (righe nere quando è libero)
 - v0.274 · 06/12/2026 · Taurus · **Ruote e riflessi**: pneumatici dentro gli archi, rotazione più naturale e riflessi continui sul parafango di auto e traffico. Fisica invariata.
 - v0.275 · 06/12/2026 · cognato · **Calore che corre sotto l'auto**: prima della marmitta rovente un riflesso rosso sotto la scocca parte dal motore e scorre fino allo scarico; quando arriva si accende la marmitta coi tempi di prima; di giorno niente, col buio sempre di più
-- v0.276 · 06/12/2026 · proprietario · **Spie sul contachilometri**: due mensole di vetro sopra le ali con freccia, motore, olio, temperatura, batteria, freni, gomme a sinistra e TRC, ABS, launch, anabbaglianti, abbaglianti, freccia a destra; prova delle lampade all'accensione; autonomia accanto ai litri e ora del gioco accanto al contachilometri.
+- v0.276 · 06/12/2026 · cognato · **Calore sotto l'auto anche di giorno**: il riflesso nuovo di giorno resta tenue (30 %) come quello della marmitta, che non cambia; di notte pieno
+- v0.277 · 06/12/2026 · proprietario · **Spie sul contachilometri**: due mensole di vetro sopra le ali con freccia, motore, olio, temperatura, batteria, freni, gomme a sinistra e TRC, ABS, launch, anabbaglianti, abbaglianti, freccia a destra; prova delle lampade all'accensione; autonomia accanto ai litri e ora del gioco accanto al contachilometri.

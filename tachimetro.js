@@ -12,7 +12,7 @@
 //  - ala sinistra: cartello del limite (arancio oltre il limite, rosso quando scatterebbe la multa: legLimite) e benzina a
 //    tacche coi litri; ala destra: la marcia grande (leva P R N D S col cambio automatico) e la pressione del turbo
 //    (o la temperatura dell'acqua senza turbo);
-//  - spie (v0.276): due mensole di vetro sopra le ali. A sinistra freccia, motore, olio, temperatura, batteria, freni,
+//  - spie (v0.277): due mensole di vetro sopra le ali. A sinistra freccia, motore, olio, temperatura, batteria, freni,
 //    gomme (stesse regole delle spie del quadro: spie() di index.html, via nightRun.tachSpie); a destra TRC, ABS, launch
 //    armato, anabbaglianti, abbaglianti, freccia. Autonomia accanto ai litri, ora del gioco accanto al contachilometri;
 //  - accendendo il quadro i LED fanno il giro di prova e le spie si accendono tutte (prova delle lampade); a quadro spento
@@ -32,7 +32,7 @@ const TACH = {
   picco: 0.9,                         // s che il picco dei giri resta acceso
   misura: 400,                        // ms tra una misura e l'altra della posizione
   riflesso: 8,                        // s tra un riflesso sul vetro e l'altro
-  su: 40,                             // unità sopra la plancia per le mensole delle spie (v0.276)
+  su: 40,                             // unità sopra la plancia per le mensole delle spie (v0.277)
   spieMs: 200,                        // ms tra una lettura delle spie e l'altra
 };
 // le spie delle mensole: x in unità della plancia, tipo di disegno (icona di HudPro.spia, testo, faro, freccia)

@@ -1,6 +1,9 @@
-## 06/12/2026 · proprietario · v0.276 (**Spie sul contachilometri**)
+## 06/12/2026 · proprietario · v0.277 (**Spie sul contachilometri**)
 - `tachimetro.js`: sopra le ali due mensole di vetro (`TACH.su`, `TACH_SPIE`). A sinistra freccia, motore, olio, temperatura, batteria, freni, gomme (stesse regole delle spie del quadro: `spie()` di `index.html`, data da `nightRun.tachSpie`); a destra TRC, ABS, launch armato (L/C), anabbaglianti, abbaglianti (anche sfanalando), freccia. All'accensione si accendono tutte durante il giro dei LED. Accanto ai litri l'autonomia (`game.consumption`, dopo i primi 300 m), accanto al contachilometri l'ora del gioco. Pure `tachSpie`, `tachAutonomia` con un test; la plancia è più alta e il pulsante Entra sale da solo.
 - Da vedere giocando: se le spie spente vanno ancora più tenui o se le mensole stonano con Racing pixel.
+## 06/12/2026 · cognato (Luca) · v0.276 (**Calore sotto l'auto anche di giorno**)
+- Luca ha visto il riflesso di giorno e gli piace: resta com'era (quello della marmitta sull'asfalto non è mai stato toccato). Il riflesso nuovo che corre sotto l'auto (v0.275) di giorno non c'era: ora segue la stessa regola, 30 % di giorno e pieno col buio (`fxSottoCalore`, `effetti2d.js`). Foto di giorno guardata.
+
 ## 06/12/2026 · cognato (Luca) · v0.275 (**Calore che corre sotto l'auto**)
 - Chiesto da Luca: prima che si accenda la marmitta, un riflesso rosso sotto l'auto che parte dal motore e va indietro fino allo scarico; quando arriva, la marmitta fa il suo rosso scuro → incandescente come prima. Tempi della marmitta invariati, il pezzo caldo non si vede, di giorno niente.
 - `marmittaSotto(h, tier)` in `fiamme.js` (parte a `MARMITTA.sotto` = 0,4 di `inizio`, arriva a 1 esattamente a `inizio`: di serie da 5,2 a 13 s di tiro, media da 3,8 a 9,5, spinta da 1,2 a 3); `marmSotto` nello stato di render (`index.html`); disegno `fxSottoCalore` in `effetti2d.js` (luci sotto la scocca, tra la bocca dello scarico e la terra, più vive sul fronte, pulsano piano; luce nella mappa notturna; intensità col buio, zero di giorno).

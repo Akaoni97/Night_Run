@@ -3448,7 +3448,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   window.nightRun.pausa = (on) => on ? pausaOn() : pausaOff(); Object.defineProperty(window.nightRun, 'inPausa', { get: () => pausaF, configurable: true });   // pausa a mano (prove)
   Object.defineProperty(window.nightRun, 'radio', { get: () => radio, configurable: true });   // la radio che disturba (notte.js)
   Object.defineProperty(window.nightRun, 'audio', { get: () => audio, configurable: true });   // fischio nelle orecchie dopo un incidente forte (sensi.js)
-  // le spie del quadro e i fari, per il contachilometri in basso (tachimetro.js, v0.276)
+  // le spie del quadro e i fari, per il contachilometri in basso (tachimetro.js, v0.277)
   window.nightRun.tachSpie = () => ({ spie: spie(!!sim.ign, game.tyres()), luci: lightsMode(), flash: !!S.flash });
   window.nightRun.save = () => { try { saveGame(); } catch (e) { /* ignora */ } };   // utile per provare eventi dalla console
   window.nightRun.shiftUp = () => { ensureAudio(); shiftUp(); }; window.nightRun.shiftDown = () => { ensureAudio(); shiftDown(); };   // marce dal banco prova
