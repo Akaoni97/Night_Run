@@ -1,3 +1,6 @@
+## 06/12/2026 · cognato (Luca) · v0.276 (**Calore sotto l'auto anche di giorno**)
+- Luca ha visto il riflesso di giorno e gli piace: resta com'era (quello della marmitta sull'asfalto non è mai stato toccato). Il riflesso nuovo che corre sotto l'auto (v0.275) di giorno non c'era: ora segue la stessa regola, 30 % di giorno e pieno col buio (`fxSottoCalore`, `effetti2d.js`). Foto di giorno guardata.
+
 ## 06/12/2026 · cognato (Luca) · v0.275 (**Calore che corre sotto l'auto**)
 - Chiesto da Luca: prima che si accenda la marmitta, un riflesso rosso sotto l'auto che parte dal motore e va indietro fino allo scarico; quando arriva, la marmitta fa il suo rosso scuro → incandescente come prima. Tempi della marmitta invariati, il pezzo caldo non si vede, di giorno niente.
 - `marmittaSotto(h, tier)` in `fiamme.js` (parte a `MARMITTA.sotto` = 0,4 di `inizio`, arriva a 1 esattamente a `inizio`: di serie da 5,2 a 13 s di tiro, media da 3,8 a 9,5, spinta da 1,2 a 3); `marmSotto` nello stato di render (`index.html`); disegno `fxSottoCalore` in `effetti2d.js` (luci sotto la scocca, tra la bocca dello scarico e la terra, più vive sul fronte, pulsano piano; luce nella mappa notturna; intensità col buio, zero di giorno).

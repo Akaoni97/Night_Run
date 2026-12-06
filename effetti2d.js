@@ -346,13 +346,14 @@
 
   // Il calore sotto l'auto (v0.275, Luca): niente pezzo rovente a vista, solo il riflesso rosso sull'asfalto sotto la
   // scocca. Parte sotto il motore (asse davanti, xE) e scorre indietro lungo lo scarico fino alla bocca (rx): `p` dice fin dove
-  // è arrivato (marmittaSotto di fiamme.js, 1 = alla marmitta, che da lì si arrossa coi suoi tempi). Di giorno non c'è; col buio
-  // sale. Il tratto vicino al fronte è il più vivo, dietro resta una brace più tenue che pulsa piano.
+  // è arrivato (marmittaSotto di fiamme.js, 1 = alla marmitta, che da lì si arrossa coi suoi tempi). Di giorno tenue; col buio
+  // sale (v0.276: di giorno resta al 30 %, come il riflesso della marmitta). Il tratto vicino al fronte è il più vivo, dietro resta una brace più tenue che pulsa piano.
   const SOTTO = { a: 0.15, passo: 6, fronte: 1.8, luce: 0.4 };
   S.fxSottoCalore = function (g, xE, rx, y0, k, p, rossa, exY = y0 - 12) {
     const yc = exY + (y0 - exY) * 0.5, ry = Math.max(2, (y0 - exY) * 0.24);   // sotto la scocca, tra le ruote: a metà tra la bocca dello scarico e la terra
-    const night = Math.max(0, Math.min(1, 1 - (this.day || 0))), buio = night * night * (3 - 2 * night);
-    if (buio < 0.04 || !(xE > rx)) return;
+    // di giorno come il riflesso della marmitta sull'asfalto (30 %), col buio sale fino al pieno (v0.276, Luca)
+    const night = Math.max(0, Math.min(1, 1 - (this.day || 0))), buio = 0.3 + 0.7 * night;
+    if (!(xE > rx)) return;
     const t = this.st.t || 0, L = (xE - rx) * Math.max(0, Math.min(1, p)), fr = xE - L;
     const vivo = (0.45 + 0.55 * Math.min(1, p * 1.4)) * (1 + 0.35 * rossa) * buio;
     const n = Math.max(1, Math.ceil(L / (SOTTO.passo * k)));
