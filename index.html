@@ -240,7 +240,7 @@ body.inplace.pb-sotto .trg-pop { top: 8px; bottom: auto; }   /* telefono: il pan
 @media (prefers-reduced-motion: reduce) { .mm-goal { animation: none; } }
 .mm-next { font: 400 12px/1.2 var(--f-data); color: #f7d9ad; text-align: center; text-shadow: 0 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm-next b { font-weight: 400; }
-.enterbtn { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%) skewX(-8deg); border: 0; padding: 9px 16px; cursor: pointer; white-space: nowrap;
+.enterbtn { position: absolute; left: 64%; bottom: max(62px, calc(var(--tach-h, 0px) + 12px)); transform: translateX(-50%) skewX(-8deg); border: 0; padding: 9px 16px; cursor: pointer; white-space: nowrap;
   font: 400 15px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: #0a0d18; background: var(--amber); box-shadow: 0 0 0 2px #000, 0 0 18px rgba(255,179,71,.5); animation: enterPulse 1s steps(2) infinite; }
 .enterbtn small { font: 400 11px/1 var(--f-data); margin-left: 8px; opacity: .8; }
 .enterbtn[disabled] { background: #4a4234; color: #d8ccb4; animation: none; cursor: default; box-shadow: 0 0 0 2px #000; }
