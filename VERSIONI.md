@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.279**
+**Versione attuale: v0.280**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -307,3 +307,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.278 · 06/12/2026 · Taurus · **Gli strati della strada restano a terra**: neve posata, miraggio, scie basse e arredo non tagliano la fiancata dei veicoli.
 - v0.279 · 06/12/2026 · cognato · **Calore sotto l'auto rifatto**: parte dietro la ruota davanti e passa sotto quella dietro (che resta sopra); sale tirando in alto, alla cambiata rientra nel motore, al limitatore arriva alla marmitta e solo da lì la marmitta si scalda dal minimo al massimo coi tempi di sempre; mollando prima si spegne la marmitta, poi il riflesso rientra; sulla stessa linea e dello stesso colore del riflesso della marmitta, in proporzione con lei
 - v0.279 · 06/12/2026 · Taurus · **Ripristino luci e test neve**: preservato il calore rifatto, ripristinata la pozza delle luci interne e aggiunti i test dei depositi di neve.
+- v0.280 · 06/12/2026 · cognato · **Calore sotto l'auto: si raffredda tutto insieme**: scaldandosi va ancora dal motore allo scarico, ma mollando non rientra più nel motore: si spegne tutto insieme e piano, insieme alla marmitta, con un filo in più verso il motore

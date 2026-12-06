@@ -1,3 +1,6 @@
+## 06/12/2026 · cognato (Luca) · v0.280 (**Calore sotto l'auto: si raffredda tutto insieme**)
+- Luca si è corretto: il calore sale dal motore verso lo scarico (resta così), ma raffreddandosi deve spegnersi tutto insieme, più morbido, partendo appena si molla il gas insieme al terminale; un filo di bagliore in più verso il motore. `marmittaCalore` ha l'intensità `i` (si accende in 0,35 s, mollando cala insieme alla marmitta e arriva a zero quando lei è al minimo più 2,2 s di coda; `s` non rientra più); `fxSottoCalore` spegne con curva morbida e verso lo scarico un po' prima (`SOTTO.motore`). Test aggiornato.
+
 ## 06/12/2026 · Taurus · v0.279 (**Ripristino luci e test neve**)
 - Ripristinata la pozza di luce dell’abitacolo nella penombra, mantenendo la correzione degli strati della strada e il nuovo calore sotto l’auto. Aggiunti due test per la neve a terra.
 
