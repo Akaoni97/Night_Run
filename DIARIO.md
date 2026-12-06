@@ -1,3 +1,8 @@
+## 06/12/2026 · Taurus · v0.266 · Fiat Cinquecento Sporting
+
+- Sporting rossa dal disegno fornito: sprite SD/HD, ruote separate, maschera vernice, pilota e scarico dinamico. FIRE 1.1 aspirato, trazione anteriore e cinque marce.
+- Autosalone Notte, Sportive: prezzo di listino €3.600 e giro di prova gratuito; sblocco al km 10, primo salone al km 27,4. Nessuna modifica ai salvataggi o al traffico. Riferimento: omologazione FIA n. 5529 e listino Fiat del 15 settembre 1994.
+
 ## 06/12/2026 · Taurus · v0.265 · Restyling Benzina 24H
 
 - Ridisegnati la pensilina, il totem e le isole, mantenendo gli allineamenti con porta e piazzola esistenti.
