@@ -1,3 +1,14 @@
+## 06/12/2026 · Taurus · v0.288 (**Il Ritrovo Notturno rifatto**)
+- Tre sezioni (Prove, Piazzale, Furgoncino), auto ospiti da scoprire sotto il riflettore e dialoghi che cambiano col tema e col tuning. Rifatti capannone, piazzole, luci, inquadrature e ambiente sonoro. Sfida e premi della serata invariati.
+- Uscendo, scena, audio delle prove e furgoncino seguono la visita: se un fotogramma fallisce resta il pannello, non una tela bloccata sopra la strada. Cinque test di regressione in test/interni.test.js.
+- Direzione street underground: lettering NIGHT/RUN originale all’arrivo e nel piazzale, cavalcavia, poster strappati, gomme accatastate, asfalto segnato e toni acidi nel pannello.
+- Rifinitura pixel art: travature e rete in prospettiva, officina profonda con mensole e attrezzi sotto le serrande, lampade e insegna con supporti, furgoncino disegnato di profilo con ruote, vetri, vassoi e banco.
+- Ruote nelle scene: vano, ruota in scala con quota di incastro e sola lamiera a mascherare il bordo. Applica anche ad auto in vetrina, carcasse e traffico visto dai locali. Texture del piazzale rifatte: lamiera rivettata, ruggine, rappezzi, crepe e caditoie.
+- Rifacimento premium: due fondali originali giorno/notte a 2×, insegna e furgoncino in livelli separati, auto e cerchi del motore di gioco, luce della scena applicata alle sagome, pannello con testata illustrata, tre sezioni e progressione del rispetto.
+- Piazzale vivo: scambio di lampeggi con l’ospite, fotografia PNG locale, passanti e vapore del furgoncino. Il semaforo di prova misura il tempo fra verde e pressione, riconosce le false partenze e non tocca puntate, soldi o rispetto.
+- Semaforo separato dalle gare: scheda dedicata con un solo pulsante fisso (mouse, tocco o Spazio), verde misurato quando viene mostrato, ultimo tempo, record della sosta e tentativi validi. Prova annullata uscendo o cambiando scheda/finestra. Grafica delle ottiche condivisa con la sfida dei 400 m.
+- Reputazione: profilo apribile con ranghi, valigette e ultimi tre guadagni salvati. Suono + estetica nella stessa serata danno una Doppietta (+3, fuori dal raddoppio del tema); dialoghi legati al rango. Nessuna modifica alle puntate, ai progressi già salvati o al semaforo di prova.
+
 ## 07/12/2026 · cognato (Luca) · v0.287 (**Gomme che tengono e impennate col turbo**)
 - Luca: con le slick e man mano che si elabora l'auto «sgomma sempre, prima seconda terza quarta»; vuole più grip in cima alla scala, una scelta più ampia con un numero che dica quanto tiene, e la larghezza della gomma di trazione regolabile oltre alla mescola. E le impennate (le ha provate, gli piacciono): anche in terza e quarta, quando il turbo prende coppia, la macchina si deve alzare di potenza e scendere quando la spinta cala.
 - Banco prima del lavoro (`/home/claude/prove`, non nel repository): E30 a 586 CV con le semi-slick sgommava per tutta la 1ª, 2ª e 3ª; le sportive valevano appena +6 % sull'originale.

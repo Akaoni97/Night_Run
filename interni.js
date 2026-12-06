@@ -64,6 +64,38 @@
     R(g, x, y + h * 0.7, w, h * 0.3, opt.road || '#1a1c26'); R(g, x, y + h * 0.7, w, 1, '#3a3e52');
     for (let k = 0; k < w; k += 18) R(g, x + k, y + h * 0.86, 9, 1, '#5a5e6e');
   };
+  // Stessa composizione della guida: vano dietro alla ruota e sola lamiera davanti.
+  // Le misure base sono in pixel dello sprite a 1x, anche scegliendo le sorgenti a 2x.
+  function autoScena(g, spr, geo, left, top, k, { wheelTop = top, custom, hd = true } = {}) {
+    const source = (hd && spr.hd2) || spr.hd || spr;
+    const edge = source._bordoRuote || spr.hd?._bordoRuote;
+    const img = (hd && spr.wheelHd) || spr.wheelImg;
+    const w0 = spr.width * k, h0 = spr.height * k, clips = [];
+    g.save(); g.imageSmoothingEnabled = false;
+    g.drawImage(source, left, top, w0, h0);
+    for (const [q, ax] of geo.ax.entries()) {
+      const extra = typeof Street2D === 'undefined' ? 0 : Street2D.quotaGomma(spr, geo, q);
+      const wx = left + ax * k, wy = wheelTop + (geo.wy - extra) * k;
+      const scale = k * (1 + extra / geo.wr);
+      const radius = (geo.wr + extra) * k;
+      if (custom) custom(g, wx, wy, scale, 0, 0, q === 0);
+      else if (img?.width) {
+        const ws = (spr.wheelImg?.width || img.width / (img._hd || 1)) * scale * (geo.scalaRuota || 1);
+        g.drawImage(img, wx - ws / 2, wy - ws / 2, ws, ws);
+      } else {
+        g.fillStyle = '#20212a'; g.beginPath(); g.arc(wx, wy, radius, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#5b606b'; g.beginPath(); g.arc(wx, wy, radius * 0.56, 0, Math.PI * 2); g.fill();
+      }
+      clips.push([wx, wy, radius + 3 * k]);
+    }
+    if (edge && clips.length) {
+      // La maschera non contiene l'ammortizzatore né il vano scuro: non copre il cerchio.
+      g.beginPath(); for(const [x,y,r] of clips) { g.moveTo(x+r,y); g.arc(x,y,r,0,Math.PI*2); }
+      g.clip(); g.drawImage(edge, left, top, w0, h0);
+    }
+    g.restore();
+  }
+
   // traffico fuori dalla finestra: le auto vere del gioco (gli stessi disegni della strada, con le ruote), più piccole
   // della tua perché passano sulla carreggiata dietro; una per corsia, in un senso e nell'altro, fari e fanali accesi
   const TRAF_IDS = ['panda', 'punto', 'polo', 'corsa', 'clio', 'p308', 'a3', 'taxi', 'doblo', 'van'];
@@ -81,9 +113,7 @@
       g.save(); g.translate(Math.round(cx), Math.round(top)); if (dir < 0) g.scale(-1, 1);
       const left = -tw / 2; g.imageSmoothingEnabled = false;
       g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(0, (G.wy + G.wr) * sc, tw * 0.44, Math.max(0.5, sc * 3), 0, 0, Math.PI * 2); g.fill();
-      g.drawImage(spr.hd || spr, left, 0, tw, ch);
-      const wi = spr.wheelImg, ws = wi && wi.width ? wi.width * sc * G.scalaRuota : 0;
-      for (const ax of G.ax) { const wx = left + ax * sc, wy = G.wy * sc; if (ws) g.drawImage(wi, wx - ws / 2, wy - ws / 2, ws, ws); else { R(g, wx - 3, wy - 3, 6, 6, '#111'); } }
+      autoScena(g, spr, G, left, 0, sc);
       g.restore();
       glow(g, cx + dir * tw / 2, top + ch * 0.55, 22, '255,240,200', 0.4); glow(g, cx - dir * tw / 2, top + ch * 0.5, 9, '255,40,40', 0.45);
     }
@@ -108,13 +138,12 @@
     const v = window.nightRun && window.nightRun.view2d; if (!v || !v.carSprite) return null;
     try {
       const spr = v.carSprite(1); if (!spr || !spr.width) return null;
-      const G = v.geo(), hd = spr.hd2 || spr.hd || spr, w = spr.width, h = spr.height;
+      const G = v.geo(), w = spr.width, h = spr.height;
       // assetto: la scocca scende (o sale) rispetto alle ruote, come sulla strada (G.low è in unità del disegno)
       const lowPx = Math.round((G.low || 0) * k), up = Math.max(0, -lowPx);
-      const c = document.createElement('canvas'); c.width = Math.ceil(w * k) + 2; c.height = Math.ceil(Math.max(h, G.wy + G.wr) * k + up) + 2;   // il terreno resta alla base delle ruote: da bassa la scocca affonda un po' (come sulla strada)
-      const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-      x.drawImage(hd, 0, up + lowPx, w * k, h * k);
-      const wf = v.wheelFn(); for (const [i, ax] of G.ax.entries()) wf(x, ax * k, up + G.wy * k, k, 0.4 + i, 0, i === 0);   // ruote sopra, come sulla strada (cerchi nuovi visibili)
+      const c = document.createElement('canvas'); c.width = Math.ceil(w * k) + 2; c.height = Math.ceil(Math.max(h * k + lowPx, (G.wy + G.wr) * k) + up) + 2;
+      const x = c.getContext('2d');
+      autoScena(x, spr, G, 0, up + lowPx, k, { wheelTop: up, custom: v.wheelFn() });
       c.spriteAuto = spr;
       return c;
     } catch (e) { return null; }
@@ -126,19 +155,34 @@
 
   // le scene di tutti i locali sono in interni_hd.js (in alta definizione); qui restano gli attrezzi comuni.
   // Le scene vecchie a densità semplice sono state tolte il 21/11/2026 (v0.77): sono nella storia di git.
-  // l'auto in vetrina dell'Autosalone (il disegno del giocatore, con le ruote)
+  // Autosalone e sfascio usano lo stesso disegno delle vetture della scena, senza duplicare gli asset.
+  const neutralPics = new WeakMap();
+  function neutralPic(id) {
+    const v = window.nightRun?.view2d;
+    if (!v?.trafficSprite || typeof Street2D === 'undefined') return null;
+    const supra = id === 'supra';
+    const raw = supra && v.sReady ? v.supraSprite('#c81d11', 1)
+      : !supra && Street2D.defOf(id) ? v.trafficSprite(id, 'orig', 1) : null;
+    if (!raw) return null;
+    if (neutralPics.has(raw)) return neutralPics.get(raw);
+    const G = supra ? { ax:[48,158], wy:42, wr:15, scalaRuota:1 } : raw.geo; if (!G) return null;
+    const spr = supra ? { width:raw.width, height:raw.height, hd:raw.hd || raw, wheelImg:v.wImg } : raw;
+    const c = document.createElement('canvas');
+    c.width = spr.width; c.height = Math.ceil(Math.max(spr.height, G.wy + G.wr)) + 2;
+    autoScena(c.getContext('2d'), spr, G, 0, 0, 1);
+    neutralPics.set(raw, c); return c;
+  }
   const dealerCar = (S) => {
-    const id = window.NightDealer && window.NightDealer.featured(); if (!id || id === S.fid) return;
-    S.fid = id; S.feat = null;
-    if (window.valigette && window.valigette.carPic) window.valigette.carPic(id, (c) => { if (S.fid === id) S.feat = c; });
+    const id = window.NightDealer?.featured(); if (!id) return;
+    if (S.fid !== id) { S.fid = id; S.feat = null; }
+    if (!S.feat) S.feat = neutralPic(id);
   };
-  // la carcassa in vendita allo sfascio: il disegno vero, ingiallito, con ruggine e un vetro rotto
   const junkCar = (S) => {
-    const g = window.nightRun && window.nightRun.game; if (!g || !g.jkWreck || !g.inside) return;
-    const n = Math.round((g.inside.x - VG_STOP0) / VG_STEP), W = g.jkWreck(n), id = W ? W.id : null;
-    if (id === S.wid) return; S.wid = id; S.wreck = null;
-    if (id && window.valigette && window.valigette.carPic) window.valigette.carPic(id, (c) => {
-      if (S.wid !== id) return;
+    const game = window.nightRun?.game; if (!game?.jkWreck || !game.inside) return;
+    const n = Math.round((game.inside.x - VG_STOP0) / VG_STEP), wreck = game.jkWreck(n), id = wreck?.id;
+    if (id !== S.wid) { S.wid = id; S.wreck = null; }
+    if (id && !S.wreck) {
+      const c = neutralPic(id); if (!c) return;
       const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const x = k.getContext('2d'); x.imageSmoothingEnabled = false;
       try { x.filter = 'sepia(0.75) saturate(0.55) brightness(0.62) contrast(1.15)'; } catch (e) { /* senza filtri */ }
       x.drawImage(c, 0, 0); x.filter = 'none';
@@ -148,7 +192,7 @@
       for (let q = 0; q < 22; q++) { x.fillStyle = q % 3 ? 'rgba(110,50,20,.55)' : 'rgba(20,14,10,.6)'; x.fillRect(Math.floor(rr() * c.width), Math.floor(c.height * 0.25 + rr() * c.height * 0.6), 4 + Math.floor(rr() * 14), 2 + Math.floor(rr() * 6)); }
       x.fillStyle = 'rgba(10,8,6,.7)'; x.beginPath(); x.moveTo(c.width * 0.8, c.height * 0.3); x.lineTo(c.width, c.height * 0.45); x.lineTo(c.width * 0.95, c.height * 0.75); x.lineTo(c.width * 0.82, c.height * 0.6); x.fill();
       S.wreck = k;
-    });
+    }
   };
 
   // ---------------------------------------------------------------- suoni d'ambiente (sintetizzati, molto bassi)
@@ -169,6 +213,11 @@
       else if (kind === 'motel') { hum(60, 0.08); noise('lowpass', 300, 0.7, 0.22); noise('bandpass', 5000, 0.6, 0.06); tick(() => blip(2600, 0.02, 0.12, 'square'), 1000); }
       else if (kind === 'fuel') { hum(50, 0.14); hum(150, 0.03); noise('bandpass', 2400, 0.5, 0.04); tick(() => { if (Math.random() < 0.15) blip(1400, 0.1, 0.25, 'square'); }, 2500); }
       else if (kind === 'shop' || kind === 'niko') { noise('lowpass', 400, 0.7, 0.2); hum(kind === 'niko' ? 60 : 50, 0.05); tick(() => { if (Math.random() < 0.3) { for (let k = 0; k < 6; k++) setTimeout(() => blip(180 + Math.random() * 60, 0.05, 0.3, 'sawtooth'), k * 55); } if (Math.random() < 0.2) blip(3200 + Math.random() * 900, 0.3, 0.12, 'triangle'); }, 3000); tick(() => { if (Math.random() < 0.15) hiss(2.5, 0.25, 900); }, 7000); }
+      else if (kind === 'meet') {
+        noise('bandpass', 470, 0.75, 0.14); noise('bandpass', 1020, 0.75, 0.08); hum(52, 0.06);
+        tick(() => { if (Math.random() < 0.34) hiss(1.35, 0.08, 640); }, 2250);
+        tick(() => { if (Math.random() < 0.30) blip(91 + Math.random() * 32, 0.48, 0.06, 'triangle'); }, 3100);
+      }
       else if (kind === 'dealer') { hum(55, 0.04); noise('lowpass', 600, 0.6, 0.12); noise('bandpass', 3000, 0.7, 0.02); tick(() => { if (Math.random() < 0.18) { blip(1320, 0.5, 0.18); setTimeout(() => blip(990, 0.7, 0.16), 260); } }, 5000); tick(() => { if (Math.random() < 0.25) for (let k = 0; k < 4; k++) setTimeout(() => blip(2600 + Math.random() * 400, 0.03, 0.06, 'square'), k * 90); }, 2300); }
       else if (kind === 'junk') { noise('lowpass', 250, 0.6, 0.2); hum(48, 0.03); tick(() => { if (Math.random() < 0.35) hiss(0.8 + Math.random(), 0.25, 5000); }, 2600); tick(() => { if (Math.random() < 0.12) { blip(180, 0.35, 0.25, 'square'); setTimeout(() => blip(140, 0.4, 0.2, 'square'), 220); } }, 7000); noise('bandpass', 900, 0.4, 0.05); }
       else if (kind === 'style') { tick((t0) => { blip(55, 0.22, 0.6); blip(110, 0.1, 0.15); }, 500); noise('bandpass', 4000, 0.8, 0.05); tick(() => { if (Math.random() < 0.4) hiss(1.2, 0.3, 6000); }, 4000); }
@@ -189,7 +238,7 @@
     if (cv) return;
     const stage = document.getElementById('roadStage'); if (!stage) return;
     cv = document.createElement('canvas'); cv.id = 'interiorCv';
-    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:0;transition:opacity .45s;image-rendering:pixelated;cursor:default';
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s;image-rendering:pixelated;cursor:default';
     const hud = stage.querySelector('.hud'); stage.insertBefore(cv, hud || null);
     tag = document.createElement('div'); tag.style.cssText = 'position:absolute;z-index:3;pointer-events:none;padding:4px 8px;font:600 12px/1 "Share Tech Mono",monospace;color:#0b0a08;background:#ffb347;box-shadow:0 0 0 2px #000;transform:translate(-50%,-140%) skewX(-8deg);opacity:0;transition:opacity .15s;white-space:nowrap';
     stage.appendChild(tag);
@@ -213,6 +262,7 @@
   // inquadratura: la scena copre la parte di schermo che il pannello del locale lascia libera (a sinistra sul computer,
   // in alto sul telefono) e si centra sul punto importante della scena (focus: chi ti serve, la tua auto)
   let lastKey = '', fitT = 0, fitDirty = true, fullT = 0, vela = false;
+  function frameFocus() { const f = cur && SCENE[cur.id].focus; return (typeof f === 'function' ? f() : f) || W / 2; }
   function resize() {
     if (!cv) return; const b = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(2, Math.round(b.width * dpr)), h = Math.max(2, Math.round(b.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -223,15 +273,24 @@
       else if (pr.top - b.top > b.height * 0.15) vh = Math.max(b.height * 0.25, pr.top - b.top);          // pannello in basso
     }
     vx *= dpr; vy *= dpr; vw *= dpr; vh *= dpr;
-    const s = Math.max(vw / W, vh / H), fx = (cur && SCENE[cur.id].focus) || W / 2, fy = H * 0.55;
+    const s = Math.max(vw / W, vh / H), fx = frameFocus(), fy = H * 0.55;
     let ox = vx + vw / 2 - fx * s, oy = vy + vh / 2 - fy * s;
     ox = Math.min(vx, Math.max(vx + vw - W * s, ox)); oy = Math.min(0, Math.max(Math.min(vy + vh, h) - H * s, oy));
     fit = { s, ox, oy };
     vis = { x0: (vx - ox) / s, y0: (vy - oy) / s, x1: (vx + vw - ox) / s, y1: (vy + vh - oy) / s };   // la parte della scena che si vede (v0.258)
   }
-  const fitKey = () => { const pb = document.getElementById('placeBox'), r = pb && !pb.hidden ? pb.getBoundingClientRect() : null; const b = cv.getBoundingClientRect(); return [b.width, b.height, r ? Math.round(r.left) : -1, r ? Math.round(r.top) : -1].join(','); };
+  const fitKey = () => { const pb = document.getElementById('placeBox'), r = pb && !pb.hidden ? pb.getBoundingClientRect() : null; const b = cv.getBoundingClientRect(); return [b.width, b.height, r ? Math.round(r.left) : -1, r ? Math.round(r.top) : -1, frameFocus()].join(','); };
   function draw(now) {
     if (!cur) return;
+    raf = 0;
+    const game = window.nightRun && window.nightRun.game;
+    if (game && (game.inside !== cur.place || (!closing && game.inside.phase !== 'shop'))) { stop(); return; }
+    try { drawFrame(now); } catch (e) { fail(cur && cur.place, e); }
+  }
+  // Il canvas non deve mai trattenere i comandi se un fotogramma non riesce.
+  let failedPlace = null;
+  function fail(place, e) { failedPlace = place; stop(); console.warn('Scena del locale non disponibile:', e); }
+  function drawFrame(now) {
     const t = (now - t0) / 1000, S = SCENE[cur.id];
     // misure della pagina 4 volte al secondo (e al cambio di finestra): leggerle a ogni fotogramma obbligava il browser a rifare l'impaginazione
     if (!(t - (fitT || 0) < 0.25) || fitDirty) { fitT = t; fitDirty = false; const k = fitKey(); if (k !== lastKey) { lastKey = k; resize(); } }
@@ -253,26 +312,47 @@
     if (closing && alpha <= 0) { stop(); return; }
     raf = requestAnimationFrame(draw);
   }
-  function stop() { cancelAnimationFrame(raf); raf = 0; cur = null; fullT = 0; closing = false; if (cv) { cv.style.opacity = '0'; cv.style.pointerEvents = 'none'; } if (tag) tag.style.opacity = 0; }
+  function stop() {
+    cancelAnimationFrame(raf); raf = 0; cur = null; fullT = 0; alpha = 0; hover = null; closing = false; vela = false;
+    if (cv) { cv.style.opacity = '0'; cv.style.pointerEvents = 'none'; cv.style.visibility = 'hidden'; }
+    if (tag) tag.style.opacity = 0;
+    AMB.stop();
+  }
 
   window.NightInterni = {
     SCENE,
     // gli attrezzi di disegno, per le scene scritte in altri file (interni_hd.js)
-    kit: { W, H, rng, R, P, shade, shade2, glow, cone, text, textW, neon, carPic, traffic, rain, drops, frame, clock, outside, BAYER, dealerCar, junkCar },
+    kit: { W, H, rng, R, P, shade, shade2, glow, cone, text, textW, neon, carPic, autoScena, traffic, rain, drops, frame, clock, outside, BAYER, dealerCar, junkCar },
     open(place) {
       const id = place && place.id; if (!SCENE[id]) return false;
       mount(); if (!cv) return false;
-      if (cur && cur.id === id && !closing) return true;               // il pannello si ridisegna: la scena resta
-      const S = {}; setSS(SCENE[id].ss || 1); bgg.setTransform(SSc, 0, 0, SSc, 0, 0); bgg.clearRect(0, 0, W, H); bgg.imageSmoothingEnabled = false; SCENE[id].static(bgg, rng(id.length * 977 + 13), S);
-      cur = { id, S }; closing = false; t0 = performance.now(); fitDirty = true; cv.style.pointerEvents = 'auto'; resize();
-      if (!raf) raf = requestAnimationFrame(draw);
-      AMB.start(SCENE[id].amb);
-      return true;
+      if (failedPlace === place) return false;
+      if (cur && cur.place === place && !closing) return true;        // il pannello si ridisegna: la scena resta
+      try {
+        if (cur) stop();
+        const S = {}; setSS(SCENE[id].ss || 1); bgg.setTransform(SSc, 0, 0, SSc, 0, 0); bgg.clearRect(0, 0, W, H); bgg.imageSmoothingEnabled = false; SCENE[id].static(bgg, rng(id.length * 977 + 13), S);
+        cur = { id, place, S }; closing = false; t0 = performance.now(); fitDirty = true; lastKey = '';
+        cv.style.visibility = 'visible'; cv.style.pointerEvents = 'auto'; resize();
+        raf = requestAnimationFrame(draw); AMB.start(id === 'meet' && S.day ? 'fuel' : SCENE[id].amb);
+        return true;
+      } catch (e) { fail(place, e); return false; }
     },
-    close() { if (!cur) return; closing = true; AMB.stop(); },
+    close() {
+      failedPlace = null;
+      if (!cur) return;
+      closing = true; hover = null;
+      if (cv) cv.style.pointerEvents = 'none';
+      if (tag) tag.style.opacity = 0;
+      AMB.stop();
+    },
     get current() { return cur && cur.id; },
+    foto(id) {
+      if(!cur || cur.id!==id || closing || !alpha || !off.toBlob) return null;
+      return new Promise(resolve=>off.toBlob(resolve,'image/png'));
+    },
+
     // la scena copre tutta la strada (piena e non in dissolvenza): street2d.js non presenta la strada sotto (prestazioni)
-    hide(on) { vela = !!on; if (cv) { cv.style.opacity = vela ? '0' : String(alpha); cv.style.pointerEvents = vela ? 'none' : 'auto'; } },
+    hide(on) { vela = !!on; if (cv) { cv.style.opacity = vela ? '0' : String(alpha); cv.style.pointerEvents = vela || closing || !cur ? 'none' : 'auto'; } },
     get covers() { return !vela && !!(cur && !closing && alpha >= 1 && fullT && performance.now() - fullT > 700); },   // 0,7 s: la dissolvenza CSS (0,45 s) è finita
     // da coordinate della scena (640×360) a coordinate dello schermo (per le prove)
     vista() { return vis; },   // rettangolo della scena visibile accanto al pannello: per tenere dentro le cose importanti

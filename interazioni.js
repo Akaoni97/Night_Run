@@ -103,7 +103,7 @@ const INTER = {
       if (e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (spazio && !e.repeat) spazio(true); return; }
       e.stopImmediatePropagation();                                   // finestra aperta: i tasti non vanno al gioco
     };
-    const ku = (e) => { if (e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (spazio) spazio(false); } else e.stopImmediatePropagation(); };
+    const ku = (e) => { if (e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (spazio) spazio(false); } };
     window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true);
     let chiusa = false;
     function chiudi() { if (chiusa) return; chiusa = true; window.removeEventListener('keydown', kd, true); window.removeEventListener('keyup', ku, true); fruscio(0); ov.remove(); if (onClose) onClose(); }
@@ -287,6 +287,7 @@ const INTER = {
     let t0 = performance.now(), avvisoScotta = 0;
     const giro = (now) => {
       if (F.chiusa) return;
+      if (ctx.stay && !ctx.stay()) { F.chiudi(); return; }
       const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
       if (caffe) temp = Math.max(30, temp - INTER.caffe.raffredda * dt);
       if (tenuto && tenuto.giu && fatto < 1) {
