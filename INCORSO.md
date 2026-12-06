@@ -10,3 +10,4 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
+| Claude (Luca) | Forature casuali ogni 75-150 km (lenta o scoppio sul cerchione); agente che scende dalla volante al fermo | forature.js, polizia.js, street2d.js (scena del fermo), test/forature.test.js | 2026-12-06 |
