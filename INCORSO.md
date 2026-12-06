@@ -11,3 +11,4 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
 | Claude (Luca) | Forature casuali ogni 75-150 km (lenta o scoppio sul cerchione); agente che scende dalla volante al fermo | forature.js, polizia.js, street2d.js (scena del fermo), test/forature.test.js | 2026-12-06 |
+| Claude (Luca) | Cambi da Luca Tuning: 5 livelli (lunghi, finale regolabile, corsa a 6, doppia frizione a 7), cambiata a tempo con frizione automatica e suono dell'innesto | cars.js, tuning.js, sim.js, dsp.js, index.html, officina.js, test | 06/12/2026 22:50 |
