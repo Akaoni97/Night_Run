@@ -31,7 +31,10 @@ const IMP = {
   // aggiungono il 15 %, e cresce coi CV per tonnellata (pwRif 450 CV/t = ×1, da ×0,7 a ×1,2: il ponte si torce di più con
   // più coppia). tauA = 0,4 s: la spinta deve durare, il primo colpo schiaccia solo la cassa (il muso parte dopo 3-5 m).
   // pieno = di quanto sopra la soglia il muso arriva al tetto. Niente mosse: succede o non succede
-  scena: { film: 1.6, pieno: 0.3, k: 70, c: 10, tauA: 0.4, pwRif: 450, filmMin: 0.7, filmMax: 1.2, v0: 20, v1: 32, vCala: 0.6 },
+  // v0.287 (Luca: «anche in terza e quarta il turbo prende coppia e la macchina si alza»): il calo con la velocità parte
+  // più in alto e, col 4-link da drag, toglie meno (v0 30 m/s = 108 km/h, v1 55 = 198, ne resta il 65 %; col ponte di serie
+  // vCala0, ne resta il 25 %), e il colpo di coppia (colpo, tauF, tauL) quando il turbo entra, che cresce con le barre
+  scena: { film: 1.6, pieno: 0.3, k: 70, c: 10, tauA: 0.4, pwRif: 450, filmMin: 0.7, filmMax: 1.2, v0: 30, v1: 55, vCala: 0.35, vCala0: 0.75, colpo: 1.5, tauF: 0.06, tauL: 0.8 },
 };
 (function impennataPezzi() {
   if (!IMP.on || typeof CARS === 'undefined') return;

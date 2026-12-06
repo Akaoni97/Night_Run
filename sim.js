@@ -140,8 +140,18 @@ class SupraSim {
       const filmK = SIM_CLAMP(this._cv / ((P.mass + 75) / 1000) / (sc.pwRif || 450), sc.filmMin || 0.7, sc.filmMax || 1.2);
       // e conta nelle partenze e nei colpi a bassa velocità: oltre i 60 km/h svanisce (a 100 ne resta il 40 %), lì il muso al
       // massimo si alleggerisce
-      const filmV = 1 - (sc.vCala || 0.6) * SIM_SS(sc.v0 || 11, sc.v1 || 25, Math.abs(this.v));
-      const need = W * b, push = m * Math.max(0, this.whPzS) * cgE * G * (sc.film || 1.5) * filmK * filmV * (1 + 0.15 * ((wl.drag || 1) > 1 ? 1 : 0));
+      // v0.287: il colpo e la tenuta in velocità vengono dalla geometria del ponte (gG: 0 col ponte di serie, 1 col 4-link da drag):
+      // col ponte di serie il calo resta quello di prima (vCala0) e niente colpo
+      const gG = SIM_CLAMP((G - 1) / 0.6, 0, 1), vCala = (sc.vCala0 ?? sc.vCala ?? 0.6) + ((sc.vCala ?? 0.6) - (sc.vCala0 ?? sc.vCala ?? 0.6)) * gG;
+      const filmV = 1 - vCala * SIM_SS(sc.v0 || 11, sc.v1 || 25, Math.abs(this.v));
+      // colpo di coppia (v0.287, Luca: «in terza e quarta il turbo prende coppia e la macchina si alza di potenza»): quando la
+      // spinta sale in fretta (turbo che entra, frizione che attacca) il ponte si torce e il 4-link scalcia la cassa in su
+      // più di quanto dica la spinta media. Spinta veloce (sc.tauF) meno spinta lenta (sc.tauL), in g, × sc.colpo. Solo
+      // lanciati (da colpoV0 a colpoV1 m/s): la partenza resta com'era
+      this.whPzF = (this.whPzF || 0) + (this.pz - (this.whPzF || 0)) * Math.min(1, h / (sc.tauF || 0.06));
+      this.whPzL = (this.whPzL || 0) + (this.pz - (this.whPzL || 0)) * Math.min(1, h / (sc.tauL || 0.8));
+      const colpo = 1 + (sc.colpo || 0) * gG * SIM_SS(sc.colpoV0 || 8, sc.colpoV1 || 20, Math.abs(this.v)) * SIM_CLAMP((this.whPzF - this.whPzL) / 9.81, 0, 0.6);
+      const need = W * b, push = m * Math.max(0, this.whPzS) * cgE * G * (sc.film || 1.5) * filmK * filmV * colpo * (1 + 0.15 * ((wl.drag || 1) > 1 ? 1 : 0));
       const ratio = need > 0 ? push / need : 0;
       this.whK = SIM_CLAMP(ratio, 0, 1.5);
       const ok = this.running && (this.wet || 0) < 0.5;
@@ -196,9 +206,10 @@ class SupraSim {
     const ty = this.tune.tyre || {}, d = (this.tireT - (ty.opt || 90)) / (ty.win || 65);
     const cooked = this.tireT > 110 ? (this.tireT - 110) * 0.004 : 0;
     // asfalto bagnato: un quinto di aderenza in meno (wet da 0 a 1), e sopra i 130 km/h un velo d'acqua
-    // (aquaplaning) ne toglie fino a un altro 7 % verso i 190
+    // (aquaplaning) ne toglie fino a un altro 7 % verso i 190. ty.wet (v0.287): semi-slick e gomme da drag sull'acqua perdono
+    // di più (slick lisce più della metà)
     const wet = this.wet || 0, aqua = wet ? 0.07 * wet * SIM_CLAMP((Math.abs(this.v) - 36) / 17, 0, 1) : 0;
-    return SIM_CLAMP(1.03 - 0.08 * d * d - cooked, 0.7, 1.03) * (1 - 0.3 * this.tireWear) * (1 - 0.2 * wet - aqua) * (this.tyreK ?? 1);   // tyreK: gomme sgonfie
+    return SIM_CLAMP(1.03 - 0.08 * d * d - cooked, 0.7, 1.03) * (1 - 0.3 * this.tireWear) * (1 - (ty.wet ?? 0.2) * wet - aqua) * (this.tyreK ?? 1);   // tyreK: gomme sgonfie
   }
   get rpm() { return Math.max(0, this.we) * 9.5493; }
   get kmh() { return Math.abs(this.v) * 3.6; }
@@ -596,7 +607,8 @@ class SupraSim {
     const launchK = 1 + (((tn.susp || {}).launch || 1) - 1) * (1 - SIM_SS(4, 22, Math.abs(this.v)));
     this.bumpU = Math.max(0, (this.bumpU || 0) - h * 3.2);          // assetto duro o radente: dopo una buca la gomma molla per un attimo
     this.scrapeT = Math.max(0, (this.scrapeT || 0) - h);
-    const Fmax = P.mu * (P.tr ?? 1.08) * Nr * (1 - 0.08 * (Nr / Math.max(7260, Nr0 * 1.05) - 1)) * this.tireGrip() * dk * launchK * (1 - this.bumpU)
+    const Fmax = P.mu * (P.tr ?? 1.08) * Nr * (1 - 0.08 * (Nr / (Math.max(7260, Nr0 * 1.05) * Math.sqrt((tn.tyre || {}).wk || 1)) - 1))   // gomma larga (wk, v0.287): regge più carico
+      * this.tireGrip() * dk * launchK * (1 - this.bumpU)
       * (tn.wheelie && tn.wheelie.drag > 1 ? (1 + (tn.wheelie.drag - 1) * (1 - SIM_SS(6, 22, Math.abs(this.v))) * (1 - (this.wet || 0))) * (1 - 0.3 * (this.wet || 0)) : 1);   // [IMPENNATA] gomma da drag in partenza (impennata.js)
     // gomma: lo slittamento "visto" dal battistrada segue quello reale con un ritardo (lunghezza di rilassamento ~0,3 m),
     // poi curva di Pacejka della mescola: picco, e oltre la forza cala più o meno in fretta

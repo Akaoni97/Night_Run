@@ -82,12 +82,13 @@ const TUNING_V40 = {
   },
   tires: {
     label: 'Gomme anteriori',
+    w0: 195,
     items: [
       { id: 'oem', price: 0, km: 0, brand: 'Michelin', name: 'Energy 195/55 R15', note: 'Da turismo: lavorano bene da fredde, ma oltre il 15 % di slittamento la presa cala e il muso allarga.', sim: { mu: 1.0, tyre: { B: 17, C: 1.4, E: 0.05, opt: 70, win: 75, crr: 0.011, brake: 0.95 } } },
-      { id: 'sport', price: 650, km: 2, brand: 'Toyo', name: 'Proxes T1-R 205/45 R16', note: 'Sportive su cerchio da 16: +5 % di presa, sterzo più pronto, si scaldano a 85 °C.', sim: { mu: 1.05, tyre: { B: 20, C: 1.45, E: 0.2, opt: 85, win: 60, crr: 0.012 } } },
-      { id: 'semislick', price: 1100, km: 25, brand: 'Toyo', name: 'Proxes R888R 205/45 R16', note: 'Semi-slick: +20 % di presa calde, scivolose da fredde. Con la trazione anteriore fanno la differenza in partenza.', sim: { mu: 1.2, tyre: { B: 22, C: 1.5, E: 0.4, opt: 95, win: 45, crr: 0.013 } } },
-      { id: 'drag', price: 1800, km: 38, brand: 'Mickey Thompson', name: 'ET Street R 225/50 R15 (drag)', note: 'Radiali da drag: fianco morbido, picco largo e calo minimo, +55 % di presa da tiepide (70 °C). In curva e in frenata sono le peggiori: servono per partire.', sim: { mu: 1.55, tyre: { B: 15, C: 1.3, E: -0.3, opt: 70, win: 55, crr: 0.016, brake: 0.88 } } },
-      { id: 'slick', price: 2400, km: 48, brand: 'Mickey Thompson', name: 'Gomme da drag slick', note: 'Slick lisce da drag: la presa più alta di tutte, in partenza si piantano e in frenata mordono. Da fredde scivolano: scaldale (ideali 80 °C). Non omologate.', sim: { mu: 1.7, tyre: { B: 13, C: 1.35, E: -0.2, opt: 80, win: 50, crr: 0.017, brake: 1.0 } }, dsp: {} },
+      { id: 'sport', price: 650, km: 2, brand: 'Toyo', name: 'Proxes T1-R 205/45 R16', note: 'Sportive su cerchio da 16: grip ×1,15, sterzo più pronto, si scaldano a 85 °C.', sim: { mu: 1.15, tyre: { B: 20, C: 1.45, E: 0.2, opt: 85, win: 60, crr: 0.012, fall: 0.42 } } },
+      { id: 'semislick', price: 1100, km: 25, brand: 'Toyo', name: 'Proxes R888R 205/45 R16', note: 'Semi-slick: grip ×1,35 calde, scivolose da fredde. Con la trazione anteriore fanno la differenza in partenza.', sim: { mu: 1.35, tyre: { B: 22, C: 1.5, E: 0.4, opt: 95, win: 45, crr: 0.013, fall: 0.38, wet: 0.3 } } },
+      { id: 'drag', price: 1800, km: 38, brand: 'Mickey Thompson', name: 'ET Street R 225/50 R15 (drag)', note: 'Radiali da drag: fianco morbido, picco largo e calo minimo, grip ×1,6 da tiepide (70 °C). In curva e in frenata sono le peggiori: servono per partire.', sim: { mu: 1.6, tyre: { B: 15, C: 1.3, E: -0.3, opt: 70, win: 55, crr: 0.016, brake: 0.88, fall: 0.3, wet: 0.35 } } },
+      { id: 'slick', price: 2400, km: 48, brand: 'Mickey Thompson', name: 'Gomme da drag slick', note: 'Slick lisce da drag: la presa più alta di tutte, in partenza si piantano e in frenata mordono. Da fredde scivolano: scaldale (ideali 80 °C). Non omologate.', sim: { mu: 1.9, tyre: { B: 13, C: 1.35, E: -0.2, opt: 80, win: 50, crr: 0.017, brake: 1.0, fall: 0.28, wet: 0.45 } }, dsp: {} },
     ],
   },
   suspension: suspCat({ make: 'Volvo', ids: ['oem', 'springs', 'dampers', 'coilover', 'race', 'pro'], pitch: 1.1, fwd: true,
@@ -159,7 +160,7 @@ function v40ParamsBase(sel, adj) {
     sim: {
       turbo, pw, limiter: ecu.sim.lim, sparkCut: ecu.sim.spark, ecuLaunch: ecu.sim.spark, ecuPops: pops,
       idle: cm.sim.idle, camLow: cm.sim.low * (inn.sim.low || 1), camHigh: cm.sim.high * (inn.sim.high || 1), lope: cm.sim.lope, Ie: volanoIe(g('flywheel'), cl), flyIdle: g('flywheel').sim.idle || 0, flyHunt: g('flywheel').sim.hunt || 0, clutchMax: cl.sim.clutch,
-      mu: ty.sim.mu * su.susp.grip, tyre: ty.sim.tyre, susp: su.susp, brakes: g('brakes').sim, ic: hasT ? ic.sim.ic : null,
+      mu: gommaResolve(ty, adj, TUNING_V40.tires.w0).mu * su.susp.grip, tyre: gommaResolve(ty, adj, TUNING_V40.tires.w0).tyre, susp: su.susp, brakes: g('brakes').sim, ic: hasT ? ic.sim.ic : null,
       diff: fin.sim.diff, fd: fin.sim.fd, gears: gbGears(gb, adj), shiftMul: gb.sim.shift || 1, gbTipo: gb.sim.tipo || 'serie', dm: wt.sim.dm, rearOff: wt.sim.rearOff || 1,
       valve: hasT ? 'bov' : 'recirc', boostK: 0.42 * ((tb.sim.flow) || 1),     // 1.9-2.0 litri: la stessa pressione rende meno che sul 3.0 della Supra
     },
@@ -241,7 +242,10 @@ function genCilindrata(c, cc, $, kk, dz) {
     genCc300(c, cc, $, kk, dz) ] };
 }
 // slick da drag: la presa più alta del gioco, anche in frenata; da fredde scivolano
-const genSlick = (mu0, price, km, brand) => ({ id: 'slick', price, km, brand, name: 'Gomme da drag slick', note: 'Slick lisce da drag: la presa più alta di tutte (+50 %), in partenza si piantano e in frenata mordono. Da fredde scivolano: scaldale (ideali 80 °C). Non omologate.', sim: { mu: Math.round(mu0 * 1.5 * 100) / 100, tyre: { B: 13, C: 1.35, E: -0.2, opt: 80, win: 50, crr: 0.017, brake: 1.0 } } });
+// v0.287 (Luca: «sgomma sempre»): scala della mescola più ampia, grip dell'originale × GOMMA.mescola (tuning.js);
+// la larghezza si regola a parte (gommaState). fall = quanta forza resta oltre il picco (meno = tiene di più)
+const genSlick = (mu0, price, km, brand) => ({ id: 'slick', price, km, brand, name: 'Gomme da drag slick', note: 'Slick lisce da drag: la presa più alta di tutte (grip ×1,9), in partenza si piantano e in frenata mordono. Da fredde scivolano: scaldale (ideali 80 °C). Non omologate.', sim: { mu: Math.round(mu0 * 1.9 * 100) / 100, tyre: { B: 13, C: 1.35, E: -0.2, opt: 80, win: 50, crr: 0.017, brake: 1.0, fall: 0.28, wet: 0.45 } } });
+const genDrag = (mu0, price, km, brand) => ({ id: 'drag', price, km, brand, name: 'Radiali da drag', note: 'Radiali da drag omologate: fianco morbido, picco largo e calo minimo, grip ×1,6 da tiepide (70 °C). In curva e in frenata sono le peggiori: servono per partire e per scaricare i cavalli.', sim: { mu: Math.round(mu0 * 1.6 * 100) / 100, tyre: { B: 15, C: 1.3, E: -0.3, opt: 70, win: 55, crr: 0.016, brake: 0.88, fall: 0.3, wet: 0.35 } } });
 // cambio: di serie, (quelli della scheda), sport col rapporto unico regolabile, da corsa marcia per marcia (gbState in tuning.js)
 // velocità in ultima al limitatore dei cambi di Luca (v0.107), km/h: belle sportive (≥ 200 CV) 350, piccole (≤ 90 CV) 300,
 // mezzi pesanti 300 col da corsa e 200 con lo sport tutto lungo, le altre 320. Il cambio sport resta corto di serie: la sua
@@ -358,10 +362,11 @@ function genCatalog(c) {
       { id: 'oem', price: 0, km: 0, brand: c.make, name: T ? 'Originale' : 'Del kit', note: 'Piccolo: tirando le marce l\'aria scalda e si perde fino al 10 %.', sim: { ic: { heat: T ? (T.icHeat || 1.2) : 1.4 } } },
       { id: 'fmic', price: $(1000), km: kk(30), brand: 'Wagner', name: 'Frontale maggiorato', note: 'Aria fresca anche ad alta pressione: la potenza non cala più.', sim: { ic: { heat: 0.4, lag: 1.05 } } },
       { id: 'race', price: $(2600), km: kk(45), brand: 'Wagner', name: 'Intercooler da competizione aria-acqua', note: 'Scambiatore aria-acqua col suo radiatore e la sua pompa: tubi cortissimi e aria quasi a temperatura esterna anche a 2 bar, allungo dopo allungo. La potenza non cala più e il turbo risponde come col piccolo di serie.', sim: { ic: { heat: 0.12, lag: 1.0 } }, look: { fmic: 1 } } ] },
-    tires: { label: c.fwd ? 'Gomme anteriori' : 'Gomme posteriori', items: [
+    tires: { label: c.fwd ? 'Gomme anteriori' : 'Gomme posteriori', w0: gommaW0(n.tyreOem, c.P.mass), items: [
       { id: 'oem', price: 0, km: 0, brand: M.ty ? M.ty[0] : (n.tyreBrand || 'Michelin'), name: n.tyreOem || 'Originali', note: 'Stradali: presa onesta, lavorano bene da fredde.', sim: { mu: c.mu || 1.05, tyre: { B: 19, C: 1.42, E: 0.1, opt: 80, win: 70, crr: 0.012 } } },
-      { id: 'sport', price: $(800), km: kk(3), brand: M.ty ? 'Gomme' : 'Toyo', name: M.ty ? M.ty[1] : 'Proxes R1R', note: 'Sportive: +6 % di presa, sterzo più pronto, ideali a 85 °C.', sim: { mu: (c.mu || 1.05) * 1.06, tyre: { B: 20, C: 1.45, E: 0.2, opt: 85, win: 60, crr: 0.012 } } },
-      { id: 'semislick', price: $(1200), km: kk(25), brand: M.ty ? 'Gomme' : 'Toyo', name: M.ty ? M.ty[2] : 'Proxes R888R', note: 'Semi-slick: +20 % di presa calde, scivolose da fredde.', sim: { mu: (c.mu || 1.05) * 1.2, tyre: { B: 22, C: 1.5, E: 0.4, opt: 95, win: 45, crr: 0.013 } } },
+      { id: 'sport', price: $(800), km: kk(3), brand: M.ty ? 'Gomme' : 'Toyo', name: M.ty ? M.ty[1] : 'Proxes R1R', note: 'Sportive: grip ×1,15, sterzo più pronto, ideali a 85 °C.', sim: { mu: (c.mu || 1.05) * 1.15, tyre: { B: 20, C: 1.45, E: 0.2, opt: 85, win: 60, crr: 0.012, fall: 0.42 } } },
+      { id: 'semislick', price: $(1200), km: kk(25), brand: M.ty ? 'Gomme' : 'Toyo', name: M.ty ? M.ty[2] : 'Proxes R888R', note: 'Semi-slick: grip ×1,35 calde, scivolose da fredde.', sim: { mu: (c.mu || 1.05) * 1.35, tyre: { B: 22, C: 1.5, E: 0.4, opt: 95, win: 45, crr: 0.013, fall: 0.38, wet: 0.3 } } },
+      genDrag(c.mu || 1.05, $(1800), kk(35), 'Mickey Thompson'),
       genSlick(c.mu || 1.05, $(2400), kk(45), M.ty ? 'Gomme' : 'Mickey Thompson') ] },
     suspension: suspCat({ make: c.make, ids: ['oem', 'springs', 'dampers', 'coilover', 'race', 'pro'], pitch: c.pitch || 1, fwd: c.fwd, price: $, km: kk,
       note0: (c.suspNote || 'Comodo: la cassa si muove parecchio.') + ' Nessuna regolazione.' }),
@@ -434,7 +439,7 @@ function genParamsBase(c) {
       sim: {
         turbo, pw, limiter: ecu.sim.lim, sparkCut: ecu.sim.spark, ecuLaunch: ecu.sim.spark, ecuPops: pops,
         idle: cm ? cm.sim.idle : c.P.idle, camLow: (cm ? cm.sim.low : 1) * (inn.sim.low || 1), camHigh: (cm ? cm.sim.high : 1) * (inn.sim.high || 1), lope: (vo.lope || 0) * 0.6 + (cm ? cm.sim.lope : 0), Ie: volanoIe(g('flywheel'), cl), flyIdle: g('flywheel').sim.idle || 0, flyHunt: g('flywheel').sim.hunt || 0, clutchMax: cl.sim.clutch,
-        mu: ty.sim.mu * su.susp.grip, tyre: ty.sim.tyre, susp: su.susp, brakes: g('brakes').sim, ic: hasT ? ic.sim.ic : null,
+        mu: gommaResolve(ty, adj, c.tuning.tires.w0).mu * su.susp.grip, tyre: gommaResolve(ty, adj, c.tuning.tires.w0).tyre, susp: su.susp, brakes: g('brakes').sim, ic: hasT ? ic.sim.ic : null,
         diff: fin.sim.diff, fd: fin.sim.fd, gears: gb ? gbGears(gb, adj) : null, shiftMul: gb ? gb.sim.shift || 1 : 1, gbTipo: (gb && gb.sim.tipo) || 'serie', dm: wt.sim.dm, rearOff: 0.6,
         valve: hasT ? 'bov' : 'recirc', boostK: c.boostK || (c.turbo ? 0.9 : 0.72),   // kit su aspirate: rapporto di compressione alto, si spinge meno
       },

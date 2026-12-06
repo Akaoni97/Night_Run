@@ -43,6 +43,30 @@ function suspCat(o) {
   }) };
 }
 // valori correnti (h, k) di un pezzo con la regolazione dell'auto, sempre dentro i limiti del livello
+// v0.287 Gomme di trazione (Luca: «sgomma sempre»): la mescola dà il grip (sim.mu dei pezzi del reparto tires, scala
+// originale ×1 · sportive ×1,15 · semi-slick ×1,35 · radiali da drag ×1,6 · slick da drag ×1,9), la larghezza si regola
+// da Luca (S.adj[auto].tw, mm, come altezza e rigidità) e moltiplica per (larga / originale)^esp: più gomma a terra, più
+// presa e meno calo col carico (tyre.wk, sim.js), un filo di attrito in più (crr). Ogni mescola ha la sua larghezza massima
+// sopra quella originale (le stradali non si fanno larghissime). Il «grip» mostrato è il μ con la larghezza × 100.
+const GOMMA = { esp: 0.35, crrEsp: 0.6, meno: 20, min: 135, passo: 5, piu: { oem: 40, sport: 60, semislick: 80, r888r: 80, drag: 110, etstreet: 110, slick: 120 } };
+function gommaW0(nome, kg) {                                       // larghezza originale: dal nome (195/55 R15) o dal peso
+  const m = /(\d{3})\s*\/\s*\d{2}/.exec(nome || '');
+  if (m) return +m[1];
+  return Math.max(145, Math.min(285, Math.round((120 + 0.07 * (kg || 1100)) / 5) * 5));
+}
+function gommaState(item, adj, w0) {
+  w0 = w0 || 205;
+  const id = String((item && item.id) || 'oem').replace(/^.*:/, ''), su = GOMMA.piu[id] ?? 60;
+  const min = Math.max(GOMMA.min, w0 - GOMMA.meno), max = w0 + su;
+  const w = Math.round(Math.min(max, Math.max(min, adj && Number.isFinite(adj.tw) ? adj.tw : w0)) / GOMMA.passo) * GOMMA.passo;
+  const k = Math.pow(w / w0, GOMMA.esp), mu0 = (item && item.sim && item.sim.mu) || 1;
+  return { w0, w, min, max, k, mu0, mu: mu0 * k, grip: Math.round(mu0 * k * 100), grip0: Math.round(mu0 * 100) };
+}
+function gommaResolve(item, adj, w0) {                              // { mu, tyre } da mettere nei parametri della fisica
+  const st = gommaState(item, adj, w0), ty = (item && item.sim && item.sim.tyre) || {};
+  if (st.w === st.w0) return { mu: st.mu0, tyre: ty };              // larghezza originale: tutto come prima
+  return { mu: st.mu, tyre: Object.assign({}, ty, { crr: (ty.crr || 0.012) * Math.pow(st.w / st.w0, GOMMA.crrEsp), wk: st.w / st.w0 }) };
+}
 function suspState(item, adj) {
   const sp = item && item.susp, L = SUSP_LV[sp ? sp.lv : 0];
   const h = suspClamp(adj && Number.isFinite(adj.h) ? adj.h : L.h0, L.h[0], L.h[1]);
@@ -151,12 +175,14 @@ const TUNING_SUPRA = {
 
   tires: {
     label: 'Gomme posteriori',
+    w0: 265,
     items: [
       // tyre: curva di Pacejka (B rigidezza, C forma, E caduta dopo il picco), temperatura ideale e ampiezza della finestra
       { id: 'oem', price: 0, brand: 'Bridgestone', name: 'Potenza originali 265/40 R17', note: 'Stradali: picco al 10 % di slittamento, poi calano dolcemente. Lavorano bene da freddo (ideale 80 °C).', sim: { mu: 1.1, tyre: { B: 20, C: 1.42, E: 0.1, opt: 80, win: 70, crr: 0.012 } }, dsp: {} },
-      { id: 'r888r', price: 1100, brand: 'Toyo', name: 'Proxes R888R', note: 'Semi-slick: tanta presa ma picco stretto al 7 %, oltre mollano di colpo. Vanno scaldate (ideale 95 °C).', sim: { mu: 1.3, tyre: { B: 22, C: 1.5, E: 0.4, opt: 95, win: 45, crr: 0.013 } }, dsp: {} },
-      { id: 'etstreet', price: 1500, brand: 'Mickey Thompson', name: 'ET Street R', note: 'Radiali da drag: fianco morbido, picco largo al 15 % e calo minimo. Ideali tiepide (70 °C); in curva e in frenata sono le peggiori.', sim: { mu: 1.55, tyre: { B: 15, C: 1.3, E: -0.3, opt: 70, win: 55, crr: 0.016, brake: 0.88 } }, dsp: {} },
-      { id: 'slick', price: 2400, km: 45, brand: 'Mickey Thompson', name: 'Gomme da drag slick', note: 'Slick lisce da drag: la presa più alta di tutte, in partenza si piantano e in frenata mordono. Da fredde scivolano: scaldale (ideali 80 °C). Non omologate.', sim: { mu: 1.85, tyre: { B: 13, C: 1.35, E: -0.2, opt: 80, win: 50, crr: 0.017, brake: 1.0 } }, dsp: {} },
+      { id: 'sport', price: 700, km: 3, brand: 'Bridgestone', name: 'Potenza RE-71RS', note: 'Sportive: grip ×1,15, sterzo più pronto, ideali a 85 °C.', sim: { mu: 1.27, tyre: { B: 20, C: 1.45, E: 0.2, opt: 85, win: 60, crr: 0.012, fall: 0.42 } }, dsp: {} },
+      { id: 'r888r', price: 1100, brand: 'Toyo', name: 'Proxes R888R', note: 'Semi-slick: grip ×1,35, picco stretto al 7 %, oltre mollano. Vanno scaldate (ideale 95 °C).', sim: { mu: 1.48, tyre: { B: 22, C: 1.5, E: 0.4, opt: 95, win: 45, crr: 0.013, fall: 0.38, wet: 0.3 } }, dsp: {} },
+      { id: 'etstreet', price: 1500, brand: 'Mickey Thompson', name: 'ET Street R', note: 'Radiali da drag: fianco morbido, picco largo al 15 % e calo minimo. Ideali tiepide (70 °C); in curva e in frenata sono le peggiori. Grip ×1,6.', sim: { mu: 1.76, tyre: { B: 15, C: 1.3, E: -0.3, opt: 70, win: 55, crr: 0.016, brake: 0.88, fall: 0.3, wet: 0.35 } }, dsp: {} },
+      { id: 'slick', price: 2400, km: 45, brand: 'Mickey Thompson', name: 'Gomme da drag slick', note: 'Slick lisce da drag: la presa più alta di tutte, in partenza si piantano e in frenata mordono. Da fredde scivolano: scaldale (ideali 80 °C). Non omologate.', sim: { mu: 2.09, tyre: { B: 13, C: 1.35, E: -0.2, opt: 80, win: 50, crr: 0.017, brake: 1.0, fall: 0.28, wet: 0.45 } }, dsp: {} },
     ],
   },
   final: {
@@ -342,7 +368,7 @@ function supraParamsBase(sel, g, adj) {
     sim: {
       turbo, pw, limiter: ecu.sim.lim, sparkCut: ecu.sim.spark, ecuLaunch: ecu.sim.launch, ecuPops: ecu.sim.pops,
       idle: cams.sim.idle, camLow: cams.sim.low * ((inn.sim && inn.sim.low) || 1), camHigh: cams.sim.high * ((inn.sim && inn.sim.high) || 1), lope: cams.sim.lope, Ie: volanoIe(fly, cl), flyIdle: (fly.sim && fly.sim.idle) || 0, flyHunt: (fly.sim && fly.sim.hunt) || 0, clutchMax: cl.sim.clutch,
-      mu: g('tires').sim.mu * su.susp.grip, tyre: g('tires').sim.tyre,
+      mu: gommaResolve(g('tires'), adj, TUNING.tires.w0).mu * su.susp.grip, tyre: gommaResolve(g('tires'), adj, TUNING.tires.w0).tyre,
       ic: g('intercooler').sim.ic, susp: su.susp, brakes: g('brakes').sim, dm: g('weight').sim.dm, fd: g('final').sim.fd, diff: g('final').sim.diff, gears: gbGears(gb, adj), shiftMul: (gb.sim && gb.sim.shift) || 1, gbTipo: (gb.sim && gb.sim.tipo) || 'serie',
       valve: g('bov').dsp.v === 2 ? 'flutter' : g('bov').dsp.v === 1 ? 'bov' : 'recirc',
     },

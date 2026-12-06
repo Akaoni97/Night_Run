@@ -222,7 +222,7 @@ test('gomme da drag: più aderenza e tempo stimato migliore', () => {
   const { sim, game } = career();
   const base = game.etEstimate();
   sim.setTune(tuningParams({ ...TUNING_PRESETS[0].sel, tires: 'etstreet' }).sim);
-  assert.equal(sim.P.mu, 1.55);
+  assert.equal(sim.P.mu, 1.76);   // v0.287: radiali da drag ×1,6 l'originale (1,1)
   assert.ok(game.etEstimate() < base);
 });
 

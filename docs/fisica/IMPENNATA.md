@@ -7,6 +7,16 @@ finta che parte da sola: se l'impennata arriva, è perché la macchina ha la cop
 Stato: **applicato in prova dalla v0.145**, spento di serie (Sviluppatori → «Progetto impennata»). La proposta
 originale è sotto (§1-7); l'esito delle prove è qui subito.
 
+## 0quater. Revisione v0.287: in terza e quarta col turbo
+Luca: «anche andando in terza, quarta, il turbo prende coppia e la macchina si alza proprio di potenza». Due cose:
+- **Calo con la velocità** più alto e più leggero: da 108 a 198 km/h (`v0`, `v1`), col 4-link da drag ne resta il 65 %
+  (`vCala` 0,35), col ponte di serie il 25 % (`vCala0` 0,75); in mezzo secondo la geometria (`gG` = (G − 1)/0,6).
+- **Colpo di coppia**: `colpo` = 1 + 1,5 × gG × (spinta veloce, 0,06 s, − spinta lenta, 0,8 s, in g, fino a 0,6), solo da
+  lanciati (8-20 m/s): quando il turbo entra il ponte si torce e il 4-link scalcia la cassa. La partenza resta com'era.
+- Insieme alle gomme nuove (slick ×1,9 e larghezza, v0.287) la spinta in 3ª-4ª è vera. Banco (motore al massimo, slick
+  larghe): ponte di serie mai su; barre 1-3°; 4-link su fino alla 3ª; 4-link da drag fino alla 4ª su E30 ed E36. In ogni
+  marcia il muso scende nella cambiata e risale quando il turbo torna in pressione.
+
 ## 0ter. Revisione v0.159: niente mosse, la spinta del momento
 Il muso si alza quando `ratio = m·a·h·G·film / (W·b)` supera 1, con `a` = accelerazione della cassa addolcita su 0,4 s e
 `film` = 1,6 × (CV/t ÷ 450, tra 0,7 e 1,2) × (1 − 0,6 tra 70 e 115 km/h) × 1,15 con gomme da drag. Angolo = 10° ×

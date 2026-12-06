@@ -346,6 +346,11 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
         const st = suspState(tuningItem('suspension', ctx.S.tune.suspension), ctx.adj());
         ctx.setAdj(sres.dataset.sres === 'serie' ? { h: 0, k: 1 } : { h: st.h0, k: st.k0 }, () => render()); ctx.after && ctx.after(); render(); return;
       }
+      const twr = e.target.closest('[data-twres]');
+      if (twr && ctx.setAdj && ctx.adj) {                          // gomme: larghezza originale o la più larga della mescola
+        const st = gommaState(tuningItem('tires', ctx.S.tune.tires), ctx.adj(), TUNING.tires.w0);
+        ctx.setAdj({ tw: twr.dataset.twres === 'serie' ? st.w0 : st.max }, () => render()); ctx.after && ctx.after(); render(); return;
+      }
       const gres = e.target.closest('[data-gbres]');
       if (gres && ctx.setAdj && ctx.adj) {                         // cambio: come di serie (×1) o i rapporti consigliati del pezzo
         const st = gbState(tuningItem('gearbox', ctx.S.tune.gearbox), ctx.adj()); if (!st) return;
@@ -373,6 +378,11 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
         else s2.mul.forEach((m, i) => { const b = i && box.querySelector('#ofGb' + i); if (b) b.textContent = `${gbF(gears[i])} · ×${gbF(m)}`; });
         box.querySelector('#ofGbL').textContent = gbRiga(ctx, gears); return;
       }
+      const tw = e.target.closest('[data-tw]');
+      if (tw && ctx.adj) {                                         // gomme: grip e larghezza si aggiornano mentre trascini
+        const cat = TUNING.tires, st = gommaState(tuningItem('tires', ctx.S.tune.tires), Object.assign({}, ctx.adj() || {}, { tw: +tw.value }), cat.w0);
+        box.querySelector('#ofTwV').textContent = gmLab(st); box.querySelector('#ofGrip').textContent = st.grip; box.querySelector('#ofGripD').textContent = `mescola ${st.grip0} × larghezza ×${gbF(st.k)}`; return;
+      }
       const r = e.target.closest('[data-susp]'); if (!r || !ctx.adj) return;
       const st = suspState(tuningItem('suspension', ctx.S.tune.suspension), ctx.adj()), h = box.querySelector('[data-susp="h"]'), k = box.querySelector('[data-susp="k"]');
       const L = suspLab(st, +h.value, +k.value); box.querySelector('#ofSuspHv').textContent = L.h; box.querySelector('#ofSuspKv').textContent = L.k;
@@ -383,6 +393,8 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
         const st = gbState(tuningItem('gearbox', ctx.S.tune.gearbox), ctx.adj()); if (!st) return;
         ctx.setAdj(gbAdjDa(box, st), () => render()); ctx.after && ctx.after(); render(); return;
       }
+      const tw = e.target.closest('[data-tw]');
+      if (tw && ctx.setAdj) { ctx.setAdj({ tw: +tw.value }, () => render()); ctx.after && ctx.after(); render(); return; }
       const r = e.target.closest('[data-susp]'); if (!r || !ctx.setAdj) return;
       ctx.setAdj(r.dataset.susp === 'h' ? { h: +r.value } : { k: +r.value }, () => render()); ctx.after && ctx.after(); render();
     });
@@ -589,6 +601,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       h += `<div class="of-row${ci > 0 ? ' mod' : ''}"><div class="of-head">${typeof compHTML === 'function' ? compHTML(k, c.id, 'comp-mini') : ''}<span><b>${E(cat.label)}</b><em>${E(c.name || '')}</em></span><button type="button" class="of-i" data-i="${k}" aria-expanded="${!!open[k]}" aria-label="Cosa fa" title="Cosa fa">i</button></div><div class="of-chips">${chips}</div>${card}${info}</div>`;
       if (k === 'suspension' && typeof suspState === 'function' && ctx.adj) h += suspBlock(ctx, c);
       if (k === 'gearbox' && typeof gbState === 'function' && ctx.adj && c.gb) h += gbBlock(ctx, c);
+      if (k === 'tires' && typeof gommaState === 'function' && ctx.adj) h += gommaBlock(ctx, c, cat);
     }
     return h;
   }
@@ -633,6 +646,19 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     return `<div class="of-susp${st.adjustable ? '' : ' off'}"><div class="of-sr"><span>Altezza</span><b id="ofSuspHv">${E(L.h)}</b><input type="range" data-susp="h" min="${st.hMin}" max="${st.hMax}" step="5" value="${st.h}" ${st.adjustable ? '' : 'disabled'} aria-label="Altezza da terra"></div>`
       + `<div class="of-sr"><span>Rigidità</span><b id="ofSuspKv">${E(L.k)}</b><input type="range" data-susp="k" min="${st.kMin}" max="${st.kMax}" step="0.1" value="${st.k}" ${st.adjustable ? '' : 'disabled'} aria-label="Rigidità delle molle"></div>`
       + (st.adjustable ? '<div class="of-sbtn"><button type="button" data-sres="serie">Come di serie</button><button type="button" data-sres="kit">Consigliato dal kit</button></div>' : '') + '</div>';
+  }
+
+  // gomme di trazione (v0.287, Luca): grip della mescola e larghezza regolabile, gratis da fermi e da Luca come l'assetto.
+  // Il numero è il μ della gomma calda alla larghezza scelta × 100 (originale ~100, slick da drag larghe ~230)
+  const gmLab = (st) => `${st.w} mm${st.w === st.w0 ? ' · originale' : st.w > st.w0 ? ' · +' + (st.w - st.w0) : ' · ' + (st.w - st.w0)}`;
+  function gommaBlock(ctx, item, cat) {
+    const st = gommaState(item, ctx.adj(), cat.w0);
+    const NM = { oem: 'originali', sport: 'sportive', semislick: 'semi-slick', r888r: 'semi-slick', drag: 'radiali da drag', etstreet: 'radiali da drag', slick: 'slick' };
+    const scala = cat.items.map((it) => `${NM[String(it.id).replace(/^.*:/, '')] || trNome(it.name)} ${Math.round(it.sim.mu * 100)}`).join(' · ');
+    return `<div class="of-susp"><div style="display:flex;align-items:baseline;gap:10px;margin:2px 0 6px"><span style="letter-spacing:.12em;color:#c9c2b4;font-size:12px">GRIP</span><span id="ofGrip" style="font-size:30px;font-weight:800;line-height:1;color:#ffd166;text-shadow:0 0 10px rgba(255,209,102,.35)">${st.grip}</span><small id="ofGripD" style="color:#8a8478">mescola ${st.grip0} × larghezza ×${gbF(st.k)}</small></div>`
+      + `<div class="of-sr"><span>Larghezza</span><b id="ofTwV">${E(gmLab(st))}</b><input type="range" data-tw="1" min="${st.min}" max="${st.max}" step="5" value="${st.w}" aria-label="Larghezza della gomma di trazione"></div>`
+      + `<p class="of-hint" style="margin:2px">Più larga = più gomma a terra: più presa e regge meglio il peso che va sulle ruote che spingono, un filo più di attrito. Ogni mescola ha la sua larghezza massima (${st.min}-${st.max} mm con questa). Grip delle mescole a larghezza originale: ${E(scala)}.</p>`
+      + `<div class="of-sbtn"><button type="button" data-twres="serie">Larghezza originale</button><button type="button" data-twres="max">La più larga</button></div></div>`;
   }
 
   // cambio sport (un rapporto per tutte le marce) e da corsa (marcia per marcia): gratis, da fermi e da Luca come l'assetto

@@ -51,6 +51,9 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 ### Cambi
 48. [officina] **Cambi nuovi e cambiata a tempo** (v0.282): sentire sul PC il «glung» di serie e il «ta-tac» da corsa, se 0,4 s di serie sono troppi (lo 0-100 di serie è salito di ~0,5 s) e se la doppia frizione a 7 è troppo forte rispetto al cambio da corsa. La V40 ha ancora anche Ravvicinato e Drag: tenerli o toglierli? · (Luca)
 
+### Gomme e impennate
+49. [gomme] **Grip e larghezza delle gomme, impennate col turbo** (v0.287): provare sul PC se le slick larghe tengono abbastanza (o troppo), se la larghezza si sente e se le impennate in 3ª-4ª col 4-link da drag sono belle o esagerate. Le trazioni anteriori molto potenti sgommano ancora un po': va bene così? · (Luca)
+
 ### Bagagliaio e gomme
 32. [gomme] **Cambio gomma animato e pulsante BAGAGLIAIO** (v0.161, `cambiogomma.js`): da provare sul PC il ritmo (~15 s, U accelera), se si capisce che è in ginocchio, e se in corsia di destra il traffico da dietro si comporta bene con l'auto ferma. (cognato)
 

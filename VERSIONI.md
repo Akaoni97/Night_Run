@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.285**
+**Versione attuale: v0.287**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -314,3 +314,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.284 · 06/12/2026 · proprietario · **Gare in strada**: ogni tanto (più spesso di notte, solo nei tratti liberi o a 150-160) un'auto preparata ti si affianca, sfanala e sgasa con lo scoppio: sfida a sprint fino al traguardo o a stacco di 200 m, puntata fino al tetto dei km (mai a credito), conto alla rovescia, rivale rosso sul radar, traguardo e distacco, incidente = persa, volanti che possono inseguirti, tre traguardi; si spengono in Impostazioni → Guida.
 - v0.285 · 06/12/2026 · cognato · **Marmitta, tempi per auto e più lunghi**: secondi di limitatore per lo scarico incandescente dalla preparazione: normale di serie ~16,5 s, turbo di serie ~14, un po' modificata 10-12, tanto modificata 9 → 5; stesse proporzioni (un terzo il calore sotto l'auto), si allunga anche il raffreddamento
 - v0.286 · 06/12/2026 · proprietario · **La frenata si sente**: stridio delle gomme quando blocchi o sgommi (sul bagnato fruscio d'acqua), il «trrrr» a impulsi dell'ABS col colpetto della pompa, soffio delle pastiglie nelle frenate forti, fischio delle pastiglie sotto i 20 km/h (solo a volte, più spesso con le sportive e da gara), cigolio al fermo, dischi roventi che ticchettano; SCREEECH! quando blocchi, più fumo, rosso dei fanali stop sull'asfalto di notte, muso che torna su con un dondolio.
+- v0.287 · 07/12/2026 · cognato · **Gomme che tengono e impennate col turbo**: mescole a cinque gradini (originali, sportive, semi-slick, radiali da drag, slick: grip ×1 → ×1,9), larghezza della gomma di trazione regolabile da Luca col numero del grip; col 4-link il turbo che entra alza il muso anche in terza e quarta.
