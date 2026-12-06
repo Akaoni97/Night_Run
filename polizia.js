@@ -175,7 +175,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.pol = this.pol || {};
     const heat = this.s.heat || 0, voci = [];
     let tot = 0, ass = 0;
-    if (why === 'speed') { const f = Math.round(data.sf.fine * (1 + heat * 0.3) / 10) * 10; tot += f; voci.push(`Il radar dice ${Math.round(data.kmh)} km/h: ${data.sf.over} oltre il limite di ${GAME_SPEED_LIMIT}, tolta la tolleranza. € ${fmt(f)}.`); }
+    if (why === 'speed') { const f = Math.round(data.sf.fine * (1 + heat * 0.3) / 10) * 10; tot += f; voci.push(`Il radar dice ${Math.round(data.kmh)} km/h: ${data.sf.over} oltre il limite di ${data.lim ?? this.speedLimit() ?? GAME_SPEED_LIMIT}, tolta la tolleranza. € ${fmt(f)}.`); }
     if (why === 'alcol') {
       const gl = data.gl || 0, f = alcFine(gl);
       if (f) { tot += f; voci.push(`Etilometro: ${gl.toFixed(2).replace('.', ',')} g/l, il limite è 0,5. € ${fmt(f)}${gl >= 0.8 ? ' e la patente la rivede tra un po\'' : ''}.`); }
@@ -195,7 +195,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     if (why === 'fuga' && e.x > this.s.dist + 5) { S.ahead = e.x - this.s.dist; e.chase = false; e.lane = this.lane; e.checked = true; }   // ti ha tagliato la strada: resta davanti
     else { e.chase = true; e.lane = this.lane; e.x = Math.min(e.x, this.s.dist - 40); e.checked = true; }
     this.siren = 1;
-    this.say(why === 'speed' ? `Polizia! Fermato a ${Math.round(data.kmh)} km/h, limite ${GAME_SPEED_LIMIT}` : why === 'alcol' ? 'Polizia: «Accosti, controllo con l\'etilometro.»' : why === 'fuga' ? 'Ti hanno preso.' : 'La paletta si alza: accosta, controllo documenti', 'police');
+    this.say(why === 'speed' ? `Polizia! Fermato a ${Math.round(data.kmh)} km/h, limite ${data.lim ?? this.speedLimit() ?? GAME_SPEED_LIMIT}` : why === 'alcol' ? 'Polizia: «Accosti, controllo con l\'etilometro.»' : why === 'fuga' ? 'Ti hanno preso.' : 'La paletta si alza: accosta, controllo documenti', 'police');
     this.stopAt(null, () => this.polAsk(S));
     return true;
   };
@@ -532,29 +532,29 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
       if (c.k === 'tutor' && c.ents && !c.ents2 && c.x2 - d < 1300) { c.ents2 = true; this.ents.push({ id: this.id++, kind: 'tutor', lane: 0, x: c.x2, v: 0, end: true, ctl: c, keep: true }); }
       if (!salto && d0 < c.x && d >= c.x && !POL.off) {
         if (c.k === 'velox') {
-          const sf = speedFine(kmh), cam = this.ents.find((o) => o.ctl === c && o.kind === 'velox');
-          if (sf) { if (cam) cam.flashT = 0.35; this.fx.push({ k: 'velox' }); this.polVerbale(sf, Math.round(kmh), 'autovelox'); }
+          const sf = speedFine(kmh, this.speedLimit(c.x)), cam = this.ents.find((o) => o.ctl === c && o.kind === 'velox');
+          if (sf) { if (cam) cam.flashT = 0.35; this.fx.push({ k: 'velox' }); this.polVerbale(sf, Math.round(kmh), 'autovelox', this.speedLimit(c.x)); }
         } else { c.t0 = this.polT; this.say(`Inizio Tutor: ${fmt((c.x2 - c.x) / 1000)} km di velocità media controllata`, 'info'); }
       }
       if (!salto && c.k === 'tutor' && c.t0 !== undefined && d0 < c.x2 && d >= c.x2 && !POL.off) {
-        const avg = (c.x2 - c.x) / Math.max(1, this.polT - c.t0) * 3.6, sf = speedFine(avg); c.t0 = undefined;
+        const avg = (c.x2 - c.x) / Math.max(1, this.polT - c.t0) * 3.6, limT = this.speedLimitTra ? this.speedLimitTra(c.x, c.x2) : this.speedLimit(), sf = speedFine(avg, limT); c.t0 = undefined;
         this.say(`Fine Tutor: media ${Math.round(avg)} km/h`, sf ? 'police' : 'info');
-        if (sf) { const cam = this.ents.find((o) => o.ctl === c && o.kind === 'tutor' && o.end); if (cam) cam.flashT = 0.35; this.polVerbale(sf, Math.round(avg), 'Tutor (media)'); }
+        if (sf) { const cam = this.ents.find((o) => o.ctl === c && o.kind === 'tutor' && o.end); if (cam) cam.flashT = 0.35; this.polVerbale(sf, Math.round(avg), 'Tutor (media)', limT); }
       }
     }
     // verbali: arrivano qualche km dopo, sul telefono (con la polizia disabilitata quelli in arrivo si cancellano)
     if (POL.off) S.verb = [];
     for (const V of S.verb) if (!V.done && d >= V.due) {
       V.done = true; this.s.money -= V.fine; this.s.fines = (this.s.fines || 0) + V.fine;
-      const txt = `${V.what === 'autovelox' ? 'Flash! ' : ''}Verbale: ${V.what}, ${V.kmh} km/h (limite ${GAME_SPEED_LIMIT}). Addebitati € ${fmt(V.fine)}.`;
+      const txt = `${V.what === 'autovelox' ? 'Flash! ' : ''}Verbale: ${V.what}, ${V.kmh} km/h (limite ${V.lim ?? GAME_SPEED_LIMIT}). Addebitati € ${fmt(V.fine)}.`;
       if (typeof window !== 'undefined' && window.telefono && window.telefono.sms) window.telefono.sms('Polizia Stradale', txt, { bad: 1 });
       this.say(txt, 'police');
     }
     S.verb = S.verb.filter((V) => !V.done);
   };
-  P.polVerbale = function (sf, kmh, what) {
+  P.polVerbale = function (sf, kmh, what, lim) {
     if (this.statAdd) this.statAdd('verbali');
-    st(this).verb.push({ fine: sf.fine, kmh, what, due: this.s.dist + between(this, POL.verbale) * 1000 });   // con POL.verbale [0, 0] la multa scatta nello stesso passaggio
+    st(this).verb.push({ fine: sf.fine, kmh, what, lim, due: this.s.dist + between(this, POL.verbale) * 1000 });   // con POL.verbale [0, 0] la multa scatta nello stesso passaggio
   };
 
   // ------------------------------------------------------------ pattuglia in coda
@@ -576,8 +576,8 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     }
     T.gap += (18 - T.gap) * Math.min(1, dt * 0.5); T.left -= this.sim.v * dt;
     const e = T.e; e.x = d - T.gap; e.v = this.sim.v; e.lane = this.lane;
-    T.over = speedFine(this.kmh) ? T.over + dt : 0;
-    if (T.over > 1.5) { this.pol.tail = null; e.tail = false; this.polStop(e, 'speed', { kmh: this.kmh, sf: speedFine(this.kmh) }); return; }
+    T.over = speedFine(this.kmh, this.speedLimit()) ? T.over + dt : 0;
+    if (T.over > 1.5) { this.pol.tail = null; e.tail = false; this.polStop(e, 'speed', { kmh: this.kmh, sf: speedFine(this.kmh, this.speedLimit()), lim: this.speedLimit() }); return; }
     if (T.left <= 0 || this.inside) {             // ti lascia: mette la freccia e ti supera
       this.pol.tail = null; e.tail = false; e.lane = Math.min(3, this.lane + 1); e.v = Math.max(this.sim.v + 3, 27); e.x = d - 12;
       this.say('La volante ti supera e se ne va.', 'info');
@@ -638,9 +638,9 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
   // vedono sempre. Niente accostare, niente scuse, niente inseguimento: da ricercato nemmeno multano, ti inseguono (update).
   P.polCheck = function (e, docs) {
     if (POL.off || st(this).fuga || (e && e.block) || this.prompt) return false;
-    const kmh = this.kmh, sf = speedFine(kmh), heat = this.s.heat || 0, sc = docs && typeof this.docScaduti === 'function' && typeof DOC !== 'undefined' ? this.docScaduti() : [];
+    const kmh = this.kmh, limC = this.speedLimit(), sf = speedFine(kmh, limC), heat = this.s.heat || 0, sc = docs && typeof this.docScaduti === 'function' && typeof DOC !== 'undefined' ? this.docScaduti() : [];
     let tot = 0; const voci = [];
-    if (sf) { const f = Math.round(sf.fine * (1 + heat * 0.3) / 10) * 10; tot += f; voci.push(`velocità ${Math.round(kmh)} km/h, limite ${GAME_SPEED_LIMIT}: € ${fmt(f)}`); }
+    if (sf) { const f = Math.round(sf.fine * (1 + heat * 0.3) / 10) * 10; tot += f; voci.push(`velocità ${Math.round(kmh)} km/h, limite ${limC}: € ${fmt(f)}`); }
     if (sc.length) { const f = sc.reduce((a, x) => a + DOC.multa[x], 0); tot += f; voci.push(`${sc.map((x) => DOC_NOMI[x].toLowerCase()).join(', ')} ${sc.length > 1 ? 'scaduti' : 'scaduta'}: € ${fmt(f)}`); }
     if (docs) this.s.docCtl = (this.s.docCtl || 0) + 1;
     if (!tot) { if (docs) this.say('Posto di controllo: patente e libretto. «Tutto in regola, buona strada.»', 'police'); return false; }
@@ -651,7 +651,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     return true;
   };
   // la volante ferma ti ferma per velocità: con tutto il resto (documenti, contesta, scappa)
-  P.busted = function (e) { const sf = speedFine(this.kmh) || { over: 1, fine: 42 }; this.polStop(e, 'speed', { kmh: this.kmh, sf }); };
+  P.busted = function (e) { const lim = this.speedLimit(), sf = speedFine(this.kmh, lim) || { over: 1, fine: 42 }; this.polStop(e, 'speed', { kmh: this.kmh, sf, lim }); };
   P.payFine = function () { if (this.pol && this.pol.stop) this.polPay(this.pol.stop); };
 
   // «Disabilita polizia»: accende o spegne l'interruttore (si ricorda nel browser) e toglie subito ricercato, inseguimenti, fermo in corso e verbali

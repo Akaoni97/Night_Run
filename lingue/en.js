@@ -5,6 +5,17 @@
 //  Quello che manca resta in italiano: si aggiunge una riga qui (e in pt.js). Lo usa lingua.js.
 // ============================================================================
 (window.NR_LINGUA_DATI = window.NR_LINGUA_DATI || {}).en = {
+  // Limiti variabili dell'autostrada (limiti.js, v0.273)
+  "Fine dei limiti: autostrada libera": "End of limits: open motorway",
+  "Limite {0} km/h": "Limit {0} km/h",
+  "Limite {0} km/h · lavori in corso": "Limit {0} km/h · roadworks",
+  "Limite {0} km/h · lavori più avanti": "Limit {0} km/h · roadworks ahead",
+  "Limite {0} km/h · incidente": "Limit {0} km/h · accident",
+  "Limite {0} km/h · controllo della polizia": "Limit {0} km/h · police check",
+  "Limite {0} km/h · posto di blocco": "Limit {0} km/h · roadblock",
+  "LAVORI": "ROADWORKS",
+  "LAVORI {0} M": "WORKS {0} M",
+  "Il limite cambia a tratti: guardalo nel cartello accanto al contachilometri (righe nere = libero, si va quanto vuoi). Autovelox e Tutor hanno un cartello 500 m prima.": "The speed limit changes along the way: check the sign next to the speedometer (black stripes = no limit, go as fast as you like). Speed cameras and average-speed zones have a sign 500 m before.",
   // Stato dell’auto: potenziamenti e diagnosi fiammate.
   "Potenziamenti montati": "Installed upgrades",
   "Tutto di serie. Non ci sono potenziamenti montati.": "Everything is stock. No upgrades installed.",

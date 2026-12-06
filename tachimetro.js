@@ -66,7 +66,7 @@ function tachBenzina(fuel, tank, n = 10) {
   document.head.appendChild(css);
 
   let W = 0, Hh = 0, k = 1, dpr = 1, base = null, baseKey = '', misT = 0, strada = 0, ultimo = 0;
-  let accT = -9, accPrima = false, picco = 0, piccoT = 0, rpmV = 0, vV = 0, boostV = 0, marciaPrima = '', marciaT = -9;
+  let accT = -9, accPrima = false, picco = 0, piccoT = 0, rpmV = 0, vV = 0, boostV = 0, marciaPrima = '', marciaT = -9, limPrima, limCambioT = -9;
 
   // la strada si sta disegnando? lo dice il radar, chiamato a ogni fotogramma (come in leggibilita.js)
   if (typeof Street2D !== 'undefined') {
@@ -275,7 +275,10 @@ function tachBenzina(fuel, tank, n = 10) {
     }
 
     // ---- velocità
-    const lim0 = typeof GAME_SPEED_LIMIT !== 'undefined' ? GAME_SPEED_LIMIT : 130;
+    // il limite del tratto (limiti.js): null = libero; quando cambia il cartello si gonfia per un attimo
+    const lim0 = game.speedLimit ? game.speedLimit() : (typeof GAME_SPEED_LIMIT !== 'undefined' ? GAME_SPEED_LIMIT : 130);
+    if (lim0 !== limPrima) { if (limPrima !== undefined) limCambioT = t; limPrima = lim0; }
+    const limPop = Math.max(0, 1 - (t - limCambioT) / 0.7);
     const L = typeof legLimite === 'function' ? legLimite(Math.round(kmh), lim0) : 0;
     const vTxt = String(Math.round(pr >= 0 ? (rpm / max) * 288 : vV));
     cx.save(); cx.translate(G.cx, 104); cx.transform(1, 0, -0.14, 1, 0, 0);
@@ -291,14 +294,23 @@ function tachBenzina(fuel, tank, n = 10) {
     cx.fillText('ODO ' + odo.toFixed(1).padStart(7, '0').replace('.', ',') + ' KM', G.cx, 137);
 
     // ---- ala sinistra: limite e benzina
-    const lx = 58, ly = 126, lr = 22 + (L === 2 ? Math.sin(t * 20) * 1.2 : 0);
+    const lx = 58, ly = 126, lr = 22 + (L === 2 ? Math.sin(t * 20) * 1.2 : 0) + limPop * limPop * 9;
     cx.save();
     if (L) { cx.shadowColor = L === 2 ? '#ff3b30' : '#ff9a1f'; cx.shadowBlur = 14; }
+    else if (limPop > 0) { cx.shadowColor = '#ffd27a'; cx.shadowBlur = 22 * limPop; }
     cx.beginPath(); cx.arc(lx, ly, lr, 0, Math.PI * 2); cx.fillStyle = L === 2 ? (blink ? '#ff3b30' : '#ffefe9') : '#f4f0e6'; cx.fill();
     cx.restore();
-    cx.beginPath(); cx.arc(lx, ly, lr - 2.8, 0, Math.PI * 2); cx.lineWidth = 5.4; cx.strokeStyle = L === 1 ? '#ff9a1f' : L === 2 ? '#ffd0cc' : '#d8282b'; cx.stroke();
-    cx.font = `400 16px ${F.num()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = L === 2 && blink ? '#fff' : '#111';
-    cx.fillText(String(lim0), lx, ly + 1);
+    if (lim0 === null) {   // fine dei limiti: cerchio bianco con le righe nere in diagonale, come sull'Autobahn
+      cx.save(); cx.beginPath(); cx.arc(lx, ly, lr - 1.5, 0, Math.PI * 2); cx.clip();
+      cx.strokeStyle = '#26262c'; cx.lineWidth = 2.2;
+      for (let k = -3; k <= 3; k++) { cx.beginPath(); cx.moveTo(lx - lr + k * 5.2, ly + lr); cx.lineTo(lx + lr + k * 5.2, ly - lr); cx.stroke(); }
+      cx.restore();
+      cx.beginPath(); cx.arc(lx, ly, lr - 0.8, 0, Math.PI * 2); cx.lineWidth = 1.6; cx.strokeStyle = '#b8b2a6'; cx.stroke();
+    } else {
+      cx.beginPath(); cx.arc(lx, ly, lr - 2.8, 0, Math.PI * 2); cx.lineWidth = 5.4; cx.strokeStyle = L === 1 ? '#ff9a1f' : L === 2 ? '#ffd0cc' : '#d8282b'; cx.stroke();
+      cx.font = `400 ${lim0 >= 100 ? 16 : 18}px ${F.num()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = L === 2 && blink ? '#fff' : '#111';
+      cx.fillText(String(lim0), lx, ly + 1);
+    }
     const B = tachBenzina(sim.fuel, sim.P && sim.P.tank);
     for (let i = 0; i < 10; i++) {
       const on = i < B.on, c = B.riserva ? (blink && i < B.on ? '#ff4d4d' : '#ffb43c') : i < 2 ? '#ffb43c' : '#7dffb0';

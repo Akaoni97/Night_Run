@@ -156,9 +156,11 @@ const INV = {
 };
 // limite dell'autostrada e multe per eccesso di velocità (tolleranza del 5 %, almeno 5 km/h: la multa scatta da 137 km/h).
 // Scaglioni come il codice della strada: fino a 10 km/h oltre, da 10 a 40, da 40 a 60, oltre 60. null = niente multa.
+// v0.273: il limite cambia a tratti (limiti.js, `game.speedLimit()`); `lim` null = tratto libero, niente multa.
 const GAME_SPEED_LIMIT = 130;
-function speedFine(kmh) {
-  const over = Math.ceil(kmh - Math.max(5, kmh * 0.05) - GAME_SPEED_LIMIT);
+function speedFine(kmh, lim = GAME_SPEED_LIMIT) {
+  if (lim === null || !(lim > 0)) return null;
+  const over = Math.ceil(kmh - Math.max(5, kmh * 0.05) - lim);
   if (over < 1) return null;
   return { over, fine: over <= 10 ? 42 : over <= 40 ? 173 : over <= 60 ? 543 : 845 };
 }
@@ -257,6 +259,7 @@ class StreetGame {
       const far = Math.abs(e.lane - o.lane), cur = far === 0 ? 11 : far === 1 ? 14 : 19;
       vMax = Math.min(vMax, cur + Math.max(0, dx - 60) * 0.12);
     }
+    if (this.limVMax) vMax = Math.min(vMax, this.limVMax(e.x));          // tratti a 80/110 (limiti.js): il traffico rallenta
     const free = 1 - Math.pow(v / Math.max(1, vMax), 4);
     let acc = D.a * free;
     if (gap < 300) {
@@ -649,16 +652,19 @@ class StreetGame {
     return 5.825 * Math.pow((this.sim.P.mass + 75) * 2.2046 / (cv * 0.986), 1 / 3) + 0.45 + Math.max(0, 0.35 - (this.sim.P.mu - 1.1));
   }
 
+  // il limite al metro x (di serie 130 ovunque; limiti.js lo fa cambiare a tratti)
+  speedLimit() { return GAME_SPEED_LIMIT; }
+
   busted(e) {
-    const kmh = this.kmh, sf = speedFine(kmh) || { over: 1, fine: 42 };
+    const kmh = this.kmh, LIMV = this.speedLimit() ?? GAME_SPEED_LIMIT, sf = speedFine(kmh, LIMV) || { over: 1, fine: 42 };
     const fine = Math.round(sf.fine * (1 + this.s.heat * 0.3) / 10) * 10;
     e.chase = true; e.lane = this.lane; e.x = Math.min(e.x, this.s.dist - 40);
     this.siren = 1;
-    this.say(`Polizia! Fermato a ${Math.round(kmh)} km/h, limite ${GAME_SPEED_LIMIT}`, 'police');
+    this.say(`Polizia! Fermato a ${Math.round(kmh)} km/h, limite ${LIMV}`, 'police');
     this.stopAt(null, () => {
       this.ask({
         kind: 'police', title: 'Posto di blocco', time: 12,
-        text: `Patente e libretto. Il radar dice ${Math.round(kmh)} km/h, tolta la tolleranza ${GAME_SPEED_LIMIT + sf.over}: ${sf.over} km/h oltre il limite di ${GAME_SPEED_LIMIT}. Multa di € ${fine}.`,
+        text: `Patente e libretto. Il radar dice ${Math.round(kmh)} km/h, tolta la tolleranza ${LIMV + sf.over}: ${sf.over} km/h oltre il limite di ${LIMV}. Multa di € ${fine}.`,
         options: [{ label: `Paga € ${fine}`, act: () => this.payFine(e, fine) }],
         onTimeout: () => this.payFine(e, fine),
       });
@@ -855,7 +861,7 @@ class StreetGame {
       }
       if (e.kind === 'police' && !e.checked && !e.busy && rel < 3 && rel > -8 && this.mode === 'career') {
         e.checked = true;
-        if (!this.ap && speedFine(this.kmh)) this.busted(e);
+        if (!this.ap && speedFine(this.kmh, this.speedLimit())) this.busted(e);
       }
       if (e.kind === 'station' && !e.asked && rel < 620 && rel > 120) {
         e.asked = true;

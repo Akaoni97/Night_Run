@@ -118,5 +118,6 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 29. [città] **Capitali, risposte di Luca** (`PROPOSTA_CITTA.md`, sezione 5): collegamenti veri all'inizio e strani più avanti; momenti forti a Roma (Colosseo), Washington (obelisco), Tokyo (torre di luci), Vienna da decidere; da confermare con Nico. (tutti e due)
 
 ## Fatto di recente (si toglie al prossimo controllo)
+- 06/12 (v0.273, Luca): limiti variabili dell'autostrada (`limiti.js`). Da provare giocando: il mix (`LIM.tipi`) e se i lavori a 80 vogliono un cantiere vero che chiude una corsia (per ora coni e lampeggiante sul ciglio).
 - 05/12 (v0.239, Nico): 48 caratteri del Racing pixel leggibili (titoli e pulsanti in Silkscreen, frasi in Barlow). 49 menu di pausa, 50 inseguimenti, 51 Peugeot 106 e Luca Tuning: approvati.
 - 05/12, check (Claude): 108 commit dal 24/11 (v0.163-v0.238), 551 test (550 verdi, 1 saltato, 0 falliti), nessun file eliminato, nessun lavoro rimasto in `INCORSO.md`. Nel browser a 1920×1080: strada, menu di pausa, Casinò fuori e dentro, Da Luca Tuning dentro, nessun errore in console. In `VERSIONI.md` la v0.232 compare due volte (Luca Tuning e Punto Brasil), da tenere a mente.

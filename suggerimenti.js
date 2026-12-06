@@ -17,7 +17,7 @@ const SG_LISTA = [
   { id: 'benzina', quando: (c) => c.benzina < 0.25,
     testo: 'Benzina bassa: i benzinai sono le tappe «fuel». Rallenta, fermati davanti al locale e premi U per entrare.' },
   { id: 'limite', quando: (c) => c.kmh > 135,
-    testo: 'Oltre i 130 km/h rischi la multa. Autovelox e Tutor (tratto sorvegliato) hanno un cartello 500 m prima.' },
+    testo: 'Il limite cambia a tratti: guardalo nel cartello accanto al contachilometri (righe nere = libero, si va quanto vuoi). Autovelox e Tutor hanno un cartello 500 m prima.' },
   { id: 'officina', quando: (c) => c.km >= 2 && c.soldi >= 500,
     testo: 'Da Luca Tuning puoi montare pezzi: i livelli 1 e 2 sono già tuoi, la «i» spiega cosa fa ogni componente.' },
   { id: 'joystick', quando: (c) => c.padStrano && c.fermo, apri: 'joystick',

@@ -22,7 +22,7 @@ const LEG = { radioQuieta: 6, misura: 400, scale: [0.85, 1, 1.15, 1.3],
 
 // 0 sotto il limite, 1 oltre il limite, 2 oltre la tolleranza (la multa: speedFine di game.js, tolleranza 5 %, almeno 5 km/h)
 function legLimite(kmh, lim) {
-  if (!(kmh > lim)) return 0;
+  if (lim === null || lim === undefined || !(kmh > lim)) return 0;   // null = tratto libero (limiti.js): niente limite
   return kmh - Math.max(5, kmh * 0.05) > lim ? 2 : 1;
 }
 // la barra dei giri: quanto è piena (0-1) e in che zona (stessa regola di shiftZone in index.html: la cambiata perfetta dai
@@ -63,6 +63,10 @@ function legScelte(raw) {
 .lg-lim{width:calc(34px*var(--lg-k,1));height:calc(34px*var(--lg-k,1));border-radius:50%;display:grid;place-items:center;background:#f4f0e6;box-shadow:inset 0 0 0 calc(4px*var(--lg-k,1)) #d8282b;
   color:#111;font:700 calc(13px*var(--lg-k,1))/1 var(--f-data);letter-spacing:-.04em;transition:transform .15s}
 .lg-tach.over1 .lg-lim{box-shadow:inset 0 0 0 calc(4px*var(--lg-k,1)) #ff9a1f,0 0 10px rgba(255,154,31,.6)}
+.lg-lim.lib b{display:none}
+.lg-lim.lib{background:repeating-linear-gradient(135deg,#f4f0e6 0 calc(3px*var(--lg-k,1)),#2a2a30 calc(3px*var(--lg-k,1)) calc(4.4px*var(--lg-k,1)));box-shadow:inset 0 0 0 calc(2px*var(--lg-k,1)) #f4f0e6}
+.lg-lim.nuovo{animation:lgNuovo .7s ease-out}
+@keyframes lgNuovo{0%{transform:scale(1.5);box-shadow:0 0 18px #ffd27a}}
 .lg-tach.over2 .lg-lim{background:#ff3b30;color:#fff;box-shadow:inset 0 0 0 calc(4px*var(--lg-k,1)) #ffd0cc,0 0 14px rgba(255,59,48,.8);animation:lgPulse .5s steps(2) infinite}
 @keyframes lgPulse{50%{transform:scale(1.1)}}
 .lg-v{display:grid;justify-items:end;line-height:1}
@@ -163,7 +167,7 @@ html:not(.tdash) body.inplace #roadStage>.hud::before{display:none}
     H.style.setProperty('--lg-rw', (radio.offsetWidth || 330) + 'px');
   }
 
-  let ultV = -1, ultG = '', ultC = '', misT = 0;
+  let ultV = -1, ultG = '', ultC = '', misT = 0, ultLim;
   function passo() {
     requestAnimationFrame(passo);
     const R = window.nightRun, sim = R && R.sim, g = R && R.game, now = performance.now();
@@ -175,7 +179,15 @@ html:not(.tdash) body.inplace #roadStage>.hud::before{display:none}
     const kmh = Math.round(Math.abs(sim.v) * 3.6), lim = (sim.P && sim.P.limiter) || 7000, acceso = !!sim.ign;
     const gear = R.gearLabel ? R.gearLabel(true) : String(sim.gear);
     const G = legGiri(acceso ? sim.rpm || 0 : 0, lim, acceso && sim.cut === 2);
-    const L = legLimite(kmh, typeof GAME_SPEED_LIMIT !== 'undefined' ? GAME_SPEED_LIMIT : 130);
+    // il limite del tratto (limiti.js); cambia → il cartello si gonfia un attimo
+    const limV = g.speedLimit ? g.speedLimit() : (typeof GAME_SPEED_LIMIT !== 'undefined' ? GAME_SPEED_LIMIT : 130);
+    if (limV !== ultLim) {
+      const box = tLim.parentNode; tLim.textContent = limV === null ? '' : limV;
+      box.classList.toggle('lib', limV === null);
+      if (ultLim !== undefined) { box.classList.remove('nuovo'); void box.offsetWidth; box.classList.add('nuovo'); }
+      ultLim = limV;
+    }
+    const L = legLimite(kmh, limV);
     if (kmh !== ultV) { ultV = kmh; tV.textContent = kmh; }
     if (gear !== ultG) { ultG = gear; tG.textContent = gear; }
     const cls = 'lg-tach z-' + G.zona + (L ? ' over' + L : '') + (acceso ? '' : ' spento');

@@ -5,6 +5,17 @@
 //  scritte a pixel gli accenti si tolgono da soli). Quello che manca resta in italiano. Lo usa lingua.js.
 // ============================================================================
 (window.NR_LINGUA_DATI = window.NR_LINGUA_DATI || {}).pt = {
+  // Limiti variabili dell'autostrada (limiti.js, v0.273)
+  "Fine dei limiti: autostrada libera": "Fim dos limites: estrada livre",
+  "Limite {0} km/h": "Limite {0} km/h",
+  "Limite {0} km/h · lavori in corso": "Limite {0} km/h · obras",
+  "Limite {0} km/h · lavori più avanti": "Limite {0} km/h · obras à frente",
+  "Limite {0} km/h · incidente": "Limite {0} km/h · acidente",
+  "Limite {0} km/h · controllo della polizia": "Limite {0} km/h · blitz policial",
+  "Limite {0} km/h · posto di blocco": "Limite {0} km/h · bloqueio policial",
+  "LAVORI": "OBRAS",
+  "LAVORI {0} M": "OBRAS {0} M",
+  "Il limite cambia a tratti: guardalo nel cartello accanto al contachilometri (righe nere = libero, si va quanto vuoi). Autovelox e Tutor hanno un cartello 500 m prima.": "O limite muda por trechos: confira a placa ao lado do velocímetro (listras pretas = livre, vá o quanto quiser). Radares e trechos fiscalizados têm uma placa 500 m antes.",
   // Stato dell’auto: potenziamenti e diagnosi fiammate.
   "Potenziamenti montati": "Melhorias instaladas",
   "Tutto di serie. Non ci sono potenziamenti montati.": "Tudo de fábrica. Nenhuma melhoria instalada.",
