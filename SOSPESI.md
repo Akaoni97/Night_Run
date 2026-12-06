@@ -118,6 +118,7 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 29. [città] **Capitali, risposte di Luca** (`PROPOSTA_CITTA.md`, sezione 5): collegamenti veri all'inizio e strani più avanti; momenti forti a Roma (Colosseo), Washington (obelisco), Tokyo (torre di luci), Vienna da decidere; da confermare con Nico. (tutti e due)
 
 ## Fatto di recente (si toglie al prossimo controllo)
+- 06/12 (v0.279, check di Luca con Claude): **test del volano ballerino**: su GitHub una volta è fallito («panda141: col superleggero il minimo balla (27 contro 18)»), rilanciato è passato; in locale passa sempre. Dipende dal caso: va reso fisso (`test/volano.test.js`).
 - 06/12 (v0.275, Luca): calore che corre sotto l'auto prima della marmitta rovente (v0.279: posizione, tempi e proporzioni rifatti come chiesto; ora il rosso della marmitta arriva dopo ~3,5 s al limitatore invece di 13). Da guardare sul PC di notte: intensità del riflesso (`SOTTO` in `effetti2d.js`) e la cupola del contachilometri che copre il primo tratto sotto il motore.
 - 06/12 (v0.273, Luca): limiti variabili dell'autostrada (`limiti.js`). Da provare giocando: il mix (`LIM.tipi`) e se i lavori a 80 vogliono un cantiere vero che chiude una corsia (per ora coni e lampeggiante sul ciglio).
 - 05/12 (v0.239, Nico): 48 caratteri del Racing pixel leggibili (titoli e pulsanti in Silkscreen, frasi in Barlow). 49 menu di pausa, 50 inseguimenti, 51 Peugeot 106 e Luca Tuning: approvati.
