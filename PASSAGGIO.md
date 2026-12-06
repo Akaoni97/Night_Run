@@ -33,6 +33,8 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
 
 ## Com'è fatto il gioco oggi (in breve)
 
+- **La frenata (v0.286)**. `frenata.js`: stridio delle gomme, ABS a impulsi, soffio e fischio delle pastiglie, cigolio al fermo, tic dei dischi roventi (Web Audio, `NightFrenata.passo` dal ciclo di `index.html`); SCREEECH, fumo, rosso dei fanali stop sull'asfalto e dondolio al fermo (avvolge `fxCar`). Manopole in `FREN`, fisica non toccata.
+
 - **Ruote e riflessi (v0.274)**. Sagoma separata per lamiera e vano, anche su Supra, V40 e traffico. L’incasso non cambia il piano di contatto o la fisica. La luce dei lampioni non scompare sul bordo del parafango.
 
 - **Auto 2D (v0.163)**. I raggi grafici delle ruote sono in `RAGGI_GRAFICI` di `cars.js`. Le righe del fondo rimaste in alcuni PNG sono mascherate in `Street2D.RIGHE_SOTTO_AUTO` alle due risoluzioni.

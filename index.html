@@ -1289,6 +1289,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <script src="viaggio.js"></script>
 <script src="strada.js"></script>
 <script src="forature.js"></script>   <!-- un guaio ogni 75-150 km: foratura lenta o scoppio sul cerchione, col loro suono -->
+<script src="frenata.js"></script>   <!-- la frenata: stridio delle gomme, ABS, pastiglie, cigolio, dischi roventi; SCREEECH e fanali stop sull'asfalto (v0.286) -->
 <script src="missioni.js"></script>
 <script src="pensieri.js"></script>
 <script src="suggerimenti.js"></script>
@@ -3691,6 +3692,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     }
     for (const f of game.fx) { if (f.k === 'honk') carHorn(); else if (f.k === 'pass') passSound(f.dv, f.near); else if (f.k === 'skid') skidSound(f.I, f.rel); else if ((f.k === 'scoppio' || f.k === 'gommaLenta') && window.NightForature) NightForature.suono(audio, f, S.vol / 100, S.muted); else if (f.k === 'cambioGomma') cgAudio(audio, f.nome, S.vol / 100, S.muted); }
     if (window.NightForature) NightForature.tick(audio, game, sim, S.vol / 100, S.muted || !!window.__nrPausaM);   // la gomma a terra che sbatte
+    if (window.NightFrenata) NightFrenata.passo(audio, game, sim, S.vol / 100, S.muted || !!window.__nrPausaM);   // gomme e freni (frenata.js)
     game.fx.length = 0;
     if (msgT > 0) {
       msgT -= dt; msgShown += dt;
