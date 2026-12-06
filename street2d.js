@@ -268,6 +268,7 @@ class Street2D {
     bus: ['curvo', 'curvo', 1.18], doblo: ['curvo', 'ovale', .9],
     panda: ['curvo', 'tondo', .72], punto: ['ovale', 'tondo', .83],
     golf: ['doppio', 'doppio', .88], corsa: ['ovale', 'taglio', .84],
+    cinquecento: ['tondo', 'taglio', .62],
     p106: ['tondo', 'taglio', .70], p205: ['tondo', 'taglio', .79], p206: ['ovale', 'taglio', .88],
     p308: ['piatto', 'doppio', .96], clio: ['ovale', 'taglio', .9],
     williams: ['tondo', 'taglio', .88], taxi: ['piatto', 'ovale', .86],

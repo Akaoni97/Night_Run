@@ -23,7 +23,7 @@ function bright(a) { let d = 0, e = 0; for (let i = 1; i < a.length; i++) { d +=
 
 test('le famiglie vengono dalla scheda del motore', () => {
   const att = {
-    citta: ['panda', 'punto', 'corsa', 'panda141', 'ax', 'twingo', 'sandero', 'punto1'], berlina: ['a80'], sportiva: ['a112', 'golf', 'p106', 'p205', 'p206', 'williams', 'slitta', 'puntobr'], tre: ['polo', 'clio', 'p308', 'aygo'],
+    citta: ['cinquecento', 'panda', 'punto', 'corsa', 'panda141', 'ax', 'twingo', 'sandero', 'punto1'], berlina: ['a80'], sportiva: ['a112', 'golf', 'p106', 'p205', 'p206', 'williams', 'slitta', 'puntobr'], tre: ['polo', 'clio', 'p308', 'aygo'],
     turbo: ['a3', 'uno'], cinque: ['v850'], diesel: ['doblo', 'taxi', 'van', 'polizia', 'ambulanza'], bus: ['bus'],
   };
   for (const [fam, ids] of Object.entries(att)) for (const id of ids) {
