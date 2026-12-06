@@ -132,7 +132,8 @@ const INTER = {
       const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
       const src = spr.hd2 || spr; x.drawImage(src, 0, 0, spr.width, spr.height);
       const wf = v.wheelFn();
-      for (let q = 0; q < Gm.ax.length; q++) wf(x, Gm.ax[q] * scala, Gm.wy * scala, scala, 0.4, 0, q === 0);
+      for (let q = 0; q < Gm.ax.length; q++) v.ruotaIncassata(wf, x, spr, Gm, q, Gm.ax[q] * scala, Gm.wy * scala, scala, 0.4, 0);
+      v.bordoPassaruota(x, spr, 0, 0);
       const sil = document.createElement('canvas'); sil.width = c.width; sil.height = c.height; const sx = sil.getContext('2d'); sx.drawImage(src, 0, 0, spr.width, spr.height);
       return { c, sil, w: c.width, h: c.height };
     } finally { v.setCosmetics(cos0 || {}); void key0; }

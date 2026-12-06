@@ -27,6 +27,9 @@ I due sviluppatori sono anche due personaggi del gioco, con lo stesso nome: **no
 - Non scrivere nel repository indirizzi email o dati personali di nessuno dei due.
 
 ## Com'è fatto
+
+- **Ruote e luce (v0.274):** `estetica2d.js` misura gli archi e separa la lamiera dal vano; `Street2D.ruotaIncassata` regola solo il disegno. La luce scorre sul bordo dei passaruota dopo il disegno delle ruote. Il raggio fisico rimane in `sim.js`.
+
 HTML + JavaScript puro: niente build, niente npm, niente framework. **Solo 2D**: il 3D (three.js, `car3d.js`,
 `street3d.js`, `viaggio3d.js`, `models/`, la modalità Montagna e la vetrina) è stato tolto il 20/11/2026 per scelta del
 proprietario; se servisse, è nella storia di git (commit prima di quella data). `sw.js` (service worker) salva il gioco

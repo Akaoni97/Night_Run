@@ -33,6 +33,8 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
 
 ## Com'è fatto il gioco oggi (in breve)
 
+- **Ruote e riflessi (v0.274)**. Sagoma separata per lamiera e vano, anche su Supra, V40 e traffico. L’incasso non cambia il piano di contatto o la fisica. La luce dei lampioni non scompare sul bordo del parafango.
+
 - **Auto 2D (v0.163)**. I raggi grafici delle ruote sono in `RAGGI_GRAFICI` di `cars.js`. Le righe del fondo rimaste in alcuni PNG sono mascherate in `Street2D.RIGHE_SOTTO_AUTO` alle due risoluzioni.
 
 - **Nottolino Racing (v0.162)**. In `#introMenu` la chiave gira da OFF a START mentre la tieni premuta. Il motorino suona subito e il Viaggio parte dopo 1,2 secondi. Invio e Spazio fanno partire la sequenza. Il menu usa lo stesso avvio per il prologo e per la ripresa di una partita salvata.

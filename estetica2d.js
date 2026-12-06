@@ -122,10 +122,23 @@
     if (!c || !c.width || !D || !D.ax || c._vano) return; c._vano = true;
     const W = c.width, H = c.height, x = c.getContext('2d', { willReadFrequently: true }), img = x.getImageData(0, 0, W, H), d = img.data;
     const pieno = (px, py) => px >= 0 && py >= 0 && px < W && py < H && d[(py * W + px) * 4 + 3] > 100;
+    // Una seconda passata ridisegna il solo bordo verniciato sopra la gomma in rotazione.
+    // Esclude vano, ammortizzatore e trasparenze, che devono invece stare dietro.
+    const para = c._bordoRuote = document.createElement('canvas'); para.width = W; para.height = H;
+    const px = para.getContext('2d'), bordi = px.createImageData(W, H);
     const mask = new Uint8Array(W * H); let tot = 0;
     const R = D.wr * m;
-    for (const ax of D.ax) {
+    c._incassoRuote = new Array(D.ax.length); // solo quote visive, calcolate una volta sui pixel originali
+    for (const [q, ax] of D.ax.entries()) {
       const A = Math.round(ax * m), Y = Math.round(D.wy * m), lim = Math.round(R * 1.9);
+      const near = Math.ceil(R * 1.75);
+      for (let py = Math.max(0, Y - Math.ceil(R * 1.65)); py < H && py <= Y + Math.ceil(R * 1.25); py++) {
+        const lo = Math.max(0, A - near), hi = Math.min(W, A + near + 1);
+        const j = (py * W + lo) * 4, end = (py * W + hi) * 4;
+        bordi.data.set(d.subarray(j, end), j);
+        // Il bordo verniciato non lascia filtrare i raggi tra due pixel antialias.
+        for (let o = j + 3; o < end; o += 4) if (bordi.data[o] >= 175) bordi.data[o] = 255;
+      }
       let dentro = false;
       for (let py = Math.max(0, Y - Math.round(R * 1.6)); py < Math.min(H, Y + R); py++) {
         if (pieno(A, py)) { if (dentro) break; continue; }          // sopra l'arco: carrozzeria
@@ -133,11 +146,16 @@
         while (xl > A - lim && !pieno(xl - 1, py)) xl--;
         while (xr < A + lim && !pieno(xr + 1, py)) xr++;
         if (xl <= A - lim || xr >= A + lim || !pieno(xl - 1, py) || !pieno(xr + 1, py)) { if (dentro) break; continue; }   // sotto la fiancata: si apre
+        if (!dentro) c._incassoRuote[q] = Street2D.incastroGomma(Street2D.raggioGrafico(D), D.wy, py / m);
         dentro = true;
         for (let px = xl; px <= xr; px++) { mask[py * W + px] = 1; tot++; }
       }
     }
+    px.putImageData(bordi, 0, 0);
     if (!tot) return;
+    // Il riflesso va sulla lamiera originale, non sul rivestimento scuro aggiunto al vano.
+    const lamiera = c._lamieraRuote = document.createElement('canvas');
+    lamiera.width = W; lamiera.height = H; lamiera.getContext('2d').putImageData(img, 0, 0);
     const L = document.createElement('canvas'); L.width = W; L.height = H;
     const g = L.getContext('2d'); g.setTransform(m, 0, 0, m, 0, 0);
     const u = 1 / m, r = D.wr, mezzo = (D.w || W / m) / 2;
@@ -161,6 +179,25 @@
     const ld = g.getImageData(0, 0, W, H); for (let i = 0; i < mask.length; i++) if (!mask[i]) ld.data[i * 4 + 3] = 0;
     g.putImageData(ld, 0, 0);
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-over'; x.drawImage(L, 0, 0); x.restore();
+  };
+
+  // Nei due disegni storici la ruota/vano è già stampata: separala dalla
+  // lamiera prima di creare lo stesso passaruota usato dagli altri modelli.
+  Street2D.preparaParafanghiStorici = function (c, D, modello) {
+    const x = c.getContext('2d', { willReadFrequently: true }), W = c.width, H = c.height;
+    const im = x.getImageData(0, 0, W, H), p = im.data;
+    for (const ax of D.ax) for (let py = Math.floor(D.wy - 16); py < H; py++) {
+      for (let px = ax - 17; px <= ax + 17; px++) {
+        const i = (py * W + px) * 4;
+        if (modello === 'supra') {
+          if (p[i] === 22 && p[i + 1] === 14 && p[i + 2] === 18) p[i + 3] = 0;
+        } else if ((px - ax) ** 2 + (py - D.wy) ** 2 <= 15.4 ** 2) p[i + 3] = 0;
+      }
+    }
+    // Il disegno Supra ha anche un tratto d'ombra stampato a filo terra.
+    if (modello === 'supra') for (let i = (H - 2) * W * 4 + 3; i < p.length; i += 4) p[i] = 0;
+    x.putImageData(im, 0, 0);
+    Street2D.passaruota(c, 1, D);
   };
 
   const gb = S.genBase;

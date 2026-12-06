@@ -46,7 +46,7 @@
   S.tireFx = function (g, cx, cy, R, ang, speed, o = {}) {
     if (this.quality === 'bassa' || this.noGomme || !(R > 3)) return;   // noGomme: Prestazioni (prestazioni.js)
     const u = 1 / (this.SS || 1), night = 1 - (this.day || 0), rimR = R * (o.rim || 0.62), mid = (rimR + R) / 2;
-    const blur = clamp((Math.abs(speed || 0) - 11) / 15, 0, 1)   // v0.188: comincia verso i 40 km/h, piena verso i 94 (prima da 22 a 79: entrando nei locali la ruota cambiava di colpo)
+    const blur = Math.max(clamp((Math.abs(speed || 0) - 11) / 15, 0, 1), clamp((Math.abs(speed || 0) * (this._wheelDt || 1 / 60) / (this._wheelRadius || 0.248) - 0.13) / 0.16, 0, 1))   // v0.188: comincia verso i 40 km/h, piena verso i 94 (prima da 22 a 79: entrando nei locali la ruota cambiava di colpo)
      , wear = o.wear || 0;
     const def = clamp((2.3 - (o.press ?? 2.3)) / 1.9, 0, 1);              // 0 gonfia, 1 a terra
     cx = Math.round(cx); cy = Math.round(cy);
@@ -57,9 +57,9 @@
     ao.addColorStop(0, `rgba(4,6,14,${0.55 + 0.15 * night})`); ao.addColorStop(0.45, `rgba(4,6,14,${0.22 + 0.1 * night})`); ao.addColorStop(1, 'rgba(4,6,14,0)');
     g.fillStyle = ao; g.fillRect(cx - R - 1, cy - R - 1, R * 2 + 2, R * 1.2 + 2);
     g.fillStyle = `rgba(10,12,26,${0.14 + 0.24 * night})`; g.beginPath(); g.arc(cx, cy, rimR, 0, TAU); g.fill();
-    if (blur > 0.02) { g.fillStyle = `rgba(${o.rgb || '150,155,165'},${0.32 * blur})`; g.beginPath(); g.arc(cx, cy, rimR * 0.96, 0, TAU); g.fill(); g.fillStyle = `rgba(20,22,30,${0.35 * blur})`; g.beginPath(); g.arc(cx, cy, rimR * 0.3, 0, TAU); g.fill(); }
+    // La sfocatura viene dal disegno della ruota, non da un alone più chiaro sovrapposto.
     g.fillStyle = 'rgba(0,0,0,.14)'; g.beginPath(); g.arc(cx, cy, rimR, 0.15, Math.PI - 0.15); g.fill();     // metà bassa del cerchio in ombra
-    g.strokeStyle = `rgba(255,244,226,${0.22 + 0.14 * (1 - night)})`; g.lineWidth = u; g.beginPath(); g.arc(cx, cy, rimR * 0.82, -2.05, -1.05); g.stroke();   // riflesso dei lampioni, fermo
+    g.strokeStyle = `rgba(255,244,226,${(0.22 + 0.14 * (1 - night)) * (1 - 0.68 * blur)})`; g.lineWidth = u; g.beginPath(); g.arc(cx, cy, rimR * 0.82, -2.05, -1.05); g.stroke();   // riflesso dei lampioni, fermo
     // ---- fianco della gomma: filo di luce sulla spalla, scritte che girano (in velocità un anello sfocato)
     g.strokeStyle = 'rgba(150,156,172,.26)'; g.lineWidth = u; g.beginPath(); g.arc(cx, cy, R - 1.2 * u - 0.5, -2.4, -0.75); g.stroke();
     if (blur < 0.7) {
@@ -70,7 +70,6 @@
         g.fillRect(x - u / 2, y - u / 2, u * (q % 2 ? 1 : 1.5), u);
       }
     }
-    if (blur > 0.2) { g.strokeStyle = `rgba(160,165,178,${0.12 * blur})`; g.lineWidth = u; g.beginPath(); g.arc(cx, cy, mid, 0, TAU); g.stroke(); }
     // ---- battistrada: tasselli sul bordo che girano (consumati si vedono meno)
     if (blur < 0.5) {
       const nb = Math.max(14, Math.round(R * 1.5)), step = TAU / nb;
@@ -81,6 +80,7 @@
     if (this.rainOn) { g.strokeStyle = 'rgba(190,212,245,.3)'; g.lineWidth = u; g.beginPath(); g.arc(cx, cy, R - 0.6, -2.5, -0.65); g.stroke(); }
     g.restore();
     // ---- a terra: la gomma si allarga e si schiaccia (con poca pressione molto di più)
+    if (def <= 0.08) return; // il battistrada della ruota gonfia non ha bisogno di una seconda barra nera
     const bh = 0.8 + def * 2.6, bw = R * (0.46 + 0.4 * def) + 0.5, by = cy + R - bh / 2 - 0.2;
     g.fillStyle = '#0c0d11'; g.beginPath(); g.ellipse(cx, by, bw, bh / 2 + 0.4, 0, 0, TAU); g.fill();
     if (def > 0.2) { g.fillStyle = `rgba(96,100,114,${0.12 + 0.2 * def})`; g.fillRect(cx - bw * 0.6, by - bh / 2 - 0.3, bw * 1.2, u); }   // la piega del fianco schiacciato

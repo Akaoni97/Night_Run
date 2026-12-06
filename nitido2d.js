@@ -147,8 +147,8 @@
   };
   // riflessi dei lampioni e degli stop sulla carrozzeria: sfumature alla densità vera (niente gradini da due pixel)
   const bodyLight0 = S.fxBodyLight;
-  if (bodyLight0) S.fxBodyLight = function (g, spr, lights) {
-    if (!spr.hd || !on(this)) return bodyLight0.call(this, g, spr, lights);
+  if (bodyLight0) S.fxBodyLight = function (g, spr, lights, lamiera) {
+    if (!spr.hd || !on(this)) return bodyLight0.call(this, g, spr, lights, lamiera);
     if (!lights.length) return;
     const SS = this.SS, b = bodyHD.call(this, spr), W = b.width, H = b.height, w = spr.width, h = spr.height;
     const c = this._litHD || (this._litHD = document.createElement('canvas'));
@@ -166,7 +166,7 @@
         x.fillStyle = gr; x.fillRect(l.x - hw, 0, hw * 2, h);
       }
     }
-    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(b, 0, 0);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(lamiera || b, 0, 0, W, H);
     const sm = g.imageSmoothingEnabled;
     g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = !axisOk(g, SS); g.drawImage(c, 0, 0, W, H, 0, 0, w, h); g.restore();
     g.imageSmoothingEnabled = sm;
@@ -174,14 +174,46 @@
 
   // ---------------------------------------------------------------- ruote: disegno a densità doppia che gira liscio
   // La ruota si disegna ruotata: a pixel netti ogni rotazione rifaceva gli scalini (il cerchio «friggeva»). Con la ruota
-  // Scale2x e la rotazione morbida il cerchio resta tondo; i raggi a scatti fissi come prima (niente sfarfallio).
-  // step = frazione di giro tra uno scatto e l'altro (π/20 per l'auto del giocatore, π/12 per il traffico)
-  S.wheelDraw = function (g, img, cx, cy, s2, ang, speed, step = Math.PI / 20) {
-    const hd = img._hd ? img : on(this) ? x2(img) : img;           // _hd: ruota già a densità doppia (disegnata a parte)
+  // Scale2x e la rotazione morbida il cerchio resta tondo; i raggi seguono la fase reale e sfumano gradualmente.
+  const sfocate = new WeakMap();
+  function discoRuota(src) {
+    if (sfocate.has(src)) return sfocate.get(src);
+    const c = document.createElement('canvas'), n = 48;
+    c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d'); g.translate(c.width / 2, c.height / 2);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 / n;
+    for (let i = 0; i < n; i++) {
+      g.rotate(2 * Math.PI / n); g.drawImage(src, -c.width / 2, -c.height / 2);
+    }
+    // Sfocatura confinata al cerchio: la spalla mantiene colore, trama e profilo originali.
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+    const og = document.createElement('canvas'); og.width = c.width; og.height = c.height;
+    const o = og.getContext('2d'); o.drawImage(src, 0, 0);
+    const q = o.getImageData(0, 0, c.width, c.height).data, rx = c.width / 2, ry = c.height / 2;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      const i = (y * c.width + x) * 4, r = Math.hypot((x + 0.5 - rx) / rx, (y + 0.5 - ry) / ry);
+      const f = Math.max(0, Math.min(1, (r - 0.60) / 0.16));
+      const aa = (1 - f) * p[i + 3], ab = f * q[i + 3], a = aa + ab;
+      if (!a) continue;
+      for (let rgb = 0; rgb < 3; rgb++) p[i + rgb] = (aa * p[i + rgb] * 0.90 + ab * q[i + rgb]) / a;
+      p[i + 3] = a;
+    }
+    g.putImageData(d, 0, 0); sfocate.set(src, c);
+    return c;
+  }
+  S.wheelDraw = function (g, img, cx, cy, s2, ang, speed) {
+    const hd = img._hd ? img : on(this) ? x2(img) : img;
+    const adv = Math.abs(speed || 0) * (this._wheelDt || 1 / 60) / (this._wheelRadius || 0.248);
+    // Prima che il disegno dei raggi possa sembrare invertito tra due fotogrammi,
+    // passiamo al disco sfocato fisso: l'angolo vero continua comunque a crescere.
+    const u = Math.max(0, Math.min(1, (adv - 0.13) / 0.16)), blend = u * u * (3 - 2 * u);
+    const half = -s2 / 2, alpha = g.globalAlpha;
     g.save(); g.translate(Math.round(cx), Math.round(cy));
     g.imageSmoothingEnabled = hd !== img || !!img._hd; g.imageSmoothingQuality = 'high';
-    if (speed > 9) { for (let i = 0; i < 4; i++) { g.save(); g.globalAlpha = i ? 0.35 : 1; g.rotate(ang + i * Math.PI / 10); g.drawImage(hd, -s2 / 2, -s2 / 2, s2, s2); g.restore(); } }
-    else { g.rotate(Math.round(ang / step) * step); g.drawImage(hd, -s2 / 2, -s2 / 2, s2, s2); }
+    if (blend < 1) {
+      g.save(); g.rotate(ang || 0); g.drawImage(hd, half, half, s2, s2); g.restore();
+    }
+    if (blend > 0) { g.globalAlpha = alpha * blend; g.drawImage(discoRuota(hd), half, half, s2, s2); }
     g.restore();
   };
 

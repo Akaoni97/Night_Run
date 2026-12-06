@@ -88,6 +88,26 @@ class Street2D {
   }
   static raggioGrafico(D) { return D.wrView ?? D.wr; }
   static scalaRuota(D) { return Street2D.raggioGrafico(D) / D.wr * (D.wk || 1); }
+  // Misura quanto la sommità della spalla entra nel bordo reale del passaruota.
+  // Alzare il mozzo della stessa quota che si aggiunge al raggio lascia il battistrada sullo stesso piano.
+  static incastroGomma(r, mozzo, arco) {
+    if (!(Number.isFinite(r) && r > 0)) return 0;
+    if (!Number.isFinite(mozzo) || !Number.isFinite(arco)) return r * 0.045;
+    return Math.max(0, Math.min(r * 0.11, (mozzo - r - arco + 2.45) / 2));
+  }
+  static quotaGomma(spr, geo, q) {
+    return spr.hd2?._incassoRuote?.[q] ?? spr.hd?._incassoRuote?.[q] ?? Street2D.incastroGomma(geo.wr);
+  }
+  ruotaIncassata(wf, g, spr, geo, q, x, y, k, ang, speed) {
+    const extra = Street2D.quotaGomma(spr, geo, q);
+    wf(g, x, y - extra * k, k * (1 + extra / geo.wr), ang, speed, q === 0);
+  }
+  bordoPassaruota(g, spr, x, y) {
+    const b = (this.SS > 1 && spr.hd2?._bordoRuote) || spr.hd?._bordoRuote;
+    if (!b) return;
+    g.save(); g.imageSmoothingEnabled = this.SS > 1;
+    g.drawImage(b, x, y, spr.width, spr.height); g.restore();
+  }
   static defOf(id) { return (typeof CARS !== 'undefined' && CARS[id] && CARS[id].sprite) || (typeof CAMION !== 'undefined' && CAMION[id] && CAMION[id].sprite) || null; }
   static rnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   static get RIGHE() { return STRADA_RIGHE; }
@@ -137,6 +157,17 @@ class Street2D {
     g.fillStyle = `rgba(${Street2D.rgb(hex)},${a})`;
     for (let k = 0; k < bands; k++) { const f = 1 - k / bands * 0.75; this.span(g, cx, cy, rx * f, ry * f); }
     g.restore();
+  }
+  contattoGomma(g, x, y, r) {
+    // Solo una penombra sfumata corta, non l'ellisse nera larga quanto l'intero pneumatico.
+    if (!Street2D._contattoRuota) {
+      const c = document.createElement('canvas'); c.width = c.height = 32;
+      const ctx = c.getContext('2d'), f = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      f.addColorStop(0, 'rgba(2,3,8,.37)'); f.addColorStop(1, 'rgba(2,3,8,0)');
+      ctx.fillStyle = f; ctx.fillRect(0, 0, 32, 32); Street2D._contattoRuota = c;
+    }
+    const w = r * 1.1, h = Math.max(1.6, r * 0.22);
+    g.drawImage(Street2D._contattoRuota, x - w / 2, y - h * 0.60, w, h);
   }
   shadow(g, cx, cy, rx, ry, a = 0.55) { g.fillStyle = `rgba(4,5,12,${a})`; this.span(g, cx, cy, rx, ry); g.fillStyle = `rgba(4,5,12,${a * 0.6})`; this.span(g, cx, cy, rx * 1.12, ry * 1.3); }
 
@@ -566,6 +597,7 @@ class Street2D {
     if ((C0.dirt || 0) > 0.7) this.dirtLayer(x, W, H, 40, 66, (C0.dirt - 0.6) * 1.6, [[41, 56], [156, 56]]);
     this.montaScarico(x, this.geo());
     this.drawStickers(x);
+    if (this.v40Ready && Street2D.preparaParafanghiStorici) Street2D.preparaParafanghiStorici(c, this.geo(), 'v40');
     return (this.spr[key] = c);
   }
   v40Sprite(k) {
@@ -636,6 +668,7 @@ class Street2D {
     if ((cos.dirt || 0) > 0.3) this.dirtLayer(x, 200, 58, 32, 50, (cos.dirt - 0.25) * 1.3, [[48, 42], [158, 42]]);
     this.drawStickers(x);
     this.montaScarico(x, this.geo());
+    if (Street2D.preparaParafanghiStorici) Street2D.preparaParafanghiStorici(c, this.geo(), 'supra');
     return (this.paintBase[key] = c);
   }
   supraSprite(hex, k) {
@@ -1976,7 +2009,11 @@ class Street2D {
     this.shadow(g, cx, gy, 120, 6);
     if (glow) this.light(g, cx, gy - 1, 170, 14, glow, 0.35, 4);
     g.imageSmoothingEnabled = false; this.body(g, spr, left, top);
-    if (spr.img) { const wf = this.wheelFn(); const wyI = gy - lift - GI.wr * K; wf(g, left + GI.ax[0] * K, wyI, K, 0, 0, true); wf(g, left + GI.ax[1] * K, wyI, K, 0, 0, false); for (let q = 2; q < GI.ax.length; q++) wf(g, left + GI.ax[q] * K, wyI, K, 0, 0, false); }
+    if (spr.img) {
+      const wf = this.wheelFn(), wyI = gy - lift - GI.wr * K;
+      GI.ax.forEach((ax, q) => this.ruotaIncassata(wf, g, spr, GI, q, left + ax * K, wyI, K, 0, 0));
+      this.bordoPassaruota(g, spr, left, top);
+    }
     if (I.id === 'style') this.light(g, cx + 20, top + 10, 60, 10, '#ffffff', 0.04 + 0.03 * Math.sin(t * 2), 3);   // riflesso che scorre
     if (I.id === 'shop' || I.id === 'niko') this.person(g, Math.max(14, cx - 100 * K - 40), gy, I.id, t);
     // titolo
@@ -2047,7 +2084,10 @@ class Street2D {
       if (this.carPos) { const fT = { x: this.carPos.x + 40 + spk * 30, y: this.carPos.y - 30 }; this.fxFocus = this.fxFocus ? { x: this.fxFocus.x + (fT.x - this.fxFocus.x) * Math.min(1, dt * 4), y: this.fxFocus.y + (fT.y - this.fxFocus.y) * Math.min(1, dt * 4) } : fT; }
     } else this.fxZoom = 1;
     for (let n = Math.max(1, Math.ceil(dt / 0.008)), q = 0, h = dt / n; q < n; q++) { st.hdv += ((Math.max(-5, Math.min(5, -s.acc * 0.6)) - st.head) * 90 - st.hdv * 8) * h; st.head += st.hdv * h; }
-    st.spin += s.ww * dt; st.front += s.v / 0.322 * dt;
+    const rotR = s.raggioGomma || 0.322;
+    this._wheelDt = dt; this._wheelRadius = rotR;
+    const frenoLibera = s.fwd ? s.lockR : s.lockF;
+    st.spin += s.ww * dt; st.front += s.v / rotR * (frenoLibera ? 0 : 1) * dt;
     // vibrazione al minimo: un fremito di un pixel ogni tanto (più fitto con le camme spinte), non un tremito continuo
     const idleShake = s.running && s.rpm < 1600 && (st.t * (2.2 + 5 * (s.lope || 0))) % 1 < 0.2 ? 1.7 : 0;
 
@@ -2287,15 +2327,23 @@ class Street2D {
         const hzA = (0.07 + Math.max(0, Math.min(1, (318 - y) / 44)) * 0.2) * (1 - 0.5 * (this.day || 0));
         g.save(); g.globalAlpha = hzA; g.drawImage(this.hazeOf(spr, DM ? DM.haze.map((v) => Math.min(255, v + 40)).join(',') : '110,100,150'), left, sy, w, spr.height); g.restore();
       }
-      if (this.quality !== 'bassa' && (this.day || 0) < 0.7) { const bl = []; for (const lx of lampX) { const dx = lx + 18 - left; if (dx > -40 && dx < w + 40) bl.push({ x: dx, w: 38 * k, a: 0.3 * (1 - (this.day || 0)) }); } if (bl.length) { g.save(); g.translate(left, sy); this.fxBodyLight(g, spr, bl); g.restore(); } }
+      const bl = [], lamieraTraffico = (this.SS > 1 && spr0.hd2?._lamieraRuote) || spr0.hd?._lamieraRuote;
+      if (this.quality !== 'bassa' && (this.day || 0) < 0.7) {
+        for (const lx of lampX) { const dx = lx + 18 - left; if (dx > -40 && dx < w + 40) bl.push({ x: dx, w: 38 * k, a: 0.3 * (1 - (this.day || 0)) }); }
+        if (!lamieraTraffico && bl.length) { g.save(); g.translate(left, sy); this.fxBodyLight(g, spr, bl); g.restore(); }
+      }
       // il disegno della ruota gira in senso orario andando avanti (come la nostra auto: st.front cresce); this.wheel ha il verso opposto
       const ang = e.x / 0.32, wi = spr.wheelImg, ws = wi && wi.width ? wi.width * k * GG.scalaRuota : 0, wiD = this.SS > 1 && spr.wheelHd ? spr.wheelHd : wi;
-      for (const ax of GG.ax) {
-        const wx2 = left + ax * k, wy2 = sy + GG.wy * k;
-        if (ws) { if (this.wheelDraw) this.wheelDraw(g, wiD, wx2, wy2, ws, ang, 0, Math.PI / 12); else { g.save(); g.translate(Math.round(wx2), Math.round(wy2)); g.rotate(Math.round(ang / (Math.PI / 12)) * (Math.PI / 12)); g.imageSmoothingEnabled = false; g.drawImage(wi, -ws / 2, -ws / 2, ws, ws); g.restore(); }
-          if (this.tireFx) { const ri = this.tireRim(wi); this.tireFx(g, wx2, wy2, GG.wr * k, Math.round(ang / (Math.PI / 12)) * (Math.PI / 12), e.v || 0, { rim: ri && ri.frac, rgb: ri && ri.rgb }); } }   // gomme (gomme2d.js)
+      for (const [q, ax] of GG.ax.entries()) {
+        const extra = ws ? Street2D.quotaGomma(spr, GG, q) : 0;
+        const wx2 = left + ax * k, wy2 = sy + (GG.wy - extra) * k;
+        const wFit = ws * (1 + extra / GG.wr);
+        if (ws) { if (this.wheelDraw) this.wheelDraw(g, wiD, wx2, wy2, wFit, ang, e.v || 0); else { g.save(); g.translate(Math.round(wx2), Math.round(wy2)); g.rotate(Math.round(ang / (Math.PI / 12)) * (Math.PI / 12)); g.imageSmoothingEnabled = false; g.drawImage(wi, -wFit / 2, -wFit / 2, wFit, wFit); g.restore(); }
+          if (this.tireFx) { const ri = this.tireRim(wi); this.tireFx(g, wx2, wy2, (GG.wr + extra) * k, Math.round(ang / (Math.PI / 12)) * (Math.PI / 12), e.v || 0, { rim: ri && ri.frac, rgb: ri && ri.rgb }); } }   // gomme (gomme2d.js)
         else this.wheel(g, wx2, wy2, Math.max(6, Math.round(GG.wr * k)), -ang, e.v || 0);
       }
+      this.bordoPassaruota(g, spr0, left, sy);
+      if (lamieraTraffico && bl.length) { g.save(); g.translate(left, sy); this.fxBodyLight(g, spr, bl, lamieraTraffico); g.restore(); }
       // luci dei freni accese quando frena (e.acc, game.js); fari che lampeggiano quando sfanala (e.flashT, strada.js)
       const brk = (e.acc || 0) < -1.3 && (e.v || 0) > 0.5, flash = e.flashT > 0 && Math.floor(e.flashT * 6) % 2 === 0;
       this.light(g, left + 3, sy + tY, brk ? 12 : 8, brk ? 8 : 6, '#ff2a2a', brk ? 0.6 : 0.15, 2);
@@ -2359,7 +2407,10 @@ class Street2D {
     }
     if (s.brake > 0.05) this.light(g, left - 30 * k, y0 - 1, 40, 5, '#ff2a2a', 0.1, 3);             // pozza degli stop
     if (!this.senzaAuto) this.fxShadow(g, spr, left, y0, (GE0.wy + GE0.wr) * k + 1, carX + entDX, lampX);
-    g.fillStyle = 'rgba(2,3,8,.7)'; if (!this.senzaAuto) this.geo().ax.forEach((wxs, q) => { if (q !== 1 || !(s.wheelie > 0.01)) this.span(g, left + wxs * k, y0, 14 * k, 2); });   // contatto delle gomme (la davanti in impennata no)
+    if (!this.senzaAuto && !game?.rulli && !towH) GE0.ax.forEach((ax, q) => {
+      if ((q === 1 && s.wheelie > 0.01) || (cambio?.lift && q === (game.ap.gomma.i < 2 ? 1 : 0))) return;
+      this.contattoGomma(g, left + ax * k, y0, GE0.wr * k);
+    });
     if (game && game.rulli) {                                                // sui rulli del banco (banco.js): pedana e due rulli sotto ogni ruota, girano sotto le motrici
       const GR = this.geo(), nA = GR.ax.length, fw = !!s.fwd, wrr = GR.wr * k, an = st.spin || 0;
       GR.ax.forEach((ax, q) => {
@@ -2415,6 +2466,8 @@ class Street2D {
     this.tf(g, 1, pendenza, 0, altezza, left, origineY);
     if (this.heroOutline && this.quality !== 'bassa') this.heroOutline(g, spr);   // il protagonista si stacca dallo sfondo
     this.body(g, spr, 0, 0);
+    const lamiera = (this.SS > 1 && spr0.hd2?._lamieraRuote) || spr0.hd?._lamieraRuote;
+    let riflessiScocca;
     // luce di contorno: magenta e ciano dei neon che si alternano lungo la strada, bianca di giorno
     if (spr.getContext && this.quality !== 'bassa') {
       const night = 1 - (this.day || 0) * 0.8, ph = 0.5 + 0.5 * Math.sin(dist / 23);
@@ -2437,7 +2490,8 @@ class Street2D {
       }
       if (s.brake > 0.05) bl.push({ x: GE.tail[0] * k, y: (GE.tail[1] + 3) * k, r: 26 * k, col: '255,40,40', a: 0.5 });
       if (st.flame > 0.05) bl.push({ x: GE.ex[0] * k, y: GE.ex[1] * k, r: 60 * k, col: '255,130,40', a: 0.75 * Math.min(1, st.flame) });
-      this.fxBodyLight(g, spr, bl);
+      if (lamiera) riflessiScocca = bl;
+      else this.fxBodyLight(g, spr, bl);
     }
     // il guidatore dentro l'abitacolo (pilota2d.js): luce dei lampioni che gli passano sopra, riflessi sul vetro che scorrono
     st.reflOff = (st.reflOff || 0) + Math.abs(s.v) * dt * 30 * 0.9;
@@ -2466,6 +2520,7 @@ class Street2D {
     if (s.ign && s.lamps !== false) this.light(g, left + GE.head[0] * k, top + GE.head[1] * k + whY(GE.head[0] * k), s.high ? 9 : 6, s.high ? 5 : 4, '#fff2c4', s.high ? 0.22 : 0.15, 3);
     if (s.rev) this.light(g, left + 2, top + 36 * k, 16, 10, '#e8eeff', 0.18, 3);
     if (s.signal && (s.blinkNow ?? Math.floor(st.t * 3) % 2 === 0)) { this.light(g, left + 178 * k, top + 38 * k, 10, 6, '#ffa020', 0.25, 3); this.light(g, left + 4, top + 40 * k, 8, 6, '#ffa020', 0.25, 3); }
+    const ruoteVisibili = [];
     if (spr.img) {
       // dischi roventi: la temperatura vera dei freni (sim.brakeT). Il ferro comincia a vedersi rosso cupo verso i 420 °C,
       // ciliegia a 550, arancio oltre i 650; di notte si vede molto di più. Senza il dato, la vecchia stima dalle frenate.
@@ -2474,7 +2529,7 @@ class Street2D {
       const wfn = this.wheelFn();
       // le ruote motrici girano con la fisica (pattinano, si bloccano), le altre rotolano con l'auto:
       // trazione posteriore (Supra, BMW...) dietro, trazione anteriore (V40, Panda, Golf...) davanti
-      const fwd = !!s.fwd, spinV = Math.abs(s.ww * 0.322), rollV = Math.abs(s.v);
+      const fwd = !!s.fwd, spinV = Math.abs(s.ww * rotR), rollV = frenoLibera ? 0 : Math.abs(s.v);
       for (let q = 0; q < 2; q++) {
         const motrice = fwd ? q === 1 : q === 0;
         const x = left + GE.ax[q] * k, y = y0 - wr - Math.max(0, (q === 1 ? bF : bR) * 0.4) - (q === 1 ? whF + towF : 0) - (q === asse ? lift : 0);
@@ -2482,7 +2537,11 @@ class Street2D {
           const hardware = this.genDef()?.brakes;
           this.brake(g, x, y, hardware ? k : k * 0.86, 0, q === 0, hardware);
         }
-        else wfn(g, x, y, k, motrice ? st.spin : st.front, motrice ? spinV : rollV, q === 0);
+        else {
+          const extra = Street2D.quotaGomma(spr0, GE, q) * k;
+          ruoteVisibili.push([x, y - extra, GE.wr * k + extra + 2.2 * k]);
+          this.ruotaIncassata(wfn, g, spr0, GE, q, x, y, k, motrice ? st.spin : st.front, motrice ? spinV : rollV);
+        }
       }
       if (this.brakeHot > 0.05) {                                     // il disco rosso si vede tra i raggi (brake); qui il riflesso a terra
         const hb = this.brakeHot, nt = 1 - (this.day || 0) * 0.8;
@@ -2491,10 +2550,29 @@ class Street2D {
           if (this.lightAdd) this.lightAdd(wx, y0 + 2, wr * 1.4, 4, '255,80,30', 0.22 * hb * f * nt);   // riflesso rossastro a terra
         }
       }
-      for (let q = 2; q < GE.ax.length; q++) wfn(g, left + GE.ax[q] * k, y0 - wr - Math.max(0, bF * 0.4), k, st.front, Math.abs(s.v), false);   // camion a tre assi
+      for (let q = 2; q < GE.ax.length; q++) this.ruotaIncassata(wfn, g, spr0, GE, q, left + GE.ax[q] * k, y0 - wr - Math.max(0, bF * 0.4), k, st.front, Math.abs(s.v));   // camion a tre assi
     } else {
-      this.wheel(g, left + 1 + 48 * k, y0 - wr - Math.max(0, bR * 0.4), wr, -st.spin, Math.abs(s.ww * 0.322));
-      this.wheel(g, left + 1 + 158 * k, y0 - wr - Math.max(0, bF * 0.4), wr, -st.front, Math.abs(s.v));
+      // Sagoma provvisoria: stessa ombra e piccolo incasso, finché arriva lo sprite originale.
+      const extra = Math.round(Street2D.incastroGomma(wr));
+      this.wheel(g, left + 1 + 48 * k, y0 - wr - extra - Math.max(0, bR * 0.4), wr + extra, -st.spin, Math.abs(s.ww * 0.322));
+      this.wheel(g, left + 1 + 158 * k, y0 - wr - extra - Math.max(0, bF * 0.4), wr + extra, -st.front, Math.abs(s.v));
+    }
+    if (!this.senzaAuto && (spr0.hd?._bordoRuote || spr0.hd2?._bordoRuote) && ruoteVisibili.length) {
+      // Copre soltanto i pixel dove si sovrappongono ruota e lamiera: le luci della fiancata restano intatte.
+      g.save(); g.globalAlpha = entA; g.beginPath();
+      for (const [x, y, r] of ruoteVisibili) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 2 * Math.PI); }
+      g.clip();
+      this.tf(g, 1, pendenza, 0, altezza, left, origineY);
+      this.bordoPassaruota(g, spr0, 0, 0);
+      g.restore();
+    }
+    if (riflessiScocca?.length) {
+      // Una sola passata di luce, dopo il bordo: altrimenti il ricalco spegne il riflesso
+      // esattamente sul disco della ruota e lascia una mezzaluna nera sulla vernice.
+      g.save(); g.globalAlpha = entA;
+      this.tf(g, 1, pendenza, 0, altezza, left, origineY);
+      this.fxBodyLight(g, spr, riflessiScocca, lamiera);
+      g.restore();
     }
     if (cambio) this.cgDraw(g, cambio, cgCar, false);
 

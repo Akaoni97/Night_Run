@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.273**
+**Versione attuale: v0.274**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -299,3 +299,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.271 · 06/12/2026 · proprietario · **Reel della centralina in inglese e in italiano**: due versioni separate, la inglese con la scheda del gioco ripresa in inglese; tradotti nella scheda Centralina l'avviso del battito in testa, i CV (HP), «a 3.000 giri» e «Toyota Originale».
 - v0.272 · 06/12/2026 · cognato · **Botti più presenti e limitatore a ritmo che suona**: il botto un pelo più forte e il motore che si fa più da parte sotto di lui; i botti al limitatore di serie al doppio (il 100 % del cursore è il vecchio 200 %); il limitatore a ritmo ora ha gli accenti (BOTTO grosso e basso e colpo secco), lo swing, undici melodie nuove, due colpi di fila restano due scoppi, ogni colpo suona esattamente a tempo e il motore tace nel taglio e ruggisce tra un colpo e l'altro; ▶ Ascolta col botto vero del gioco.
 - v0.273 · 06/12/2026 · cognato · **Limiti variabili dell'autostrada**: a tratti sempre uguali per partita, libero (come l'Autobahn) 4-7 km, 150 e 160, 130, lavori a 80 di 0,5-1 km col 110 prima e i coni; 80 davanti a incidenti, controlli e posti di blocco; multe, volanti, autovelox e Tutor col limite del tratto (nel libero niente multa); cartelli sulla strada e cartello del contachilometri che segue il limite vero (righe nere quando è libero)
+- v0.274 · 06/12/2026 · Taurus · **Ruote e riflessi**: pneumatici dentro gli archi, rotazione più naturale e riflessi continui sul parafango di auto e traffico. Fisica invariata.

@@ -483,7 +483,7 @@
   // Le luci si disegnano su una tela d'appoggio, si ritagliano sulla sagoma dell'auto e si sommano allo sprite:
   // così il lampione, lo stop e la fiammata illuminano solo la lamiera e non l'aria attorno.
   // lights: { x, w, a } striscia verticale (riflesso del lampione) oppure { x, y, r, col, a } alone tondo. Coordinate dello sprite.
-  S.fxBodyLight = function (g, spr, lights) {
+  S.fxBodyLight = function (g, spr, lights, lamiera) {
     if (!lights.length || !spr.getContext) return;
     const c = this._lit || (this._lit = document.createElement('canvas')), w = spr.width, h = spr.height;
     if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
@@ -499,7 +499,7 @@
         band(l.w, l.a * 0.5, h);                       // solo la fascia larga e tenue sulla fiancata: la lama stretta sul tetto e sui vetri è tolta
       }
     }
-    x.globalCompositeOperation = 'destination-in'; x.drawImage(spr, 0, 0);
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(lamiera || spr, 0, 0, w, h);
     g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(c, 0, 0, w, h, 0, 0, w, h); g.restore();
   };
 
@@ -513,10 +513,14 @@
     // ruote bloccate (auto senza ABS): lo dice la fisica, asse per asse. Con l'ABS al lavoro restano segni leggeri a tratti
     const lock = !!s.locked && v > 1, absMk = !!s.abs && v > 6 && (st.t * 9) % 1 < 0.55;
     // segni di gomma: dalle ruote motrici quando pattinano, dalle ruote bloccate quando strisciano
-    if (((s.skid || 0) > 0.18 && v > 0.3) || lock || absMk) {
+    if (!this.noTyreMarks && (((s.skid || 0) > 0.18 && v > 0.3) || lock || absMk)) {
       const len = Math.max(0.15, v * dt * 1.05 + 0.05), a = lock ? Math.min(0.7, 0.3 + (s.skid || 0.5)) : absMk && !((s.skid || 0) > 0.18) ? 0.14 : Math.min(0.7, 0.25 + (s.skid || 0.5));
       const ws = lock ? [s.lockF ? (s.fwd ? wD : wO) : null, s.lockR ? (s.fwd ? wO : wD) : null].filter((x) => x !== null) : absMk ? [wD, wO] : [wD];
-      for (const wxp of ws) { const m = mOf(wxp) - len; this.marks.push({ m, y: y0 - 1, len, a }, { m, y: y0 - 4, len, a: a * 0.6 }); }
+      for (const wxp of ws) {
+        const m = mOf(wxp) - len, intensita = lock ? a * 0.62 : a * 0.38;
+        this.marks.push({ m, y: y0 - 1, len, a: intensita });
+        if (lock) this.marks.push({ m, y: y0 - 4, len, a: intensita * 0.38 });
+      }
     }
     // fumo delle gomme: sbuffi piccoli e fitti che il battistrada lancia indietro, più grossi quando pattina forte
     const tyre = (wxp, pow, big) => this.parts.push({ k: 'tyre', m: mOf(wxp - (4 + R() * 12) * k), y: y0 - 2 - R() * 5, dx: v * PPM * 0.06 - (24 + R() * 50) * (0.5 + pow),
