@@ -92,6 +92,7 @@ const COMP_OFF = [
   'cambio-drag', 'interni-nudi', 'cilindri', 'doppia-pompa', 'iniezione-rivista', 'testata-condotti',
   'doppio-carburatore', 'kit-motore',
   'scarico-sei', 'cat-sei', 'cat-421', 'collettore-421', 'collettore-41', 'terminale-rotondo', 'scarico-campanelli',
+  'cambio-lungo', 'cambio-dct',
 ];
 const COMP_OFF_COLS = 6;
 
@@ -159,7 +160,7 @@ function compOffNome(cat, it, stock) {
       if (/kugelfischer|k-jetronic/.test(n)) return stock ? 'iniezione' : 'iniezione-rivista';
       if (/spinterogeno/.test(n)) return 'spinterogeno';
       return id === 'remap' ? 'mappa' : id === 'popbang' ? 'mappatura-pop' : id === 'standalone' && !/g4x/.test(n) ? 'gestione' : null;
-    case 'gearbox': return stock ? 'cambio' : id === 'drag' ? 'cambio-drag' : id === 'sport' ? 'cambio-sport' : /innesti|corsa/.test(n) ? 'cambio-corsa' : null;
+    case 'gearbox': return stock ? 'cambio' : id === 'lungo' ? 'cambio-lungo' : id === 'dct' ? 'cambio-dct' : id === 'drag' ? 'cambio-drag' : id === 'sport' ? 'cambio-sport' : /innesti|corsa/.test(n) ? 'cambio-corsa' : null;
     case 'clutch': return id === 'race' ? 'bidisco' : id === 'sport' ? 'frizione' : null;
     case 'intercooler': return /aria.acqua/.test(n) ? 'scambiatore-acqua' : id === 'fmic' ? 'scambiatore' : null;
     case 'tires': return id === 'sport' ? 'stradale-sport' : id === 'semislick' ? 'semislick' : id === 'slick' ? 'slick' : null;

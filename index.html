@@ -1552,13 +1552,13 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       $('limRpm').max = limMax; $('limRpm').value = limR; $('limOut').textContent = limR; $('lchRpm').max = limR - 400; $('lchRpm').value = sim.P.launchRpm; $('lchOut').textContent = sim.P.launchRpm;
       $('tLaunchL').textContent = `${lt === 'stutter' ? 'Stutter box' : 'Launch control'} ${sim.P.launchRpm}`;
       $('limHint').textContent = `Limitatore montato: ${li.brand} ${li.name}${lt === 'spark' && li.id === 'oem' ? ' (la centralina taglia l’accensione)' : ''}.` + (TP.sim.flatShift ? ' 3-step: in salita tieni il gas a fondo mentre cambi.' : '') + (lt === 'stutter' ? ' Da fermo, in folle, gas a fondo.' : '') + (lt === 'soft' ? ' Il soft cut non taglia a colpi: discesa e durata non servono.' : ' Discesa e durata: la benzina riparte quando i giri sono scesi e il tempo è passato. Discesa 0 = cadenza fissa a tempo; durata “solo giri” = rimbalzo deciso dai giri.'); }
-    Object.assign(sim.cfg, { pops: !!TP.sim.ecuPops && !exhClosed(), launch: !!S.launch && launchOk(), autoClutch: S.autoClutch, revMatch: S.revMatch, tc: S.tc !== false });
+    Object.assign(sim.cfg, { pops: !!TP.sim.ecuPops && !exhClosed(), launch: !!S.launch && launchOk(), autoClutch: S.autoClutch || TP.sim.gbTipo === 'dct', revMatch: S.revMatch, tc: S.tc !== false });   // v0.280: la doppia frizione non ha il pedale
     if (garage) garage.setPaint(S.paint);
     if (street2d) { street2d.setCosmetics(cosView()); street2d.setCar(carId, TP.look, carPaint()); }
     renderTuning();
     $('tPops').disabled = true; $('tLaunch').disabled = !launchOk();
     $('ecuHint').textContent = (TP.sim.ecuPops ? 'Mappa pop & bang montata: scoppi in rilascio (si smonta da Luca Tuning, reparto Centralina). ' : 'Gli scoppi in rilascio vogliono la mappa pop & bang: da Luca Tuning, reparto Centralina. ') + (TP.sim.ecuLaunch ? '' : 'Per il launch serve un limitatore 2-step (reparto Limitatore) o una centralina programmabile.');
-    if (!S.autoClutch) sim.lock = false;
+    if (!sim.cfg.autoClutch) sim.lock = false;
     if (themeReady && S.ui === 'orig' && TH.name !== 'Originale ' + carId) applyTheme('orig');   // quadro dell'auto appena scelta
     audio.send({ cfg: dspCfg() });
     $('viewHint').textContent = [

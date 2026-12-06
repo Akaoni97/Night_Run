@@ -160,7 +160,7 @@ function v40ParamsBase(sel, adj) {
       turbo, pw, limiter: ecu.sim.lim, sparkCut: ecu.sim.spark, ecuLaunch: ecu.sim.spark, ecuPops: pops,
       idle: cm.sim.idle, camLow: cm.sim.low * (inn.sim.low || 1), camHigh: cm.sim.high * (inn.sim.high || 1), lope: cm.sim.lope, Ie: volanoIe(g('flywheel'), cl), flyIdle: g('flywheel').sim.idle || 0, flyHunt: g('flywheel').sim.hunt || 0, clutchMax: cl.sim.clutch,
       mu: ty.sim.mu * su.susp.grip, tyre: ty.sim.tyre, susp: su.susp, brakes: g('brakes').sim, ic: hasT ? ic.sim.ic : null,
-      diff: fin.sim.diff, fd: fin.sim.fd, gears: gbGears(gb, adj), shiftMul: gb.sim.shift || 1, dm: wt.sim.dm, rearOff: wt.sim.rearOff || 1,
+      diff: fin.sim.diff, fd: fin.sim.fd, gears: gbGears(gb, adj), shiftMul: gb.sim.shift || 1, gbTipo: gb.sim.tipo || 'serie', dm: wt.sim.dm, rearOff: wt.sim.rearOff || 1,
       valve: hasT ? 'bov' : 'recirc', boostK: 0.42 * ((tb.sim.flow) || 1),     // 1.9-2.0 litri: la stessa pressione rende meno che sul 3.0 della Supra
     },
     dsp: {
@@ -251,18 +251,35 @@ const GB_PESANTI = ['bus', 'van', 'doblo', 'ambulanza'];
 function gbClasse(id, cv) { return GB_PESANTI.includes(id) ? 'pesante' : cv >= 200 ? 'super' : cv && cv <= 90 ? 'piccola' : 'normale'; }
 // km/h in ultima al limitatore con questi rapporti (fd = rapporto al ponte, r = raggio della ruota in m)
 function gbVtop(P, g) { return (P.limiter || 6500) / 9.5493 / (g[g.length - 1] * (P.fd || 4)) * (P.r || 0.3) * 3.6; }
+// v0.280 (Luca): cinque livelli di cambio per ogni auto, ognuno con la sua cambiata (`sim.tipo`, letta da sim.js con la
+// frizione automatica: tempo, giri che scendono, coppia che torna; e da dsp.js: il suono dell'innesto).
+//   originale ('serie')       i rapporti di fabbrica, cambiata 0,40 s, innesto morbido e corposo
+//   lunghi ('lungo')          tutte le marce un po' più lunghe (fisse), sincronizzatori sportivi, 0,32 s
+//   finale regolabile ('sport') una ghiera sposta tutte le marce insieme (come il rapporto finale), 0,26 s
+//   da corsa ('race')         6 marce su ogni auto, regolabili una per una, innesti frontali, 0,16 s, innesto secco «ta-tac»
+//   doppia frizione ('dct')   7 marce, la marcia dopo è già pronta: 0,08 s senza buco di coppia; frizione sempre automatica
+const GB_TEMPI = { serie: 0.4, lungo: 0.32, sport: 0.26, race: 0.16, dct: 0.08 };   // secondi di una cambiata in salita (frizione automatica)
+function gbSerie(a, b, n) { const g = [0]; for (let i = 0; i < n; i++) g.push(Math.round(a * Math.pow(b / a, n > 1 ? i / (n - 1) : 0) * 1000) / 1000); return g; }
 function genGearbox(c, $, kk) {
   const g0 = c.P.gears, n = g0.length - 1;
   const V = GB_VMAX[c.gbClasse || 'normale'], v0 = gbVtop(c.P, g0);
-  // da corsa: prima un filo più corta, l'ultima allungata fino alla velocità della classe, le altre in progressione geometrica
-  const top = Math.min(1.05, v0 / V.race), g1 = g0[1] * 1.03, gN = g0[n] * top;
-  const m0 = g0.map((g, i) => (i ? Math.round((i === 1 ? 1.03 : g1 * Math.pow(gN / g1, (i - 1) / Math.max(1, n - 1)) / g) * 1000) / 1000 : 1));
-  const items = [{ id: 'oem', price: 0, km: 0, brand: c.gearbox ? c.gearbox.brand0 : c.make, name: c.gearbox ? c.gearbox.name0 : `Originale a ${n} marce`, note: c.gearbox ? c.gearbox.note0 : 'I rapporti di fabbrica: comodi in autostrada, lunghi per scattare.', sim: { gears: null } }];
-  if (c.gearbox) for (const g of c.gearbox.items) items.push(Object.assign({ km: kk(g.km), price: $(g.price) }, g, { sim: { gears: g.gears } }));
-  const sp = { id: 'sport', price: $(1800), km: kk(12), brand: 'Drenth', name: 'Cambio sport con rapporto regolabile', note: `Sincronizzatori rinforzati e innesti più corti (cambiate −20 %). Con la ghiera allunghi o accorci tutte le marce insieme: corte per scattare, tutte lunghe per arrivare a ${V.sport} all'ora.`, gb: { mode: 'all', k0: 1.06, base: g0, lo: Math.min(0.8, Math.floor(v0 / V.sport * 100) / 100) } };
-  const rc = { id: 'race', price: $(4200), km: kk(40), brand: 'Quaife', name: 'Cambio da corsa a innesti frontali', note: `Denti dritti e innesti frontali: cambiate −40 % e quel fischio da pista. Di serie l'ultima tira fino a ${V.race} all'ora; ogni marcia si regola da sola, dalla prima corta da partenza all'ultima lunga per la velocità.`, gb: { mode: 'each', m0, base: g0, lo: Math.min(0.7, Math.floor(Math.min(...m0.slice(1)) * 0.9 * 100) / 100) } };
-  sp.sim = { gears: gbGears(sp, null), shift: 0.8 }; rc.sim = { gears: gbGears(rc, null), shift: 0.6 };
-  return { label: 'Cambio', items: items.concat([sp, rc]) };
+  const items = [{ id: 'oem', price: 0, km: 0, brand: c.gearbox ? c.gearbox.brand0 : c.make, name: c.gearbox ? c.gearbox.name0 : `Originale a ${n} marce`, note: c.gearbox ? c.gearbox.note0 : 'I rapporti di fabbrica: cambiata tranquilla, l\'innesto morbido della leva che entra.', sim: { gears: null, tipo: 'serie' } }];
+  if (c.gearbox) for (const g of c.gearbox.items) items.push(Object.assign({ km: kk(g.km), price: $(g.price) }, g, { sim: { gears: g.gears, tipo: g.tipo || 'lungo' } }));
+  // lunghi: ogni marcia l'8 % più lunga (rapporto più basso), la prima un filo meno per non perdere la partenza
+  const lg = { id: 'lungo', price: $(900), km: kk(6), brand: 'Sachs', name: 'Cambio sportivo a rapporti lunghi', note: `Sincronizzatori sportivi e rapporti allungati: ogni marcia arriva più in là, a 130 il motore gira più basso e in cima guadagni velocità. Cambiate un po' più svelte (${GB_TEMPI.lungo} s).`,
+    sim: { gears: g0.map((g, i) => (i ? Math.round(g * (i === 1 ? 0.95 : 0.92) * 1000) / 1000 : 0)), shift: GB_TEMPI.lungo / GB_TEMPI.serie, tipo: 'lungo' } };
+  const sp = { id: 'sport', price: $(1800), km: kk(12), brand: 'Drenth', name: 'Cambio sport a rapporto finale regolabile', note: `Una ghiera sola che sposta tutte le marce insieme, come cambiare il rapporto finale: corte per scattare, lunghe per arrivare a ${V.sport} all'ora. Innesti più corti (${GB_TEMPI.sport} s).`, gb: { mode: 'all', k0: 1.06, base: g0, lo: Math.min(0.8, Math.floor(v0 / V.sport * 100) / 100) } };
+  // da corsa: 6 marce su ogni auto. Base in progressione geometrica dalla prima all'ultima di serie; di serie la prima un filo più
+  // corta e l'ultima allungata fino alla velocità della classe; ogni marcia si regola da sola
+  const b6 = gbSerie(g0[1], g0[n], 6), v6 = gbVtop(c.P, b6), top = Math.min(1.05, v6 / V.race);
+  const m0 = b6.map((g, i) => (i ? Math.round((i === 1 ? 1.03 : Math.pow(top, (i - 1) / 5)) * 1000) / 1000 : 1));
+  const rc = { id: 'race', price: $(4200), km: kk(40), brand: 'Quaife', name: 'Cambio da corsa a 6 marce, innesti frontali', note: `Sei marce su qualunque auto, denti dritti e innesti frontali: cambiate da ${GB_TEMPI.race} s, l'innesto secco «ta-tac» e il fischio da pista. Di serie l'ultima tira fino a ${V.race} all'ora; ogni marcia si regola da sola.`, gb: { mode: 'each', m0, base: b6, lo: Math.min(0.7, Math.floor(Math.min(...m0.slice(1)) * 0.9 * 100) / 100) } };
+  // doppia frizione: 7 marce fisse, prima corta, settima lunga fino alla velocità della classe
+  const b7 = gbSerie(g0[1] * 1.06, g0[n], 7), t7 = Math.min(1.05, gbVtop(c.P, b7) / V.race);
+  const dc = { id: 'dct', price: $(7500), km: kk(60), brand: 'Getrag', name: 'Doppia frizione a 7 marce', note: `Due frizioni: mentre una tira, la marcia dopo è già innestata. Cambiate da ${GB_TEMPI.dct} s senza buco di coppia, sette marce dalla prima corta all'ultima che arriva a ${V.race} all'ora. Va da solo in D o con le palette (E/Q), frizione sempre automatica.`,
+    sim: { gears: b7.map((g, i) => (i ? Math.round(g * (i === 7 ? t7 : Math.pow(t7, (i - 1) / 6)) * 1000) / 1000 : 0)), shift: GB_TEMPI.dct / GB_TEMPI.serie, tipo: 'dct' } };
+  sp.sim = { gears: gbGears(sp, null), shift: GB_TEMPI.sport / GB_TEMPI.serie, tipo: 'sport' }; rc.sim = { gears: gbGears(rc, null), shift: GB_TEMPI.race / GB_TEMPI.serie, tipo: 'race' };
+  return { label: 'Cambio', items: items.concat([lg, sp, rc, dc]) };
 }
 // la V40 ha il suo catalogo: le aggiunte di Luca Tuning (v0.91) si mettono qui, coi suoi giri e i suoi rapporti.
 // La benzina di serie regge 1,5 bar come la vecchia centralina stand-alone: chi ha già i turbo grossi non cambia niente.
@@ -275,7 +292,8 @@ function genGearbox(c, $, kk) {
   T.turbo.items.push(...pick(GEN_TURBO_PIU(c, false), ['tb_twin', 'tb_vgt', 'tb_drag']));
   { const L = T.turbo.items, first = L.shift(); L.sort((x, y) => x.price - y.price); L.unshift(first); }
   T.fuel = genFuel(c, id, id, false, 1.5, 1.5);
-  T.gearbox.items.push(...pick(genGearbox(c, id, id).items, ['sport', 'race']));
+  T.gearbox.items.push(...pick(genGearbox(c, id, id).items, ['lungo', 'sport', 'race', 'dct']));
+  for (const it of T.gearbox.items) it.sim.tipo = it.sim.tipo || { oem: 'serie', close: 'sport', drag: 'race' }[it.id] || 'serie';   // v0.280: la cambiata di ogni cambio
   for (const p of V40_PRESETS) Object.assign(p.sel, { displacement: 'oem', fuel: 'oem' });
   // volano (v0.105): le preparazioni con la frizione rinforzata o da corsa avevano già il volano alleggerito
   for (const p of V40_PRESETS) p.sel.flywheel = { sleeper: 'leggero', full: 'leggero', drag: 'super' }[p.id] || 'oem';
@@ -297,7 +315,8 @@ function genGearbox(c, $, kk) {
   T.intake.items.sort((x, y) => ord.indexOf(x.id) - ord.indexOf(y.id));
   T.displacement = genCilindrata(c, 2997, id, id, false);
   T.fuel = genFuel(c, id, id, false, 2.1, 2.2);
-  T.gearbox.items.push(...genGearbox(c, id, id).items.filter((x) => x.id === 'sport' || x.id === 'race'));
+  T.gearbox.items.push(...genGearbox(c, id, id).items.filter((x) => ['lungo', 'sport', 'race', 'dct'].includes(x.id)));
+  for (const it of T.gearbox.items) it.sim.tipo = it.sim.tipo || (it.id === 'oem' ? 'serie' : 'sport');   // v0.280
   if (typeof TUNING_PRESETS !== 'undefined') for (const p of TUNING_PRESETS) Object.assign(p.sel, { displacement: p.sel.displacement || 'oem', fuel: p.sel.fuel || 'oem' });
 })();
 
@@ -416,7 +435,7 @@ function genParamsBase(c) {
         turbo, pw, limiter: ecu.sim.lim, sparkCut: ecu.sim.spark, ecuLaunch: ecu.sim.spark, ecuPops: pops,
         idle: cm ? cm.sim.idle : c.P.idle, camLow: (cm ? cm.sim.low : 1) * (inn.sim.low || 1), camHigh: (cm ? cm.sim.high : 1) * (inn.sim.high || 1), lope: (vo.lope || 0) * 0.6 + (cm ? cm.sim.lope : 0), Ie: volanoIe(g('flywheel'), cl), flyIdle: g('flywheel').sim.idle || 0, flyHunt: g('flywheel').sim.hunt || 0, clutchMax: cl.sim.clutch,
         mu: ty.sim.mu * su.susp.grip, tyre: ty.sim.tyre, susp: su.susp, brakes: g('brakes').sim, ic: hasT ? ic.sim.ic : null,
-        diff: fin.sim.diff, fd: fin.sim.fd, gears: gb ? gbGears(gb, adj) : null, shiftMul: gb ? gb.sim.shift || 1 : 1, dm: wt.sim.dm, rearOff: 0.6,
+        diff: fin.sim.diff, fd: fin.sim.fd, gears: gb ? gbGears(gb, adj) : null, shiftMul: gb ? gb.sim.shift || 1 : 1, gbTipo: (gb && gb.sim.tipo) || 'serie', dm: wt.sim.dm, rearOff: 0.6,
         valve: hasT ? 'bov' : 'recirc', boostK: c.boostK || (c.turbo ? 0.9 : 0.72),   // kit su aspirate: rapporto di compressione alto, si spinge meno
       },
       dsp: {

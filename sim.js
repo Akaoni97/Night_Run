@@ -16,6 +16,10 @@ function seqPasso(sq, t) {
 // wgBypass = quanto gas toglie alla turbina tutta aperta, fill = tempo di riempimento del collettore (s), rip = tremolio
 const SIM_TB = { fb: 0.3, over: 1.35, crack: 0.95, wgLag: 0.12, wgBypass: 0.85, fill: 0.06, rip: 0.02 };
 
+// v0.280: la cambiata di ogni tipo di cambio (cars.js, `sim.tipo` del pezzo → tune.gbTipo). t = secondi di una cambiata in salita
+// con la frizione automatica; vecchio = i tempi si allungano sulle auto che di serie cambiano piano (P.shiftK0); dct = doppia frizione.
+// Senza gbTipo (fisica nuda, prove vecchie) la cambiata resta quella di prima.
+const SIM_GB = { serie: { t: 0.4, vecchio: true }, lungo: { t: 0.32, vecchio: true }, sport: { t: 0.26 }, race: { t: 0.16 }, dct: { t: 0.08, dct: true } };
 class SupraSim {
   constructor() {
     this.P = {
@@ -299,7 +303,44 @@ class SupraSim {
     // ---- frizione (automatica o pedale) ----------------------------------------
     let clutchPos;
     if (cfg.autoClutch) {
-      if (this.shiftSeq) {
+      if (this.shiftSeq && tn.gbTipo && SIM_GB[tn.gbTipo]) {
+        // v0.280 (Luca): la cambiata del cambio montato. Con la frizione automatica: si stacca e si taglia il gas, il motore
+        // scende di giri da solo (a frizione aperta), a metà entra la marcia (clac: l'evento clunk porta il tipo, dsp.js
+        // fa il suono), poi la frizione riattacca piano e la coppia torna. Tempi in SIM_GB (serie 0,40 s → corsa 0,16 s).
+        // Doppia frizione: la marcia entra subito, la seconda frizione slitta un attimo, niente gas tagliato.
+        const s = this.shiftSeq, G = SIM_GB[tn.gbTipo]; s.t += h;
+        if (s.flat === undefined) s.flat = !!tn.flatShift && !s.down && I.thr > 0.8 && this.running;
+        this.shiftFlatLast = !!s.flat;
+        const T = G.t * (G.vecchio ? SIM_CLAMP(P.shiftK0 || 1, 0.8, 1.4) : 1) * (s.fast ? 0.6 : s.quick ? 0.8 : 1) * (s.flat ? 0.7 : 1) * (s.down ? 0.85 : 1);
+        if (G.dct) {
+          if (!s.done) { s.done = true; this.gear = s.target; this.lock = false; if (s.target !== 0) this.events.push({ type: 'clunk', gb: tn.gbTipo }); this.clutch = Math.max(this.clutch, 0.38); }
+          if (this.gear !== 0) {
+            const floor = wheelRpm(this.gear) < 1100 ? 1 - SIM_SS(1050, 2700, rpm) : 0;     // in partenza slitta come una frizione vera, se no il motore si spegne
+            this.clutch = Math.max(floor, this.clutch - h / Math.max(0.02, T));
+          }
+          if (s.down && cfg.revMatch) thrCmd = Math.max(thrCmd, SIM_CLAMP((wheelRpm(s.target) - rpm) / 650, 0, 1));
+          this.flatCut = false;
+        } else {
+          const tStacca = T * 0.18, tInnesto = T * 0.5;
+          if (s.t < tInnesto) {
+            this.clutch = Math.min(1, this.clutch + h / Math.max(0.01, tStacca));      // si stacca, poi resta aperta: il motore scala da solo
+            if (!s.down && !s.flat) thrCmd = 0;
+          } else {
+            if (!s.done) { s.done = true; this.gear = s.target; this.lock = false; if (s.target !== 0) this.events.push({ type: 'clunk', gb: tn.gbTipo }); }
+            if (this.gear !== 0) {
+              const floor = wheelRpm(this.gear) < 1100 ? 1 - SIM_SS(1050, 2700, rpm) : 0;
+              this.clutch = Math.max(floor, this.clutch - h / Math.max(0.01, T - tInnesto));   // riattacca piano: la coppia torna
+            }
+            if (!s.down && !s.flat) thrCmd *= SIM_CLAMP((s.t - tInnesto) / Math.max(0.01, T - tInnesto), 0, 1);
+          }
+          this.flatCut = s.flat && s.t < tInnesto;
+          if (s.down && cfg.revMatch && s.t < T * 0.9) thrCmd = Math.max(thrCmd, SIM_CLAMP((wheelRpm(s.target) - rpm) / 650, 0, 1));
+        }
+        if (s.t > T) {
+          this.shiftSeq = null; this.flatCut = false;
+          if (this.gear !== 0 && Math.abs(rpm - wheelRpm(this.gear)) < 250 && rpm > 950) this.lock = true;
+        }
+      } else if (this.shiftSeq) {
         const s = this.shiftSeq; s.t += h;
         // 3-step (flat shift): in salita col gas a fondo non si alza il piede, la centralina taglia l'accensione
         if (s.flat === undefined) s.flat = !!tn.flatShift && !s.down && I.thr > 0.8 && this.running;

@@ -307,7 +307,18 @@ class EngineDSP {
       this.chirpPh = 0;
       this.bov.rate = 23;
     } else if (e.type === 'grind') this.grind = 1;
-    else if (e.type === 'clunk') { this.clunk = 1; this.clT = 0; }
+    else if (e.type === 'clunk') {
+      this.clunk = 1; this.clT = 0;
+      // v0.280: il suono dell'innesto secondo il cambio montato (sim.js mette `gb` nell'evento). Senza `gb` resta quello di prima.
+      const k = e.gb || '', sr = this.sr, M = this.clModi || (this.clModi = {
+        '': [[1450, 30], [2650, 38], [4100, 45]],
+        serie: [[380, 5], [760, 7], [1250, 9]], lungo: [[420, 6], [840, 8], [1400, 10]], sport: [[480, 7], [960, 9], [1600, 12]],
+        race: [[1900, 26], [3300, 34], [5200, 40]], dct: [[2300, 18], [3900, 24], [6000, 30]],
+      });
+      const m = M[k] || M[''];
+      if (this.clKind !== k) { this.clR1.set('bp', m[0][0], m[0][1], sr); this.clR2.set('bp', m[1][0], m[1][1], sr); this.clR3.set('bp', m[2][0], m[2][1], sr); }
+      this.clKind = k;
+    }
     else if (e.type === 'click') this.click = 1;
     else if (e.type === 'crash') this.hit(e.I || 0.6, e.kind || 'front');
     else if (e.type === 'bump') { this.bump = Math.min(1.5, (this.bump || 0) + (e.I || 0.6)); this.bumpPh = 0; if (e.hit) this.hit(Math.min(0.35, (e.I || 0.4) * 0.5), 'bump'); }   // la lamiera solo nei colpetti contro un'auto
@@ -973,13 +984,44 @@ class EngineDSP {
         if (this.clT === 0) this.clK = 0.75 + 0.5 * Math.abs(nz);
         this.clT += 1 / sr;
         const t = this.clT;
-        const e1 = t < 0.0012 ? nz * (1 - t / 0.0012) : 0, e2 = t > 0.006 && t < 0.0072 ? nz2 * 0.6 : 0;
-        const metal = (this.clR1.p(e1 + e2) + this.clR2.p(e1 + e2) * 0.7 + this.clR3.p(e1) * 0.45) * Math.exp(-t / 0.04);
-        this.clPh += (95 - 35 * Math.min(1, t / 0.06)) / sr; if (this.clPh > 1) this.clPh -= 1;
-        const botta = (Math.sin(TAU * this.clPh) * 0.8 + this.clLP.p(nz3) * 1.6) * Math.exp(-t / 0.05) * Math.min(1, t / 0.002);
-        const leva = t < 0.003 ? this.tickHP.p(nz) * (1 - t / 0.003) : 0;
-        gear += (metal * DSP_CB.clack * 10 + botta * DSP_CB.botta + leva * DSP_CB.leva) * this.clK * (0.6 + 0.4 * Math.min(1, S.drive * 2));
-        if (t > 0.3) this.clunk = 0;
+        const ck = this.clKind || '', drv = this.clK * (0.6 + 0.4 * Math.min(1, S.drive * 2));
+        if (ck === 'serie' || ck === 'lungo' || ck === 'sport') {
+          // morbido e corposo, «glung»: la leva che entra nel suo canale, il manicotto che scivola sul sincronizzatore (attacco
+          // morbido, risonanze basse e larghe della scatola), poi la trasmissione che si ricarica (nota bassa che scende).
+          // Più il cambio è sportivo, più è breve e asciutto
+          const L = ck === 'serie' ? 1 : ck === 'lungo' ? 0.82 : 0.66;
+          const att = Math.min(1, t / 0.0035) * Math.exp(-t / (0.006 * L)), e2 = t > 0.011 * L && t < 0.017 * L ? 0.45 : 0;
+          const ex = this.clLP.p(nz) * (att + e2) * 2.2;
+          const metal = (this.clR1.p(ex) + this.clR2.p(ex) * 0.55 + this.clR3.p(ex) * 0.3) * Math.exp(-t / (0.075 * L));
+          this.clPh += (78 - 34 * Math.min(1, t / (0.09 * L))) / sr; if (this.clPh > 1) this.clPh -= 1;
+          const botta = (Math.sin(TAU * this.clPh) + 0.3 * Math.sin(2 * TAU * this.clPh)) * Math.exp(-t / (0.085 * L)) * Math.min(1, t / 0.006);
+          gear += (metal * DSP_CB.clack * 4.5 + botta * DSP_CB.botta * 1.9) * drv;
+          if (t > 0.35) this.clunk = 0;
+        } else if (ck === 'race') {
+          // secco, «ta-tac»: denti dritti a innesti frontali, due colpi metallici ravvicinati e corti, la leva che sbatte a fine corsa
+          const hit = (t0) => (t >= t0 && t < t0 + 0.0009 ? nz * (1 - (t - t0) / 0.0009) : 0);
+          const ex = hit(0) + hit(0.026) * 0.85;
+          const metal = (this.clR1.p(ex) + this.clR2.p(ex) * 0.8 + this.clR3.p(ex) * 0.55) * Math.exp(-(t < 0.026 ? t : t - 0.026) / 0.016);
+          this.clPh += 120 / sr; if (this.clPh > 1) this.clPh -= 1;
+          const botta = Math.sin(TAU * this.clPh) * Math.exp(-t / 0.03) * Math.min(1, t / 0.001);
+          const leva = (t < 0.0025 ? this.tickHP.p(nz) * (1 - t / 0.0025) : 0) + (t > 0.026 && t < 0.0285 ? this.tickHP.p(nz2) * 0.8 : 0);
+          gear += (metal * DSP_CB.clack * 26 + botta * DSP_CB.botta * 1.2 + leva * DSP_CB.leva * 0.8) * drv;
+          if (t > 0.2) this.clunk = 0;
+        } else if (ck === 'dct') {
+          // doppia frizione: un clic breve e pulito degli attuatori, la seconda frizione che prende senza botta
+          const ex = t < 0.0006 ? nz * (1 - t / 0.0006) : 0;
+          const metal = (this.clR1.p(ex) + this.clR2.p(ex) * 0.6 + this.clR3.p(ex) * 0.3) * Math.exp(-t / 0.009);
+          gear += metal * DSP_CB.clack * 14 * drv;
+          if (t > 0.08) this.clunk = 0;
+        } else {
+          const e1 = t < 0.0012 ? nz * (1 - t / 0.0012) : 0, e2 = t > 0.006 && t < 0.0072 ? nz2 * 0.6 : 0;
+          const metal = (this.clR1.p(e1 + e2) + this.clR2.p(e1 + e2) * 0.7 + this.clR3.p(e1) * 0.45) * Math.exp(-t / 0.04);
+          this.clPh += (95 - 35 * Math.min(1, t / 0.06)) / sr; if (this.clPh > 1) this.clPh -= 1;
+          const botta = (Math.sin(TAU * this.clPh) * 0.8 + this.clLP.p(nz3) * 1.6) * Math.exp(-t / 0.05) * Math.min(1, t / 0.002);
+          const leva = t < 0.003 ? this.tickHP.p(nz) * (1 - t / 0.003) : 0;
+          gear += (metal * DSP_CB.clack * 10 + botta * DSP_CB.botta + leva * DSP_CB.leva) * drv;
+          if (t > 0.3) this.clunk = 0;
+        }
       } else { this.clT = 0; this.clPh = 0; }
       // giunto della strada: tonfo sordo delle gomme e della sospensione
       if (this.bump > 1e-3) {

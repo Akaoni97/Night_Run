@@ -48,7 +48,9 @@ test('le potenti hanno più sprint: 0-100 vicino ai tempi veri', () => {
 test('sgommare non costa quasi niente: senza controllo di trazione non si va molto più piano', () => {
   for (const id of ['supra', 'e36', 'e34', 'v850']) {
     const on = scatto(id, true), off = scatto(id, false);
-    assert.ok(off.t100 < on.t100 + 0.35, `${id}: con TC ${on.t100.toFixed(2)} s, senza ${off.t100.toFixed(2)} s`);
+    // v0.280: la cambiata di serie ora dura davvero (0,40 s, frizione che riattacca): senza TC le posteriori pattinano un filo di più a ogni
+    // riattacco, ~0,1 s in più sullo 0-100 (prima 0,35 di margine)
+    assert.ok(off.t100 < on.t100 + 0.45, `${id}: con TC ${on.t100.toFixed(2)} s, senza ${off.t100.toFixed(2)} s`);
     assert.ok(off.t60 < on.t60 + 0.45, `${id}: 0-60 con TC ${on.t60.toFixed(2)} s, senza ${off.t60.toFixed(2)} s`);
   }
 });
@@ -66,6 +68,7 @@ function e36forte(tc, wet, soloMotore) {
   const s = new E.SupraSim(), c = E.CARS.e36, cat = c.tuning, sel = {};
   for (const k of Object.keys(cat)) sel[k] = cat[k].items[cat[k].items.length - 1].id;
   if (soloMotore) for (const k of ['tires', 'suspension', 'final']) sel[k] = cat[k].items[0].id;
+  sel.gearbox = 'race';   // v0.280: qui si prova il controllo di trazione; l'ultimo cambio ora è la doppia frizione, che ha i suoi test (cambio_tipi.test.js)
   s.setCar(Object.assign({}, c.P)); s.P.fwd = !!c.fwd; s.P.rearW = c.driveW; s.setTune(c.params(sel).sim);
   s.cfg.tc = tc; s.wet = wet; s.setIgnition(true); drive(s, 4, (x, t) => x.setStarter(t < 1.2)); s.shift(1);
   let boxT = 0.5, t100 = 0, t200 = 0;

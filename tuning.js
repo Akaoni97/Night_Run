@@ -343,7 +343,7 @@ function supraParamsBase(sel, g, adj) {
       turbo, pw, limiter: ecu.sim.lim, sparkCut: ecu.sim.spark, ecuLaunch: ecu.sim.launch, ecuPops: ecu.sim.pops,
       idle: cams.sim.idle, camLow: cams.sim.low * ((inn.sim && inn.sim.low) || 1), camHigh: cams.sim.high * ((inn.sim && inn.sim.high) || 1), lope: cams.sim.lope, Ie: volanoIe(fly, cl), flyIdle: (fly.sim && fly.sim.idle) || 0, flyHunt: (fly.sim && fly.sim.hunt) || 0, clutchMax: cl.sim.clutch,
       mu: g('tires').sim.mu * su.susp.grip, tyre: g('tires').sim.tyre,
-      ic: g('intercooler').sim.ic, susp: su.susp, brakes: g('brakes').sim, dm: g('weight').sim.dm, fd: g('final').sim.fd, diff: g('final').sim.diff, gears: gbGears(gb, adj), shiftMul: (gb.sim && gb.sim.shift) || 1,
+      ic: g('intercooler').sim.ic, susp: su.susp, brakes: g('brakes').sim, dm: g('weight').sim.dm, fd: g('final').sim.fd, diff: g('final').sim.diff, gears: gbGears(gb, adj), shiftMul: (gb.sim && gb.sim.shift) || 1, gbTipo: (gb.sim && gb.sim.tipo) || 'serie',
       valve: g('bov').dsp.v === 2 ? 'flutter' : g('bov').dsp.v === 1 ? 'bov' : 'recirc',
     },
     dsp: {

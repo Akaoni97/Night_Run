@@ -10,4 +10,3 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
-| Claude (Luca) | Cambi da Luca Tuning: 5 livelli (lunghi, finale regolabile, corsa a 6, doppia frizione a 7), cambiata a tempo con frizione automatica e suono dell'innesto | cars.js, tuning.js, sim.js, dsp.js, index.html, officina.js, test | 06/12/2026 22:50 |

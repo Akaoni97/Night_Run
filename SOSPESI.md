@@ -48,6 +48,9 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 46. [marketing] **IN PAUSA (30/11): concorso coi gadget** · piano in chat del 30/11 (contest per merito più classifica, gadget in busta, circa 125-195 €), grafiche pronte in `marketing/gadget/`, demo pronta (`docs/DEMO.md`) · si riprende quando Nico e Luca sono d'accordo · (Nico e Luca)
 47. [rio] **Rio de Janeiro da rivedere** (v0.221, `citta_rio.js`, `capitali.js`): testo d'arrivo, cartelli e pensiero del tratto Rio → Washington scritti da Claude (la storia è di Nico); nome inventato della favela (MORRO DA LUA); prima di vendere: la statua del **Cristo Redentore** ha i diritti d'immagine dell'Arcidiocesi di Rio (chiede l'autorizzazione per usi commerciali), da verificare o da rendere meno riconoscibile · (Nico)
 
+### Cambi
+48. [officina] **Cambi nuovi e cambiata a tempo** (v0.282): sentire sul PC il «glung» di serie e il «ta-tac» da corsa, se 0,4 s di serie sono troppi (lo 0-100 di serie è salito di ~0,5 s) e se la doppia frizione a 7 è troppo forte rispetto al cambio da corsa. La V40 ha ancora anche Ravvicinato e Drag: tenerli o toglierli? · (Luca)
+
 ### Bagagliaio e gomme
 32. [gomme] **Cambio gomma animato e pulsante BAGAGLIAIO** (v0.161, `cambiogomma.js`): da provare sul PC il ritmo (~15 s, U accelera), se si capisce che è in ginocchio, e se in corsia di destra il traffico da dietro si comporta bene con l'auto ferma. (cognato)
 
