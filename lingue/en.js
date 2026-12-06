@@ -5,6 +5,25 @@
 //  Quello che manca resta in italiano: si aggiunge una riga qui (e in pt.js). Lo usa lingua.js.
 // ============================================================================
 (window.NR_LINGUA_DATI = window.NR_LINGUA_DATI || {}).en = {
+  // Stato dell’auto: potenziamenti e diagnosi fiammate.
+  "Potenziamenti montati": "Installed upgrades",
+  "Tutto di serie. Non ci sono potenziamenti montati.": "Everything is stock. No upgrades installed.",
+  "Fiamme e scarico": "Flames and exhaust",
+  "Ultimo rilascio": "Last lift-off",
+  "Nessun rilascio registrato.": "No lift-off recorded.",
+  "Fiammata generata.": "Flame triggered.",
+  "Solo botti: sotto la soglia per vedere il fuoco.": "Bangs only: below the visible flame threshold.",
+  "Nessuna fiammata rilevata.": "No flame detected.",
+  "Rilascio disattivato.": "Lift-off disabled.",
+  "Il kit non spara al rilascio.": "This kit does not fire on lift-off.",
+  "Giri troppo bassi.": "RPM too low.",
+  "Centralina di serie e nessun kit.": "Stock ECU and no kit.",
+  "Energia troppo bassa per uno scoppio.": "Not enough energy for a bang.",
+  "Rilascio troppo vicino al precedente.": "Lift-offs too close together.",
+  "Non attivo": "Inactive",
+  "Modalità libera": "Free mode",
+  "Valvola chiusa": "Valve closed",
+  "Valvola aperta": "Valve open",
   // ---------------------------------------------------------------- locali e insegne
   'Bar': 'Bar', 'Benzinaio': 'Gas station', 'Autogrill': 'Rest stop', 'Officina': 'Garage', 'Autosalone': 'Car dealer',
   'Sfascio': 'Junkyard', 'Casinò': 'Casino', 'Motel': 'Motel', 'Negozio': 'Shop', 'Salone': 'Showroom',

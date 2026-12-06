@@ -270,3 +270,20 @@ test('after-fire: con lo swap motore (pezzi «supra:decat», «supra:straight»)
   assert.equal(b.filter((e) => e.visible).length, a.filter((e) => e.visible).length, 'stessi eventi visibili dei pezzi senza prefisso');
   assert.ok(b.filter((e) => e.visible).length > oem.filter((e) => e.visible).length, 'il catalizzatore tolto conta anche con lo swap');
 });
+
+test('stato auto: l’ultimo rilascio distingue filtro, fiamma e comando spento senza contare una cambiata', () => {
+  const muted = A.feCrea(7);
+  rilascio(muted, { ...POPS, cat: 'oem', exhaust: 'oem' });
+  assert.ok(muted.lastLift.events > 0);
+  assert.equal(muted.lastLift.visible, 0);
+  const open = A.feCrea(7);
+  rilascio(open, POPS);
+  assert.ok(open.lastLift.visible > 0);
+  const old = { ...open.lastLift };
+  corri(open, [[1, 0.8, { shiftN: 1, shiftFlat: true }]], { ...POPS, limType: 'spark' });
+  assert.deepEqual(open.lastLift, old);
+  const off = A.feCrea(7);
+  rilascio(off, { ...POPS, when: { lift: false } });
+  assert.equal(off.lastLift.reason, 'spento_dall_utente');
+  assert.equal(off.lastLift.events, 0);
+});

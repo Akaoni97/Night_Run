@@ -1,3 +1,8 @@
+## 06/12/2026 · Taurus · v0.268 · Stato dell’auto
+
+- In Stato dell’auto: solo i pezzi montati, raggruppati per reparto, anche dopo uno swap. Accesso rapido da Partita; manutenzione invariata.
+- Fiamme e scarico: kit, colore, lunghezza, valvola, momenti e ultimo rilascio (fiamma, solo botti o motivo). Nessuna modifica alle soglie o alla resa delle fiamme. In Libera i pensieri del Viaggio ora vengono ignorati senza interrompere il fotogramma.
+
 ## 06/12/2026 · cognato (Luca) · v0.267 (**Botti come nel video**)
 - Luca: i botti li vuole come quelli di uno short di YouTube («Top 5 pops and Bangs from cars»), come fragore, volume ed eco; più del motore gli interessa il botto. Il video l'ha registrato dal telefono e allegato; misurato (`docs/bang/RIFERIMENTO.md`, script `strumenti/bang/misura.py`), non entra nel repository.
 - `dsp.js`, botto pulito (quello di serie): raffica di rumore rosa piena 11-18 ms che sfarfalla e poi crolla, coda di strada morbida a destra e a sinistra (più lunga in città e galleria), motore e borbottio che si abbassano un attimo sotto il botto, borbottio a metà, raffiche di 3-7 botti a 110-180 ms con le pause, «pa-pa-pam» a 60-90 ms, livello 0,72 senza tetto; manopole in `this.botto`. Senza il flag (`nr_botti_vecchi`) tutto come prima.

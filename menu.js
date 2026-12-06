@@ -5,6 +5,22 @@
 //  I pannelli non vengono riscritti: si spostano nelle schede, quindi il resto del gioco li trova come prima.
 //  Sui telefoni compaiono anche i comandi al tocco sulla strada: pedali, palette del cambio, AVVIA.
 // ============================================================================
+// Catalogo attivo (anche dopo uno swap): solo pezzi davvero montati, mai quelli in anteprima o soltanto comprati.
+function nrStatoMontati(catalogo, selezione, gruppi) {
+  const parti = new Map();
+  for (const [id, cat] of Object.entries(catalogo || {})) {
+    const i = cat.items?.findIndex(it => it.id === selezione?.[id]) ?? -1;
+    if (i > 0) parti.set(id, { cat: cat.label || id, name: cat.items[i].name, brand: cat.items[i].brand });
+  }
+  const lista = [];
+  for (const g of gruppi || []) {
+    const righe = g.cats.flatMap(id => { const r = parti.get(id); parti.delete(id); return r ? [r] : []; });
+    if (righe.length) lista.push({ id: g.id, name: g.nome, righe });
+  }
+  if (parti.size) lista.push({ id: 'altro', name: 'Altro', righe: [...parti.values()] });
+  return lista;
+}
+
 (() => {
   const $ = (id) => document.getElementById(id);
   const q = (sel) => document.querySelector(sel);
@@ -81,10 +97,13 @@
       if (saves) saves.classList.add('gm-saves');
       const stats = document.createElement('details'); stats.className = 'gm-statistiche';
       stats.innerHTML = '<summary>Statistiche</summary><div class="gs-nums"></div>';
+      const stato = document.createElement('button'); stato.type = 'button'; stato.className = 'kbtn gm-stato-link';
+      stato.textContent = 'Stato dell’auto'; stato.addEventListener('click', () => show('garage'));
+      azioni.appendChild(stato);
       return [sum, box, saves, stats];
     }],
     // v0.256 (Nico): qui si guarda soltanto come sta l'auto; i lavori si fanno nei locali (pulsanti nascosti nel menu, vedi lo stile sotto)
-    ['garage', 'Stato dell\'auto', 'Condizioni, manutenzione, rapporti, chilometri', '#ff7a3a', () => { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Qui vedi come sta l\'auto. Tagliando, candele, freni, carrozzeria, gomme e lavaggio si fanno da Nico (Officina Nico, O sulla mappa); pezzi, swap del motore e centralina (limitatore e launch) da Luca Tuning (L).'; return [p, q('section.tuning')]; }],
+    ['garage', 'Stato dell\'auto', 'Condizioni, manutenzione, rapporti, chilometri', '#ff7a3a', () => { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Qui vedi come sta l\'auto. Tagliando, candele, freni, carrozzeria, gomme e lavaggio si fanno da Nico (Officina Nico, O sulla mappa); pezzi, swap del motore e centralina (limitatore e launch) da Luca Tuning (L).'; const scheda = document.createElement('section'); scheda.id = 'gmAutoMontati'; return [p, scheda, q('section.tuning')]; }],
     ['bagagliaio', 'Bagagliaio', 'Quello che porti con te', '#2ee6ff', () => [$('trunkPanel')]],
     ['imp', 'Impostazioni', 'Grafica, audio, comandi, aiuti alla guida', '#7fd3ff', () => [impostazioni()]],
     ['aiuto', 'Come si gioca', 'Regole, tappe e primi passi', '#ffd082', () => [$('comeSiGioca')]],
@@ -142,6 +161,7 @@
     if (window.NightPremium) menu.style.setProperty('--menu-px', NightPremium.url(PIXEL_TABS[id]));
     $('gmTitle').textContent = pages[id].title; $('gmSub').textContent = pages[id].sub;
     if (id === 'partita') summary();
+    if (id === 'garage') statoAuto();
     body.scrollTop = 0;
     window.dispatchEvent(new Event('resize'));          // il quadro grande e i grafici si ridisegnano alla misura nuova
   }
@@ -183,8 +203,51 @@
     } catch (e) { cv.hidden = true; }
   }
 
+  // Stato dell'auto: rilettura all'apertura, anche se arrivi dal menu Partita. Nessun aggiornamento per fotogramma.
+  function statoAuto() {
+    const el = $('gmAutoMontati'), n = window.nightRun;
+    if (!el || !n) return;
+    const g = n.game, id = g.car, car = CARS[id], s = g.s;
+    const esc = (x) => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+    const tr = (x) => window.NightLingua ? NightLingua.tr(x) : x;
+    const txt = (x) => esc(tr(x));
+    const groups = typeof OFF_GRUPPI !== 'undefined' ? [...OFF_GRUPPI.slice(0, 1).map(x => ({ ...x, cats: x.cats.filter(k => !['ecu', 'limiter'].includes(k)) })), { id: 'ecu', nome: 'Centralina', cats: ['ecu', 'limiter'] }, ...OFF_GRUPPI.slice(1)] : [];
+    const liste = nrStatoMontati(TUNING, n.sel, groups);
+    const donor = typeof offSwapOf === 'function' && offSwapOf(g, id);
+    if (donor) liste.unshift({ id: 'motore', name: 'Swap motore', righe: [{ cat: CARS[donor]?.name, name: offEngineName(donor) }] });
+    const icone = {
+      motore: '<rect x="4" y="7" width="14" height="10" rx="2"/><path d="M1 10v5m0-2h3m14-2h3v6h-3M8 7V4m5 3V4"/>',
+      ecu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4m-13-3h6"/>',
+      turbo: '<path d="M14 4h7v4h-5a6.5 6.5 0 1 1-4-1"/><circle cx="11" cy="13" r="2"/>',
+      scarico: '<path d="M3 9h9l5 4h4v4h-6l-5-4H3z"/>',
+      trasm: '<circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4m-3-7-3 3m-8 8-3 3M5 5l3 3m8 8 3 3"/>',
+      telaio: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 10V4m2 9 5 4m-9-4-5 4"/>',
+      fiamme: '<path d="M12 3c1 6-4 7-4 12-1-2-2-4-3-4-5 9 7 14 12 7 3-4 0-7-2-10 0 3-1 4-2 4 1-3 0-7-1-9Z"/>',
+    };
+    const ic = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icone[key] || ICO.garage) + '</svg>';
+    const kit = fiammeKit(s,id), moments = fiammeQuando(s,id), allowed = fiammeMomenti(kit);
+    const reason = n.ultimoRilascio?.(), valve = n.exh?.(), match = kit && fiammeAdatta(kit, fiammeInfo(id,n.sim));
+    const style = FIAMME_COLORI.find(c => c.id === s.fiamme?.col?.[id])?.nome || 'Naturale';
+    const leng = fiammeLunghezza(s,id).nome;
+    const blocks = { spento_dall_utente:'Rilascio disattivato.', il_tipo_non_spara_al_rilascio:'Il kit non spara al rilascio.', giri_bassi:'Giri troppo bassi.', centralina_originale:'Centralina di serie e nessun kit.', energia_bassa:'Energia troppo bassa per uno scoppio.', troppo_presto:'Rilascio troppo vicino al precedente.' };
+    let verdict = 'Nessun rilascio registrato.';
+    if (reason) verdict = reason.visible ? 'Fiammata generata.' : reason.events ? 'Solo botti: sotto la soglia per vedere il fuoco.' : blocks[reason.reason] || 'Nessuna fiammata rilevata.';
+    const rpm = reason && Math.round(reason.rpm);
+    const mode = [[ 'lift','Al rilascio del gas' ],[ 'limiter','Al limitatore' ],[ 'shift','Alle cambiate' ]];
+    const card = (x) => '<section class="nr-mounted-card"><h3>'+ic(x.id)+txt(x.name)+'</h3><dl>'+x.righe.map(r=>'<div><dt>'+txt(r.cat)+'</dt><dd>'+(r.brand && !['—','Su misura','Integrata'].includes(r.brand) ? '<span>'+esc(r.brand)+'</span> ' : '')+txt(r.name)+'</dd></div>').join('')+'</dl></section>';
+    el.innerHTML =
+      '<div class="nr-mounted-head"><div><h2>'+txt('Potenziamenti montati')+'</h2><p>'+esc(car?.name || id)+' · '+txt(g.mode === 'free' ? 'Modalità libera' : s.vg ? 'Il Viaggio' : 'Carriera')+'</p></div></div>'
+      + '<div class="nr-mounted-grid">'+(liste.length ? liste.map(card).join('') : '<p class="nr-mounted-empty">'+txt('Tutto di serie. Non ci sono potenziamenti montati.')+'</p>')+'</div>'
+      + '<section class="nr-mounted-card nr-mounted-fire"><h3>'+ic('fiamme')+txt('Fiamme e scarico')+'</h3>'
+      + '<div class="nr-mounted-flags"><b>'+txt(kit?.nome || 'Come viene')+'</b><span>'+txt(style)+'</span><span>'+txt(leng)+'</span>'
+      + (valve?.valve ? '<span class="'+(valve.closed ? 'nr-fire-off' : 'nr-fire-on')+'">'+txt(valve.closed ? 'Valvola chiusa' : 'Valvola aperta')+'</span>' : '')+'</div>'
+      + (match && !match.ok ? '<p class="nr-mounted-alert">'+txt(match.why)+'</p>' : '')
+      + '<div class="nr-mounted-flags">'+mode.map(([k,label])=>'<span class="'+(moments[k] && allowed[k] ? 'nr-fire-on' : 'nr-fire-off')+'">'+txt(label)+' · '+txt(moments[k] && allowed[k] ? 'Attivo' : 'Non attivo')+'</span>').join('')+'</div>'
+      + '<p class="nr-mounted-result"><b>'+txt('Ultimo rilascio')+'</b>'+(rpm ? '<span>'+fmt(rpm)+' RPM</span>' : '')+'<span>'+txt(verdict)+'</span></p></section>';
+  }
+
   const aggiornaPartita = () => {
-    if (!menu.hidden && last === 'partita') requestAnimationFrame(() => { if (!menu.hidden && last === 'partita') summary(); });
+    if (!menu.hidden) requestAnimationFrame(() => { if (!menu.hidden && last === 'partita') summary(); else if (!menu.hidden && last === 'garage') statoAuto(); });
   };
   $('carSw')?.addEventListener('change', aggiornaPartita);
   $('modeSw')?.addEventListener('click', aggiornaPartita);
