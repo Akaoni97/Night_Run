@@ -1,3 +1,6 @@
+## 06/12/2026 · Taurus · v0.279 (**Ripristino luci e test neve**)
+- Ripristinata la pozza di luce dell’abitacolo nella penombra, mantenendo la correzione degli strati della strada e il nuovo calore sotto l’auto. Aggiunti due test per la neve a terra.
+
 ## 06/12/2026 · cognato (Luca) · v0.279 (**Calore sotto l'auto rifatto: posizione, tempi, proporzioni**)
 - Luca l'ha visto: il riflesso deve partire dopo la ruota davanti, la ruota dietro deve stare sopra, deve essere legato alla marmitta (in una marcia tirata quasi arriva, alla cambiata torna dentro il motore; al limitatore arriva e da lì la marmitta parte dal minimo), in proporzione e allineato col riflesso della marmitta.
 - `marmittaCalore({ s, h }, dt, o)` in `fiamme.js` (sostituisce `marmittaSotto`): `s` sale tirando negli ultimi 1.500 giri in `MARMITTA.sotto.sale` s (3,5 / 2,8 / 2 per livello); a 1 la marmitta riparte da `inizio` (rosso 0) e arriva a `picco` coi tempi di sempre (8 / 5,5 / 4 s); mollando la marmitta si raffredda come prima e quando è al minimo `s` rientra in `MARMITTA.sotto.scende` s (1,6). `index.html` tiene `marmS` accanto a `marmH`. Il rosso della marmitta ora arriva dopo ~3,5 s al limitatore invece di 13 (poi dura uguale).
@@ -5,6 +8,10 @@
 ## 06/12/2026 · Taurus · v0.278 (**Neve e strati della strada dietro le auto**)
 - La fascia bianca del porto era il bordo innevato, disegnato con i fiocchi davanti alle auto. I depositi ora seguono l’asfalto e il marciapiede prima di tutti i veicoli. Fiocchi, foschia e luci restano atmosferici.
 - Anche miraggio, scie basse, arredo e pali dei semafori sono disegnati prima dei veicoli. Precedenza fra le corsie, meteo e fisica invariati. Confronto al porto, in montagna e in pianura; controlli nuovi in `test/meteo.test.js`.
+
+## 06/12/2026 · proprietario · v0.278 (**Luce interna delle auto**)
+- `pilota2d.js` (`drawDriver`): di notte, sotto la figura e solo sui vetri, l'abitacolo si scurisce con un velo caldo; cruscotto ambra dal basso davanti e un filo d'azzurro della radio a motore acceso; plafoniera dal tetto a motore spento (sale piano, si spegne in fretta all'avviamento) che illumina anche il pilota. `glassAll` trova tutti i vetri della fascia dei finestrini (anche dietro), in cache sul disegno. `street2d.js` mette la pozza di luce (`lightAdd`) dove dice `_drvWin`, così la penombra non la spegne. `view2d.luceInterna = false` la toglie (prove). Foto di notte guardate su V40 (ferma e in marcia), Golf, E30, Panda.
+- Da vedere giocando: se il cruscotto in marcia va più forte o più tenue.
 
 ## 06/12/2026 · proprietario · v0.277 (**Spie sul contachilometri**)
 - `tachimetro.js`: sopra le ali due mensole di vetro (`TACH.su`, `TACH_SPIE`). A sinistra freccia, motore, olio, temperatura, batteria, freni, gomme (stesse regole delle spie del quadro: `spie()` di `index.html`, data da `nightRun.tachSpie`); a destra TRC, ABS, launch armato (L/C), anabbaglianti, abbaglianti (anche sfanalando), freccia. All'accensione si accendono tutte durante il giro dei LED. Accanto ai litri l'autonomia (`game.consumption`, dopo i primi 300 m), accanto al contachilometri l'ora del gioco. Pure `tachSpie`, `tachAutonomia` con un test; la plancia è più alta e il pulsante Entra sale da solo.
