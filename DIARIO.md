@@ -1,3 +1,8 @@
+## 06/12/2026 · cognato (Luca) · v0.275 (**Calore che corre sotto l'auto**)
+- Chiesto da Luca: prima che si accenda la marmitta, un riflesso rosso sotto l'auto che parte dal motore e va indietro fino allo scarico; quando arriva, la marmitta fa il suo rosso scuro → incandescente come prima. Tempi della marmitta invariati, il pezzo caldo non si vede, di giorno niente.
+- `marmittaSotto(h, tier)` in `fiamme.js` (parte a `MARMITTA.sotto` = 0,4 di `inizio`, arriva a 1 esattamente a `inizio`: di serie da 5,2 a 13 s di tiro, media da 3,8 a 9,5, spinta da 1,2 a 3); `marmSotto` nello stato di render (`index.html`); disegno `fxSottoCalore` in `effetti2d.js` (luci sotto la scocca, tra la bocca dello scarico e la terra, più vive sul fronte, pulsano piano; luce nella mappa notturna; intensità col buio, zero di giorno).
+- Provato nel browser di notte (le quattro fasi forzate e una salita vera al limitatore in folle). Test in `test/fiamme.test.js` (tempi della marmitta uguali). Nota: col contachilometri nuovo la cupola copre il primo tratto sotto il motore nella vista di sempre.
+
 ## 06/12/2026 · Taurus · v0.274 (**Ruote e riflessi sotto i lampioni**)
 - Ruote incassate e ombre di contatto morbide. A velocità elevata sfumano i raggi, non la gomma. Il lampione illumina la lamiera in un unico passaggio dopo le ruote, senza l’impronta scura sul parafango.
 - Esteso alla Supra, alla V40 e al traffico. Fisica e asset invariati. Conservati i limiti autostradali e i botti di Luca.

@@ -456,3 +456,17 @@ test('fiamme: la forma cambia più della lunghezza (aderenti, slanciate, ricche 
   assert.ok(stacco.has(true) && stacco.has(false), 'a volte aderente al tubo, a volte si stacca');
   assert.ok(lingue > 20, 'a volte una seconda lingua');
 });
+
+test('marmitta: il riflesso sotto l\'auto parte dal motore e arriva in fondo quando il terminale comincia (v0.275), tempi invariati', () => {
+  const S = new Function(src + ';return { MARMITTA, marmittaRossa, marmittaSotto };')();
+  assert.deepEqual(S.MARMITTA.inizio, [13, 9.5, 3], 'tempi della marmitta di prima');
+  assert.deepEqual(S.MARMITTA.picco, [21, 15, 7]);
+  for (const t of [0, 1, 2]) {
+    const a = S.MARMITTA.inizio[t];
+    assert.equal(S.marmittaSotto(a * 0.39, t), 0, 'fermo prima');
+    assert.ok(S.marmittaSotto(a * 0.7, t) > 0.3 && S.marmittaSotto(a * 0.7, t) < 0.7, 'a metà strada');
+    assert.equal(S.marmittaSotto(a, t), 1, 'arrivato alla marmitta');
+    assert.equal(S.marmittaRossa(a, t), 0, 'e il terminale comincia solo da lì');
+    assert.equal(S.marmittaSotto(a + 5, t), 1);
+  }
+});

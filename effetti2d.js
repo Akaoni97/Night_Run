@@ -344,6 +344,27 @@
     this.light(g, rx, y0, (9 + 9 * h) * k, 4, '#ff4018', MARM.asfalto * h * (0.3 + 0.7 * night), 3);
   };
 
+  // Il calore sotto l'auto (v0.275, Luca): niente pezzo rovente a vista, solo il riflesso rosso sull'asfalto sotto la
+  // scocca. Parte sotto il motore (asse davanti, xE) e scorre indietro lungo lo scarico fino alla bocca (rx): `p` dice fin dove
+  // è arrivato (marmittaSotto di fiamme.js, 1 = alla marmitta, che da lì si arrossa coi suoi tempi). Di giorno non c'è; col buio
+  // sale. Il tratto vicino al fronte è il più vivo, dietro resta una brace più tenue che pulsa piano.
+  const SOTTO = { a: 0.15, passo: 6, fronte: 1.8, luce: 0.4 };
+  S.fxSottoCalore = function (g, xE, rx, y0, k, p, rossa, exY = y0 - 12) {
+    const yc = exY + (y0 - exY) * 0.5, ry = Math.max(2, (y0 - exY) * 0.24);   // sotto la scocca, tra le ruote: a metà tra la bocca dello scarico e la terra
+    const night = Math.max(0, Math.min(1, 1 - (this.day || 0))), buio = night * night * (3 - 2 * night);
+    if (buio < 0.04 || !(xE > rx)) return;
+    const t = this.st.t || 0, L = (xE - rx) * Math.max(0, Math.min(1, p)), fr = xE - L;
+    const vivo = (0.45 + 0.55 * Math.min(1, p * 1.4)) * (1 + 0.35 * rossa) * buio;
+    const n = Math.max(1, Math.ceil(L / (SOTTO.passo * k)));
+    for (let i = 0; i <= n; i++) {
+      const x = xE - L * (i / n);
+      const pulsa = 0.85 + 0.15 * Math.sin(t * 2.3 + i * 1.7);
+      const a = SOTTO.a * vivo * pulsa * (0.55 + 0.45 * Math.max(0, Math.min(1, 1 - (x - fr) / (26 * k))));
+      this.light(g, x, yc, (8 + 2 * (i === n ? SOTTO.fronte : 1)) * k, ry, i === n && p < 1 ? '#ff5420' : '#ff3414', a, 3);
+    }
+    if (this.lightAdd) this.lightAdd((xE + fr) / 2, yc, L / 2 + 10 * k, 7 * k, '255,52,20', SOTTO.luce * vivo);
+  };
+
   // Piccolo scoppio quasi circolare dietro il tubo. ph = 0 (inizio) … 1 (finito).
   S.fxBang = function (g, rx, exY, k, ph, y0) {
     const SS = this.SS || 1, u1 = 1 / SS, rq = (v) => Math.round(v * SS) / SS, a = Math.max(0, 1 - ph);
@@ -638,6 +659,8 @@
     // Scaldare il metallo prima dei getti lascia visibile la radice dentro la bocca.
     st.ring = Math.max(0, (st.ring || 0) - dt * 5); st.tipHeat = Math.max(0, (st.tipHeat || 0) - dt * 0.6);
     if (st.flame > 1.05 && !(st.ringLock > st.t)) { if (!nuovo) st.ring = 1; st.ringLock = st.t + 0.25; st.tipHeat = Math.min(1, st.tipHeat + 0.35); }
+    // v0.275: il riflesso rosso che corre sotto l'auto dal motore alla marmitta (prima che il terminale si arrossi)
+    if ((s.marmSotto || 0) > 0.001 && GE && GE.ax) this.fxSottoCalore(g, left + GE.ax[1] * k, rx, y0, k, s.marmSotto, s.marmitta || 0, exY);
     const calore = Math.max(s.marmitta || 0, st.tipHeat * .28);
     if (calore > 0.01) this.fxMarmitta(g, rx, exY, k, calore, y0, pendenza, altezza);
     const gola = st.torchT > 0 || st.flame > 0.05 || st.sus > 0.03 ? this.golaScarico(k, altezza) : 0;
