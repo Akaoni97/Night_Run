@@ -251,75 +251,93 @@
   };
   const R = Math.round;
 
-  // ---------------------------------------------------------------- il benzinaio: pensilina, due isole, totem dei prezzi, market
-  S.lcFuel = function (g, e, X, st, near) {
-    const C = this.C, t = st.t, n = 1 - (this.day || 0), s = Math.round(e.x) % 991;
-    const cL = X - 120, cW = 230, cT = 120, cH = 16, ink = C.ink;
-    this.lcYard(g, X - 4, 250);
-    // luce forte sotto la pensilina sul piazzale (prima di tutto, così la pensilina ci sta sopra)
-    if (n > 0.1) { this.light(g, X - 5, GY - 6, 120, 30, '#e8f0ff', 0.05 * n, 3); this.light(g, X - 5, GY + 8, 140, 10, '#e8f0ff', 0.08 * n, 3); }
-    // market a destra: muro a pannelli, vetrata accesa, insegna
-    const mL = X + 118, mW = 80, mT = 150;
-    this.lcWall(g, mL, mT, mW, GY - mT, '#3a4256', 'pannelli', s);
-    this.lcCornice(g, mL, mT, mW, '#d8dce6');
-    g.fillStyle = '#2ee6ff'; g.fillRect(mL, mT + 1, mW, 2); if (n > 0.2) this.light(g, mL + mW / 2, mT + 2, mW * 0.6, 4, '#2ee6ff', 0.07 * n, 2);
-    this.lcNeon(g, 'MARKET', mL + Math.round((mW - this.textW('MARKET', 1)) / 2), mT + 7, '#ffd23f', 1, t, s + 5);
-    this.lcGlass(g, mL + 6, mT + 18, 44, GY - mT - 24, { col: '#eef6ff', mull: 2, kick: 4, inside: (g2, x0, y0, w, h) => {
-      for (let r = 0; r < 3; r++) for (let q = 0; q < w; q += 3) { g2.fillStyle = ['#ff7a3a', '#2ee6ff', '#ffd23f', '#b8ff3a', '#ff5fa8', '#e8e6df'][Math.floor(rnd(q * 3 + r + x0) * 6)]; g2.fillRect(x0 + q, y0 + 8 + r * 8, 2, 4); }
-      for (let r = 0; r < 3; r++) { g2.fillStyle = 'rgba(80,90,110,.8)'; g2.fillRect(x0, y0 + 12 + r * 8, w, 1); }
-      sil(g2, x0 + w - 10, y0 + h - 4, '#c82a2a', t, x0); } });
-    const dX = mL + 56; g.fillStyle = ink; g.fillRect(dX - 1, mT + 23, 20, GY - mT - 23); g.fillStyle = mix('#5a6a82', '#e8f4ff', n * 0.9); g.fillRect(dX, mT + 24, 18, GY - mT - 24);
-    g.fillStyle = '#9aa3b2'; g.fillRect(dX + 8, mT + 24, 2, GY - mT - 24);
-    // frigo del ghiaccio e cestino davanti al market
-    this.lcBox(g, mL - 14, GY - 16, 12, 16, '#e8f4ff'); g.fillStyle = '#2e7ad8'; g.fillRect(mL - 14, GY - 13, 12, 4); this.text(g, 'ICE', mL - 14, GY - 13, '#ffffff');
-    if (n > 0.2) this.light(g, mL - 8, GY - 8, 10, 10, '#bfe0ff', 0.06 * n, 2);
-    // colonne della pensilina, rivestite
-    for (const px of [cL + 22, cL + cW - 26]) {
-      g.fillStyle = ink; g.fillRect(px - 1, cT + cH, 8, GY - cT - cH); g.fillStyle = '#c9ced6'; g.fillRect(px, cT + cH, 6, GY - cT - cH);
-      g.fillStyle = '#e8ecf5'; g.fillRect(px + 1, cT + cH, 1, GY - cT - cH); g.fillStyle = '#8a92a2'; g.fillRect(px + 4, cT + cH, 2, GY - cT - cH);
-      g.fillStyle = '#c8282b'; g.fillRect(px, GY - 18, 6, 3); g.fillStyle = '#f4f1e6'; g.fillRect(px, GY - 15, 6, 2);   // fascia catarifrangente
+  // ---------------------------------------------------------------- Benzina 24H: freddo alle pompe, caldo nel market.
+  S.lcFuel = function (g, e, X, st, near, open = 0) {
+    const n = 1 - (this.day || 0), t = st.t, seed = Math.round(e.x) % 991;
+    const px = X + 78, door = X + 183;     // allineati al posto auto e alla porta di GAME_POSTI
+    const l = X - 107, right = X + 118, by = GY;
+    const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+    this.lcYard(g, X + 18, 344);
+    // Piazzale: asfalto consumato, bordi delle corsie e colpi di luce sotto le pompe.
+    poly([[l - 6, 199], [door + 22, 199], [door + 36, 231], [l - 24, 231]], mix('#464e58', '#272e3c', n));
+    F(l - 16, 222, 312, 1, '#7f8583');
+    for (let k = 0; k < 9; k++) F(l - 9 + k * 34, 227, 16, 1, '#d3ba7d');
+    for (const [j, x] of [[0, X - 52], [1, px]]) {
+      const col = j ? '#62f0d7' : '#c4e8ff';
+      if (n > 0.06) {
+        this.light(g, x, 215, 54, 17, col, .19 * n, 3);
+        this.light(g, x + 5, 235, 53, 12, col, .13 * n, 2);
+      }
+      poly([[x - 26, 206], [x + 25, 206], [x + 32, 215], [x - 34, 215]], '#788b94');
+      F(x - 34, 214, 66, 2, '#141e2c');
+      for (let h = -30; h < 29; h += 9) F(x + h, 214, 5, 2, '#d5a74c');
+      F(x - 12, 168, 25, 42, '#0b1321'); F(x - 10, 170, 21, 37, '#bbc9d0');
+      F(x + 7, 171, 4, 36, '#637788'); F(x - 10, 171, 21, 6, j ? '#117f79' : '#264963');
+      this.text(g, j ? '02' : '01', x - 5, 172, '#e3fffc', 1);
+      F(x - 7, 179, 14, 11, '#0b2025');
+      this.text(g, '0.0', x - 5, 182, n > .18 ? '#a7f9dc' : '#3f8074', .75);
+      F(x - 7, 194, 11, 1, '#5d7481'); F(x - 7, 198, 11, 1, '#809ca3');
+      g.strokeStyle = '#101826'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 10, 184); g.bezierCurveTo(x + 27, 207, x + 11, 214, x + 12, 194); g.stroke();
+      F(x + 10, 191, 4, 7, '#20b596');
+      for (const u of [-21, 23]) { F(x + u, 198, 3, 10, '#503b28'); F(x + u, 198, 3, 4, '#eab963'); }
     }
-    // due isole con le pompe
-    for (const [px, k] of [[X - 54, 0], [X + 26, 1]]) {
-      g.fillStyle = ink; g.fillRect(px - 20, GY - 6, 58, 6); g.fillStyle = '#9aa0ae'; g.fillRect(px - 19, GY - 5, 56, 5); g.fillStyle = '#c8ccd6'; g.fillRect(px - 19, GY - 5, 56, 1);
-      for (let q = 0; q < 56; q += 6) { g.fillStyle = (q / 6) % 2 ? '#1a1a1a' : '#ffd23f'; g.fillRect(px - 19 + q, GY - 3, 6, 3); }   // cordolo zebrato
-      // pompa: corpo, display acceso, tre pistole, tubo
-      g.fillStyle = ink; g.fillRect(px - 1, GY - 46, 20, 40); g.fillStyle = '#e8ecf2'; g.fillRect(px, GY - 45, 18, 38);
-      g.fillStyle = k ? '#2e7ad8' : '#1aa86a'; g.fillRect(px, GY - 45, 18, 6); g.fillStyle = '#ffffff'; g.fillRect(px, GY - 45, 18, 1);
-      if (n > 0.2) this.light(g, px + 9, GY - 42, 14, 6, k ? '#4a9aff' : '#3bff9a', 0.08 * n, 2);
-      g.fillStyle = '#0b0f16'; g.fillRect(px + 2, GY - 37, 14, 9);
-      const lit = n > 0.1 ? '#b8ff3a' : '#5a8a2a'; this.text(g, String(10 + Math.floor(rnd(s + k) * 80)), px + 4, GY - 35, lit);
-      g.fillStyle = '#5a6070'; g.fillRect(px + 2, GY - 26, 14, 1);
-      for (let q = 0; q < 3; q++) { g.fillStyle = ['#1aa86a', '#ffd23f', '#1a1a1a'][q]; g.fillRect(px + 3 + q * 5, GY - 23, 3, 6); g.fillStyle = ink; g.fillRect(px + 4 + q * 5, GY - 17, 1, 3); }
-      g.fillStyle = '#2a2a30'; g.fillRect(px + 18, GY - 30, 2, 2); g.fillRect(px + 20, GY - 28, 2, 14); g.fillRect(px + 21, GY - 14, 3, 2);   // tubo
-      g.fillStyle = '#c8ccd6'; g.fillRect(px, GY - 10, 18, 3);
-      // estintore
-      g.fillStyle = ink; g.fillRect(px - 12, GY - 18, 6, 12); g.fillStyle = '#d42a2a'; g.fillRect(px - 11, GY - 17, 4, 10); g.fillStyle = '#f4f1e6'; g.fillRect(px - 11, GY - 14, 4, 1);
+    // Chiosco compatto: le vetrate lasciano intravedere scaffali, cassa e Rossana.
+    const m = X + 114, top = 143;
+    this.lcWall(g, m, top, 91, by - top, '#293e49', 'pannelli', 2024);
+    this.lcCornice(g, m, top, 91, '#7a98a5'); F(m, top + 1, 91, 2, '#6dd9ce');
+    this.lcNeon(g, 'MARKET', m + 10, top + 7, '#ffcb84', 1, t, seed);
+    this.lcGlass(g, m + 6, 163, 50, 45, { col: '#ffc071', frame: '#44616a', mull: 2, kick: 3, inside: (v, x, y, w, h) => {
+      v.fillStyle = '#5c3c2b'; v.fillRect(x + 1, y + 6, w - 24, 22);
+      for (let r = 0; r < 3; r++) { for (let k = 0; k < 6; k++) {
+        v.fillStyle = ['#cd7750', '#e3b46e', '#79a6a0'][(r + k) % 3]; v.fillRect(x + 3 + k * 4, y + 8 + r * 6, 3, 4);
+      } v.fillStyle = '#744f3d'; v.fillRect(x + 1, y + 12 + r * 6, w - 24, 1); }
+      sil(v, x + 37, y + h - 9, '#7e3735', t, 24);
+      v.fillStyle = '#9b6240'; v.fillRect(x + 28, y + h - 15, 23, 9);
+    } });
+    F(door - 12, 160, 24, 56, '#101720');
+    const aperture = Math.round(8 * open);
+    F(door - 10, 162, 20, 54, mix('#4e626b', '#a66f47', n * 0.8));
+    for (const x of [door - 10, door + 1 + aperture]) {
+      F(x, 162, 9 - aperture, 52, mix('#607d8b', '#ffd2a0', n * .79));
+      F(x, 162, 1, 52, '#3a505a'); F(x, 193, 9 - aperture, 2, '#987c60');
     }
-    // pensilina: fascia bianca con la riga ciano accesa, il nome, le lampade sotto
-    g.fillStyle = ink; g.fillRect(cL - 2, cT - 2, cW + 4, cH + 5);
-    const fg = g.createLinearGradient(0, cT, 0, cT + cH); fg.addColorStop(0, '#f4f6fb'); fg.addColorStop(1, '#c8ceda'); g.fillStyle = fg; g.fillRect(cL, cT, cW, cH);
-    g.fillStyle = '#163a8c'; g.fillRect(cL, cT, 28, cH); g.fillStyle = '#ffd23f'; g.fillRect(cL + 8, cT + 4, 12, 8); g.fillStyle = '#163a8c'; g.fillRect(cL + 11, cT + 6, 6, 4);   // marchio
-    this.text(g, 'BENZINA 24H', cL + 36 + Math.round((cW - 44 - this.textW('BENZINA 24H', 2)) / 2), cT + 3, '#163a8c', 2);
-    g.fillStyle = flick(t, s + 9, 0.02) ? '#2ee6ff' : '#1a6a80'; g.fillRect(cL, cT + cH - 2, cW, 2);
-    if (n > 0.1) this.light(g, X - 5, cT + cH, cW * 0.5, 4, '#2ee6ff', 0.07 * n, 2);
-    g.fillStyle = '#9aa0ae'; g.fillRect(cL, cT + cH, cW, 3); g.fillStyle = '#6a7080'; g.fillRect(cL, cT + cH + 2, cW, 1);
-    for (let k = 0; k < 6; k++) {
-      const lx = cL + 40 + k * 32; g.fillStyle = n > 0.1 ? '#ffffff' : '#c8ccd6'; g.fillRect(lx, cT + cH + 3, 12, 2);
-      if (n > 0.1) { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(0, cT + cH + 5, 0, GY);
-        gr.addColorStop(0, `rgba(232,240,255,${0.16 * n})`); gr.addColorStop(1, 'rgba(232,240,255,0)'); g.fillStyle = gr;
-        g.beginPath(); g.moveTo(lx, cT + cH + 5); g.lineTo(lx + 12, cT + cH + 5); g.lineTo(lx + 26, GY); g.lineTo(lx - 14, GY); g.closePath(); g.fill(); g.restore(); }
+    F(door - 14, 215, 29, 2, '#a18f79');
+    if (n > .1) this.light(g, door, 222, 26 + aperture, 8, '#ffc58c', (.11 + open * .12) * n, 3);
+    // Pilastri e pensilina a sbalzo. Le linee convergono sul piazzale, non sullo skybox.
+    for (const x of [l + 22, right - 19]) {
+      F(x - 1, 132, 9, 75, '#121d28'); F(x, 132, 6, 75, '#9cb2be'); F(x + 1, 132, 1, 75, '#d5ecef');
+      F(x, 192, 6, 7, '#297e7b'); F(x - 1, 204, 9, 4, '#526b73');
     }
-    // totem dei prezzi a sinistra (cifre a LED)
-    const tx = X - 148;
-    const ty = 102;
-    g.fillStyle = ink; g.fillRect(tx + 9, ty + 70, 8, GY - ty - 70); g.fillStyle = '#5a6070'; g.fillRect(tx + 10, ty + 70, 6, GY - ty - 70);
-    g.fillStyle = ink; g.fillRect(tx - 2, ty, 30, 74); g.fillStyle = '#f4f6fb'; g.fillRect(tx - 1, ty + 1, 28, 14);
-    g.fillStyle = '#163a8c'; g.fillRect(tx - 1, ty + 1, 28, 3); g.fillStyle = '#ffd23f'; g.fillRect(tx + 9, ty + 6, 8, 6);
-    g.fillStyle = '#0b0f16'; g.fillRect(tx - 1, ty + 16, 28, 57);
-    const rows = [['B', (typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95).toFixed(2).replace('.', ','), '#b8ff3a'], ['D', '1,84', '#ffd23f'], ['G', '0,79', '#2ee6ff']];
-    rows.forEach(([a, p, c], i) => { this.text(g, a, tx + 1, ty + 20 + i * 18, '#e8e6df'); this.lcNeon(g, p, tx + 8, ty + 20 + i * 18, c, 1, t, s + 20 + i); g.fillStyle = '#2a2e3a'; g.fillRect(tx, ty + 28 + i * 18, 26, 1); });
-    this.placeTag(g, X - 5, cT + 26, 'BENZINA', '#2ee6ff', near);
+    poly([[l + 14, 103], [right + 12, 103], [right, 114], [l, 114]], '#546e7e');
+    F(l + 10, 106, right - l - 3, 1, '#91aeb9');
+    F(l - 2, 112, right - l + 4, 22, '#111827');
+    const face = g.createLinearGradient(0, 114, 0, 128); face.addColorStop(0, '#f4fbff'); face.addColorStop(1, '#a6c1cc');
+    F(l, 114, right - l, 14, face); F(l, 128, right - l, 3, '#4decdb');
+    F(l, 131, right - l, 3, '#254455');
+    F(l + 11, 117, 18, 8, '#10283b'); F(l + 15, 119, 10, 4, '#61e7d4');
+    this.text(g, 'BENZINA', l + 45, 116, '#132d46', 2);
+    this.text(g, '24H', right - 39, 116, '#115852', 2);
+    for (const x of [l + 28, l + 84, l + 140, l + 184]) {
+      F(x, 134, 20, 2, '#e8ffff');
+      if (n > .06) {
+        const beam = g.createLinearGradient(0, 134, 0, 216);
+        beam.addColorStop(0, 'rgba(204,244,255,' + (.18 * n) + ')'); beam.addColorStop(1, 'rgba(183,234,255,0)');
+        poly([[x, 136], [x + 20, 136], [x + 46, 216], [x - 24, 216]], beam);
+      }
+    }
+    if (n > .1) this.light(g, (l + right) / 2, 129, 128, 9, '#66ffed', .14 * n, 2);
+    // Totem alto: resta leggibile prima del tag di interazione.
+    const tower = X - 148, topT = 76;
+    F(tower + 11, topT + 55, 7, by - topT - 55, '#516975'); F(tower + 12, 138, 1, 76, '#8aabb7');
+    F(tower - 1, topT, 34, 77, '#0e1726'); F(tower + 1, topT + 2, 30, 73, '#254154');
+    F(tower + 1, topT + 2, 30, 23, '#0e2d38'); F(tower + 1, topT + 25, 30, 1, '#55eede');
+    this.lcNeon(g, '24H', tower + 5, topT + 8, '#65f3dc', 2, t, seed);
+    const price = (typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95).toFixed(2).replace('.', ',');
+    this.text(g, 'SELF', tower + 6, topT + 34, '#d5e7ee', 1);
+    F(tower + 4, topT + 45, 24, 12, '#0b1c25'); this.text(g, price, tower + 8, topT + 48, '#ffd38c', 1);
+    F(tower + 5, topT + 63, 23, 1, '#406271');
+    this.placeTag(g, X - 6, 146, 'BENZINA', '#2ee6ff', near);
   };
 
   // ---------------------------------------------------------------- l'autogrill Sosta 24: vetrata lunga, pensilina d'ingresso, palo alto

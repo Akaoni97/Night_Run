@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.264**
+**Versione attuale: v0.265**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -290,3 +290,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.262 · 05/12/2026 · cognato · **Botto pulito**: torna il botto di prima (la libreria di file non si sentiva), ma nitido: non passa più dal tubo che risuona, dall'eco della città e della galleria e dal tetto dell'uscita che lo saturava; onda d'urto all'inizio, corpo che si sente anche dalle casse piccole, botti distinti invece della raffica che grattava; campioni dei botti asciutti e la pop & bang coi botti separati invece del crepitio. Libreria di file spenta.
 - v0.263 · 06/12/2026 · proprietario · **Nottolino del titolo**: scatto meccanico breve e standard per la chiave della schermata iniziale.
 - v0.264 · 06/12/2026 · proprietario (Nico) · **Radar con la strada avanti e contachilometri nuovo**: via la mappa a barra in basso al centro; tappe, consegne, meta del lavoro, autovelox, Tutor, controlli e blocchi stanno nella striscia «strada avanti» del radar (3 km) con la riga delle prossime cose; in basso al centro il contachilometri nuovo (`tachimetro.js`): plancia a cupola con l'arco dei giri a LED, luci della cambiata, velocità grande, limite, benzina, marcia, turbo o acqua, giro di prova all'accensione.
+- v0.265 · 06/12/2026 · Taurus · **Benzina 24H**: nuovo piazzale a due isole, totem turchese, pensilina luminosa e market caldo. La pompa e la cassa leggono l’importo reale mentre fai rifornimento; comandi ed economia invariati.

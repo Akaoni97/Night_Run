@@ -78,24 +78,28 @@ const POMPA = {
   const G = () => window.nightRun && window.nightRun.game;
   const css = document.createElement('style');
   css.textContent = `
-.pompa{display:grid;gap:10px;user-select:none;-webkit-user-select:none}
-.pompa .testa{background:linear-gradient(180deg,#26282e,#141519);border:1px solid #3a3d45;border-radius:12px;padding:10px 12px;box-shadow:inset 0 1px 0 #ffffff14,0 6px 18px #0008}
-.pompa .marca{display:flex;justify-content:space-between;align-items:center;font:800 11px system-ui;letter-spacing:.14em;color:#ff4a3a;margin-bottom:8px}
-.pompa .marca span:last-child{color:#9aa3b2;letter-spacing:.06em}
-.pompa .led{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 10px;background:#06110b;border:1px solid #0d2a1a;border-radius:6px;padding:6px 10px;box-shadow:inset 0 0 18px #000}
-.pompa .led small{font:700 10px system-ui;color:#3f8a5a;letter-spacing:.1em}
-.pompa .led b{font:400 30px 'Share Tech Mono',monospace;color:#7dffa6;text-align:right;text-shadow:0 0 8px #3cff7a88;letter-spacing:.04em}
-.pompa .led b.lt{font-size:22px;color:#ffd36a;text-shadow:0 0 8px #ffb02a77}
-.pompa .led b.pz{font-size:15px;color:#9fd8b4;text-shadow:none}
-.pompa .prep{display:flex;gap:6px;flex-wrap:wrap}.pompa .prep button[aria-pressed=true]{outline:2px solid #ffb02a}
-.pompa .serb{display:grid;gap:4px}.pompa .serb div:first-child{display:flex;justify-content:space-between;font:600 12px system-ui;color:#c9cfe8}
-.pompa .pist{position:relative;display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:2px solid #ffb02a66;background:radial-gradient(120% 140% at 20% 50%,#3a2a10,#16120a);color:#ffe2a8;font:800 14px system-ui;cursor:pointer;touch-action:none}
-.pompa .pist.on{border-color:#ffb02a;box-shadow:0 0 0 3px #ffb02a33,0 0 22px #ffb02a55}
-.pompa .pist.stop{border-color:#ff4a3a;background:radial-gradient(120% 140% at 20% 50%,#3a1410,#160a08)}
-.pompa .pist small{display:block;font:600 11.5px system-ui;color:#d8bf8a;margin-top:3px}
-.pompa .pist svg{width:120px;height:70px;overflow:visible}
+.pompa{display:grid;gap:9px;user-select:none;-webkit-user-select:none;--b24-ice:#8af5df;--b24-amber:#ffd29b}
+.pompa .testa{background:linear-gradient(145deg,#244653,#142830 42%,#0d171f);border:1px solid #477f86;border-top:3px solid #6be4d3;border-radius:10px;padding:8px 10px 10px;box-shadow:inset 0 1px 0 #ffffff20,0 6px 16px #0007}
+.pompa .marca{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;letter-spacing:.13em;font:800 12px system-ui;color:#e4fffa}
+.pompa .sigla{display:inline-grid;place-items:center;min-width:37px;height:20px;margin-right:6px;border:1px solid #63c8bb;background:#0a252e;color:var(--b24-ice)}
+.pompa .numero{font:800 11px system-ui;letter-spacing:.12em;color:#adcbd0;text-align:right}
+.pompa .led{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;background:repeating-linear-gradient(0deg,#0b2025,#0b2025 2px,#0b2529 3px,#0b2529 4px);border:1px solid #38616a;border-radius:5px;padding:7px 9px;box-shadow:inset 0 1px 14px #000b}
+.pompa .led div{display:grid;min-width:0;gap:2px}.pompa .led div:nth-child(2){border-left:1px solid #33565b;padding-left:9px}
+.pompa .led div:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #33565b;margin-top:3px;padding-top:3px}
+.pompa .led small{font:750 10px system-ui;letter-spacing:.08em;color:#adcbc3}
+.pompa .led b{font:500 clamp(20px,4.1vw,30px)/1.08 'Share Tech Mono',monospace;color:var(--b24-ice);font-variant-numeric:tabular-nums;text-shadow:0 0 8px #51ffce55}
+.pompa .led b.lt{color:var(--b24-amber);text-shadow:none}.pompa .led b.pz{font-size:14px;color:#c5e1d9;text-shadow:none}
+.pompa .prep{display:flex;gap:6px;flex-wrap:wrap}.pompa .prep button[aria-pressed=true]{outline:1px solid var(--b24-ice);background:#173c41;color:#dcfff8}
+.pompa .serb{display:grid;gap:4px}.pompa .serb div:first-child{display:flex;justify-content:space-between;font:600 12px system-ui;color:#c9d6db}
+.pompa .fuelgauge .sb{background:linear-gradient(90deg,#2c8e91,#8af5df)}
+.pompa .pist{position:relative;display:grid;grid-template-columns:minmax(56px,92px) 1fr;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;border:1px solid #4d8388;background:linear-gradient(145deg,#213c45,#101e2a);color:#e7fff8;font:800 14px system-ui;cursor:pointer;touch-action:none}
+.pompa .pist.on{border-color:var(--b24-ice);box-shadow:0 0 0 2px #8af5df2e,inset 0 0 18px #3ad2a524}
+.pompa .pist.stop{border-color:#e4a866;background:linear-gradient(145deg,#432c23,#201b20)}
+.pompa .pist small{display:block;font:600 11px system-ui;color:#bbd4d7;margin-top:3px}
+.pompa .pist svg{width:100%;height:auto;overflow:visible}
 .pompa .riag{font-weight:800}
-.pompa .riga{font:600 12px system-ui;color:#c9cfe8;min-height:1.2em}`;
+.pompa .riga{font:600 12px system-ui;color:var(--b24-amber);min-height:1.2em}
+.pompa .pist:focus-visible,.pompa .prep button:focus-visible,.pompa .riag:focus-visible{outline:2px solid #fff;outline-offset:2px}`;
   document.head.appendChild(css);
 
   // la pistola in figura: il grilletto ruota con la stretta, gocce quando scorre
@@ -107,7 +111,7 @@ const POMPA = {
     <path d="M82 18 L112 26 L112 31 L82 28 Z" fill="#9aa0ae" stroke="#000" stroke-width="1.2"/>
     <path d="M84 20 L110 27" stroke="#d6dbe4" stroke-width="1"/>
     <path d="M50 32 L56 54 L66 54 L70 32" fill="#141519" stroke="#000" stroke-width="1.5"/>
-    <g class="gril" style="transform-origin:70px 33px"><path d="M70 33 Q 82 44, 74 54 L 70 52 Q 76 43, 66 35 Z" fill="#c42a1a" stroke="#000" stroke-width="1.2"/></g>
+    <g class="gril" style="transform-origin:70px 33px"><path d="M70 33 Q 82 44, 74 54 L 70 52 Q 76 43, 66 35 Z" fill="#48ae9c" stroke="#000" stroke-width="1.2"/></g>
     <g class="gocce" opacity="0"><circle cx="113" cy="36" r="2" fill="#ffd36a"/><circle cx="114" cy="45" r="1.6" fill="#ffd36a"/><circle cx="113" cy="54" r="1.3" fill="#ffd36a"/></g>
   </svg>`;
 
@@ -149,8 +153,8 @@ const POMPA = {
     const g = G(); if (!g) return;
     const box = document.createElement('div'); box.className = 'pompa'; box.id = 'pompaBox';
     const prezzoL = typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95;
-    box.innerHTML = `<div class="testa"><div class="marca"><span>BENZINA · SELF</span><span>POMPA 2</span></div>
-      <div class="led"><small>IMPORTO €</small><b class="eu">0,00</b><small>LITRI</small><b class="lt">0,00</b><small>€ / LITRO</small><b class="pz">${fmt2(prezzoL)}</b></div></div>
+    box.innerHTML = `<div class="testa"><div class="marca"><span><b class="sigla">24H</b> <span>BENZINA · SELF</span></span><span class="numero">POMPA 2</span></div>
+      <div class="led"><div><small>IMPORTO €</small><b class="eu">0,00</b></div><div><small>LITRI</small><b class="lt">0,00</b></div><div><small>€ / LITRO</small><b class="pz">${fmt2(prezzoL)}</b></div></div></div>
       <div class="prep"><button type="button" class="kbtn" data-p="0" aria-pressed="true">Libero</button>${POMPA.prepagati.map((p) => `<button type="button" class="kbtn" data-p="${p}" aria-pressed="false">Prepagato € ${p}</button>`).join('')}</div>
       <div class="serb"><div><span>Serbatoio</span><span class="sl"></span></div><div class="fuelgauge"><i class="sb"></i></div></div>
       <div class="pist" role="button" tabindex="0">${SVG}<div><span class="tit">Tieni premuto per erogare</span><small>Spazio o tieni premuto qui · lascia per fermarti</small></div></div>

@@ -2426,6 +2426,14 @@ class Street2D {
       const bl = [], nt2 = 1 - (this.day || 0);
       for (const lx of lampX) { const dx = lx + 18 - left; if (dx > -50 && dx < SW + 50) bl.push({ x: dx, w: 44 * k, a: 0.32 * nt2 }); }
       for (const sh of shops) { const dx = sh.x - left; if (dx > -30 && dx < SW + 30) bl.push({ x: dx, w: Math.min(60, sh.w * 0.6) * k, a: 0.22 * nt2, col: Street2D.rgb(sh.col) }); }   // vetrine e insegne
+      // Luce della Benzina 24H ancorata alla pensilina: scorre sulla scocca durante la manovra.
+      if (IN && IN.id === 'fuel' && entLift > 0 && nt2 > 0.06) {
+        const base = wx(IN.x) - left, amount = Math.min(1, entLift / 10) * nt2;
+        for (const [offset, col] of [[33, '215,248,255'], [77, '111,241,222']]) {
+          const x = base + offset;
+          if (x > -38 && x < SW + 38) bl.push({ x, w: 29 * k, a: 0.66 * amount, col });
+        }
+      }
       if (s.brake > 0.05) bl.push({ x: GE.tail[0] * k, y: (GE.tail[1] + 3) * k, r: 26 * k, col: '255,40,40', a: 0.5 });
       if (st.flame > 0.05) bl.push({ x: GE.ex[0] * k, y: GE.ex[1] * k, r: 60 * k, col: '255,130,40', a: 0.75 * Math.min(1, st.flame) });
       this.fxBodyLight(g, spr, bl);

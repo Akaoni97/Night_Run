@@ -352,63 +352,97 @@
   // pompa di benzina (vista da dentro, oltre la vetrata)
   const pump = (g, x, y, h) => { R(g, x - 0.5, y - 0.5, 19, h + 1, INK); R(g, x, y, 18, h, '#e8ecf0'); R(g, x, y, 18, 6, '#c42a1a'); R(g, x, y + 6, 18, 0.5, '#7a1010'); R(g, x + 3, y + 9, 12, 8, '#0a1a14'); t5(g, '1,84', x + 3.5, y + 11, '#7aff9a', 0.42); R(g, x + 15, y + 20, 3, 10, '#2a2a30'); R(g, x + 2, y + h - 4, 14, 4, '#9aa0ae'); R(g, x + 16, y + 14, 1, 14, '#1a1a1a'); };
 
-  // ---------------------------------------------------------------- BENZINAIO: chiosco notturno, piastrelle bianche, muro delle sigarette,
-  // frigo delle bibite, i prezzi a led, il ragazzo col berretto al telefono
+  // ---------------------------------------------------------------- Benzina 24H: lo stesso piazzale visto dal market.
   HD.fuel = {
-    ss: SS, focus: 330, amb: 'fuel', grade: '120,230,255', gradeA: 0.05,
+    ss: SS, focus: 275, amb: 'fuel', grade: '255,206,151', gradeA: 0.045,
     static(g, r, S) {
-      R(g, 0, 0, W, 8, '#3a3e48'); R(g, 0, 7.5, W, 0.5, '#1a1c22');
-      tiles(g, 0, 8, W, 232, 10, 10, '#e2e6e4', '#b4b8b6', r);
-      smooth(g, 0, 8, W, 232, [[0, 'rgba(10,14,24,.25)'], [0.4, 'rgba(10,14,24,0)'], [1, 'rgba(10,14,24,.2)']]);
-      R(g, 0, 150, W, 4, '#1a6aa8'); R(g, 0, 150, W, 1, '#2ee6ff');                                         // fascia blu della compagnia
-      winStatic(g, 10, 20, 290, 150, r, { sky0: '#040610', sky1: '#10162a', road: '#22242e' }); NI.kit.frame(g, 10, 20, 290, 150, '#5a5e6e', 3, 1);
-      S.carK = 1.2; S.car = carPic(1.2);
-      // tabellone dei prezzi a led
-      R(g, 329, 7, 162, 46, INK); R(g, 330, 8, 160, 44, '#0a0a10'); t5(g, 'BENZINA', 336, 15, '#ffb000', 0.75); t5(g, 'DIESEL', 336, 34, '#ffb000', 0.75); R(g, 330, 30, 160, 0.5, '#2a2a30');
-      // muro delle sigarette dietro alla cassa, con l'insegna TABACCHI
-      sign(g, 362, 56, 96, 13, '#1a3a8a', [['TABACCHI', '#ffffff', 0.9, 3]]);
-      R(g, 328, 72, 164, 104, INK); R(g, 330, 74, 160, 100, '#2a2d34');
-      for (let k = 0; k < 40; k++) { const px = 335 + (k % 10) * 15.4, py = 78 + Math.floor(k / 10) * 24, c = ['#f4f1e6', '#c42a1a', '#1a3a9a', '#d8c070', '#2a2a2a', '#e8e8f0'][(k * 7) % 6];
-        R(g, px - 0.5, py - 0.5, 13, 20, INK); R(g, px, py, 12, 19, c); R(g, px, py, 12, 5, (k % 3) ? '#c42a1a' : '#1a1a1a'); R(g, px + 2, py + 9, 8, 1, '#8a8478'); R(g, px + 2, py + 12, 6, 0.5, '#8a8478'); R(g, px, py + 16, 12, 3, mix(c, '#000000', 0.15)); }
-      for (let k = 0; k < 4; k++) R(g, 330, 98 + k * 24, 160, 1.5, '#5a5e66');
-      // frigo delle bibite: due ante di vetro, ripiani, l'insegna
-      sign(g, 512, 10, 112, 12, '#c42a1a', [['BIBITE FRESCHE', '#ffffff', 0.7, 3]]);
-      R(g, 508, 24, 120, 202, INK); R(g, 510, 26, 116, 198, '#3a3e48'); R(g, 510, 26, 116, 1, '#8a8f9e');
-      R(g, 515, 31, 106, 188, '#0c1a26');
-      for (let k = 0; k < 5; k++) stock(g, 516, 62 + k * 34, 104, r, ['#c42a1a', '#2a9a4a', '#e8b030', '#f4f1e6', '#2a6ad8', '#ff7a3a']);
-      smooth(g, 515, 31, 106, 188, [[0, 'rgba(170,230,255,.18)'], [1, 'rgba(170,230,255,.04)']]);
-      R(g, 567, 31, 2, 188, '#8a9aa8'); R(g, 562, 100, 1.5, 40, '#c8ccd4'); R(g, 572, 100, 1.5, 40, '#c8ccd4');
-      g.save(); g.globalAlpha = 0.08; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(525, 31); g.lineTo(545, 31); g.lineTo(520, 219); g.lineTo(515, 219); g.closePath(); g.fill(); g.restore();
-      // retro banco basso: snack e caramelle
-      R(g, 320, 176, 186, 64, '#2a2d34'); R(g, 320, 176, 186, 1, '#5a5e66'); stock(g, 324, 206, 176, r); stock(g, 324, 234, 176, r);
+      R(g, 0, 0, W, H, '#28282d');
+      tiles(g, 0, 21, W, 228, 24, 14, '#6d6255', '#4a433e', r);
+      smooth(g, 0, 21, W, 228, [[0, '#302932'], [0.50, 'rgba(77,51,39,.33)'], [1, '#28252d']]);
+      R(g, 0, 0, W, 21, '#1d2430'); R(g, 0, 20, W, 2, '#4b5c61');
+      R(g, 0, 211, W, 5, '#377f7c'); R(g, 0, 211, W, 1, '#7dc9b8');
+      floorP(g, 237, 360, '#645343', '#52453e', r, 334);
+      winStatic(g, 12, 42, 334, 172, r, { sky0: '#070c18', sky1: '#18313d', road: '#222b3b' });
+      S.carK = 1.31; S.car = carPic(S.carK);
+      R(g, 8, 217, 342, 4, '#a08b71'); R(g, 8, 221, 342, 3, '#34313b');
+      // Identità di stazione, contrapposta all'ambra della cassa.
+      sign(g, 85, 9, 133, 24, '#15353d', [['BENZINA 24H', '#a8fff0', 1.75, 6]], '#0b1521');
+      R(g, 87, 30, 129, 2, '#4ee1cc');
+      sign(g, 365, 27, 128, 22, '#372822', [['ROSSANA', '#ffd2a0', 1.6, 6]], '#211b22');
+      R(g, 369, 51, 120, 110, '#3a302a');
+      for (let k = 0; k < 4; k++) stock(g, 372, 72 + k * 26, 114, r, ['#debc88', '#be694f', '#ebe0c9', '#668f91', '#a88e56']);
+      R(g, 372, 165, 114, 57, '#3f332d'); stock(g, 375, 194, 109, r);
+      sign(g, 510, 22, 111, 21, '#25404a', [['MARKET', '#e6f4f3', 1.55, 6]], '#1a212d');
+      R(g, 505, 48, 119, 181, INK); R(g, 508, 51, 113, 175, '#4f6269'); R(g, 513, 56, 103, 163, '#122a35');
+      for (let k = 0; k < 5; k++) stock(g, 516, 81 + k * 30, 96, r, ['#a67054', '#83a99b', '#e5c071', '#d2e4d7', '#427c98']);
+      smooth(g, 513, 56, 103, 164, [[0, 'rgba(166,230,240,.29)'], [1, 'rgba(166,230,240,.04)']]);
+      R(g, 563, 55, 2, 166, '#8aadb5'); R(g, 557, 115, 2, 38, '#b9c9c7'); R(g, 571, 115, 2, 38, '#b9c9c7');
       frontCache(S, (f, rr) => {
-        counterFront(f, 244, 116, '#1a1c22', '#1a6aa8', rr, { band: 2, bandCol: '#2ee6ff' });
-        t5(f, 'BENZINA 24H', 34, 284, '#ffffff', 2.6, 'rgba(0,0,0,.45)'); t5(f, 'APERTO GIORNO E NOTTE', 36, 312, '#9fdcff', 1);
-        sign(f, 300, 276, 70, 34, '#ffd23f', [['LAVAGGIO', '#1a3a8a', 0.8, 5], ['AUTO', '#1a3a8a', 1.4, 15]]); sign(f, 386, 280, 58, 28, '#f4f1e6', [['CAFFE', '#7a2a0a', 1, 5], ['1,20 €', '#c42a1a', 0.9, 16]]);
-        sign(f, 460, 278, 76, 30, '#c42a1a', [['RICARICHE', '#ffffff', 0.8, 5], ['TELEFONICHE', '#ffffff', 0.7, 16]]); sign(f, 552, 282, 60, 24, '#2a9a4a', [['ARIA E ACQUA', '#ffffff', 0.55, 5], ['GRATIS', '#ffffff', 1, 13]]);
-        for (let k = 0; k < 3; k++) { R(f, 30 + k * 18, 326, 12, 12, '#f4f1e6'); t5(f, ['V', 'M', 'B'][k], 33.5 + k * 18, 329, '#1a3a8a', 0.8); }   // adesivi delle carte
-        // registratore di cassa, gratta e vinci, accendini, giornali
-        R(f, 339.5, 213.5, 61, 31, INK); R(f, 340, 214, 60, 30, '#2a2d34'); R(f, 344, 218, 36, 10, '#0a2a1a'); for (let k = 0; k < 12; k++) R(f, 344 + (k % 4) * 9, 231 + Math.floor(k / 4) * 4, 7, 3, '#5a5e6e'); R(f, 384, 218, 12, 22, '#3a3e48');
-        R(f, 229.5, 207.5, 71, 37, INK); R(f, 230, 208, 70, 36, '#ffd23f'); t5(f, 'GRATTA E VINCI', 234, 211, '#c42a1a', 0.5); for (let k = 0; k < 4; k++) { R(f, 234 + k * 16, 218, 13, 23, ['#ff2e88', '#2ee6ff', '#b8ff3a', '#ff7a3a'][k]); R(f, 236 + k * 16, 222, 9, 4, '#e8e8e8'); t5(f, String(k + 1) + '€', 236 + k * 16, 232, '#1a1a1a', 0.45); }
-        R(f, 409.5, 221.5, 41, 23, INK); R(f, 410, 222, 40, 22, '#2a2a30'); for (let k = 0; k < 8; k++) { R(f, 413 + k * 4.5, 225, 3, 16, ['#c42a1a', '#2a6ad8', '#2a9a4a', '#ffd23f'][k % 4]); R(f, 413 + k * 4.5, 225, 3, 2, '#c8ccd4'); }
-        R(f, 460, 226, 34, 18, '#e8e2cc'); R(f, 460, 226, 34, 1, '#ffffff'); t5(f, 'GIORNALE', 462, 228, '#c43a6a', 0.45); for (let k = 0; k < 4; k++) R(f, 462, 233 + k * 2.5, 28, 0.5, '#8a8478');
+        counterFront(f, 245, 115, '#483731', '#443733', rr, { stripes: true, band: 14, bandCol: '#2c7776' });
+        R(f, 0, 244, W, 1, '#ae8d6a');
+        t5(f, '24H', 119, 284, '#a6eddd', 4.1, 'rgba(0,0,0,.4)');
+        t5(f, 'SELF', 197, 301, '#b7b6a4', 1.1);
+        R(f, 324, 218, 68, 27, INK); R(f, 326, 220, 64, 25, '#44454a');
+        R(f, 330, 224, 36, 10, '#112823'); R(f, 371, 224, 14, 17, '#262b32');
+        for (let k = 0; k < 5; k++) { R(f, 235 + k * 12, 231, 9, 13, ['#996957', '#668d91', '#ba9b68'][k % 3]); R(f, 235 + k * 12, 231, 9, 2, '#d7bda0'); }
+        R(f, 465, 225, 22, 17, '#ddd1b8'); R(f, 468, 221, 16, 5, '#ede1c5'); R(f, 486, 228, 6, 8, '#b9926d');
+        sign(f, 538, 278, 69, 33, '#25383e', [['POMPA 02', '#9de7dc', 1, 5], ['SELF 24H', '#e4b782', 0.7, 17]], '#212830');
       });
     },
     dyn(g, t, S) {
-      winDyn(g, S, 10, 20, 290, 150, t, 3, 92, 172, (x) => {
-        R(x, 10, 60, 290, 10, '#e8e4dc'); R(x, 70, 70, 230, 2, '#2ee6ff'); R(x, 10, 69.5, 290, 0.5, '#9aa0ae'); for (let lx = 40; lx < 300; lx += 70) glow(x, lx, 74, 56, '220,250,255', 0.35, 0.6);
-        R(x, 60, 70, 4, 100, '#9aa0ae'); R(x, 240, 70, 4, 100, '#9aa0ae'); pump(x, 70, 112, 48); pump(x, 216, 112, 48);
-      });
-      NI.kit.frame(g, 10, 20, 290, 150, '#5a5e6e', 3, 1);
-      const p1 = (typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95).toFixed(3).replace('.', ',');   // lo stesso prezzo della pompa
-      t5(g, p1, 420, 12, '#ff4a2a', 1.2); t5(g, '1,679', 420, 31, '#ff4a2a', 1.2); glow(g, 450, 28, 56, '255,74,42', 0.16, 0.5);
-      pg(g, 412, 334, 1.95, LOOK.benz, t, { pose: Math.floor(t / 9) % 3 === 2 ? 'idle' : 'phone', left: true, seed: 3 });
+      const game = window.nightRun && nightRun.game, I = game && game.inside;
+      const F = I && I.id === 'fuel' && I.fill && I.fill.manual ? I.fill : null;
+      const active = F && F.flow > 0, dot = F && F.scatto ? '#ffb86e' : '#81f4d0';
+      g.save(); g.beginPath(); g.rect(12, 42, 334, 172); g.clip();
+      {
+        const x = g;
+        R(x, 12, 151, 334, 63, '#293743');
+        R(x, 12, 172, 334, 1, '#5d7881');
+        traffic(x, 12, 42, 334, 146, t, 3);
+        for (let k = 0; k < 7; k++) R(x, 22 + k * 49, 195, 21, 1, '#988263');
+        R(x, 23, 65, 305, 13, '#d5e5e9'); R(x, 23, 78, 305, 3, '#4ce5d2'); R(x, 23, 81, 305, 3, '#263e51');
+        t5(x, '24H', 273, 67, '#175958', 1.35);
+        for (const q of [51, 278]) { R(x, q, 84, 6, 99, '#8398a4'); R(x, q, 84, 1, 99, '#d2eff3'); }
+        for (const q of [75, 157, 241]) { R(x, q - 8, 84, 16, 2, '#eaffff'); cone(x, q, 86, 16, 86, 93, '167,240,255', .13); glow(x, q, 179, 52, '110,214,224', .19, .28); }
+        R(x, 50, 180, 39, 3, '#85989c'); pump(x, 60, 127, 53); R(x, 59, 126, 20, 6, '#2b6479');
+        R(x, 224, 179, 56, 4, '#97a3a2'); pump(x, 244, 117, 62); R(x, 243, 116, 20, 7, '#167e78');
+        t5(x, '02', 248, 117, '#e3fff9', .76);
+        R(x, 245, 125, 17, 15, '#0f252d');
+        t5(x, (F ? F.cost : 0).toFixed(2), 246, 128, dot, .58);
+        R(x, 246, 136, 14, 1, active ? '#88ffe3' : '#235053');
+        if (active) glow(x, 253, 132, 19, '91,255,215', .27 + .06 * Math.sin(t * 7), .65);
+      }
+      const carX = 129, carBase = 201;
+      if (S.car) g.drawImage(S.car, carX, carBase - S.car.height / SS, S.car.width / SS, S.car.height / SS);
+      if (F && S.car) {
+        const rear = carX + Math.min(20, S.car.width / SS * .18);
+        g.beginPath(); g.moveTo(259, 142); g.bezierCurveTo(277, 204, rear + 24, 215, rear, carBase - 18);
+        g.lineWidth = 3; g.strokeStyle = '#12242d'; g.stroke();
+        g.lineWidth = 1; g.strokeStyle = '#52747a'; g.stroke();
+        R(g, rear - 2, carBase - 19, 5, 3, '#4bddc1');
+      }
+      const wet = window.nightRun && nightRun.view2d && nightRun.view2d.rainOn;
+      if (wet) rain(g, 12, 42, 334, 172, t, 0.25);
+      g.restore();
+      if (wet) drops(g, 12, 42, 334, 172, rng(12));
+      // Il riflesso sulla vetrata lega l'auto alla stessa luce della pensilina.
+      g.save(); g.beginPath(); g.rect(12, 42, 334, 172); g.clip();
+      R(g, 14, 44, 330, 2, 'rgba(161,226,240,.21)');
+      for (const x of [38, 148, 278]) { R(g, x, 47, 1.5, 159, 'rgba(187,221,217,.075)'); }
+      glow(g, 139, 173, 67, '127,241,247', .15, .32);
+      g.restore();
+      NI.kit.frame(g, 12, 42, 334, 172, '#566b74', 3, 1);
+      const price = (typeof GAME_FUEL_PRICE !== 'undefined' ? GAME_FUEL_PRICE : 1.95).toFixed(2).replace('.', ',');
+      R(g, 225, 12, 118, 16, '#17282e'); t5(g, 'SELF', 230, 16, '#94b0ac', 1);
+      t5(g, price, 288, 15, '#a8f3d9', 1.42);
+      glow(g, 420, 108, 91, '255,173,104', .30, .68);
+      pg(g, 433, 331, 1.9, LOOK.benz, t, { pose: 'idle', left: true, seed: 3, light: .52 });
       g.drawImage(S.front, 0, 0, W, H);
-      R(g, 344, 218, 36, 10, '#0a2a1a'); t5(g, (12 + Math.floor(t / 3) % 7) + ',' + (10 + Math.floor(t * 7) % 89), 346, 220, '#7aff9a', 0.7);
-      glow(g, 568, 120, 96, '170,230,255', 0.22, 1.4);
-      for (const lx of [120, 330, 520]) tube(g, lx - 40, 2, 80);
+      t5(g, (F ? F.cost : 0).toFixed(2), 332, 225, dot, .77);
+      glow(g, 555, 112, 80, '111,217,236', .15, .86);
+      tube(g, 151, 5, 64, 1, '195,244,251'); tube(g, 390, 9, 77, 1, '255,190,126');
     },
-    hot: [{ x: 330, y: 62, w: 160, h: 184, label: 'Rossana · cassa', go: 'top' }, { x: 510, y: 24, w: 116, h: 200, label: 'Frigo e market', go: 'top' }, { x: 10, y: 20, w: 290, h: 150, label: 'Pompe', go: 'top' }],
+    hot: [{ x: 362, y: 62, w: 131, h: 184, label: 'Rossana · cassa', go: 'top' }, { x: 506, y: 24, w: 118, h: 207, label: 'Frigo e market', go: 'top' }, { x: 12, y: 42, w: 334, h: 172, label: 'Pompe', go: 'top' }],
   };
 
   // ---------------------------------------------------------------- AUTOGRILL SOSTA 24
