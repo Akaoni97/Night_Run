@@ -2064,7 +2064,7 @@ class Street2D {
     // assetto: cassa solida, quasi criticamente smorzata (niente rimbalzi), beccheggio dalla vera accelerazione
     // e dalla rigidità dell'assetto montato; in partenza la coda si siede e il muso si alza
     const susp = (this.carLook && this.carLook.susp) || 1, kP = 300 / (0.55 + 0.45 * susp), cP = 2 * 0.92 * Math.sqrt(kP);
-    const tgtP = Math.max(-0.1, Math.min(0.1, (s.pz ?? s.acc ?? 0) * 0.0105 * susp)) + (bF - bR) * 0.0035;
+    const tgtP = Math.max(-0.1, Math.min(0.1, (s.pz ?? s.acc ?? 0) * 0.0105 * susp)) + (bF - bR) * 0.0035 + (game && game.foraBecco ? game.foraBecco() : 0);   // + la gomma a terra (forature.js)
     // molle della cassa a passi piccoli: stabili anche quando un fotogramma dura tanto (telefoni lenti)
     for (let n = Math.max(1, Math.ceil(dt / 0.008)), q = 0, h = dt / n; q < n; q++) {
       st.pv += ((tgtP - st.pitch) * kP - st.pv * cP) * h; st.pitch += st.pv * h;

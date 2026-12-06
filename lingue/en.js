@@ -5783,4 +5783,6 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "±{0} CV": "±{0} HP",
   "a {0} giri": "at {0} rpm",
   "{t} Originale": "{t} stock",
+  "PATENTE E LIBRETTO!": "LICENSE AND REGISTRATION!",
+  "ALT! FERMO!": "HALT! STOP!",
 });

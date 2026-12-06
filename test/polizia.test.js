@@ -270,3 +270,31 @@ test('polizia: «Disabilita polizia» (sviluppatori): niente fermo, multe, inseg
   assert.equal(game.polOffSet(false), false);
   assert.ok(game.polStop(null, 'speed', { kmh, sf }) !== false, 'ora ti ferma');
 });
+
+test('polizia: l\'agente scende, viene al finestrino e solo allora chiede; poi torna a bordo (o corre se scappi)', () => {
+  POL.agente.on = true;
+  try {
+    const giro = (scelta) => {
+      const { game } = trip(); game.sim.v = 0;
+      game.polStop(null, 'speed', { kmh: 150, sf: { over: 13, fine: 173 } }); game.ap.onStop();
+      assert.equal(game.prompt, null, 'nessuna domanda finché l\'agente non arriva');
+      const fasi = [];
+      for (let t = 0; t < 30; t += 1 / 30) {
+        if (!game.ap && scelta === 2) game.sim.v = 20;
+        game.update(1 / 30);
+        const ag = game.pol.ag, ph = ag ? ag.ph : '-';
+        if (fasi[fasi.length - 1] !== ph) fasi.push(ph);
+        if (ag && ag.ph === 'qui') assert.ok(Math.abs(ag.x - (game.s.dist + POL.agente.finestrino)) < 0.01 || scelta === 2, 'al finestrino');
+        if (game.prompt && game.prompt.kind === 'police' && ag && ag.ph === 'qui' && ag.t > 1) game.answer(scelta);
+      }
+      return { game, fasi };
+    };
+    const pagato = giro(0);
+    assert.deepEqual(pagato.fasi, ['attesa', 'scende', 'va', 'qui', 'saluta', 'torna', 'sale', '-']);
+    const e = pagato.game.ents.find((o) => o.kind === 'police');
+    assert.equal(e.lane, 0, 'risalito, la volante accosta in corsia d\'emergenza');
+    const via = giro(2);
+    assert.deepEqual(via.fasi, ['attesa', 'scende', 'va', 'qui', 'torna', 'sale', '-'], 'se scappi corre, niente saluto');
+    assert.ok(via.game.s.pol.fuga, 'ricercato');
+  } finally { POL.agente.on = false; }
+});

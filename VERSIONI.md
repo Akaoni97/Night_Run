@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.279**
+**Versione attuale: v0.280**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -305,3 +305,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.277 · 06/12/2026 · proprietario · **Spie sul contachilometri**: due mensole di vetro sopra le ali con freccia, motore, olio, temperatura, batteria, freni, gomme a sinistra e TRC, ABS, launch, anabbaglianti, abbaglianti, freccia a destra; prova delle lampade all'accensione; autonomia accanto ai litri e ora del gioco accanto al contachilometri.
 - v0.278 · 06/12/2026 · Taurus · **Gli strati della strada restano a terra**: neve posata, miraggio, scie basse e arredo non tagliano la fiancata dei veicoli.
 - v0.279 · 06/12/2026 · cognato · **Calore sotto l'auto rifatto**: parte dietro la ruota davanti e passa sotto quella dietro (che resta sopra); sale tirando in alto, alla cambiata rientra nel motore, al limitatore arriva alla marmitta e solo da lì la marmitta si scalda dal minimo al massimo coi tempi di sempre; mollando prima si spegne la marmitta, poi il riflesso rientra; sulla stessa linea e dello stesso colore del riflesso della marmitta, in proporzione con lei
+- v0.280 · 06/12/2026 · cognato · **Forature ogni 75-150 km e l'agente al fermo**: un guaio solo a caso (lenta o scoppio, sul cerchione con scintille, pezzi di gomma e cassa che pende); al fermo l'agente scende dalla volante, viene al finestrino col blocchetto e poi torna (o corre se scappi).

@@ -5777,4 +5777,6 @@ Object.assign(window.NR_LINGUA_DATI.pt, {
   "±{0} CV": "±{0} CV",
   "a {0} giri": "a {0} rpm",
   "{t} Originale": "{t} original",
+  "PATENTE E LIBRETTO!": "CARTEIRA E DOCUMENTO!",
+  "ALT! FERMO!": "PARE! PARADO!",
 });

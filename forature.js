@@ -1,46 +1,48 @@
 // ============================================================================
 //  Night Run · Forature (dopo strada.js e viaggio.js, prima dello script principale)
-//  Due cose diverse, ognuna col suo conto alla rovescia in km (indipendenti):
-//  - la foratura lenta: hai preso qualcosa, un colpo secco e la gomma perde piano piano (si vede sul quadro);
-//    una ogni 15-20 km;
-//  - lo scoppio: la gomma esplode in corsa, un botto, l'aria che esce tutta (PSSSHHH) e poi la gomma a terra che
-//    sbatte sull'asfalto finché non ti fermi; uno ogni 42-45 km, sfasato di ±5 km (quindi tra 37 e 50).
-//  Sopra gli 83 km/h lo scoppio ti butta in una corsia accanto, a caso (foraSbanda).
-//  Solo nel Viaggio, e solo in movimento (lo scoppio sopra i 40 km/h): se scade da fermo aspetta che riparti.
-//  I km li conta qui, solo in avanti (s.forat). Prima c'era una foratura a caso ogni ~260 km in viaggio.js e la foratura
-//  lenta era uno degli eventi tra le tappe di strada.js: tolte tutte e due, ci pensa questo file.
+//  Un solo conto alla rovescia in km (v0.280, chiesto da Luca: prima erano due, una lenta ogni 15-20 km e uno scoppio ogni
+//  ~43 km, e si girava sempre con le ruote a terra): un guaio ogni 75-150 km, a caso, che può essere
+//  - una foratura lenta: hai preso qualcosa, un colpo secco e la gomma perde piano piano (si vede sul quadro);
+//  - uno scoppio: la gomma esplode in corsa, un botto, pezzi di gomma per aria, l'aria che esce tutta (PSSSHHH), e poi
+//    sul cerchione: la gomma a terra che sbatte a ogni giro, scintille dal cerchio sull'asfalto, l'auto che pende da quel
+//    lato. Sopra gli 83 km/h lo scoppio ti butta in una corsia accanto, a caso (foraSbanda).
+//  Il tipo si decide quando si pesca il prossimo km (`s.forat.tipo`). Solo nel Viaggio e solo in movimento (lo scoppio
+//  sopra i 40 km/h): se scade da fermo aspetta che riparti. I km li conta qui, solo in avanti (s.forat).
 //  Il suono è sintetizzato in Web Audio (niente registrazioni): NightForature.suono(...) e .tick(...) dal ciclo di
 //  index.html. Prova: NightForature.scoppio() (scoppio subito), NightForature.lenta(), NightForature.stato().
-//  Funzioni pure provate in test/forature.test.js: forProssimo, forPasso, forScegli.
+//  Funzioni pure provate in test/forature.test.js: forProssimo, forPasso, forScegli, forBecco.
 // ============================================================================
 const FOR = {
-  lenta: [15, 20],            // km tra una foratura lenta e l'altra
-  scoppio: [42, 45],          // km tra uno scoppio e l'altro...
-  sfasa: 5,                   // ...più o meno questi km, perché non sia sempre uguale
+  ogni: [75, 150],            // km tra un guaio e l'altro (a caso, uniforme)
+  scoppioP: 0.5,              // probabilità che il guaio sia uno scoppio (se no è una foratura lenta)
   vLenta: 5,                  // m/s minimi perché arrivi la foratura lenta (18 km/h)
   vScoppio: 11,               // m/s minimi per lo scoppio (40 km/h)
   perdita: [0.008, 0.018],    // bar al secondo persi dalla foratura lenta (come prima)
   aTerra: 0.3,                // bar che restano dopo lo scoppio
   sbandaKmh: 83,              // sopra questa velocità lo scoppio ti fa cambiare corsia (una a caso tra quelle accanto)
+  cerchione: { bar: 0.5, v: 8, ogni: 2.6, max: 64 },   // sotto 0,5 bar e sopra 8 m/s il cerchio tocca: scintille al secondo per m/s oltre 8 (al massimo)
+  becco: 0.03,                // quanto pende l'auto (beccheggio della cassa in street2d.js) con una gomma davanti o dietro a terra
 };
 const FOR_NOMI = ['anteriore sinistra', 'anteriore destra', 'posteriore sinistra', 'posteriore destra'];
 
-// quanti km mancano al prossimo evento di quel tipo (rnd → numeri tra 0 e 1)
-function forProssimo(tipo, rnd) {
-  const r = rnd || Math.random, R = FOR[tipo];
-  const base = R[0] + (R[1] - R[0]) * r();
-  return tipo === 'scoppio' ? base + (r() * 2 - 1) * FOR.sfasa : base;
+// il prossimo guaio: { km: quanti ne mancano, tipo: 'lenta' | 'scoppio' } (rnd → numeri tra 0 e 1)
+function forProssimo(rnd) {
+  const r = rnd || Math.random;
+  const km = FOR.ogni[0] + (FOR.ogni[1] - FOR.ogni[0]) * r();
+  return { km, tipo: r() < FOR.scoppioP ? 'scoppio' : 'lenta' };
 }
-// avanza i conti di dkm; v = velocità (m/s). Restituisce gli eventi da far succedere adesso: ['lenta'], ['scoppio']...
+// avanza il conto di dkm; v = velocità (m/s). Restituisce gli eventi da far succedere adesso: [] oppure ['lenta'] o ['scoppio'].
+// I salvataggi vecchi (due conti, `lenta` e `scoppio`) ripartono da un guaio nuovo.
 function forPasso(st, dkm, v, rnd) {
-  if (!Number.isFinite(st.lenta)) st.lenta = forProssimo('lenta', rnd);
-  if (!Number.isFinite(st.scoppio)) st.scoppio = forProssimo('scoppio', rnd);
-  const ev = [];
-  if (dkm > 0) { st.lenta -= dkm; st.scoppio -= dkm; }
-  if (st.lenta <= 0 && Math.abs(v) >= FOR.vLenta) { ev.push('lenta'); st.lenta = forProssimo('lenta', rnd); }
-  if (st.scoppio <= 0 && Math.abs(v) >= FOR.vScoppio) { ev.push('scoppio'); st.scoppio = forProssimo('scoppio', rnd); }
-  if (st.lenta < 0) st.lenta = 0;            // scaduta da fermo: resta in attesa, non si accumulano debiti
-  if (st.scoppio < 0) st.scoppio = 0;
+  if (!Number.isFinite(st.km) || (st.tipo !== 'lenta' && st.tipo !== 'scoppio')) {
+    delete st.lenta; delete st.scoppio; Object.assign(st, forProssimo(rnd));
+  }
+  if (dkm > 0) st.km -= dkm;
+  if (st.km > 0) return [];
+  st.km = 0;                                  // scaduto da fermo (o troppo piano per lo scoppio): resta in attesa
+  if (Math.abs(v) < (st.tipo === 'scoppio' ? FOR.vScoppio : FOR.vLenta)) return [];
+  const ev = [st.tipo];
+  Object.assign(st, forProssimo(rnd));
   return ev;
 }
 // quale gomma: per la lenta una che non perde già e non è a terra, per lo scoppio una non già a terra; -1 se nessuna
@@ -48,6 +50,11 @@ function forScegli(T, tipo, rnd) {
   const r = rnd || Math.random;
   const ok = [0, 1, 2, 3].filter((i) => tipo === 'lenta' ? !(T.leak[i] > 0) && T.p[i] > 1.2 : T.p[i] > 0.8);
   return ok.length ? ok[Math.floor(r() * ok.length) % ok.length] : -1;
+}
+// quanto pende la cassa con le gomme sgonfie (p = pressioni in bar): + coda giù / muso su, − muso giù
+function forBecco(p) {
+  const f = (x) => Math.max(0, Math.min(1, (1.2 - (x ?? 2.3)) / 0.9));
+  return (Math.max(f(p[2]), f(p[3])) - Math.max(f(p[0]), f(p[1]))) * FOR.becco;
 }
 
 (function () {
@@ -91,6 +98,50 @@ function forScegli(T, tipo, rnd) {
       this.lane += d; this.manualT = this.autoLane ? 5 : 1e9;
       this.say(d > 0 ? 'La macchina ti scappa a sinistra!' : 'La macchina ti scappa a destra!', 'bad');
       return d;
+    };
+    // la cassa pende verso la gomma a terra (letto dal beccheggio di street2d.js)
+    P.foraBecco = function () { return this.s && this.s.tyres && this.s.tyres.p ? forBecco(this.s.tyres.p) : 0; };
+  }
+
+  // ---------------------------------------------------------------- sulla strada: pezzi di gomma e cerchione
+  // Allo scoppio pezzi di battistrada per aria e uno sbuffo; poi, finché giri sul cerchio, scintille dove tocca l'asfalto
+  // (davanti o dietro secondo la gomma; quelle del lato lontano passano dietro l'auto).
+  if (typeof Street2D !== 'undefined' && typeof document !== 'undefined') {
+    const S2 = Street2D.prototype, fxc = S2.fxCar;
+    if (fxc) S2.fxCar = function (g, dt, s, game, c) {
+      const r = fxc.call(this, g, dt, s, game, c);
+      try { if (game && game.s && game.s.tyres && !game.inside) this.foraFx(g, dt, s, game, c); } catch (e) { /* niente effetto */ }
+      return r;
+    };
+    S2.foraFx = function (g, dt, s, game, c) {
+      const { left, k, y0, GE, carX, dist } = c, PPM = 30, R = Math.random, v = Math.abs(s.v || 0), low = this.quality === 'bassa';
+      if (!GE || !GE.ax) return;
+      const mOf = (px) => dist + (px - carX) / PPM, ruota = (i) => left + GE.ax[i < 2 ? 1 : 0] * k, lato = (i) => (i % 2 ? 1 : 0);   // 0 = lato lontano (sinistro)
+      for (const f of game.fx || []) {
+        if (f.k !== 'scoppio' || f._foraFx) continue; f._foraFx = true;
+        const wx = ruota(f.i || 0), V = Math.max(v, f.v || 0);
+        for (let q = 0; q < (low ? 7 : 16); q++) this.parts.push({ k: 'shard', m: mOf(wx + (R() - 0.5) * 8), y: y0 - 3 - R() * 10, vy: -40 - R() * 110, dx: V * PPM * (0.55 + R() * 0.35) + (R() - 0.5) * 90,
+          life: 1, rate: 0.1 + R() * 0.1, gy: y0 - R() * 5, col: R() < 0.4 ? '#1b1c21' : R() < 0.7 ? '#4a4d56' : '#6c707b', sz: R() < 0.5 ? 2 : 1, layer: q % 3 ? lato(f.i) : 1 });   // pezzi di battistrada: scuri, qualcuno grigio che si vede sull'asfalto
+        for (let q = 0; q < (low ? 2 : 5); q++) this.parts.push({ k: 'tyre', m: mOf(wx - R() * 10), y: y0 - 4 - R() * 6, dx: V * PPM * 0.15 - 20 - R() * 40, vy: -8 - R() * 12,
+          r: 4 + R() * 4, gr: 14 + R() * 8, life: 1, rate: 0.6 + R() * 0.3, a: 0.55, layer: lato(f.i), v: (R() * 3) | 0 });
+      }
+      const C = FOR.cerchione, T = game.s.tyres;
+      if (v < C.v || !T.p) return;
+      const st = this.st;
+      for (let i = 0; i < 4; i++) {
+        if (!(T.p[i] < C.bar)) continue;
+        const key = 'eFora' + i; st[key] = (st[key] || 0) + Math.min(C.max, (v - C.v) * C.ogni + 8) * (low ? 0.4 : 1) * dt;
+        const wx = ruota(i);
+        while (st[key] >= 1) {
+          st[key] -= 1;
+          this.parts.push({ k: 'spark', m: mOf(wx - 2 - R() * 4), y: y0 - 1, vy: -12 - R() * 50, dx: v * PPM * 0.55 - 30 - R() * 130, life: 1, rate: 1.3 + R() * 1.1, gy: y0, layer: R() < 0.5 ? 1 : lato(i) });   // metà davanti all'auto: si vedono anche dal lato lontano
+        }
+        if (st[key] > 3) st[key] = 0;
+        // il bagliore dove il cerchio striscia, che tremola
+        const fl = 0.5 + 0.5 * R(), gx = Math.round(wx - 3), gyy = Math.round(y0 - 3);
+        if (this.light) this.light(g, gx, gyy, 22, 7, '#ff9a28', 0.16 * fl, 3);
+        if (this.lightAdd) this.lightAdd(gx, gyy, 60, 18, '255,150,50', 0.35 * fl);
+      }
     };
   }
 
@@ -188,7 +239,7 @@ function forScegli(T, tipo, rnd) {
       suono, tick,
       scoppio: () => { const G = g(); return G ? G.foraScoppio() : false; },
       lenta: () => { const G = g(); return G ? G.foraLenta() : false; },
-      stato: () => { const G = g(); return G && G.s.forat ? { lenta: +G.s.forat.lenta.toFixed(2), scoppio: +G.s.forat.scoppio.toFixed(2) } : null; },
+      stato: () => { const G = g(); const F = G && G.s.forat; return F && Number.isFinite(F.km) ? { km: +F.km.toFixed(2), tipo: F.tipo } : null; },
     };
   }
 })();

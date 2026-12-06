@@ -44,6 +44,10 @@ const POL = {
     sorpasso: 7, taglio: 9, frena: 5.5, vTaglio: 14, presa: 60 / 3.6, presaT: 1.2, fermoT: 2, reazione: 0.8,
     rinforzi: [26, 42], max: 4,   // m/s in più per superarti, m davanti per tagliare, decelerazione, 50 km/h, ti prendono sotto i 60
     visto: 20, vistoP: 1 / 3 },   // entrando in un locale con una volante a meno di 20 m: una volta su tre ti aspetta fuori
+  // l'agente che scende (v0.280): al fermo scende dalla volante, viene al finestrino col blocchetto e solo allora ti chiede
+  // di pagare; finito saluta e torna a bordo, se scappi corre a risalire. Si accende dove c'è chi lo disegna (il browser):
+  // nei test in Node resta spento e la domanda arriva subito, come prima. Tempi in s, velocità in m/s, punti in m dal centro.
+  agente: { on: false, attesa: 3, scende: 0.9, passo: 2.6, corsa: 6, porta: 0.5, finestrino: 0.55, saluto: 1, sale: 0.6, salta: 0.35 },
   // Il RITMO dell'inseguimento (v0.236): tutti i valori da regolare dopo il playtest stanno qui.
   // Pressione da dietro → tentativo da davanti (avvicina → preavviso → azione) → recupero condiviso → di nuovo pressione,
   // finché il vantaggio (tentativi falliti, distanza tenuta) porta alla ricerca. Dettagli in polChase.
@@ -196,8 +200,70 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     else { e.chase = true; e.lane = this.lane; e.x = Math.min(e.x, this.s.dist - 40); e.checked = true; }
     this.siren = 1;
     this.say(why === 'speed' ? `Polizia! Fermato a ${Math.round(data.kmh)} km/h, limite ${data.lim ?? this.speedLimit() ?? GAME_SPEED_LIMIT}` : why === 'alcol' ? 'Polizia: «Accosti, controllo con l\'etilometro.»' : why === 'fuga' ? 'Ti hanno preso.' : 'La paletta si alza: accosta, controllo documenti', 'police');
-    this.stopAt(null, () => this.polAsk(S));
+    this.stopAt(null, () => this.polAgente(S));
     return true;
+  };
+  // ------------------------------------------------------------ l'agente a piedi (POL.agente)
+  // ag.ph: attesa (la volante si sistema) → scende → va (al finestrino) → qui (domanda aperta) → saluta → torna → sale → finito.
+  // I punti: `porta` della volante (si muove con lei) e `f` il finestrino, fissato quando l'auto si è fermata.
+  const agPorta = (ag) => ag.e.x + POL.agente.porta;
+  const agVa = (ag, ph, a, b, v) => { ag.ph = ph; ag.t = 0; ag.from = a; ag.to = b; ag.dur = Math.max(0.25, Math.abs(b - a) / v); ag.dir = Math.sign(b - a) || 1; };
+  P.polAgente = function (S) {
+    const A = POL.agente;
+    if (!A.on || !S || !S.e) return this.polAsk(S);
+    const ag = { S, e: S.e, f: this.s.dist + A.finestrino, ph: 'attesa', t: 0, x: agPorta({ e: S.e }), ex: S.e.x, dir: 1, ferma: 0 };
+    this.pol.ag = S.ag = ag;
+    return ag;
+  };
+  // la domanda si è chiusa: corre (scappi) o saluta e se ne va (pagato, multa annullata); `poi` quando è risalito
+  P.polAgVia = function (S, corre, poi) {
+    const ag = this.pol && this.pol.ag; if (!ag || ag.S !== S || ag.ph === 'finito') { if (poi) poi(); return false; }
+    ag.poi = poi || null; ag.corre = !!corre;
+    if (ag.ph === 'attesa') { ag.ph = 'finito'; this.pol.ag = null; if (poi) poi(); return true; }   // non era ancora sceso
+    if (ag.ph === 'scende') { ag.ph = 'sale'; ag.t = Math.max(0, POL.agente.sale * (1 - ag.t / POL.agente.scende)); return true; }
+    if (corre) agVa(ag, 'torna', ag.x, agPorta(ag), POL.agente.corsa); else { ag.ph = 'saluta'; ag.t = 0; }
+    return true;
+  };
+  // quanto gli manca per essere di nuovo in macchina (s): l'inseguimento non parte senza di lui
+  P.polAgManca = function () {
+    const ag = this.pol && this.pol.ag, A = POL.agente; if (!ag || ag.ph === 'finito') return 0;
+    if (ag.ph === 'torna') return ag.dur * (1 - Math.min(1, ag.t / ag.dur)) + (ag.corre ? A.salta : A.sale);
+    if (ag.ph === 'sale') return Math.max(0, (ag.corre ? A.salta : A.sale) - ag.t);
+    return Math.abs(agPorta(ag) - ag.x) / (ag.corre ? A.corsa : A.passo) + (ag.corre ? A.salta : A.sale);
+  };
+  P.polAgTick = function (dt) {
+    const ag = this.pol && this.pol.ag, A = POL.agente; if (!ag) return null;
+    const fine = () => { ag.ph = 'finito'; this.pol.ag = null; if (ag.poi) ag.poi(); return null; };
+    if (!this.ents.includes(ag.e)) return fine();                                   // la volante è sparita (troppo lontana)
+    ag.t += dt;
+    if (ag.ph === 'attesa') {                                                       // scende solo a volante ferma
+      const v = Math.abs(ag.e.x - ag.ex) / Math.max(1e-4, dt); ag.ex = ag.e.x;
+      ag.ferma = v < 1 ? ag.ferma + dt : 0; ag.x = agPorta(ag);
+      if (ag.ferma > 0.25 || ag.t > A.attesa) { ag.ph = 'scende'; ag.t = 0; }
+    } else if (ag.ph === 'scende') {
+      ag.x = agPorta(ag);
+      if (ag.t >= A.scende) agVa(ag, 'va', ag.x, ag.f, A.passo);
+    } else if (ag.ph === 'va' || ag.ph === 'torna') {
+      const u = Math.min(1, ag.t / ag.dur), e = u * u * (3 - 2 * u);
+      ag.x = ag.from + (ag.to - ag.from) * e; ag.passi = Math.abs(ag.to - ag.from) * e / (ag.corre && ag.ph === 'torna' ? 1.6 : 1.1);
+      if (u >= 1) {
+        if (ag.ph === 'va') { ag.ph = 'qui'; ag.t = 0; if (this.pol.stop === ag.S) this.polAsk(ag.S); }
+        else { ag.ph = 'sale'; ag.t = 0; }
+      }
+    } else if (ag.ph === 'saluta') {
+      if (ag.t >= A.saluto) agVa(ag, 'torna', ag.x, agPorta(ag), A.passo);
+    } else if (ag.ph === 'sale') {
+      ag.x = agPorta(ag);
+      if (ag.t >= (ag.corre ? A.salta : A.sale)) return fine();
+    }
+    return ag;
+  };
+  // fine del fermo senza fuga: la volante resta dov'è finché l'agente non è risalito, poi accosta in corsia d'emergenza
+  const congeda = (g, S, sposta = true) => {
+    const e = S.e, ag = g.pol.ag; e.chase = false; e.v = 0;
+    if (ag && ag.S === S && ag.ph !== 'attesa' && ag.ph !== 'finito') { g.polAgVia(S, false, () => { e.lane = 0; }); return; }
+    if (ag && ag.S === S) { ag.ph = 'finito'; g.pol.ag = null; }
+    e.lane = 0; if (sposta) e.x = Math.min(e.x, g.s.dist - 30);
   };
   const titolo = { speed: 'Eccesso di velocità', docs: 'Controllo documenti', alcol: 'Etilometro', fuga: 'Fermato dopo la fuga' };
   P.polAsk = function (S, extra) {
@@ -212,7 +278,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.s.money -= pay; this.s.fines = (this.s.fines || 0) + S.tot;
     if (S.why !== 'docs' || S.tot > 0) this.s.heat = Math.min(5, (this.s.heat || 0) + (S.why === 'fuga' ? 3 : 1));
     if (S.ass) { const d = this.docs(), k = this.s.dist / 1000; d.ass = Math.max(d.ass, k) + DOC.durata.ass; }
-    S.e.chase = false; S.e.v = 0; S.e.lane = 0; S.e.x = Math.min(S.e.x, this.s.dist - 30);
+    congeda(this, S);
     this.siren = 0; this.ap = null; this.pol.stop = null;
     if (S.why === 'fuga') { st(this).fuga = false; this.pol.ep = null; }   // presa e pagata: la fuga è finita (e l'episodio)
     this.say(`Pagato: − € ${fmt(pay)}${S.ass ? ' (assicurazione compresa)' : ''}`, 'police');
@@ -238,7 +304,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     const dopo = esito === 0 ? 'Multa annullata.' : esito === 1 ? `Multa scesa da € ${fmt(prima)} a € ${fmt(S.tot)}.` : esito === 3 ? `Multa salita a € ${fmt(S.tot)}.` : 'Multa confermata.';
     S.voci = [`Tu: ${q.t}`, `L'agente: ${q.r[esito]}`, dopo + (S.ass ? ` L'assicurazione però la fai: € ${fmt(S.ass)}.` : '')];
     if (esito === 0 && this.statAdd) this.statAdd('scuse');
-    if (esito === 0 && !S.ass) { this.say(`${q.r[0]} Multa annullata.`, 'money'); S.e.chase = false; S.e.v = 0; S.e.lane = 0; this.siren = 0; this.ap = null; this.pol.stop = null; return; }
+    if (esito === 0 && !S.ass) { this.say(`${q.r[0]} Multa annullata.`, 'money'); congeda(this, S, false); this.siren = 0; this.ap = null; this.pol.stop = null; return; }
     this.polAsk(S);
   };
 
@@ -249,7 +315,8 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     st(this).fuga = true; this.pol.cs = []; this.pol.ep = null; this.pol.rinfT = between(this, POL.fuga.rinforzi);
     if (this.statAdd) this.statAdd('fughe');
     this.s.heat = Math.min(5, Math.max(3, (this.s.heat || 0) + 1));
-    this.polJoin(S.e, 12, S.tot, true);
+    const C0 = this.polJoin(S.e, 12, S.tot, true);
+    if (this.polAgVia(S, true) && C0) C0.t = Math.min(0, POL.fuga.ritardo - this.polAgManca() - 0.3);   // l'agente corre a risalire: la volante parte con lui
     this.say('Sgommi via. Sei ricercato: le volanti non ti fermano più al passaggio, ti inseguono e provano a tagliarti la strada. Per farti dimenticare entra in un locale o in un negozio a bordo strada.', 'police');
     if (this.vgThink && this.s.vg) this.vgThink('Adesso tutte le volanti mi cercano. Se mi si piazzano davanti è finita: devo infilarmi da qualche parte e sparire.');
   };
@@ -675,6 +742,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.ents = this.ents.filter((o) => !o.blockDone || o.x - this.s.dist > -60);
     if (this.inside || !on(this)) return;
     { const T = this.pol.stop; if (T && T.ahead) { T.e.x = this.s.dist + T.ahead; T.e.v = this.sim.v; T.e.lane = this.lane; T.e._z = undefined; } }   // la volante che ti ha preso resta davanti finché accosti
+    this.polAgTick(dt);                          // l'agente a piedi (POL.agente)
     if (this.s.vg) this.polAlc(dt);
     this.polPlan(); this.polCams(dt, d0);
     if (POL.off) { this.polSpegni(); return; }   // polizia disabilitata: niente ricercato, volanti che inseguono, coda, etilometro del bar
@@ -748,5 +816,58 @@ if (typeof window !== 'undefined') Object.assign(window, { POL, POL_ALCOLICI, PO
     this.text(g, e.end ? 'FINE' : 'TUTOR', X - 14 + (e.end ? 8 : 0), 142, '#f4f1e6');
     if (flash) { g.fillStyle = '#ffffff'; g.fillRect(X - 15, 104, 7, 7); this.light(g, X - 10, 108, 80, 56, '#ffffff', 0.9 * flash, 3); this.light(g, X - 10, 150, 220, 130, '#f0f4ff', 0.4 * flash, 4); }
     return true;
+  };
+})();
+
+// ---------------------------------------------------------------- l'agente a piedi sulla strada (solo nel browser)
+// Scende dalla volante, viene al finestrino dal lato del passeggero (quello verso di noi) e scrive sul blocchetto mentre
+// decidi; poi saluta e torna, o corre a risalire se scappi. Logica in `polAgente`/`polAgTick`, qui solo il disegno.
+(function poliziaAgente2D() {
+  if (typeof Street2D === 'undefined' || typeof document === 'undefined') return;
+  POL.agente.on = true;                                  // qui c'è chi lo disegna: il fermo aspetta l'agente
+  const P = Street2D.prototype;
+  // divisa blu della Polizia: berretto e giubbotto blu scuro; la pelle cambia da una volante all'altra
+  const LOOK = { capelli: 'corti', capCol: 1, testa: 'cappellino', testaCol: 1, sopra: 'giubbotto', sopraCol: 0, barba: 'no', occhiali: 'no' };
+  const looks = [0, 1, 2, 3, 4].map((p) => Object.assign({ pelle: p }, LOOK));
+  const AG_CAM = { min: 0.3, max: 0.7, domanda: 0.8 };   // dove sta l'auto sullo schermo (frazione della larghezza)
+  const up = P.update;
+  P.update = function (dt, s, game) {
+    const ag = game && game.pol && game.pol.ag; this._ag = ag || null; this._agG = game || null;
+    // fermi per il controllo: l'inquadratura tiene dentro la volante e l'auto (come col furgone del soccorso)
+    let hold = false;
+    // mentre cammina tiene in quadro la volante e l'auto; con la domanda aperta sposta l'auto a destra, così l'agente al
+    // finestrino resta fuori dal riquadro della domanda (che sta in basso al centro). Finché sei fermo, anche dopo aver pagato.
+    if (ag && !game.inside && (game.ap || Math.abs(game.sim ? game.sim.v : 0) < 1) && !this.camHold) {
+      const prev = this.st.cam, finestrino = ag.ph === 'qui' || ag.ph === 'saluta';
+      this.camHold = (cam, dist, W) => {
+        const b = prev ?? cam, cv = finestrino && game.prompt ? AG_CAM.domanda : Math.max(AG_CAM.min, Math.min(AG_CAM.max, 0.5 - (ag.e.x - dist) * 15 / (W || 640)));
+        return b + (cv - b) * Math.min(1, dt * 1.6);
+      };
+      hold = true;
+    }
+    try { return up.call(this, dt, s, game); } finally { if (hold) this.camHold = null; }
+  };
+  const pr = P.present;
+  P.present = function (...a) {
+    if (this._ag && this.g && this.carPos && this._agG && !this._agG.inside) { try { this.agDraw(this.g, this._ag, this._agG); } catch (err) { /* niente scena */ } }
+    return pr.apply(this, a);
+  };
+  P.agDraw = function (g, ag, game) {
+    if (ag.ph === 'attesa' || ag.ph === 'finito' || typeof pgStanding !== 'function') return;
+    const A = POL.agente, cp = this.carPos, t = this.st.t, PPM = 30;
+    const px = Math.round(cp.x + (ag.x - game.s.dist) * PPM);
+    const hy = this.laneY(this.st.lz), k = 0.47 * (this.laneS ? this.laneS(hy) / this.laneS(240) : 1), py = Math.round(hy + 6);
+    const alpha = ag.ph === 'scende' ? Math.min(1, ag.t / A.scende * 1.4) : ag.ph === 'sale' ? Math.max(0, 1 - ag.t / (ag.corre ? A.salta : A.sale)) : 1;
+    if (alpha <= 0.01) return;
+    const walk = ag.ph === 'va' || ag.ph === 'torna';
+    const pose = walk ? null : ag.ph === 'saluta' ? 'wave' : ag.ph === 'qui' && ag.t > 0.8 ? 'phone' : 'idle';   // al finestrino: un'occhiata, poi il blocchetto
+    // le scritte: i documenti appena arriva, l'alt se scappi
+    if (ag.ph === 'qui' && !ag.detto) { ag.detto = true; this.comic('PATENTE E LIBRETTO!', px, py - 52, '#e8f0ff', 2); }
+    if (ag.corre && ag.ph === 'torna' && !ag.urlo) { ag.urlo = true; this.comic('ALT! FERMO!', px, py - 52, '#ff5a4a', 2); }
+    if (alpha > 0.6) this.shadow(g, px, py + 1, Math.round(12 * k * 2.2), 2);
+    g.save(); g.globalAlpha = alpha;
+    if (ag.dir < 0) { g.translate(px * 2, 0); g.scale(-1, 1); }
+    pgStanding(g, px, py, k, ag.passi || 0, walk, looks[(ag.e.id >>> 0) % looks.length], 0.12, t, pose);
+    g.restore();
   };
 })();

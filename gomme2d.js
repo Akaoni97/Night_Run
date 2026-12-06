@@ -34,10 +34,11 @@
     for (let r = 1; r < R; r++) if (n[r] && sum[r] / n[r] > 62) edge = r;
     return (img._rim = { frac: clamp((edge + 0.5) / R, 0.4, 0.8), rgb: m ? [rs / m, gs / m, bs / m].map(Math.round).join(',') : '150,155,165' });
   };
-  // pressione della gomma che si vede (lato destro dell'auto: anteriore destra 1, posteriore destra 3)
+  // pressione della gomma che si vede: la ruota di profilo fa da tutto l'asse, quindi la più sgonfia delle due
+  // (anteriori 0 e 1, posteriori 2 e 3: v0.280, prima solo il lato destro e lo scoppio a sinistra non si vedeva)
   const pressOf = (rear) => {
     const G = typeof window !== 'undefined' && window.nightRun && window.nightRun.game, T = G && G.s && G.s.tyres;
-    return T && Array.isArray(T.p) ? T.p[rear ? 3 : 1] : 2.3;
+    return T && Array.isArray(T.p) ? Math.min(T.p[rear ? 2 : 0] ?? 2.3, T.p[rear ? 3 : 1] ?? 2.3) : 2.3;
   };
   const wearOf = () => { const s = typeof window !== 'undefined' && window.nightRun && window.nightRun.sim; return s ? clamp(s.tireWear || 0, 0, 1) : 0; };
 
