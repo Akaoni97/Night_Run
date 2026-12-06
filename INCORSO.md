@@ -11,3 +11,4 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
 | Claude (Luca) | Gomme che tengono (scala del grip, slick e da drag) e impennate di potenza anche in 3ª/4ª col turbo | cars.js, tuning.js, sim.js, impennata.js, test | 06/12/2026 23:35 |
+| Claude (Nico) | Frenata: suoni di gomme e freni, effetti visivi (nuovo frenata.js, niente sim.js) | frenata.js, index.html, effetti2d.js, street2d.js, test | 06/12/2026 23:50 |
