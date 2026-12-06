@@ -42,3 +42,34 @@ test('il vento entra nella fisica: contro frena, a favore spinge, senza vento co
   assert.ok(traverso < calma - 0.3, `vento di traverso: ${traverso.toFixed(0)} contro ${calma.toFixed(0)} km/h`);
   assert.equal(new E.SupraSim().windV, undefined, 'di serie niente vento');
 });
+
+test('neve: depositi su strada e marciapiedi nel passaggio a terra, solo fiocchi e velo davanti', () => {
+  const calls = [], proto = { drawComics: () => calls.push(['fumetti']) };
+  const ctx = {
+    save() {}, restore() {}, createLinearGradient: () => ({ addColorStop() {} }),
+    fillRect(...p) { calls.push(['rettangolo', ...p]); }
+  };
+  const w = {}, S = { prototype: proto, rnd: () => 0.5 };
+  new Function('window', 'Street2D', met)(w, S);
+  const scene = Object.assign(Object.create(proto), { LW: 640, st: { t: 1 }, day: 0.3 });
+  w.NightMeteo.apply('neve'); w.NightMeteo.tick(8, { auto: false, bg: 'city' });
+  scene.meteoSuolo(ctx);
+  for (const [y, h] of [[216, 16], [232, 3], [334, 26]]) assert.ok(calls.some(p => p[1] === 0 && p[2] === y && p[3] === 640 && p[4] === h));
+  calls.length = 0;
+  scene.drawComics(ctx, 1 / 60);
+  assert.deepEqual(calls.filter(p => p[0] === 'rettangolo' && p[3] === 640), [['rettangolo', 0, 0, 640, 360]]);
+  assert.ok(calls.some(p => p[0] === 'rettangolo' && p[3] <= 5 && p[4] <= 3), 'i fiocchi restano visibili');
+  assert.deepEqual(calls.at(-1), ['fumetti']);
+});
+
+test('la neve a terra non è disegnata dentro una galleria o col meteo sereno', () => {
+  const calls = [], proto = {}, w = {};
+  const ctx = { save() {}, restore() {}, beginPath() {}, rect: (...p) => calls.push(['clip rect', ...p]), clip: (rule) => calls.push(['clip', rule]),
+    createLinearGradient: () => ({ addColorStop() {} }), fillRect: () => calls.push(['pittura']) };
+  new Function('window', 'Street2D', met)(w, { prototype: proto, rnd: () => 0.5 });
+  const scene = Object.assign(Object.create(proto), { LW: 640 });
+  scene.meteoSuolo(ctx, [140, 540]); assert.equal(calls.length, 0);
+  w.NightMeteo.apply('neve'); w.NightMeteo.tick(8, { auto: false, bg: 'mountain' });
+  scene.meteoSuolo(ctx, [140, 540]);
+  assert.deepEqual(calls.slice(0, 4), [['clip rect', 0, 0, 640, 360], ['clip rect', 140, 0, 400, 360], ['clip', 'evenodd'], ['pittura']]);
+});
