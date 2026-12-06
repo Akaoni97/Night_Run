@@ -71,14 +71,26 @@ function marmittaRossa(h, tier) {
   const u = Math.max(0, Math.min(1, ((h || 0) - a) / (b - a)));
   return u * u * (3 - 2 * u);
 }
-// v0.275 (Luca): prima che il terminale si arrossi, il calore corre sotto l'auto. Un riflesso rosso sull'asfalto parte
-// sotto il motore e va indietro lungo la linea dello scarico: arriva in fondo esattamente quando la marmitta comincia a
-// scaldarsi (`MARMITTA.inizio`), così i tempi del terminale restano quelli di prima. Il pezzo caldo non si vede: solo il
-// riflesso sotto, e solo col buio. 0 = niente, 1 = arrivato alla marmitta (resta acceso finché la marmitta è calda).
-MARMITTA.sotto = 0.4;   // il riflesso parte a questa frazione del tempo che serve alla marmitta per cominciare
-function marmittaSotto(h, tier) {
-  const t = Math.max(0, Math.min(2, tier | 0)), a = MARMITTA.inizio[t], a0 = a * MARMITTA.sotto;
-  return Math.max(0, Math.min(1, ((h || 0) - a0) / (a - a0)));
+// v0.275-v0.277 (Luca): prima che il terminale si arrossi, il calore corre sotto l'auto. Un riflesso rosso sull'asfalto parte
+// dietro la ruota davanti e va indietro lungo lo scarico (`s`: 0 = dentro il motore, 1 = arrivato alla marmitta).
+// Sale solo tirando in alto (stessa regola della marmitta: gas almeno MARMITTA.gas negli ultimi MARMITTA.banda giri): in una
+// marcia tirata arriva quasi in fondo, alla cambiata i giri scendono e il riflesso torna dentro il motore in `scende` s.
+// Restando su, arriva alla marmitta e SOLO DA LÌ la marmitta comincia a scaldarsi, dal minimo (h = inizio, rosso 0) al
+// massimo coi tempi di sempre (da inizio a picco: 8 s di serie, 5,5 media, 4 spinta). Mollando, prima si spegne la marmitta
+// (fredda come prima) e quando è tornata al minimo il riflesso rientra nel motore.
+MARMITTA.sotto = { sale: [3.5, 2.8, 2], scende: 1.6 };   // s per arrivare dal motore alla marmitta tirando; s per rientrare
+function marmittaCalore(st, dt, o) {
+  const t = Math.max(0, Math.min(2, (o && o.tier) | 0)), M = MARMITTA, a = M.inizio[t], top = M.picco[t] + M.margine;
+  const tira = !!(o && o.acceso && o.gas >= M.gas && o.rpm >= o.lim - M.banda);
+  let s = Math.max(0, Math.min(1, (st && st.s) || 0)), h = Math.max(0, Math.min(top, (st && st.h) || 0));
+  if (tira) {
+    if (s < 1) s = Math.min(1, s + dt / M.sotto.sale[t]);
+    else h = Math.min(top, Math.max(h, a) + dt);              // la marmitta parte dal minimo quando il calore arriva
+  } else {
+    h = Math.max(0, h - dt * M.fredda);
+    if (h <= a) s = Math.max(0, s - dt / M.sotto.scende);     // marmitta spenta: il riflesso rientra
+  }
+  return { s, h };
 }
 // ---------------------------------------------------------------- gli stili di tuning e i tipi di fiammata (Da Luca Tuning, scheda Fiamme)
 // v0.199: la scheda Fiamme è organizzata per STILE DI TUNING, come nella realtà ogni scena ha le sue fiamme: la hot hatch con la mappa crackle, la
@@ -616,4 +628,4 @@ function fiammaCopione(tipo, tier, rn, scala, opt) {
 }
 // generatore con seme (mulberry32): per le prove e per riprodurre una scena
 function fiammaRnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-if (typeof window !== 'undefined') Object.assign(window, { flameTier, flameStyle, flameVariant, flamePalFor, FLAME_TIERS, FLAME_BIG_RPM, MARMITTA, marmittaPasso, marmittaRossa, marmittaSotto, FIAMME_KIT, fiammeKit, fiammeMonta, fiammeScegli, fiammePal, FIAMME_COLORI, fiammeAdatta, fiammeInfo, fiammeColore, fiammeColoreMonta, fiammeMigra, FIAMME_TIPI, fiammaTipo, fiammaPalTipo, fiammaCopione, fiammaRnd, FIAMME_LUNGHEZZE, fiammeLunghezza, fiammeRegola, FIAMME_STILI, FIAMME_QUANDO, fiammeQuando, fiammeQuandoSet, fiammeMomenti, fiammaMom, fiammaPref });
+if (typeof window !== 'undefined') Object.assign(window, { flameTier, flameStyle, flameVariant, flamePalFor, FLAME_TIERS, FLAME_BIG_RPM, MARMITTA, marmittaPasso, marmittaRossa, marmittaCalore, FIAMME_KIT, fiammeKit, fiammeMonta, fiammeScegli, fiammePal, FIAMME_COLORI, fiammeAdatta, fiammeInfo, fiammeColore, fiammeColoreMonta, fiammeMigra, FIAMME_TIPI, fiammaTipo, fiammaPalTipo, fiammaCopione, fiammaRnd, FIAMME_LUNGHEZZE, fiammeLunghezza, fiammeRegola, FIAMME_STILI, FIAMME_QUANDO, fiammeQuando, fiammeQuandoSet, fiammeMomenti, fiammaMom, fiammaPref });

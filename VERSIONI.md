@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.278**
+**Versione attuale: v0.279**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -304,3 +304,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.276 · 06/12/2026 · cognato · **Calore sotto l'auto anche di giorno**: il riflesso nuovo di giorno resta tenue (30 %) come quello della marmitta, che non cambia; di notte pieno
 - v0.277 · 06/12/2026 · proprietario · **Spie sul contachilometri**: due mensole di vetro sopra le ali con freccia, motore, olio, temperatura, batteria, freni, gomme a sinistra e TRC, ABS, launch, anabbaglianti, abbaglianti, freccia a destra; prova delle lampade all'accensione; autonomia accanto ai litri e ora del gioco accanto al contachilometri.
 - v0.278 · 06/12/2026 · Taurus · **Gli strati della strada restano a terra**: neve posata, miraggio, scie basse e arredo non tagliano la fiancata dei veicoli.
+- v0.279 · 06/12/2026 · cognato · **Calore sotto l'auto rifatto**: parte dietro la ruota davanti e passa sotto quella dietro (che resta sopra); sale tirando in alto, alla cambiata rientra nel motore, al limitatore arriva alla marmitta e solo da lì la marmitta si scalda dal minimo al massimo coi tempi di sempre; mollando prima si spegne la marmitta, poi il riflesso rientra; sulla stessa linea e dello stesso colore del riflesso della marmitta, in proporzione con lei
