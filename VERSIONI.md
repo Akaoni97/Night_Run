@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.271**
+**Versione attuale: v0.272**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -296,4 +296,5 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.268 · 06/12/2026 · Taurus · **Stato dell’auto**: potenziamenti montati per reparto, swap, configurazione delle fiamme e ultimo rilascio. Collegamento nella scheda Partita; corretto errore dei pensieri in modalità Libera.
 - v0.269 · 06/12/2026 · proprietario · **«Entra» sopra il contachilometri**: il pulsante per entrare nei negozi non finisce più sotto il contachilometri nuovo: sta un po' più in alto (segue l'altezza del contachilometri) e spostato a destra, davanti all'auto ferma.
 - v0.270 · 06/12/2026 · proprietario · **Reel della centralina**: video verticale di 34 s sulla scheda Centralina (mappe, battito in testa, limitatore a ritmo, prima e dopo) col suono vero a tempo; strumenti in `strumenti/reel/centralina*`. Il gioco non cambia.
-- v0.271 · 06/12/2026 · cognato · **Botti più presenti e limitatore a ritmo che suona**: il botto un pelo più forte e il motore che si fa più da parte sotto di lui; i botti al limitatore di serie al doppio (il 100 % del cursore è il vecchio 200 %); il limitatore a ritmo ora ha gli accenti (BOTTO grosso e basso e colpo secco), lo swing, undici melodie nuove, due colpi di fila restano due scoppi, ogni colpo suona esattamente a tempo e il motore tace nel taglio e ruggisce tra un colpo e l'altro; ▶ Ascolta col botto vero del gioco.
+- v0.271 · 06/12/2026 · proprietario · **Reel della centralina in inglese e in italiano**: due versioni separate, la inglese con la scheda del gioco ripresa in inglese; tradotti nella scheda Centralina l'avviso del battito in testa, i CV (HP), «a 3.000 giri» e «Toyota Originale».
+- v0.272 · 06/12/2026 · cognato · **Botti più presenti e limitatore a ritmo che suona**: il botto un pelo più forte e il motore che si fa più da parte sotto di lui; i botti al limitatore di serie al doppio (il 100 % del cursore è il vecchio 200 %); il limitatore a ritmo ora ha gli accenti (BOTTO grosso e basso e colpo secco), lo swing, undici melodie nuove, due colpi di fila restano due scoppi, ogni colpo suona esattamente a tempo e il motore tace nel taglio e ruggisce tra un colpo e l'altro; ▶ Ascolta col botto vero del gioco.

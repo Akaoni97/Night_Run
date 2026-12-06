@@ -44,7 +44,7 @@ const ECU_MAPPE = [
 ];
 // melodie del limitatore: 16 passi, 0 = il motore spinge, 1 = colpo (taglio d'accensione, scoppio secco), 2 = BOTTO (accento: taglio
 // più lungo, scoppio grosso e basso). ms = durata di un passo, sw = swing (i passi dispari arrivano più tardi: 0 dritto, 0,33 shuffle).
-// v0.270: accenti e swing per dare musica al limitatore (prima tutti i colpi uguali e due colpi di fila erano un taglio solo)
+// v0.272: accenti e swing per dare musica al limitatore (prima tutti i colpi uguali e due colpi di fila erano un taglio solo)
 const ECU_RITMI = [
   { id: 'mitraglia', nome: 'Mitragliatrice', passi: '2111211121112111', ms: 42, sw: 0, nota: 'TA-ta-ta-ta fitto, l\'accento su ogni battuta.' },
   { id: 'galoppo', nome: 'Galoppo', passi: '2011201120112011', ms: 55, sw: 0, nota: 'TAM-ta-ta, TAM-ta-ta: il cavallo che parte.' },
@@ -60,7 +60,7 @@ const ECU_RITMI = [
 ];
 const ECU_SWING = [[0, 'Dritto'], [0.15, 'Morbido'], [0.33, 'Shuffle']];
 const ECU = {
-  passi: 16, msMin: 25, msMax: 160,     // tempo di un passo del ritmo (v0.270: fino a 160 ms per i giri lenti)
+  passi: 16, msMin: 25, msMax: 160,     // tempo di un passo del ritmo (v0.272: fino a 160 ms per i giri lenti)
   sicurezza: 280,                       // giri sopra il limitatore (o il launch) dove taglia comunque: il motore non si stacca
   zona: 180,                            // il ritmo comincia sotto il limitatore di tanti giri
 };
@@ -341,7 +341,7 @@ const NightCentralina = (() => {
     return h;
   }
 
-  // ascolta il ritmo senza guidare (v0.270): il botto vero del gioco (dsp.js suona la sequenza col suo orologio, anche a motore
+  // ascolta il ritmo senza guidare (v0.272): il botto vero del gioco (dsp.js suona la sequenza col suo orologio, anche a motore
   // spento); se l'audio non gira ancora, i file della libreria (bang.js). Le caselle si accendono a tempo, swing compreso
   let play = null;
   function ascolta(box, passi, ms, sw) {

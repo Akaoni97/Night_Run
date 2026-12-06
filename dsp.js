@@ -120,7 +120,7 @@ class EngineDSP {
     // schiocco, colpo sordo, boato dell'auto) più l'onda d'urto a N dell'inizio, con un corpo nei medi bassi che si sente anche
     // dalle casse piccole; arriva all'uscita a parte. Senza il flag tutto come prima
     this.popClean = 0; this.pcBP = new BQ(); this.pcLP = new BQ().set('lp', 6500, 0.7, sr); this.pcHP = new BQ().set('hp', 55, 0.7, sr);
-    this.pcCab = new BQ().set('lp', 2400, 0.7, sr); this.popG = 0.82; this.popNext = 0;   // v0.270: 0,82 (Luca: un pelo più presente; v0.267 0,72, prima 0,85)
+    this.pcCab = new BQ().set('lp', 2400, 0.7, sr); this.popG = 0.82; this.popNext = 0;   // v0.272: 0,82 (Luca: un pelo più presente; v0.267 0,72, prima 0,85)
     // v0.267, misurato sul video di botti che piace a Luca (docs/bang/RIFERIMENTO.md): il botto vero è una raffica di rumore larga
     // (forte da 150 Hz a 6 kHz, il massimo tra 400 Hz e 2,5 kHz) che resta piena 12-20 ms e poi crolla (−10 dB a 30 ms, −15 a 50),
     // più una coda morbida di strada (−7 dB a 30 ms, −21 a 100 ms, sfuma in 0,4-1 s secondo l'ambiente) che non è un'eco a ripetizioni.
@@ -132,7 +132,7 @@ class EngineDSP {
     // dove il botto sta 10-14 dB sopra il resto. pcDk: inviluppo che segue la raffica
     this.pcDk = 0; this.pcDkA = 1 - Math.exp(-1 / (sr * 0.001)); this.pcDkR = 1 - Math.exp(-1 / (sr * 0.25));
     this.pcDkR2 = 1 - Math.exp(-1 / (sr * 0.07));   // col limitatore a ritmo il motore torna su in fretta tra un colpo e l'altro: ruggito, BOTTO, ruggito
-    // limitatore a ritmo (v0.270): sequencer con l'orologio del suono (preciso al campione, la fisica arriva a 60 messaggi al secondo).
+    // limitatore a ritmo (v0.272): sequencer con l'orologio del suono (preciso al campione, la fisica arriva a 60 messaggi al secondo).
     // sq = stato del limitatore vero (T.seq dalla fisica, sequenza in cfg.seq), sqPrev = anteprima; sqOn = ritmo in corso (niente scoppi a caso)
     this.sq = null; this.sqPrev = null; this.sqOn = false;
     this.sqG = 1; this.sqGk = 1 - Math.exp(-1 / (sr * 0.15));   // col ritmo il motore scende di 8 dB (in 0,15 s): a gas pieno è quasi al massimo e il botto non avrebbe spazio sopra
@@ -404,7 +404,7 @@ class EngineDSP {
     return o;
   }
 
-  // limitatore a ritmo (v0.270): passo e fase dopo t secondi, come seqPasso di sim.js (qui dentro perché nel worklet arriva solo la classe)
+  // limitatore a ritmo (v0.272): passo e fase dopo t secondi, come seqPasso di sim.js (qui dentro perché nel worklet arriva solo la classe)
   seqPasso(q, t) {
     const ms = q.ms / 1000, sw = Math.min(0.45, Math.max(0, q.sw || 0)), pair = 2 * ms, tp = t % pair, a = ms * (1 + sw), odd = tp >= a;
     return { k: Math.floor(t / pair) * 2 + (odd ? 1 : 0), fase: odd ? (tp - a) / (ms * (1 - sw)) : tp / a };
@@ -522,7 +522,7 @@ class EngineDSP {
       if (lope > 0 && Math.abs(this.r()) < 0.09 * lope) jitter *= 0.35 + 0.3 * Math.abs(this.r());
       comb = Math.pow(ch, 0.9) * jitter;
       // soft cut: anticipo tolto a caso cilindro per cilindro, il motore ronza e sputacchia contro il limite
-      if (T.soft > 0.04 && Math.abs(this.r()) < T.soft * 0.7) { comb *= 0.12 + 0.2 * Math.abs(this.r()); if (!this.sqOn && Math.abs(this.r()) < T.soft * 0.25) this.addPop(false); }   // col ritmo (v0.271) niente scoppi a caso nei passi «spinge»
+      if (T.soft > 0.04 && Math.abs(this.r()) < T.soft * 0.7) { comb *= 0.12 + 0.2 * Math.abs(this.r()); if (!this.sqOn && Math.abs(this.r()) < T.soft * 0.25) this.addPop(false); }   // col ritmo (v0.272) niente scoppi a caso nei passi «spinge»
       // ogni scoppio dà una piccola spinta all'albero: la velocità oscilla dentro il ciclo
       this.flu += (0.03 + 0.05 * lope) * comb * Math.min(1, 1100 / Math.max(S.rpm, 300));
       if (S.rattle > 0.01) this.rattle += S.rattle * (0.6 + 0.4 * Math.abs(this.r()));
@@ -1054,7 +1054,7 @@ class EngineDSP {
       const eo = cab ? 1 + 4 * wo : 1, ro = cab ? 1 + 2.5 * wo : 1;   // finestrino aperto: l'eco della città e della galleria entra
       // il botto pulito arriva qui da solo: niente eco, niente riverbero, niente tetto del motore (solo uno morbido suo, oltre ~0,5)
       // v0.267: la coda di strada del botto (popTL/popTR) entra qui con lui, diversa per lato
-      // v0.267: il motore si fa da parte sotto il botto (v0.270: fino a −6 dB, era −4,4). Col limitatore a ritmo molto di più (−17 dB
+      // v0.267: il motore si fa da parte sotto il botto (v0.272: fino a −6 dB, era −4,4). Col limitatore a ritmo molto di più (−17 dB
       // sui colpi, −26 sugli accenti): nel taglio d'accensione il motore tace e il botto esce, nei passi «spinge» torna a ruggire
       this.sqG += ((this.popClean && (this.sqOn || this.sqPrev) ? 0.4 : 1) - this.sqG) * this.sqGk;
       const dk = this.popClean ? (1 - (this.sqOn || this.sqPrev ? 0.95 : 0.5) * this.pcDk) * this.sqG : 1;

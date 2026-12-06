@@ -65,7 +65,7 @@ test('ritmo: serve il taglio d\'accensione, passi validi, tempo nei limiti', () 
   const r = C.ecuRitmo({ on: true, passi: '1000100010001000', ms: 999, dove: 'lim' }, true);
   assert.strictEqual(r.ms, C.ECU.msMax); assert.strictEqual(r.passi.length, 16); assert.ok(r.lim && !r.lch);
   for (const Q of C.ECU_RITMI) { assert.ok(/^[012]{16}$/.test(Q.passi), Q.id); assert.ok(Q.ms >= C.ECU.msMin && Q.ms <= C.ECU.msMax); assert.ok(Q.sw >= 0 && Q.sw <= 0.45); }
-  assert.ok(C.ECU_RITMI.filter((Q) => Q.passi.includes('2')).length >= 8, 'le melodie hanno gli accenti (v0.270)');
+  assert.ok(C.ECU_RITMI.filter((Q) => Q.passi.includes('2')).length >= 8, 'le melodie hanno gli accenti (v0.272)');
   const q = C.ecuRitmo({ on: true, passi: '2010201020102010', ms: 60, sw: 0.9 }, true);
   assert.deepStrictEqual(q.passi.slice(0, 4), [2, 0, 1, 0]); assert.strictEqual(q.sw, 0.45, 'swing nei limiti');
   const tt = C.ecuTempi(4, 100, 0.33); assert.ok(Math.abs(tt[1] - 0.133) < 1e-9 && Math.abs(tt[2] - 0.2) < 1e-9, 'swing: il passo dispari arriva dopo');
@@ -85,7 +85,7 @@ test('limitatore a ritmo nella fisica: taglia quante volte dice la sequenza e il
   const radi = prova('1000000010000000', 60), fitti = prova('1010101010101010', 45), fila = prova('1111000011110000', 50);
   assert.ok(Math.abs(radi.tagli - 3 / 0.48) <= 2, `radi: ${radi.tagli} tagli in 3 s (attesi ~6)`);
   assert.ok(fitti.tagli > radi.tagli * 3, `fitti: ${fitti.tagli}`);
-  // v0.270: quattro colpi di fila sono quattro tagli (prima un taglio lungo solo): 8 colpi a giro di 0,8 s → ~30 in 3 s
+  // v0.272: quattro colpi di fila sono quattro tagli (prima un taglio lungo solo): 8 colpi a giro di 0,8 s → ~30 in 3 s
   assert.ok(Math.abs(fila.tagli - 30) <= 4, `colpi di fila: ${fila.tagli} tagli in 3 s (attesi ~30)`);
   assert.ok(radi.mx < radi.lim + 400 && fitti.mx < fitti.lim + 400 && fila.mx < fila.lim + 400, 'oltre il limitatore + 300 taglia comunque');
 });

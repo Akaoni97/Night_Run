@@ -4,7 +4,7 @@
 // ============================================================================
 const SIM_CLAMP = (x, a, b) => (x < a ? a : x > b ? b : x);
 const SIM_SS = (a, b, x) => { const t = SIM_CLAMP((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-// limitatore a ritmo (v0.270): a che passo della sequenza siamo dopo t secondi e a che punto del passo (fase 0-1). sq.ms = durata
+// limitatore a ritmo (v0.272): a che passo della sequenza siamo dopo t secondi e a che punto del passo (fase 0-1). sq.ms = durata
 // di un passo, sq.sw = swing (0-0,45: i passi dispari partono più tardi di sw × ms e durano di meno). dsp.js ha la stessa regola
 function seqPasso(sq, t) {
   const ms = sq.ms / 1000, sw = SIM_CLAMP(sq.sw || 0, 0, 0.45), pair = 2 * ms, tp = t % pair, a = ms * (1 + sw), odd = tp >= a;
@@ -412,7 +412,7 @@ class SupraSim {
       // limitatore a ritmo (v0.260, centralina.js): al limitatore o al launch taglia seguendo una sequenza di passi (0 = spinge,
       // 1 = colpo, 2 = BOTTO con l'accento). Nei passi «spinge» oltre il limite toglie coppia senza tagliare (softK, muto),
       // così il ritmo non si rompe; oltre il limite + 300 giri taglia comunque. Senza P.limSeq tutto come prima.
-      // v0.270: ogni colpo taglia solo la prima parte del suo passo (metà; l'accento l'80 %, il motore cala di più), così due
+      // v0.272: ogni colpo taglia solo la prima parte del suo passo (metà; l'accento l'80 %, il motore cala di più), così due
       // colpi di fila restano due scoppi e non un taglio lungo; swing (sq.sw): i passi dispari partono un po' più tardi.
       // seqN conta i colpi (seqBig = l'ultimo era un accento); i botti li suona dsp.js col suo orologio (T.seq, T.seqT)
       const sq = P.limSeq;
@@ -667,7 +667,7 @@ class SupraSim {
     return {
       knock: (this.tune.knock || 0) * (this.running && this.thr > 0.6 && this.rpm > 2500 ? 1 : 0),   // battito in testa (centralina.js, v0.260)
       rpm: this.rpm, charge: this.charge * (0.35 + 0.65 * (this.softK ?? 1)), soft: 1 - (this.softK ?? 1), air: this.air, thr: this.thr, boost: this.pipeP, turbo: this.tur,
-      seq: this.seqT > 0 ? 1 : 0, seqT: this.seqT || 0,   // limitatore a ritmo (v0.270): dsp.js suona i colpi della sequenza col suo orologio
+      seq: this.seqT > 0 ? 1 : 0, seqT: this.seqT || 0,   // limitatore a ritmo (v0.272): dsp.js suona i colpi della sequenza col suo orologio
       cut: this.cut, ovr: this.ovr, running: this.running ? 1 : 0, starter: this.starter ? 1 : 0,
       speed: Math.abs(this.v), spin: Math.max(SIM_CLAMP((Math.abs(vw - this.v) - 1.5) / 5, 0, 1), this.locked ? SIM_CLAMP(Math.abs(this.v) / 10, 0, 0.9) : 0), abs: this.abs ? 1 : 0, tc: this.tcAct ? 1 : 0, iat: this.iat || 0,
       drive: Math.abs(this.Tc * this.ratio(this.gear)) / 3000, gearRpm: this.ww * this.ratio(this.gear) * 9.5493,

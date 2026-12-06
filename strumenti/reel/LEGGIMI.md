@@ -69,16 +69,18 @@ python3 strumenti/reel/garage_audio.py OUT                   # musica, motori, w
 Verticale 9:16 di 34 s sulla scheda **Centralina** di Da Luca Tuning: gancio con la Supra al limitatore a ritmo, l'officina, la
 centralina che si compra, le mappe pronte coi cavalli che salgono (+32 CV con Pista), l'anticipo troppo alto che fa il battito in
 testa (−18 CV), il limitatore a ritmo con la sequenza che si accende a tempo coi botti, prima/dopo (limitatore di serie e ritmo
-«Galoppo») e chiusura. Scritte in inglese grandi con l'italiano piccolo, suono del motore vero a tempo coi fotogrammi (un botto
+«Galoppo») e chiusura. Due versioni: tutta in inglese (anche la scheda del gioco ripresa in inglese) e tutta in italiano; suono del motore vero a tempo coi fotogrammi (un botto
 per ogni taglio, come nel gioco), house del gioco sotto la scheda.
 ```bash
 node strumenti/reel/centralina_ui.js OUT/ui                       # la scheda passo per passo, a densità doppia (passi.json: dove tocca il dito)
+node strumenti/reel/centralina_ui.js OUT/ui_en --lingua en        # la stessa scheda in inglese (stampa le frasi senza traduzione)
 node strumenti/reel/trailer03.js OUT/strada_cuore   --limiter 1 --kit drift --col blu --gear 3 --rpm0 6900 --sec 4 --pattern "0:1" --sel '{"ecu":"popbang","limiter":"msd"}' --ritmo cuore
 node strumenti/reel/trailer03.js OUT/strada_galoppo --limiter 1 --kit drift --col blu --gear 3 --rpm0 6900 --sec 4 --pattern "0:1" --sel '{"ecu":"popbang","limiter":"msd"}' --ritmo galoppo
 node strumenti/reel/trailer03.js OUT/strada_serie   --limiter 1 --kit nessuno --gear 3 --rpm0 6900 --sec 3 --pattern "0:1" --sel '{"limiter":"oem","ecu":"oem"}'
 node strumenti/reel/centralina_audio.mjs OUT/strada_cuore 4       # e così per strada_galoppo (4) e strada_serie (3): OUT/strada_X/suono.wav
-node strumenti/reel/centralina_testi.js OUT/testi                 # scritte e cartellini (testi in TESTI e BOLLI)
-python3 strumenti/reel/centralina.py OUT                          # → OUT/night_run_centralina.mp4 (SOLO=12.5 fa un fotogramma solo in PNG)
+node strumenti/reel/centralina_testi.js OUT/testi                 # scritte e cartellini in inglese e in italiano (TESTI e BOLLI)
+LINGUA=en python3 strumenti/reel/centralina.py OUT                # → OUT/night_run_centralina_en.mp4 (SOLO=12.5 fa un fotogramma solo in PNG)
+LINGUA=it python3 strumenti/reel/centralina.py OUT                # → OUT/night_run_centralina_it.mp4
 ```
 La scaletta (tempi, foto, cartellini) è in `SCALETTA` di `centralina.py`. `trailer03.js` ha preso `--sel` (pezzi in più) e `--ritmo`
 (melodia di `ECU_RITMI`) e con loro salva `log.json`; `strumenti/ascolta.mjs` ha `GAIN=0.5` (abbassa il WAV) e con `RITMO` senza

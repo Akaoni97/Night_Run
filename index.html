@@ -3640,7 +3640,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
           ecu: S.tune.ecu, pops: !!TP.sim.ecuPops, cat: S.tune.cat, exhaust: S.tune.exhaust, limType: tn.limType || '', sparkCut: !!tn.sparkCut,
           when: qd, cutN: sim.cutN | 0, shiftN: sim.shiftN | 0, shiftDown: !!sim.shiftDownLast, shiftFlat: !!sim.shiftFlatLast });
         for (const e of fr.events) {
-          if (e.sound && popBus.vivo && !(e.kind === 'limiter' && sim.seqT > 0)) { popBus.askPop(e.big); fe.n.suoni++; }   // col limitatore a ritmo i botti li suona dsp.js sulla sequenza (v0.270)
+          if (e.sound && popBus.vivo && !(e.kind === 'limiter' && sim.seqT > 0)) { popBus.askPop(e.big); fe.n.suoni++; }   // col limitatore a ritmo i botti li suona dsp.js sulla sequenza (v0.272)
           feTempi[e.id] = { ask: performance.now(), vis: 0 }; const ks = Object.keys(feTempi); if (ks.length > 48) delete feTempi[ks[0]];
         }
       }

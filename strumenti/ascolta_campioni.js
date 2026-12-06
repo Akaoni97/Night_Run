@@ -35,7 +35,7 @@ async function rendi(o) {
   const TP = tuningParams(sel), sim = new SupraSim();
   sim.setCar(car === 'supra' ? null : Object.assign({}, CARS[car].P)); sim.setTune(TP.sim);
   Object.assign(sim.cfg, { pops: !!pezzi.__pops && !!TP.sim.ecuPops, launch: !!pezzi.__launch, autoClutch: true, revMatch: true, tc: true });
-  // "__ritmo":{"passi":"2010…","ms":50,"sw":0} = limitatore a ritmo della centralina (v0.270): la fisica taglia sulla sequenza, dsp.js suona i colpi
+  // "__ritmo":{"passi":"2010…","ms":50,"sw":0} = limitatore a ritmo della centralina (v0.272): la fisica taglia sulla sequenza, dsp.js suona i colpi
   if (pezzi.__ritmo) sim.P.limSeq = { passi: String(pezzi.__ritmo.passi).split('').map(Number), ms: pezzi.__ritmo.ms || 50, sw: pezzi.__ritmo.sw || 0, lim: true, lch: true };
   const info = cmpInfo(TUNING, sel, TP, car), res = cmpRisolvi({ mode: 'free', s: {} }, car, info);
   Object.assign(res, pezzi.__kit || {});

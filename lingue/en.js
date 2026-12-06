@@ -5764,4 +5764,12 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "Di serie · Fuel cut": "Stock · Fuel cut",
   "SEI AL KM {0}": "YOU ARE AT KM {0}",
   "Nuove app: {t}. Tocca per scaricarle.": "New apps: {t}. Tap to download them.",
+  "⚠ Battito in testa: con questa miscela e questa pressione l'anticipo regge fino a +{0}°. La centralina toglie, perdi cavalli e il motore scalda. Togli anticipo o arricchisci.": "⚠ Engine knock: with this mixture and this boost, timing holds up to +{0}°. The ECU pulls power: you lose horsepower and the engine runs hot. Take timing out or richen up.",
+  "+{0} CV": "+{0} HP",
+  "⚠ Battito in testa: con questa miscela e questa pressione l'anticipo regge fino a −{0}°. La centralina toglie, perdi cavalli e il motore scalda. Togli anticipo o arricchisci.": "⚠ Engine knock: with this mixture and this boost, timing holds up to −{0}°. The ECU pulls power: you lose horsepower and the engine runs hot. Take timing out or richen up.",
+  "−{0} CV": "−{0} HP",
+  "⚠ Battito in testa: con questa miscela e questa pressione l'anticipo regge fino a ±{0}°. La centralina toglie, perdi cavalli e il motore scalda. Togli anticipo o arricchisci.": "⚠ Engine knock: with this mixture and this boost, timing holds up to ±{0}°. The ECU pulls power: you lose horsepower and the engine runs hot. Take timing out or richen up.",
+  "±{0} CV": "±{0} HP",
+  "a {0} giri": "at {0} rpm",
+  "{t} Originale": "{t} stock",
 });

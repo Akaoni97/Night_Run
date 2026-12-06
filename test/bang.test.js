@@ -112,7 +112,7 @@ test('botto pulito: senza il flag dsp.js resta quello di prima (Supra e V40 come
   assert.ok(/popClean: bottiVecchi\(\) \? 0 : 1/.test(ix), 'nel gioco è acceso di serie');
 });
 
-// v0.270: limitatore a ritmo suonato da dsp.js col suo orologio: un botto per ogni colpo della sequenza, a tempo, niente scoppi a caso
+// v0.272: limitatore a ritmo suonato da dsp.js col suo orologio: un botto per ogni colpo della sequenza, a tempo, niente scoppi a caso
 test('limitatore a ritmo nel DSP: un botto per colpo, a tempo col passo, accenti più forti, anteprima anche a motore spento', () => {
   const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'suoni.js', 'cars.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
   const { EngineDSP, CARS } = new Function(src + ';return { EngineDSP, CARS };')();

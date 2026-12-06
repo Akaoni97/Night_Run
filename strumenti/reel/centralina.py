@@ -4,7 +4,8 @@
 #   OUT/ui/          strumenti/reel/centralina_ui.js     (la scheda Centralina passo per passo, passi.json)
 #   OUT/strada_X/    strumenti/reel/trailer03.js --ritmo X + centralina_audio.mjs (cuore, galoppo e serie)
 #   OUT/testi/       strumenti/reel/centralina_testi.js  (scritte e cartellini)
-# Uso: python3 strumenti/reel/centralina.py OUT   → OUT/night_run_centralina.mp4
+#   OUT/ui_en/       centralina_ui.js --lingua en         (la stessa scheda in inglese, per la versione inglese)
+# Uso: LINGUA=en|it python3 strumenti/reel/centralina.py OUT   → OUT/night_run_centralina_<lingua>.mp4 (di serie it)
 import json, math, os, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -12,7 +13,8 @@ from PIL import Image, ImageDraw, ImageFilter
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 W, H, FPS = 1080, 1920, 30
-UI = os.path.join(OUT, 'ui')
+LINGUA = os.environ.get('LINGUA', 'it')
+UI = os.path.join(OUT, 'ui_en' if LINGUA == 'en' else 'ui')
 P = json.load(open(os.path.join(UI, 'passi.json')))
 TOCCA = {p['nome']: p['tocca'] for p in P['passi']}
 PAN_Y, PAN_K = 500, W / 1120          # la scheda sta sotto le scritte, larga quanto il video
@@ -27,7 +29,7 @@ def img(path, size=None):
         _cache[k] = im
     return _cache[k]
 
-def testo(nome): return img(os.path.join(OUT, 'testi', nome + '.png'))
+def testo(nome): return img(os.path.join(OUT, 'testi', nome + '_' + LINGUA + '.png'))
 
 def strada(cart, t):
     """fotogramma della ripresa su strada al secondo t, ritagliato in verticale"""
@@ -179,20 +181,20 @@ def suono():
     for tt in [5.2 + 1.2, 8.0 + 1.1, 8.0 + 2.7, 8.0 + 4.9, 14.4 + 1.0, 17.8 + 0.8, 17.8 + 4.2]: metti(mix, c, tt - 0.04, 0.9)
     pk = np.max(np.abs(mix)) or 1
     mix = np.tanh(mix / pk * 1.15) * 0.93                               # tetto morbido
-    out = os.path.join(OUT, 'suono_reel.wav')
+    out = os.path.join(OUT, f'suono_reel_{LINGUA}.wav')
     w = wave.open(out, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((mix[:int(DUR * SR)] * 32767).astype(np.int16).tobytes()); w.close()
     return out
 
 def main():
     aud = suono()
-    out = os.path.join(OUT, 'night_run_centralina.mp4')
+    out = os.path.join(OUT, f'night_run_centralina_{LINGUA}.mp4')
     n = int(DUR * FPS)
     sol = os.environ.get('SOLO')                # SOLO=12.5: un fotogramma solo in PNG, per controllare
     if sol:
         t = float(sol)
         for (a, b, f) in SCALETTA:
-            if a <= t < b: f(t - a).convert('RGB').save(os.path.join(OUT, f'prova_{t:05.2f}.png')); print('prova', t)
+            if a <= t < b: f(t - a).convert('RGB').save(os.path.join(OUT, f'prova_{LINGUA}_{t:05.2f}.png')); print('prova', t)
         return
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            '-i', aud, '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',

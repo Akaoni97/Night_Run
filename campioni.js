@@ -271,7 +271,7 @@ function cmpVol() { const v = cmpVolLeggi().vol; return Math.max(0, Math.min(1.5
 // volume del singolo componente (valvola, turbo, scarico...): moltiplica ogni suo colpo e anello, anche nell'ascolto
 function cmpVolSlot(slot) { const v = cmpVolLeggi().slot[slot]; return Number.isFinite(v) ? Math.max(0, Math.min(CMP_VOL_MAX, v)) : 1; }
 // scoppi al limitatore e nel 2-step/3-step (sintesi e campioni «pop & bang» e «limitatore»). v0.158: il livello di prima copriva
-// il motore e il 100 % era la metà. v0.270 (Luca: più presenti, col botto pulito non grattano più): il 100 % è il livello che prima
+// il motore e il 100 % era la metà. v0.272 (Luca: più presenti, col botto pulito non grattano più): il 100 % è il livello che prima
 // era il 200 %, il 200 % il doppio
 function cmpLimG() { return 0.95 * cmpVolSlot('scoppiLim'); }
 function cmpVolSet(slot, v) {
@@ -469,7 +469,7 @@ class CampioniPlayer {
         const P = CMP_KIT[R.mappa].trig || { rate: 1, over: 0.7 };
         let rate = 0;
         if (lift && (sim.ovr || 0) < 2.8 && st.burR > CMP.popRpm) rate = P.rate * (1 - (sim.ovr || 0) / 2.8) * Math.min(1, rpm / 5000);
-        else if (cut === 2 && X.spark && !(sim.seqT > 0)) rate = P.rate * 1.6;   // col limitatore a ritmo (v0.270) i botti li dà la sequenza in dsp.js: niente colpi sfasati
+        else if (cut === 2 && X.spark && !(sim.seqT > 0)) rate = P.rate * 1.6;   // col limitatore a ritmo (v0.272) i botti li dà la sequenza in dsp.js: niente colpi sfasati
         if (rate > 0 && t >= st.popBusy && Math.random() < rate * dt) { const d = this.shotPick('mappa', R.mappa, G.mappa * (0.75 + 0.25 * Math.random()) * (cut === 2 ? cmpLimG() : cmpVolSlot('scoppi'))); st.popBusy = t + (d ? d * P.over : 0.2); }
       }
       if (!lift && st.cut === 1 && thr > 0.12) this.fade('mappa', 0.06);
