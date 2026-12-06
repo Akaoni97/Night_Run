@@ -487,3 +487,16 @@ test('marmitta: il calore corre sotto l\'auto, alla cambiata rientra, al limitat
   assert.ok(st.i > 0, 'marmitta fredda, sotto resta un filo'); st = corri(st, 3, giu);
   assert.equal(st.s, 0); assert.equal(st.i, 0); assert.equal(S.marmittaRossa(st.h, 0), 0);
 });
+
+test('marmitta: tempi per auto (v0.285): normale di serie 16-17 s, turbo di serie ~14, un po\' modificata 10-12, tanto 5-9', () => {
+  const S = new Function(src + ';return { marmittaRossa, marmittaCalore, marmittaTempi, flameTier };')();
+  const su = { rpm: 6400, lim: 6500, gas: 1, acceso: true, tier: 0 };
+  const quanto = (score) => { const tp = S.marmittaTempi(score); let st = { s: 0, h: 0 }, t = 0; while (S.marmittaRossa(st.h, 0, tp) < 0.99 && t < 60) { st = S.marmittaCalore(st, 0.05, { ...su, tempi: tp }); t += 0.05; } return t; };
+  const asp = S.flameTier({ tune: { pw: 1 } }, 1).score, tur = S.flameTier({ tune: { pw: 1, turbo: { max: 0.6 } } }, 1).score;
+  const t0 = quanto(asp), t1 = quanto(tur), t2 = quanto(1), t3 = quanto(3);
+  assert.ok(t0 > 15.5 && t0 < 17.5, 'normale di serie ' + t0);
+  assert.ok(t1 > 13 && t1 < 15, 'turbo di serie ' + t1);
+  assert.ok(t2 > 10 && t2 < 12, 'un po\' modificata ' + t2);
+  assert.ok(t3 > 5 && t3 < 9 && quanto(9) >= 4.5, 'tanto modificata ' + t3);
+  const tp = S.marmittaTempi(asp); assert.ok(Math.abs(tp.sale / tp.T - 0.3) < 1e-9, 'stesse proporzioni: un terzo il calore sotto');
+});

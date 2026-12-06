@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.284**
+**Versione attuale: v0.285**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -312,3 +312,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.282 · 06/12/2026 · cognato · **Cambi di Luca Tuning a cinque livelli e cambiata vera**: su tutte le auto originale, marce lunghe, finale regolabile, da corsa a 6 marce regolabili, doppia frizione a 7; con la frizione automatica la cambiata dura da 0,4 s (serie) a 0,08 s (doppia frizione): giri che scendono, innesto, coppia che torna; innesto gommoso «glung» di serie, secco «ta-tac» da corsa.
 - v0.283 · 06/12/2026 · cognato · **Scarico silenzioso = suono originale**: con la valvola chiusa niente botti, scoppi, borbottio, ritmo del limitatore né fiamme; scarico, catalizzatore, aspirazione, valvola e wastegate suonano di serie, fischio del turbo più basso, qualche dB in meno. Aperto: tutto come prima
 - v0.284 · 06/12/2026 · proprietario · **Gare in strada**: ogni tanto (più spesso di notte, solo nei tratti liberi o a 150-160) un'auto preparata ti si affianca, sfanala e sgasa con lo scoppio: sfida a sprint fino al traguardo o a stacco di 200 m, puntata fino al tetto dei km (mai a credito), conto alla rovescia, rivale rosso sul radar, traguardo e distacco, incidente = persa, volanti che possono inseguirti, tre traguardi; si spengono in Impostazioni → Guida.
+- v0.285 · 06/12/2026 · cognato · **Marmitta, tempi per auto e più lunghi**: secondi di limitatore per lo scarico incandescente dalla preparazione: normale di serie ~16,5 s, turbo di serie ~14, un po' modificata 10-12, tanto modificata 9 → 5; stesse proporzioni (un terzo il calore sotto l'auto), si allunga anche il raffreddamento

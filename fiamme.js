@@ -66,8 +66,8 @@ function marmittaPasso(h, dt, o) {
   return n;
 }
 // quanto è rosso il terminale (0 freddo, 1 incandescente), con una curva morbida tra inizio e picco
-function marmittaRossa(h, tier) {
-  const t = Math.max(0, Math.min(2, tier | 0)), a = MARMITTA.inizio[t], b = MARMITTA.picco[t];
+function marmittaRossa(h, tier, tp) {
+  const t = Math.max(0, Math.min(2, tier | 0)), a = tp ? tp.a : MARMITTA.inizio[t], b = tp ? tp.b : MARMITTA.picco[t];
   const u = Math.max(0, Math.min(1, ((h || 0) - a) / (b - a)));
   return u * u * (3 - 2 * u);
 }
@@ -82,19 +82,33 @@ function marmittaRossa(h, tier) {
 // resta dov'è arrivato e si spegne TUTTO INSIEME (`i`: intensità 1 → 0), un filo più a lungo verso il motore (lo fa il disegno,
 // fxSottoCalore). Mollando, la marmitta comincia subito a raffreddarsi e il calore sotto con lei: arriva a zero quando la marmitta
 // è tornata al minimo più `coda` s (sfumatura morbida, lineare); a marmitta fredda si spegne in `coda` s. Spento del tutto, `s` torna a 0.
-MARMITTA.sotto = { sale: [3.5, 2.8, 2], accende: 0.35, coda: 2.2 };   // s per arrivare dal motore alla marmitta tirando; s per accendersi; coda dello spegnimento
+MARMITTA.sotto = { sale: [3.5, 2.8, 2], accende: 0.35, coda: 2.2 };
+// v0.285 (Luca): tempi per auto, più lunghi. Secondi di limitatore per avere lo scarico incandescente (calore che corre sotto +
+// marmitta che si arrossa), dal punteggio di preparazione di flameTier (potenza, turbo, centralina, scarico): normale di serie
+// 16-17 s, turbo di serie ~14, un po' modificata 10-12, tanto modificata 9 → 5. Le proporzioni restano quelle di prima: un
+// terzo il calore che corre sotto l'auto (`quota`), il resto la marmitta; anche il raffreddamento si allunga con lei.
+MARMITTA.tempo = [[0, 16.5], [0.3, 14.5], [0.45, 14], [0.5, 12], [2, 10], [2.01, 9], [3, 7], [4.5, 5]];
+MARMITTA.quota = 0.3;
+function marmittaTempi(score) {
+  const P = MARMITTA.tempo, x = Math.max(0, score || 0);
+  let T = P[P.length - 1][1];
+  for (let k = 1; k < P.length; k++) if (x <= P[k][0]) { const [x0, y0] = P[k - 1], [x1, y1] = P[k]; T = y0 + (y1 - y0) * (x - x0) / (x1 - x0); break; }
+  const a = MARMITTA.inizio[0];
+  return { T, sale: T * MARMITTA.quota, a, b: a + T * (1 - MARMITTA.quota) };
+}   // s per arrivare dal motore alla marmitta tirando; s per accendersi; coda dello spegnimento
 function marmittaCalore(st, dt, o) {
-  const t = Math.max(0, Math.min(2, (o && o.tier) | 0)), M = MARMITTA, a = M.inizio[t], top = M.picco[t] + M.margine;
+  const t = Math.max(0, Math.min(2, (o && o.tier) | 0)), M = MARMITTA, tp = o && o.tempi;   // tempi = marmittaTempi(score) (v0.285)
+  const a = tp ? tp.a : M.inizio[t], b = tp ? tp.b : M.picco[t], top = b + M.margine, sale = tp ? tp.sale : M.sotto.sale[t];
   const tira = !!(o && o.acceso && o.gas >= M.gas && o.rpm >= o.lim - M.banda);
   let s = Math.max(0, Math.min(1, (st && st.s) || 0)), h = Math.max(0, Math.min(top, (st && st.h) || 0));
   let i = st && st.i != null ? Math.max(0, Math.min(1, st.i)) : (s > 0 ? 1 : 0);
   if (tira) {
     i = Math.min(1, i + dt / M.sotto.accende);
-    if (s < 1) s = Math.min(1, s + dt / M.sotto.sale[t]);
+    if (s < 1) s = Math.min(1, s + dt / sale);
     else h = Math.min(top, Math.max(h, a) + dt);              // la marmitta parte dal minimo quando il calore arriva
   } else {
     h = Math.max(0, h - dt * M.fredda);
-    const resta = Math.max(0, Math.min(h, M.picco[t]) - a) / M.fredda;   // secondi alla marmitta per tornare al minimo
+    const resta = Math.max(0, Math.min(h, b) - a) / M.fredda;   // secondi alla marmitta per tornare al minimo
     i = Math.max(0, i - dt * i / Math.max(0.05, resta + M.sotto.coda * i));   // cala insieme alla marmitta, poi la coda
     if (i < 0.004) { i = 0; s = 0; }
   }
@@ -636,4 +650,4 @@ function fiammaCopione(tipo, tier, rn, scala, opt) {
 }
 // generatore con seme (mulberry32): per le prove e per riprodurre una scena
 function fiammaRnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-if (typeof window !== 'undefined') Object.assign(window, { flameTier, flameStyle, flameVariant, flamePalFor, FLAME_TIERS, FLAME_BIG_RPM, MARMITTA, marmittaPasso, marmittaRossa, marmittaCalore, FIAMME_KIT, fiammeKit, fiammeMonta, fiammeScegli, fiammePal, FIAMME_COLORI, fiammeAdatta, fiammeInfo, fiammeColore, fiammeColoreMonta, fiammeMigra, FIAMME_TIPI, fiammaTipo, fiammaPalTipo, fiammaCopione, fiammaRnd, FIAMME_LUNGHEZZE, fiammeLunghezza, fiammeRegola, FIAMME_STILI, FIAMME_QUANDO, fiammeQuando, fiammeQuandoSet, fiammeMomenti, fiammaMom, fiammaPref });
+if (typeof window !== 'undefined') Object.assign(window, { flameTier, flameStyle, flameVariant, flamePalFor, FLAME_TIERS, FLAME_BIG_RPM, MARMITTA, marmittaPasso, marmittaRossa, marmittaCalore, marmittaTempi, FIAMME_KIT, fiammeKit, fiammeMonta, fiammeScegli, fiammePal, FIAMME_COLORI, fiammeAdatta, fiammeInfo, fiammeColore, fiammeColoreMonta, fiammeMigra, FIAMME_TIPI, fiammaTipo, fiammaPalTipo, fiammaCopione, fiammaRnd, FIAMME_LUNGHEZZE, fiammeLunghezza, fiammeRegola, FIAMME_STILI, FIAMME_QUANDO, fiammeQuando, fiammeQuandoSet, fiammeMomenti, fiammaMom, fiammaPref });
