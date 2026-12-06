@@ -120,12 +120,23 @@ class EngineDSP {
     // schiocco, colpo sordo, boato dell'auto) più l'onda d'urto a N dell'inizio, con un corpo nei medi bassi che si sente anche
     // dalle casse piccole; arriva all'uscita a parte. Senza il flag tutto come prima
     this.popClean = 0; this.pcBP = new BQ(); this.pcLP = new BQ().set('lp', 6500, 0.7, sr); this.pcHP = new BQ().set('hp', 55, 0.7, sr);
-    this.pcCab = new BQ().set('lp', 2400, 0.7, sr); this.popG = 0.85; this.popNext = 0;
+    this.pcCab = new BQ().set('lp', 2400, 0.7, sr); this.popG = 0.72; this.popNext = 0;   // v0.267: 0,72 (era 0,85) con la raffica nuova
+    // v0.267, misurato sul video di botti che piace a Luca (docs/bang/RIFERIMENTO.md): il botto vero è una raffica di rumore larga
+    // (forte da 150 Hz a 6 kHz, il massimo tra 400 Hz e 2,5 kHz) che resta piena 12-20 ms e poi crolla (−10 dB a 30 ms, −15 a 50),
+    // più una coda morbida di strada (−7 dB a 30 ms, −21 a 100 ms, sfuma in 0,4-1 s secondo l'ambiente) che non è un'eco a ripetizioni.
+    // pcPk: rumore rosa (Kellet); pcBoHP/pcBoLP: la banda del corpo; coda a destra e a sinistra con rumori diversi (si apre ai lati)
+    this.pcPk = [0, 0, 0]; this.pcBoHP = new BQ(); this.pcBoHP2 = new BQ(); this.pcBoLP = new BQ(); this.pcBoLP2 = new BQ();
+    this.pcTlL = [new BQ(), new BQ()]; this.pcTlR = [new BQ(), new BQ()]; this.pcTdL = new BQ(); this.pcTdR = new BQ(); this.pcTlCab = [new BQ().set('lp', 1600, 0.7, sr), new BQ().set('lp', 1600, 0.7, sr)];
+    this.pcFl = 0; this.pcFlT = 0; this.pcRaf = 4;
+    // il botto «buca» il motore: per un attimo motore e borbottio scendono (fino a −4,4 dB, si riprendono in ~0,25 s), come nel video
+    // dove il botto sta 10-14 dB sopra il resto. pcDk: inviluppo che segue la raffica
+    this.pcDk = 0; this.pcDkA = 1 - Math.exp(-1 / (sr * 0.001)); this.pcDkR = 1 - Math.exp(-1 / (sr * 0.25));
+    this.botto = { hold: 0.011, holdA: 0.007, tau: 0.009, corpo: 0.42, coda: 1.5, codaRT: [0.38, 0.55, 0.9], codaK: [1, 0.8, 0.6], bur: 0.5 };
     this.pops = []; this.popV = []; this.popEnv = 0; this.popB = { f: 1, crack: 1, len: 1, thump: 1, vary: 1, boom: 0, bf: 1, mid: 1 };
     this.bV = []; for (let q = 0; q < 5; q++) this.bV.push({ e: 0, dec: 0, ph: 0, f: 80, ft: 50, fd: 0, n: 0, lc: 0.1, ne: 0, nd: 0 });   // voci del borbottio (gorgoglio al rilascio)
     this.burG = 0.75; this.burK = 1; this.popMute = 1;   // popMute 0: i botti li suona bang.js (v0.253), qui si contano soltanto                  // burK: borbottio sintetizzato abbassato quando lo fa un campione (campioni.js)
     this.burLPc = new BQ().set('lp', 1700, 0.7, sr); this.burLPo = new BQ().set('lp', 4200, 0.7, sr); this.burHP = new BQ().set('hp', 40, 0.7, sr);
-    for (let q = 0; q < 6; q++) this.popV.push({ nwI: 0, nwT: 0, nwA: 0, e: 0, dec: 0, f: 68, tf: 88, ph: 0, th: 0, n: 0, nc: 1, nk: 1, br: 1, tk: 1, bE: 0, bA: 0, bDec: 0, bF: 50, bT: 50, bPh: 0, bN1: 0, bN2: 0, bLc: 0.05 });
+    for (let q = 0; q < 6; q++) this.popV.push({ boH: 0, bo: 0, boD: 0, tb: 0, td: 0, tbD: 0, tdD: 0, nwI: 0, nwT: 0, nwA: 0, e: 0, dec: 0, f: 68, tf: 88, ph: 0, th: 0, n: 0, nc: 1, nk: 1, br: 1, tk: 1, bE: 0, bA: 0, bDec: 0, bF: 50, bT: 50, bPh: 0, bN1: 0, bN2: 0, bLc: 0.05 });
 
     // motorino d'avviamento, pompa benzina
     this.stPh = 0; this.stLP = new BQ().set('lp', 900, 0.7, sr); this.pumpPh = 0; this.pumpLP = new BQ().set('lp', 600, 0.7, sr);
@@ -215,6 +226,13 @@ class EngineDSP {
     // mid: quanto dello scoppio passa dal tubo e dal silenziatore (la parte che suona da petardo)
     this.popB = Object.assign({ f: 1, crack: 1, len: 1, thump: 1, vary: 1, boom: 0, bf: 1, mid: 1 }, v.pop || {});
     this.pcBP.set('bp', 230 * this.popB.f, 1.1, sr);                   // botto pulito: il corpo nei medi bassi, all'altezza dei botti di quest'auto
+    {  // raffica del botto: un po' più cupa per chi ha i botti bassi, più chiara per chi schiocca
+      const bf = this.popB.f, bc = Math.min(1.4, Math.max(0.6, this.popB.crack));
+      this.pcBoHP.set('hp', 130 * bf, 0.7, sr); this.pcBoHP2.set('hp', 90 * bf, 0.6, sr);
+      this.pcBoLP.set('lp', 4800 * Math.sqrt(bf) * bc, 0.6, sr); this.pcBoLP2.set('lp', 7000 * bc, 0.7, sr);
+      for (const t of [this.pcTlL, this.pcTlR]) { t[0].set('bp', 1300 * Math.sqrt(bf), 0.5, sr); t[1].set('lp', 4200, 0.6, sr); }
+      this.pcTdL.set('bp', 380 * Math.sqrt(bf), 0.6, sr); this.pcTdR.set('bp', 420 * Math.sqrt(bf), 0.6, sr);
+    }
     this.vc = { diesel: v.diesel || 0, pulse: v.pulse || 1, rough: v.rough || 0, howl: v.howl || 0, metal: v.metal || 0, boomRpm: v.boomRpm || 3300, hiRpm: v.hiRpm || 6800 };
     const L = v.mani || (this.nCyl === 3 ? [0.66, 0.6, 0.66, 0.6, 0.6, 0.6] : this.nCyl === 5 ? [0.56, 0.50, 0.46, 0.50, 0.56] : this.nCyl === 4 ? [0.62, 0.58, 0.58, 0.62, 0.6, 0.6] : twin ? [0.44, 0.35, 0.30, 0.32, 0.37, 0.47] : [0.88, 0.86, 0.84, 0.84, 0.86, 0.88]);
     const split = v.split != null ? v.split : twin ? 0.22 : 0;
@@ -381,9 +399,13 @@ class EngineDSP {
 
   addPop(big) {
     if (this.pops.length > 12) return;
-    // botto pulito: quelli che nascono da soli (rilascio, limitatore) almeno 80-180 ms l'uno dall'altro: a raffica si fondono e grattano.
+    // botto pulito: quelli che nascono da soli (rilascio, limitatore) almeno 110-180 ms (v0.267; prima 80-180) l'uno dall'altro: a raffica si fondono e grattano.
     // Quelli chiesti dal gioco (una fiamma, un taglio del ritmo) passano sempre
-    if (this.popClean && !this.popAsk) { const t = this.k / this.sr; if (t < this.popNext) return; this.popNext = t + 0.08 + 0.1 * Math.abs(this.r()); }
+    if (this.popClean && !this.popAsk) {   // v0.267: a raffiche come nel video, 3-7 botti a 110-180 ms, poi 0,25-0,9 s di pausa
+      const t = this.k / this.sr; if (t < this.popNext) return;
+      if (--this.pcRaf > 0) this.popNext = t + 0.11 + 0.07 * Math.abs(this.r());
+      else { this.pcRaf = 3 + (Math.abs(this.r()) * 5 | 0); this.popNext = t + 0.25 + 0.65 * Math.abs(this.r()); }
+    }
     const d = Math.round((0.002 + this.r() * 0.5 * 0.03 + 0.015) * this.sr);
     let a = big ? 1.3 + 0.9 * Math.abs(this.r()) : 0.45 + 0.55 * Math.abs(this.r());
     if (this.cfg.fx && this.cfg.fx.pop) a *= 0.3;
@@ -411,7 +433,8 @@ class EngineDSP {
     if (Math.abs(this.r()) < 0.22 * k) this.pops.push(Object.assign({}, P, { d: P.d + Math.round((0.006 + 0.008 * Math.abs(this.r())) * this.sr), a: a * (0.35 + 0.25 * Math.abs(this.r())), f: f * 1.06, len: len * 0.7 }));   // doppio colpo: pa-pam
     else if (!big && this.popClean && Math.abs(this.r()) < 0.12 * k) {   // botto pulito: «pa-pa-pam», due o tre colpi distinti (non il ronzio di prima)
       let dd = P.d; const n = Math.abs(this.r()) < 0.5 ? 2 : 1;
-      for (let q = 0; q < n; q++) { dd += Math.round((0.035 + 0.035 * Math.abs(this.r())) * this.sr); this.pops.push(Object.assign({}, P, { d: dd, a: a * (0.55 - 0.15 * q), f: f * (1.05 + 0.08 * q), len: len * 0.8 })); }
+      for (let q = 0; q < n; q++) { dd += Math.round((0.06 + 0.03 * Math.abs(this.r())) * this.sr);   // v0.267: 60-90 ms (video)
+        this.pops.push(Object.assign({}, P, { d: dd, a: a * (0.55 - 0.15 * q), f: f * (1.05 + 0.08 * q), len: len * 0.8 })); }
     }
     else if (!big && Math.abs(this.r()) < 0.12 * k) {     // crepitio: tre-cinque schiocchi piccoli in fila
       let dd = P.d; const n = 3 + Math.floor(Math.abs(this.r()) * 3);
@@ -629,6 +652,12 @@ class EngineDSP {
           let w = this.popV[0]; for (const vv of this.popV) if (vv.e < w.e) w = vv;
           w.e = Math.min(2.5, pp.a); w.dec = Math.exp(-1 / (sr * 0.014 * pp.len * (this.popClean ? 1.5 : 1))); w.f = pp.f; w.tf = pp.tf; w.ph = 0; w.th = 0;
           w.nwI = 0; w.nwT = Math.round((0.0011 + 0.0009 * Math.min(1, pp.a / 2)) * sr); w.nwA = Math.min(2.5, pp.a);   // onda d'urto a N (1-2 ms): lo schiocco che dà il botto
+          if (this.popClean) {   // raffica piena per 11-18 ms (le grosse di più), poi giù; coda di strada secondo l'ambiente
+            const Bt = this.botto, a = Math.min(2.5, pp.a), lk = Math.sqrt(Math.max(0.45, pp.len)), ev = this.env > 0 ? this.env : 0;
+            w.bo = a; w.boH = Math.round((Bt.hold + Bt.holdA * Math.min(1, a / 2)) * lk * sr); w.boD = Math.exp(-1 / (sr * Bt.tau * lk));
+            const rt = Bt.codaRT[ev] * (0.85 + 0.3 * Math.min(1, a / 2));
+            w.tb = a * Bt.coda * Bt.codaK[ev]; w.tbD = Math.exp(-6.9 / (sr * rt * 0.5)); w.td = w.tb * 0.8; w.tdD = Math.exp(-6.9 / (sr * rt));
+          }
           w.nc = pp.nc; w.nk = Math.sqrt((2 - pp.nc) / pp.nc); w.n = 0; w.br = pp.br; w.tk = pp.tk;
           w.bE = Math.min(2.5, pp.a) * pp.bk; w.bA = 0;
           if (pp.bk > 0) {
@@ -639,10 +668,12 @@ class EngineDSP {
           this.pops.splice(q, 1);
         }
       }
-      let pop = 0, popC = 0, popT = 0, popE = 0, popB = 0, nw = 0;
+      let pop = 0, popC = 0, popT = 0, popE = 0, popB = 0, nw = 0, boE = 0, tbE = 0, tdE = 0;
       const bG = 1 - Math.exp(-1 / (sr * 0.025)), bAt = 1 - Math.exp(-1 / (sr * 0.0015));
       for (let q = 0; q < 6; q++) {
         const vv = this.popV[q];
+        if (vv.bo > 1e-4) { boE += vv.bo; if (vv.boH > 0) vv.boH--; else vv.bo *= vv.boD; }
+        if (vv.tb > 1e-4 || vv.td > 1e-4) { tbE += vv.tb; tdE += vv.td; vv.tb *= vv.tbD; vv.td *= vv.tdD; }
         if (vv.bE > 1e-4) {
           vv.bPh += vv.bF / sr; vv.bF += (vv.bT - vv.bF) * bG; vv.bA += (1 - vv.bA) * bAt;
           vv.bN1 += vv.bLc * (nz3 - vv.bN1); vv.bN2 += vv.bLc * (vv.bN1 - vv.bN2);
@@ -670,12 +701,28 @@ class EngineDSP {
       // botto pulito: corpo nei medi bassi + un po' di voce intera (il colpo a ~70 Hz) + onda d'urto + schiocco + colpo sordo + boato corto,
       // tolto il sotto i 55 Hz (lì c'è solo pressione che fa picchi e dalle casse non si sente); in abitacolo attraverso la scocca, col cofano aperto più lontano. Va all'uscita a parte (vedi in fondo)
       const crackR = this.crackHP.p(popC);
-      let popDry = 0;
+      let popDry = 0, popTL = 0, popTR = 0;
       if (this.popClean) {
-        let pd = this.pcBP.p(pop) * 3.8 + pop * 0.1 + this.pcLP.p(nw) * 0.28 + crackR * 0.42 * this.popB.crack + Math.max(-0.5, Math.min(0.5, popT)) * 0.55 + popB * 0.1;
+        // v0.267: la raffica di rumore rosa (corpo del botto, che sfarfalla come un'esplosione), sopra la voce di prima più bassa
+        let bo = 0;
+        if (boE > 1e-4) {
+          const pk = this.pcPk; pk[0] = 0.99765 * pk[0] + nz * 0.099046; pk[1] = 0.963 * pk[1] + nz * 0.2965164; pk[2] = 0.57 * pk[2] + nz * 1.0526913;
+          const pink = pk[0] + pk[1] + pk[2] + nz * 0.1848;
+          if (--this.pcFlT <= 0) { this.pcFl = 0.55 + 0.9 * Math.abs(this.r()); this.pcFlT = 40 + (Math.abs(this.r()) * 140 | 0); }   // sfarfallio ogni 1-4 ms
+          bo = this.pcBoLP2.p(this.pcBoLP.p(this.pcBoHP2.p(this.pcBoHP.p(pink)))) * Math.min(2.5, boE) * this.pcFl * this.botto.corpo;
+        }
+        let pd = bo + this.pcBP.p(pop) * 1.6 + this.pcLP.p(nw) * 0.28 + crackR * 0.3 * this.popB.crack + Math.max(-0.5, Math.min(0.5, popT)) * 0.4 + popB * 0.08;
         pd = this.pcHP.p(pd);
         if (cfg.view === 0) pd = this.pcCab.p(pd) * 1.2; else if (cfg.view === 2) pd *= 0.45;
         popDry = pd * this.popMute;
+        { const tg = Math.min(1, boE * 0.8) * this.popMute; this.pcDk += (tg - this.pcDk) * (tg > this.pcDk ? this.pcDkA : this.pcDkR); }
+        if (tbE + tdE > 1e-4) {   // coda di strada: chiara che si spegne in fretta + cupa che resta, diversa a destra e a sinistra
+          const nl = this.r(), nr = this.r();
+          let tl = this.pcTlL[1].p(this.pcTlL[0].p(nl)) * tbE + this.pcTdL.p(nl) * tdE * 1.3;
+          let tr = this.pcTlR[1].p(this.pcTlR[0].p(nr)) * tbE + this.pcTdR.p(nr) * tdE * 1.3;
+          if (cfg.view === 0) { tl = this.pcTlCab[0].p(tl) * 0.8; tr = this.pcTlCab[1].p(tr) * 0.8; } else if (cfg.view === 2) { tl *= 0.4; tr *= 0.4; }
+          popTL = tl * this.popMute; popTR = tr * this.popMute;
+        }
       }
       const pOld = this.popClean ? 0 : this.popMute;                   // il botto di prima (tubo, eco, tetto dell'uscita), senza il flag
       x += pop * 0.9 * this.popB.mid * pOld;
@@ -924,7 +971,7 @@ class EngineDSP {
       // in abitacolo coi finestrini aperti lo scarico e la strada entrano più forti
       if (cab) out += (exh * M.exh * 0.6 + road * 0.45 + tire * 0.4) * wo;
       // il borbottio ha il suo livello, non passa dal mix del motore. Col botto pulito (v0.262) va all'uscita a parte anche lui: niente eco
-      const burDry = this.popClean ? bur * this.burG * this.burK : 0;
+      const burDry = this.popClean ? bur * this.burG * this.burK * this.botto.bur : 0;   // v0.267: borbottio più basso sotto i botti (nel video tra un botto e l'altro c'è quasi silenzio)
       out = out * M.g + (this.popClean ? 0 : bur * this.burG * this.burK) + 1e-18;
       // solo per le prove (strumenti/ascolta.mjs, SOLO=turbo|fischio|aria|aspirazione|cambio|valvola|scarico): un componente da solo
       if (this.solo) { const st = { turbo: (turbo * this.fxT + air) * M.turbo + surge * (M.turbo + M.bov) * this.fxS, fischio: turbo * this.fxT * M.turbo, aria: air * M.turbo, aspirazione: intake * M.intake, cambio: gear * M.gear, valvola: bov * M.bov * this.fxB + surge * (M.turbo + M.bov) * this.fxS, scarico: exh * M.exh * cabK + boom * M.boom * cabK }; if (st[this.solo] !== undefined) out = st[this.solo] * M.g + 1e-18; }
@@ -959,9 +1006,13 @@ class EngineDSP {
       const w = side * 0.5 * M.width;
       const eo = cab ? 1 + 4 * wo : 1, ro = cab ? 1 + 2.5 * wo : 1;   // finestrino aperto: l'eco della città e della galleria entra
       // il botto pulito arriva qui da solo: niente eco, niente riverbero, niente tetto del motore (solo uno morbido suo, oltre ~0,5)
-      const pdo = (popDry ? 0.98 * Math.tanh(popDry * cfg.vol * this.popG / 0.98) : 0) + (burDry ? 0.9 * Math.tanh(burDry * g) : 0);
-      outL[i] = Math.tanh((out - w + el * M.er * eo + wl * this.rvWet * ro) * g) * 0.9 + pdo;
-      outR[i] = Math.tanh((out + w + er * M.er * eo + wr * this.rvWet * ro) * g) * 0.9 + pdo;
+      // v0.267: la coda di strada del botto (popTL/popTR) entra qui con lui, diversa per lato
+      const dk = this.popClean ? 1 - 0.4 * this.pcDk : 1;   // v0.267: il motore si fa da parte sotto il botto
+      const pg = cfg.vol * this.popG / 0.98, bd = burDry ? 0.9 * Math.tanh(burDry * g) * dk : 0;
+      const pdL = (popDry || popTL ? 0.98 * Math.tanh((popDry + popTL) * pg) : 0) + bd;
+      const pdR = (popDry || popTR ? 0.98 * Math.tanh((popDry + popTR) * pg) : 0) + bd;
+      outL[i] = Math.tanh((out - w + el * M.er * eo + wl * this.rvWet * ro) * g) * 0.9 * dk + pdL;
+      outR[i] = Math.tanh((out + w + er * M.er * eo + wr * this.rvWet * ro) * g) * 0.9 * dk + pdR;
     }
   }
 }

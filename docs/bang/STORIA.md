@@ -30,3 +30,18 @@
 - Online: nessuna registrazione vera di botti con licenza libera raggiungibile da qui (i pacchetti di backfire trovati sono a
   pagamento); dalla letteratura sul suono procedurale (esplosioni, spari) l'idea dell'onda d'urto a N all'inizio.
 
+## v0.267 · 06/12/2026 · cognato (Luca)
+- Luca manda il video di riferimento (short «Top 5 pops and Bangs from cars»): vuole i botti così, «come fragore, volume, eco».
+  Misure in `RIFERIMENTO.md`: il botto vero è una raffica di rumore larga che resta piena 12-20 ms e poi crolla, con una coda di
+  strada morbida senza ripetizioni, a raffiche di 3-7 botti a ~150 ms con le pause.
+- **Botto pulito rifatto** in `dsp.js` (solo con `fx.popClean`, quello di serie): raffica di rumore rosa (banda 130 Hz-7 kHz,
+  più cupa o più chiara secondo `voice.pop.f` e `crack`) piena 11-18 ms che sfarfalla ogni 1-4 ms, poi giù (tau 9 ms), sopra la
+  voce di prima più bassa; onda d'urto a N come prima. Coda di strada diversa a destra e a sinistra (si apre ai lati, non è un
+  rimbalzo): −7 dB a 30 ms, −21 a 100 ms in strada, più lunga e più bassa in città e in galleria (`botto.codaRT`, `codaK`).
+  Il botto fa abbassare motore e borbottio per un attimo (fino a −4,4 dB, `pcDk`); borbottio a metà sotto i botti
+  (`botto.bur`); botti nati da soli a raffiche (3-7 a 110-180 ms, poi 0,25-0,9 s, `pcRaf`), «pa-pa-pam» a 60-90 ms.
+  `popG` 0,72 (era 0,85): niente tetto, niente saturazione. Manopole in `this.botto` nel costruttore.
+- Campioni `mappa/pop_bang` e `limitatore/colpi` rifatti con la stessa ricetta (`botto_strada` in
+  `strumenti/campioni_pezzi.py`, senza saturazione né slap), `CMP_VER` 6.
+- `strumenti/ascolta.mjs`: l'ambiente (5° argomento) e `POPS` non arrivavano più alla prova (erano finiti in un commento).
+

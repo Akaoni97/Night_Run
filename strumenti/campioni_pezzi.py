@@ -472,6 +472,69 @@ def bang(seed, p):
     return fade(trim(out), 0.0003, 0.04)
 
 
+def rosa(n, r):
+    """rumore rosa (energia uguale per ottava)"""
+    X = np.fft.rfft(r.standard_normal(n))
+    f = np.fft.rfftfreq(n, 1 / SR)
+    X[1:] /= np.sqrt(f[1:])
+    X[0] = 0
+    y = np.fft.irfft(X, n)
+    return y / (np.std(y) + 1e-12)
+
+
+def botto_strada(seed, p):
+    """v0.267, misurato sul video di botti che piace a Luca (docs/bang/RIFERIMENTO.md), stessa ricetta del botto pulito di dsp.js:
+    onda d'urto a N (1-2 ms), raffica di rumore larga (forte 150 Hz-6 kHz, massimo 400 Hz-2,5 kHz) piena per 11-18 ms che
+    sfarfalla, poi giù (tau 9 ms), un colpo sordo sotto e una coda morbida di strada (non un'eco a ripetizioni).
+    A volte due o tre colpi a 60-90 ms («pa-pa-pam», come nel video)"""
+    r = R(seed)
+    out = np.zeros(nlen(1.0))
+    n = 1
+    q = r.random()
+    if q < p.get('ptre', 0.12):
+        n = 3
+    elif q < p.get('ptre', 0.12) + p.get('pdouble', 0.3):
+        n = 2
+    t0 = 0.003
+    for k in range(n):
+        a = (1.0 if k == 0 else 0.6 + 0.25 * r.random()) * (0.85 + 0.15 * r.random())
+        big = k == 0
+        L = nlen(0.12)
+        t = ts(L)
+        hold = (p.get('hold', 0.011) + p.get('holdA', 0.007) * (1.0 if big else 0.5)) * (0.85 + 0.3 * r.random())
+        env = np.where(t < hold, 1.0, np.exp(-(t - hold) / p.get('tau', 0.009)))
+        fl = np.ones(L)                                      # sfarfallio ogni 1-4 ms: l'esplosione non è un fruscio liscio
+        i = 0
+        while i < L:
+            m = nlen(0.001 + 0.003 * r.random())
+            fl[i:i + m] = 0.55 + 0.9 * r.random()
+            i += m
+        fl = lp(fl, 900, 1)
+        fc = p.get('fc', 1.0) * (0.9 + 0.2 * r.random())
+        b = rosa(L, r)
+        b = lp(lp(hp(hp(b, 130 * fc, 2), 90 * fc, 2), p.get('lpf', 6000) * np.sqrt(fc), 2), 9000 * p.get('br', 1.0), 2)
+        burst = b * env * fl
+        nw = nlen(0.0011 + 0.0009 * a)                       # onda d'urto a N
+        nwv = np.zeros(L)
+        nwv[:nw] = np.linspace(1, -1, nw)
+        nwv = lp(nwv, 6500, 2)
+        th = lp(r.standard_normal(L), 140 * fc, 4) * np.exp(-t / 0.022) * np.minimum(1, t / 0.0015)
+        y = burst / (np.max(np.abs(burst)) + 1e-12) + p.get('gn', 0.7) * nwv + p.get('gt', 0.5) * th / (np.max(np.abs(th)) + 1e-12)
+        add(out, y * a, nlen(t0))
+        t0 += 0.06 + 0.03 * r.random()
+    # coda di strada: chiara che si spegne in fretta, cupa che resta (dsp.js fa lo stesso, lì diversa a destra e sinistra)
+    Lt = nlen(0.9)
+    t = ts(Lt)
+    rt = p.get('rt', 0.45)
+    tb = reson(r.standard_normal(Lt), 1300 * np.sqrt(p.get('fc', 1.0)), 0.5)
+    tb = lp(tb, 4200, 2) * np.exp(-6.9 * t / (rt * 0.5))
+    td = reson(r.standard_normal(Lt), 400 * np.sqrt(p.get('fc', 1.0)), 0.6) * np.exp(-6.9 * t / rt)
+    tail = (tb + 1.3 * td) * np.minimum(1, t / 0.006)
+    tail = tail / (np.std(tail[:nlen(0.03)]) + 1e-12)
+    add(out, tail * p.get('coda', 0.12), nlen(0.003))
+    return fade(trim(out), 0.0002, 0.05)
+
+
 def series(seed, p):
     """raffica regolare o caotica: mitragliatrice, capodanno, crackle"""
     r = R(seed)
@@ -681,6 +744,9 @@ BANGP = {
     'stutter': dict(f1=28, bt=0.11, mf=330, mt=0.04, crf=900, crt=0.005, tf=42, gc=0.7, gb=1.2, gm=0.6, gt=1.4, drive=2.6, seq=(1, 2), dt=0.05, lp=5000),
 }
 
+# v0.267: il botto misurato sul video (docs/bang/RIFERIMENTO.md): pop & bang della centralina e colpi del limitatore
+BOTTO_STRADA = dict(hold=0.011, holdA=0.007, tau=0.009, lpf=7500, gn=0.7, gt=0.45, coda=0.07, rt=0.45, pdouble=0.3, ptre=0.12)
+
 KITS = {}
 
 # (22/11) correzione di livello in dB per kit, dopo il rifacimento «meno robotico»: un colpo d'aria si sente più forte di un
@@ -690,7 +756,7 @@ KITS = {}
 LIVELLO = {
     'aspirazione/airbox': -3.1, 'scarico/borbottio': -2.0, 'scarico/cupo': -5.4, 'scarico/gorgoglio': -0.9,
     'scarico/scoppiettio': -1.1, 'valvola/stututu': -1.1,
-    'limitatore/colpi': 3.2, 'limitatore/stutter': 2.4, 'mappa/crackle': 1.3, 'mappa/pop_bang': 2.5,
+    'limitatore/stutter': 2.4, 'mappa/crackle': 1.3,   # v0.267: pop_bang e colpi senza saturazione (il «grattato»)
     'scarico/titanio': 1.6, 'valvola/gufo': 1.3,
     # v0.142: anelli rifatti con l'aria intorno alle note, riportati poco sotto la sonorità di prima
     # (chiave «kit:file» = solo quel file: qui i soli anelli, gli innesti restano com'erano)
@@ -734,13 +800,14 @@ for k, p in POPS.items():
     kit('scarico/' + k, sr=24000, main=lambda s, p=p: [burble(s + i, p) for i in range(6)])
 
 kit('mappa/crackle', sr=24000, main=lambda s: [series(s + i, BANGP['crackle']) for i in range(6)])
-kit('mappa/pop_bang', sr=24000, main=lambda s: [bang(s + i, BANGP['pop_bang']) for i in range(6)])
+kit('mappa/pop_bang', sr=24000, main=lambda s: [botto_strada(s + i, BOTTO_STRADA) for i in range(6)])   # v0.267: il botto del video
 kit('mappa/mitraglia', sr=24000, main=lambda s: [series(s + i, BANGP['mitraglia']) for i in range(6)])
 kit('mappa/petardi', sr=24000, main=lambda s: [series(s + i, BANGP['petardi']) for i in range(6)])
 kit('mappa/antilag', sr=24000, main=lambda s: [antilag(s + i, BANGP['antilag']) for i in range(6)])
 
-for k in ('colpi', 'due_step', 'fucilata', 'stutter'):
+for k in ('due_step', 'fucilata', 'stutter'):
     kit('limitatore/' + k, sr=24000, main=lambda s, k=k: [bang(s + i, BANGP[k]) for i in range(6)])
+kit('limitatore/colpi', sr=24000, main=lambda s: [botto_strada(s + i, dict(BOTTO_STRADA, pdouble=0.12, ptre=0)) for i in range(6)])   # v0.267: il botto del video
 
 DD = dict(modes=[(1900, 10, 1.0), (3300, 14, 0.7), (5600, 18, 0.4)], tf=130, dec=0.05, d2=0.007)
 SQ = dict(modes=[(1500, 9, 1.0), (2700, 12, 0.8), (4400, 16, 0.5), (7000, 20, 0.3)], tf=110, dec=0.07, d2=0.005)

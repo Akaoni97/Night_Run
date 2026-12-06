@@ -11,3 +11,9 @@
   `ffmpeg -i in.wav -af "acompressor=threshold=-8dB:ratio=4:attack=3:release=120:knee=6,alimiter=limit=0.97" out.mp3`
 - Nel gioco (console): `NightBang.suona('pieno')`, `NightBang.scelto`, `NightBang.n`, `NightBang.acceso(false)`;
   `localStorage.nr_bang_forza = 'secco'` fa suonare sempre quello.
+- **Botto pulito (v0.267) come il video**: il gioco intero (compressore e campioni) col copione `giro` e la misura dei botti:
+  `PULITO=1 NODE_PATH=/opt/npm-tools/node_modules node strumenti/ascolta_campioni.js golf '{"ecu":"popbang","exhaust":"catback","cat":"sport","__pops":1}' giro /tmp/golf.wav 1 1`
+  poi `python3 strumenti/bang/misura.py /tmp/golf.wav 7.6 10.2` (rilascio): forma, bande e stacco da confrontare con
+  `RIFERIMENTO.md`. Solo `dsp.js`: `SEL='{"ecu":"popbang"}' POPS=1 PULITO=1 node strumenti/ascolta.mjs golf rilascio /tmp/r.wav 1 1`.
+- Rifare i campioni della stessa famiglia: `python3 strumenti/campioni_pezzi.py mappa/pop_bang limitatore/colpi` (poi `CMP_VER`).
+

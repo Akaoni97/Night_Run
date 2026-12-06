@@ -1,10 +1,11 @@
 # Aperti del progetto bang
 
 ## Da sentire (Luca)
-- Il **botto pulito** (v0.262) sul PC vero: carattere, volume, quanti per rilascio. Si tara in `dsp.js` (`popG` livello,
-  `popNext` distanza tra i botti, la riga `pd = ...` per corpo, schiocco, colpo sordo, boato) e con `voice.pop` per auto.
-- Se piace di più il corpo più lungo di prima: allungare `w.dec` (fattore 1,5 col botto pulito) e `bDec` (0,75).
-- I campioni `mappa/pop_bang` asciutti: se sono troppi insieme al botto sintetizzato, abbassare `CMP.g.mappa`.
+- Il botto della v0.267 (come il video) sul PC vero: fragore, volume, coda. Si tara in `this.botto` di `dsp.js` (`corpo`
+  raffica, `coda` e `codaRT` la coda per strada/città/galleria, `codaK` quanto è forte la coda per ambiente, `bur` il
+  borbottio sotto), `popG` livello generale, `pcDk` quanto si abbassa il motore, `pcRaf`/`popNext` il ritmo delle raffiche.
+- Se la coda in galleria è troppa: `codaRT[2]` o `codaK[2]` più bassi.
+- I campioni `mappa/pop_bang` ora sono della stessa famiglia: se insieme al botto sintetizzato sono troppi, abbassare `CMP.g.mappa`.
 
 ## Da fare
 - Una registrazione vera con licenza libera (CC0) come base: da qui non se ne scaricano (rete chiusa, i pacchetti trovati sono

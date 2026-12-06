@@ -16,7 +16,7 @@
 //  Parte pura (provata in test/campioni.test.js): cmpInfo, cmpServe, cmpAuto, cmpRisolvi, cmpFx, cmpOwns, cmpPrezzo,
 //  cmpCompra, cmpMonta, cmpFiles, cmpIndiceI. Parte audio: CampioniPlayer (Web Audio). Parte grafica: NightCampioni.html.
 // ============================================================================
-const CMP_VER = 5;                         // alzalo quando cambi un file audio: i browser che l'hanno in memoria (sw.js) lo riscaricano
+const CMP_VER = 6;                         // v0.267: pop_bang e colpi rifatti col botto del video. Alzalo quando cambi un file audio: i browser che l'hanno in memoria (sw.js) lo riscaricano
 const CMP_DIR = 'audio/campioni/';
 const CMP = {
   k: 3.2,                                  // livello generale dei campioni sopra il motore sintetizzato (misurato con strumenti/ascolta_campioni.js). v0.156: era 1,1 e dopo il motore rifatto della v0.142 i campioni stavano 18-20 dB sotto: i cursori dei volumi non si sentivano

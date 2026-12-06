@@ -10,4 +10,3 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
-| Claude (per Luca) | Botti come nel video di Luca (forma, volume, coda di strada) | `dsp.js`, `audio/campioni/mappa/pop_bang`, `audio/campioni/limitatore/colpi`, `strumenti/campioni_pezzi.py`, `campioni.js` (CMP_VER), `test/bang.test.js`, `docs/bang/` | 06/12/2026 15:30 |

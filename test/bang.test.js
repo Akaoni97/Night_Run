@@ -76,25 +76,33 @@ const dspPop = (env, pulito, auto = 'v40') => {
   const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'suoni.js', 'cars.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
   const { EngineDSP, CARS } = new Function(src + ';return { EngineDSP, CARS };')();
   const c = CARS[auto], sel = Object.assign({}, c.presets[0].sel, { ecu: 'popbang' }), tp = c.params(sel);
-  const SR = 48000, d = new EngineDSP(SR), B = 128, N = SR, L = new Float32Array(N), bl = new Float32Array(B), br = new Float32Array(B);
+  const SR = 48000, d = new EngineDSP(SR), B = 128, N = SR, L = new Float32Array(N), R = new Float32Array(N), bl = new Float32Array(B), br = new Float32Array(B);
   d.msg({ cfg: { tune: tp.dsp, view: 1, vol: 0.8, pops: 1, fx: { popClean: pulito } } }); d.msg({ env });
   const p = { rpm: 0, charge: 0, air: 0, thr: 0, boost: 0, turbo: 0, cut: 0, ovr: 0, running: 0, starter: 0, speed: 0 };
-  for (let i = 0; i < N; i += B) { d.msg({ p, ev: [], pop: i === B * 40 ? 1 : undefined }); d.render(bl, br, B); L.set(bl.subarray(0, Math.min(B, N - i)), i); }
-  const t0 = B * 40, rms = (a, b) => { let s = 0; for (let i = t0 + a; i < t0 + b; i++) s += L[i] * L[i]; return Math.sqrt(s / (b - a)); };
+  for (let i = 0; i < N; i += B) { d.msg({ p, ev: [], pop: i === B * 40 ? 1 : undefined }); d.render(bl, br, B); L.set(bl.subarray(0, Math.min(B, N - i)), i); R.set(br.subarray(0, Math.min(B, N - i)), i); }
+  let t0 = B * 40; while (t0 < N && Math.abs(L[t0]) < 0.05) t0++;   // l'attacco vero (lo scoppio parte qualche ms dopo la richiesta)
+  const rms = (a, b, X = L) => { let s = 0; for (let i = t0 + a; i < t0 + b; i++) s += X[i] * X[i]; return Math.sqrt(s / (b - a)); };
   let pk = 0; for (let i = t0; i < t0 + SR * 0.1; i++) pk = Math.max(pk, Math.abs(L[i]));
-  return { pk, testa: rms(0, SR * 0.04), coda: rms(SR * 0.15, SR * 0.5) };
+  const ms = (m) => Math.round(m * SR / 1000), passi = []; for (let m = 40; m < 300; m += 20) passi.push(rms(ms(m), ms(m + 20)));
+  let cor = 0, nl = 0, nr = 0; for (let i = t0 + ms(80); i < t0 + ms(300); i++) { cor += L[i] * R[i]; nl += L[i] * L[i]; nr += R[i] * R[i]; }
+  return { pk, colpo: rms(0, ms(12)), testa: rms(0, SR * 0.04), a45: rms(ms(30), ms(60)), a80: rms(ms(60), ms(100)), coda: rms(SR * 0.15, SR * 0.5), passi, cor: cor / Math.sqrt(nl * nr + 1e-20) };
 };
 
-test('botto pulito: niente coda né eco (uguale in strada, città e galleria), niente tetto, si sente', () => {
+// v0.267, misurato sul video di botti di Luca (docs/bang/RIFERIMENTO.md): raffica piena 12-20 ms, poi giù; coda di strada morbida
+test('botto pulito: forma del video (pieno, poi giù), coda morbida senza ripetizioni, più lunga in galleria, niente tetto', () => {
   const db = (a, b) => 20 * Math.log10(a / b);
   for (const env of [0, 1, 2]) {
-    const v = dspPop(env, 0), n = dspPop(env, 1);
-    assert.ok(db(n.coda, n.testa) < -28, `ambiente ${env}: coda pulita ${db(n.coda, n.testa).toFixed(1)} dB`);
-    assert.ok(db(v.coda, v.testa) > db(n.coda, n.testa) + 10, `ambiente ${env}: prima la coda era molto più lunga`);
+    const n = dspPop(env, 1);
+    assert.ok(db(n.a45, n.colpo) < -5, `ambiente ${env}: a 30-60 ms il botto è già giù (${db(n.a45, n.colpo).toFixed(1)} dB)`);
+    assert.ok(db(n.a80, n.colpo) < -11, `ambiente ${env}: a 60-100 ms ${db(n.a80, n.colpo).toFixed(1)} dB`);
+    assert.ok(db(n.coda, n.colpo) > -55 && db(n.coda, n.colpo) < -20, `ambiente ${env}: c'è una coda di strada ma bassa (${db(n.coda, n.colpo).toFixed(1)} dB)`);
+    for (let k = 1; k < n.passi.length; k++) assert.ok(n.passi[k] < n.passi[k - 1] * 1.25, `ambiente ${env}: la coda scende e basta, niente eco che torna (passo ${k})`);
+    assert.ok(n.cor < 0.6, `ambiente ${env}: la coda si apre ai lati (correlazione ${n.cor.toFixed(2)})`);
     assert.ok(n.pk < 0.98, 'non arriva al tetto: niente saturazione'); assert.ok(n.pk > 0.4, 'si sente: picco ' + n.pk.toFixed(2));
   }
   const a = dspPop(0, 1), b = dspPop(2, 1);
-  assert.ok(Math.abs(a.testa - b.testa) / a.testa < 0.02 && Math.abs(a.coda - b.coda) / a.coda < 0.05, 'la galleria non aggiunge niente al botto pulito');
+  assert.ok(Math.abs(a.colpo - b.colpo) / a.colpo < 0.15, 'il colpo è lo stesso dappertutto (cambia solo la coda)');
+  assert.ok(b.coda > a.coda * 1.3, 'in galleria la coda dura di più');
 });
 
 test('botto pulito: senza il flag dsp.js resta quello di prima (Supra e V40 come prima)', () => {
