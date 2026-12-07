@@ -8,12 +8,18 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'suoni.js', 'cars.js'].map((f) => readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
-const { EngineDSP, CARS } = new Function(src + ';return { EngineDSP, CARS };')();
+const { EngineDSP, CARS, scoppiPop } = new Function(src + ';return { EngineDSP, CARS, scoppiPop };')();
 const [dir, secA = '4', vista = '1', amb = '1', gainA = '0.5'] = process.argv.slice(2);
 if (!dir) { console.error('uso: node strumenti/reel/centralina_audio.mjs CARTELLA [secondi] [vista] [ambiente] [guadagno]'); process.exit(1); }
 const SR = 48000, B = 128, sec = +secA, GAIN = +gainA;
 const { car, log } = JSON.parse(readFileSync(path.join(dir, 'log.json'), 'utf8'));
 const c = CARS[car.id], tp = c.params(car.sel);
+// 07/12/2026 (reel della Panda): CATPOP=1 mette gli scoppi dello scarico come dspCfg nel gioco; EVENTI=1 chiede un botto per ogni evento
+// di after-fire udibile registrato in CARTELLA/meta.json (come popBus.askPop nel gioco)
+if (process.env.CATPOP) tp.dsp = Object.assign({}, tp.dsp, { cat: Object.assign({}, tp.dsp.cat, { pop: scoppiPop(c.tuning, car.sel, tp.sim) }) });
+const evT = [];
+if (process.env.EVENTI) { const M = JSON.parse(readFileSync(path.join(dir, 'meta.json'), 'utf8')); let e0 = M.frames[0] ? M.frames[0].ev : 0; for (const f of M.frames) { if (f.ev > e0) evT.push({ t: f.t, big: f.forza > 0.6 ? 1 : 0 }); e0 = f.ev; } }
+let ek = 0;
 const dsp = new EngineDSP(SR);
 dsp.msg({ cfg: { tune: tp.dsp, view: +vista, vol: 1, pops: car.sel.ecu === 'popbang' ? 1 : 0, fx: { popClean: 1 } } }); dsp.msg({ env: +amb });
 const N = Math.round(sec * SR), L = new Float32Array(N), R = new Float32Array(N), bl = new Float32Array(B), br = new Float32Array(B);
@@ -27,6 +33,7 @@ for (let i = 0; i < N; i += B) {
     if (log[k].cn !== cn && scintille) { cn = log[k].cn; dsp.msg({ pop: 0 }); botti++; }   // un taglio = un botto, come nel gioco
     k++;
   }
+  while (ek < evT.length && evT[ek].t <= tEnd) { dsp.msg({ pop: evT[ek].big }); botti++; ek++; }
   if (p || ev.length) dsp.msg(p ? { p, ev } : { ev });
   dsp.render(bl, br, B);
   L.set(bl.subarray(0, Math.min(B, N - i)), i); R.set(br.subarray(0, Math.min(B, N - i)), i);

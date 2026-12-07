@@ -20,7 +20,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const argv = process.argv.slice(2);
 const OUT = path.resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : '.');
 const opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
-const FPS = 60, W = 1920, H = 1080, PREP = 1.0;
+const FPS = +opt('fps', 60), W = 1920, H = 1080, PREP = 1.0, JPG = opt('jpg', '0') === '1';   // 07/12/2026: --fps 30 --jpg 1 per le riprese lunghe
+const MARCE = opt('marce', '');   // 07/12/2026: copione con le marce, "secondo:marcia:gas,..." (es. "0:3:1,6.8:3:0,7:4:0,7.5:4:1"): il pilota cambia quando la marcia del copione cambia
 const NEON = opt('neon', ''), NEON_ON = +opt('neonon', 6), LIMITATORE = opt('limiter', '0') === '1';   // v0.226: neon (colore, fotogramma in cui si accende) e limitatore a gas fisso
 const SHOT = {
   name: 'trailer', km: +opt('km', 8), t0: +opt('t0', 40), lane: 2, env: 1, tc: false,
@@ -30,6 +31,7 @@ const SHOT = {
   drive: { mode: 'lift', gear: +opt('gear', 3), rpm0: +opt('rpm0', 4300),
     pattern: opt('pattern', '0:1,0.7:0,1.6:1,2.3:0').split(',').map((p) => p.split(':').map(Number)) },
 };
+if (MARCE) SHOT.drive = { mode: 'marce', gear: +opt('gear', 3), rpm0: +opt('rpm0', 3500), pattern: MARCE.split(',').map((p) => p.split(':').map(Number)) };
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.css': 'text/css' };
 const server = http.createServer((req, res) => {
@@ -48,6 +50,7 @@ function regia([w, h]) {
   v2.resize(); v2.laneRadar = false; v2.drawTripFx = null; v2.districtBanner = null; v2.quality = 'alta'; v2.slow = false;
   v2.setDaylight = function () {}; v2.setRain = function () {};
   const R = window.__R = { shot: null, t: 0, log: [] };
+  { const oF = v2.fxCar; v2.fxCar = function (g, dt, st, ...a) { R.marm = st.marmitta || 0; R.sotto = st.marmSotto || 0; return oF.call(this, g, dt, st, ...a); }; }   // 07/12/2026: quanto è rovente lo scarico (meta.json)
   const lim = () => sim.P.limiter || 6500;
   const top = () => sim.topGear();
   // velocità → marcia sensata (giri tra 1800 e 3200) e ruote in presa, per cominciare una ripresa già in movimento
@@ -99,6 +102,10 @@ function regia([w, h]) {
       thr = 0.12; for (const [ts, v] of d.pattern) if (t >= ts) thr = v;
       if (!window.__LIMITATORE && sim.rpm > lim() - 120) thr = Math.min(thr, 0.3);   // mai oltre il limitatore: si vuole il rilascio, non il taglio
       if (window.__LIMITATORE) thr = 1;                                    // al limitatore: gas a fondo, i tagli ritmici sono la fiammata
+    } else if (d.mode === 'marce') {
+      // 07/12/2026: copione con le marce: [secondo, marcia, gas]; il limitatore lo fa il gioco (nessun tetto ai giri)
+      let gr = d.gear; thr = 0.12; for (const [ts, gg, v] of d.pattern) if (t >= ts) { gr = gg; thr = v; }
+      if (t >= 0 && gr !== sim.gear && !sim.shiftSeq) sim.shift(gr);
     } else if (d.mode === 'pass') {
       const u = Math.max(0, Math.min(1, (t - d.at) / d.dur)), vt = t < d.back ? d.v0 + (d.vlow - d.v0) * (u * u * (3 - 2 * u)) : d.vlow + (t - d.back) * 2.2;
       [thr, br] = hold(vt, t);
@@ -184,7 +191,7 @@ function prepara(s) {
   }
   if (s.drive.mode !== 'start') { sim.setIgnition(true); sim.running = true; sim.starter = false; sim.we = 900 / 9.5493; }
   R.setSpeed(s.drive.mode === 'cruise' ? s.drive.v : s.drive.mode === 'pass' ? s.drive.v0 : 0);
-  if (s.drive.mode === 'lift') { const v = s.drive.rpm0 / 9.5493 / sim.ratio(s.drive.gear) * sim.P.r; R.setSpeed(v); sim.gear = s.drive.gear; sim.we = sim.ww * sim.ratio(s.drive.gear); }
+  if (s.drive.mode === 'lift' || s.drive.mode === 'marce') { const v = s.drive.rpm0 / 9.5493 / sim.ratio(s.drive.gear) * sim.P.r; R.setSpeed(v); sim.gear = s.drive.gear; sim.we = sim.ww * sim.ratio(s.drive.gear); }
   if (s.drive.mode === 'pull') { const v = s.drive.rpm0 / 9.5493 / sim.ratio(s.drive.gear) * sim.P.r; R.setSpeed(v); sim.gear = s.drive.gear; sim.we = sim.ww * sim.ratio(s.drive.gear); }   // motore già ai giri della marcia
   if (s.drive.mode === 'start') { sim.setIgnition(false); sim.running = false; sim.we = 0; }
   if (s.rival) { const e = { id: g.id++, kind: 'traffic', vt: s.rival.vt, len: 4.4, lane: s.rival.lane, x: g.s.dist + 0.6, v: 0, vT: 0, vBase: 0, color: 'orig', _teaser: true }; g.ents.push(e); R.rival = e; }
@@ -236,14 +243,15 @@ function prepara(s) {
   for (let i = 0; i < n; i++) {
     if (NEON) await page.evaluate((on) => { nightRun.view2d.neonOff = !on; }, i >= NEON_ON);
     await run(1000 / FPS);
-    const m = await page.evaluate(() => { const R = window.__R, s = nightRun.sim, t = nightRun.feTel ? nightRun.feTel() : {}; return { lim: Math.round(s.P.limiter || 0), cut: s.cut, t: +(R.t - window.__PREP).toFixed(4), rpm: Math.round(s.rpm), thr: +s.in.thr.toFixed(2), kmh: Math.round(s.v * 3.6), ev: t.eventi || 0, vis: t.visibili || 0, id: t.ultimo ? t.ultimo.id : 0, kind: t.ultimo ? t.ultimo.kind : '', forza: t.ultimo ? +t.ultimo.strength.toFixed(2) : 0 }; });
+    const m = await page.evaluate(() => { const R = window.__R, s = nightRun.sim, t = nightRun.feTel ? nightRun.feTel() : {}; return { lim: Math.round(s.P.limiter || 0), cut: s.cut, t: +(R.t - window.__PREP).toFixed(4), rpm: Math.round(s.rpm), gear: s.gear, marm: +(R.marm || 0).toFixed(3), sotto: +(R.sotto || 0).toFixed(3), thr: +s.in.thr.toFixed(2), kmh: Math.round(s.v * 3.6), ev: t.eventi || 0, vis: t.visibili || 0, id: t.ultimo ? t.ultimo.id : 0, kind: t.ultimo ? t.ultimo.kind : '', forza: t.ultimo ? +t.ultimo.strength.toFixed(2) : 0 }; });
     meta.push(m);
-    const buf = Buffer.from((await page.evaluate(() => nightRun.view2d.canvas.toDataURL('image/png'))).slice(22), 'base64');
-    fs.writeFileSync(path.join(OUT, 'frames', 'f' + String(i).padStart(4, '0') + '.png'), buf);
+    const durl = await page.evaluate((j) => nightRun.view2d.canvas.toDataURL(j ? 'image/jpeg' : 'image/png', 0.92), JPG);
+    fs.writeFileSync(path.join(OUT, 'frames', 'f' + String(i).padStart(4, '0') + (JPG ? '.jpg' : '.png')), Buffer.from(durl.slice(durl.indexOf(',') + 1), 'base64'));
+    if (process.env.PROVA && i >= +process.env.PROVA) break;
   }
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify({ fps: FPS, shot: SHOT, frames: meta }));
-  if (SHOT.ritmo || Object.keys(SHOT.sel).length) fs.writeFileSync(path.join(OUT, 'log.json'), JSON.stringify(await page.evaluate(() => ({ car: window.__R.car, log: window.__R.log }))));   // per il suono a tempo
-  console.log('fotogrammi', n, '· eventi', meta[n - 1].ev, '· visibili', meta[n - 1].vis, '· giri', meta[0].rpm, '→', Math.max(...meta.map((q) => q.rpm)));
+  if (SHOT.ritmo || MARCE || Object.keys(SHOT.sel).length) fs.writeFileSync(path.join(OUT, 'log.json'), JSON.stringify(await page.evaluate(() => ({ car: window.__R.car, log: window.__R.log }))));   // per il suono a tempo
+  const nm = meta.length; console.log('fotogrammi', nm, '· eventi', meta[nm - 1].ev, '· visibili', meta[nm - 1].vis, '· giri', meta[0].rpm, '→', Math.max(...meta.map((q) => q.rpm)));
   console.log(errs.length ? 'errori: ' + errs.join(' | ') : 'nessun errore in console');
   await b.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

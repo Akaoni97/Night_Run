@@ -85,3 +85,22 @@ LINGUA=it python3 strumenti/reel/centralina.py OUT                # → OUT/nigh
 La scaletta (tempi, foto, cartellini) è in `SCALETTA` di `centralina.py`. `trailer03.js` ha preso `--sel` (pezzi in più) e `--ritmo`
 (melodia di `ECU_RITMI`) e con loro salva `log.json`; `strumenti/ascolta.mjs` ha `GAIN=0.5` (abbassa il WAV) e con `RITMO` senza
 `BANG` chiede un botto a ogni taglio, come gli eventi di after-fire del gioco.
+
+## Reel «Panda Stage 1»: lo scarico che diventa rovente (07/12/2026)
+Verticale 9:16 di ~35 s a 30 fps, chiesto da Luca: Fiat Panda 1000 Fire (la 141) con le modifiche di primo livello (terminale,
+filtro a pannello, mappa rivista, collettore 4-1, camme sportive, kit 1.1, gomme, molle, autobloccante, frizione, pastiglie,
+alleggerimento; **niente turbo**), 3ª tirata, cambiata tranquilla, 4ª a fondo fino al limitatore finché il calore corre sotto
+l'auto e il terminale si arrossa (la marmitta vera del gioco, `marmittaCalore`), poi molla in 4ª e mette la 5ª: lo scarico si
+raffredda. Gancio, titolo con i pezzi, cruscotto (marcia, giri, km/h, temperatura dello scarico da `meta.json`), zoom sullo
+scarico, tratti accelerati, chiusura. Il cruscotto sta basso e compatto: sotto l'auto si deve vedere lo scarico. Suono: il motore vero rifatto dal registro della ripresa.
+```bash
+node strumenti/reel/trailer03.js OUT/panda141 --car panda141 --preset stock --paint orig --kit nessuno --col naturale \
+  --fps 30 --jpg 1 --sec 52 --gear 3 --rpm0 3000 \
+  --sel '{"exhaust":"terminale","intake":"pannello","ecu":"remap","fuel":"pompa","tires":"sport","suspension":"springs","final":"lsd","clutch":"sport","brakes":"pastiglie","weight":"s1","cat":"sport","cams":"sport","special":"sp1"}' \
+  --marce "0:3:1,6.4:3:0,6.6:4:0,7.1:4:0.5,7.6:4:1,33:4:0,34.6:5:0,35.4:5:0.2"      # ~15 minuti
+CATPOP=1 EVENTI=1 node strumenti/reel/centralina_audio.mjs OUT/panda141 52 1 1 0.5   # OUT/panda141/suono.wav
+python3 strumenti/reel/panda.py OUT                                                 # → OUT/night_run_panda141.mp4 (~4 minuti)
+```
+`trailer03.js` ha preso `--marce` (copione `secondo:marcia:gas`), `--fps`, `--jpg 1` e in `meta.json` marcia, `marm` (terminale
+0-1) e `sotto` (calore sotto l'auto). `panda.py` vuole i caratteri del gioco in TTF in `OUT/font` (`russo`, `silkb`, `vt`,
+`barlow`: `TTFont(woff2).flavor = None` di fontTools); scaletta in `SEG`, `SOLO=12.3` fa un fotogramma PNG.

@@ -1,3 +1,7 @@
+## 07/12/2026 · cognato (Luca) · strumenti (**Reel della Panda con lo scarico rovente**)
+- Nuovo reel verticale per TikTok (`strumenti/reel/panda.py`, istruzioni in `strumenti/reel/LEGGIMI.md`): Panda 141 (1000 Fire) Stage 1 aspirata, 3ª, 4ª al limitatore finché lo scarico diventa rovente, 5ª che lo raffredda. Gioco non toccato.
+- `trailer03.js`: copione con le marce (`--marce`), `--fps`, `--jpg`, temperatura dello scarico in `meta.json`; `centralina_audio.mjs`: `CATPOP=1`, `EVENTI=1`.
+
 ## 06/12/2026 · Taurus · v0.288 (**Il Ritrovo Notturno rifatto**)
 - Tre sezioni (Prove, Piazzale, Furgoncino), auto ospiti da scoprire sotto il riflettore e dialoghi che cambiano col tema e col tuning. Rifatti capannone, piazzole, luci, inquadrature e ambiente sonoro. Sfida e premi della serata invariati.
 - Uscendo, scena, audio delle prove e furgoncino seguono la visita: se un fotogramma fallisce resta il pannello, non una tela bloccata sopra la strada. Cinque test di regressione in test/interni.test.js.
