@@ -1,3 +1,6 @@
+## 07/12/2026 · cognato (Luca) · v0.288 (**Marmitta: il lumino rosso aspetta**)
+- Luca: il riscaldamento è ancora troppo rapido; i secondi vanno contati da quando entri negli alti giri a quando COMINCIA il lumino rosso dal motore (la v0.285 contava fino all'incandescenza e il lumino partiva subito). `marmittaTempi` ora dà `attesa` (scala `MARMITTA.tempo`: moderna di serie 19 s, turbo di serie 15, medio 12 → 9, tanto lavorata 5 → 4) e dopo il lumino calore sotto e marmitta proporzionali (`MARMITTA.dopo`); `marmittaCalore` tiene `w` (secondi già passati, mollando cala di uno al secondo), `marmW` in `index.html`. Test in `test/fiamme.test.js`.
+
 ## 07/12/2026 · cognato (Luca) · strumenti (**Reel della Panda con lo scarico rovente**)
 - Nuovo reel verticale per TikTok (`strumenti/reel/panda.py`, istruzioni in `strumenti/reel/LEGGIMI.md`): Panda 141 (1000 Fire) Stage 1 aspirata, 3ª, 4ª al limitatore finché lo scarico diventa rovente, 5ª che lo raffredda. Gioco non toccato.
 - `trailer03.js`: copione con le marce (`--marce`), `--fps`, `--jpg`, temperatura dello scarico in `meta.json`; `centralina_audio.mjs`: `CATPOP=1`, `EVENTI=1`.

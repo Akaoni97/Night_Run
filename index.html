@@ -3547,7 +3547,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   }
 
   // ---------------------------------------------------------------- ciclo principale
-  let slipFrizT = 0, slipFrizMsg = -1e9, fpsNext = 0, last = performance.now(), wasRunning = false, smpLoad = 0, flameT = 0, keyAxis = 0, flameCut = 0, flameRpm0 = 0, flameKick = 0, marmH = 0, marmS = 0, marmI = 0, shiftWas = false, shiftKick = 0, fe = null;
+  let slipFrizT = 0, slipFrizMsg = -1e9, fpsNext = 0, last = performance.now(), wasRunning = false, smpLoad = 0, flameT = 0, keyAxis = 0, flameCut = 0, flameRpm0 = 0, flameKick = 0, marmH = 0, marmS = 0, marmI = 0, marmW = 0, shiftWas = false, shiftKick = 0, fe = null;
   let frameJs = 0;
   function frame(now) {
     const fj0 = performance.now();
@@ -3658,8 +3658,8 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
         : lift ? (liftHigh ? 0.85 : 0.5) * (sim.cfg.pops ? 1.2 : 1) * (1 - sim.ovr / liftT) * (0.6 + 0.4 * Math.min(1, sim.rpm / 4500))
         : shift ? 0.42 : 0;
       // marmitta rovente: calore dai secondi di gas negli ultimi 1.500 giri (fiamme.js), si vede sul terminale (effetti2d.js)
-      const marmTp = typeof marmittaTempi === 'function' ? marmittaTempi(ft.score) : null;   // v0.285: tempi della marmitta per auto
-      if (typeof marmittaCalore === 'function') { const mc = marmittaCalore({ s: marmS, h: marmH, i: marmI }, dt, { rpm: sim.rpm, lim: sim.P.limiter, gas: sim.in.thr, acceso: sim.running, tier: ft.tier, tempi: marmTp }); marmS = mc.s; marmH = mc.h; marmI = mc.i; }   // v0.277: prima il calore corre sotto l'auto, poi la marmitta
+      const marmTp = typeof marmittaTempi === 'function' ? marmittaTempi(ft.score) : null;   // v0.288: secondi negli alti giri prima del lumino, per auto
+      if (typeof marmittaCalore === 'function') { const mc = marmittaCalore({ s: marmS, h: marmH, i: marmI, w: marmW }, dt, { rpm: sim.rpm, lim: sim.P.limiter, gas: sim.in.thr, acceso: sim.running, tier: ft.tier, tempi: marmTp }); marmS = mc.s; marmH = mc.h; marmI = mc.i; marmW = mc.w || 0; }   // v0.277: prima il calore corre sotto l'auto, poi la marmitta
       else marmH = typeof marmittaPasso === 'function' ? marmittaPasso(marmH, dt, { rpm: sim.rpm, lim: sim.P.limiter, gas: sim.in.thr, acceso: sim.running, tier: ft.tier }) : 0;
       const kick = exhClosed() || !lift ? 0 : flameKick;                                                   // il primo scoppio non aspetta il caso
       // eventi di after-fire (v0.208): il rilascio si legge dal pedale e non dal DFCO (`cut === 1` è il taglio carburante: lì non entra benzina);

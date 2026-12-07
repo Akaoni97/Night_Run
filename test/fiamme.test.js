@@ -488,15 +488,25 @@ test('marmitta: il calore corre sotto l\'auto, alla cambiata rientra, al limitat
   assert.equal(st.s, 0); assert.equal(st.i, 0); assert.equal(S.marmittaRossa(st.h, 0), 0);
 });
 
-test('marmitta: tempi per auto (v0.285): normale di serie 16-17 s, turbo di serie ~14, un po\' modificata 10-12, tanto 5-9', () => {
+test('marmitta: secondi negli alti giri prima del lumino rosso (v0.288): moderna di serie 19, turbo di serie 15, medio 12-9, tanto 5-4', () => {
   const S = new Function(src + ';return { marmittaRossa, marmittaCalore, marmittaTempi, flameTier };')();
-  const su = { rpm: 6400, lim: 6500, gas: 1, acceso: true, tier: 0 };
-  const quanto = (score) => { const tp = S.marmittaTempi(score); let st = { s: 0, h: 0 }, t = 0; while (S.marmittaRossa(st.h, 0, tp) < 0.99 && t < 60) { st = S.marmittaCalore(st, 0.05, { ...su, tempi: tp }); t += 0.05; } return t; };
+  const su = { rpm: 6400, lim: 6500, gas: 1, acceso: true, tier: 0 }, giu = { ...su, gas: 0 };
+  const lumino = (score) => { const tp = S.marmittaTempi(score); let st = { s: 0, h: 0 }, t = 0; while (!(st.s > 0) && t < 60) { st = S.marmittaCalore(st, 0.05, { ...su, tempi: tp }); t += 0.05; } return t; };
   const asp = S.flameTier({ tune: { pw: 1 } }, 1).score, tur = S.flameTier({ tune: { pw: 1, turbo: { max: 0.6 } } }, 1).score;
-  const t0 = quanto(asp), t1 = quanto(tur), t2 = quanto(1), t3 = quanto(3);
-  assert.ok(t0 > 15.5 && t0 < 17.5, 'normale di serie ' + t0);
-  assert.ok(t1 > 13 && t1 < 15, 'turbo di serie ' + t1);
-  assert.ok(t2 > 10 && t2 < 12, 'un po\' modificata ' + t2);
-  assert.ok(t3 > 5 && t3 < 9 && quanto(9) >= 4.5, 'tanto modificata ' + t3);
-  const tp = S.marmittaTempi(asp); assert.ok(Math.abs(tp.sale / tp.T - 0.3) < 1e-9, 'stesse proporzioni: un terzo il calore sotto');
+  const near = (v, x, d) => Math.abs(v - x) <= d;
+  assert.ok(near(lumino(asp), 19, 0.3), 'moderna di serie ' + lumino(asp));
+  assert.ok(near(lumino(tur), 15, 0.5), 'turbo di serie ' + lumino(tur));
+  assert.ok(lumino(0.6) <= 12.1 && lumino(1.9) >= 8.9, 'medio tuning tra 12 e 9');
+  assert.ok(near(lumino(2.5), 4.7, 0.5) && near(lumino(9), 4, 0.2), 'tanto lavorata 5-4');
+  // prima del lumino non si vede niente; mollando l'attesa torna indietro piano
+  const tp = S.marmittaTempi(asp); let st = { s: 0, h: 0 };
+  for (let t = 0; t < 10; t += 0.05) st = S.marmittaCalore(st, 0.05, { ...su, tempi: tp });
+  assert.equal(st.s, 0); assert.equal(st.i, 0); assert.ok(near(st.w, 10, 0.1));
+  for (let t = 0; t < 3; t += 0.05) st = S.marmittaCalore(st, 0.05, { ...giu, tempi: tp });
+  assert.ok(near(st.w, 7, 0.1), 'torna indietro di un secondo al secondo ' + st.w);
+  // dopo il lumino la marmitta arriva incandescente, poi si spegne mollando
+  for (let t = 0; t < 40; t += 0.05) st = S.marmittaCalore(st, 0.05, { ...su, tempi: tp });
+  assert.ok(S.marmittaRossa(st.h, 0, tp) > 0.99, 'incandescente');
+  for (let t = 0; t < 60; t += 0.05) st = S.marmittaCalore(st, 0.05, { ...giu, tempi: tp });
+  assert.equal(st.i, 0); assert.equal(st.s, 0);
 });

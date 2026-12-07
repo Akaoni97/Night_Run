@@ -83,25 +83,31 @@ function marmittaRossa(h, tier, tp) {
 // fxSottoCalore). Mollando, la marmitta comincia subito a raffreddarsi e il calore sotto con lei: arriva a zero quando la marmitta
 // è tornata al minimo più `coda` s (sfumatura morbida, lineare); a marmitta fredda si spegne in `coda` s. Spento del tutto, `s` torna a 0.
 MARMITTA.sotto = { sale: [3.5, 2.8, 2], accende: 0.35, coda: 2.2 };
-// v0.285 (Luca): tempi per auto, più lunghi. Secondi di limitatore per avere lo scarico incandescente (calore che corre sotto +
-// marmitta che si arrossa), dal punteggio di preparazione di flameTier (potenza, turbo, centralina, scarico): normale di serie
-// 16-17 s, turbo di serie ~14, un po' modificata 10-12, tanto modificata 9 → 5. Le proporzioni restano quelle di prima: un
-// terzo il calore che corre sotto l'auto (`quota`), il resto la marmitta; anche il raffreddamento si allunga con lei.
-MARMITTA.tempo = [[0, 16.5], [0.3, 14.5], [0.45, 14], [0.5, 12], [2, 10], [2.01, 9], [3, 7], [4.5, 5]];
-MARMITTA.quota = 0.3;
+// v0.288 (Luca, ripetuto: «il riscaldamento è troppo rapido»): i secondi contano da quando entri negli alti giri (MARMITTA.banda
+// prima del limitatore, gas almeno MARMITTA.gas) a quando COMINCIA il lumino rosso sotto l'auto, dal motore (`attesa`): prima di
+// allora non si vede niente. Dal punteggio di preparazione di flameTier (potenza, turbo, centralina, scarico): normale di serie
+// 19 s (le moderne non si scaldano), turbo di serie 15 (Uno Turbo), medio tuning 12 → 9, tanto lavorata 5 → 4. Poi il calore
+// corre sotto l'auto (`sale`) e la marmitta si arrossa (da `a` a `b`) in tempi proporzionali all'attesa, mai sotto `minimi`.
+// Mollando prima del lumino l'attesa torna indietro piano (`riposo` s per ogni secondo): ritirando subito riparte quasi da lì.
+MARMITTA.tempo = [[0, 19], [0.3, 15.5], [0.45, 15], [0.5, 12], [2, 9], [2.01, 5], [3.5, 4]];   // [punteggio, secondi prima del lumino]
+MARMITTA.dopo = { sale: 0.18, rosso: 0.42, minimi: [1.5, 3], riposo: 1 };
 function marmittaTempi(score) {
-  const P = MARMITTA.tempo, x = Math.max(0, score || 0);
+  const P = MARMITTA.tempo, x = Math.max(0, score || 0), D = MARMITTA.dopo;
   let T = P[P.length - 1][1];
   for (let k = 1; k < P.length; k++) if (x <= P[k][0]) { const [x0, y0] = P[k - 1], [x1, y1] = P[k]; T = y0 + (y1 - y0) * (x - x0) / (x1 - x0); break; }
   const a = MARMITTA.inizio[0];
-  return { T, sale: T * MARMITTA.quota, a, b: a + T * (1 - MARMITTA.quota) };
-}   // s per arrivare dal motore alla marmitta tirando; s per accendersi; coda dello spegnimento
+  return { attesa: T, sale: Math.max(D.minimi[0], T * D.sale), a, b: a + Math.max(D.minimi[1], T * D.rosso) };
+}
 function marmittaCalore(st, dt, o) {
   const t = Math.max(0, Math.min(2, (o && o.tier) | 0)), M = MARMITTA, tp = o && o.tempi;   // tempi = marmittaTempi(score) (v0.285)
   const a = tp ? tp.a : M.inizio[t], b = tp ? tp.b : M.picco[t], top = b + M.margine, sale = tp ? tp.sale : M.sotto.sale[t];
   const tira = !!(o && o.acceso && o.gas >= M.gas && o.rpm >= o.lim - M.banda);
   let s = Math.max(0, Math.min(1, (st && st.s) || 0)), h = Math.max(0, Math.min(top, (st && st.h) || 0));
   let i = st && st.i != null ? Math.max(0, Math.min(1, st.i)) : (s > 0 ? 1 : 0);
+  const att = tp && tp.attesa ? tp.attesa : 0;
+  let w = Math.max(0, Math.min(att, (st && st.w) || 0));     // secondi già passati negli alti giri prima del lumino (v0.288)
+  if (tira && w < att && i <= 0) { w = Math.min(att, w + dt); return { s, h, i, w }; }   // si scalda, ma ancora non si vede
+  if (!tira) w = Math.max(0, w - dt / M.dopo.riposo);
   if (tira) {
     i = Math.min(1, i + dt / M.sotto.accende);
     if (s < 1) s = Math.min(1, s + dt / sale);
@@ -112,7 +118,7 @@ function marmittaCalore(st, dt, o) {
     i = Math.max(0, i - dt * i / Math.max(0.05, resta + M.sotto.coda * i));   // cala insieme alla marmitta, poi la coda
     if (i < 0.004) { i = 0; s = 0; }
   }
-  return { s, h, i };
+  return { s, h, i, w };
 }
 // ---------------------------------------------------------------- gli stili di tuning e i tipi di fiammata (Da Luca Tuning, scheda Fiamme)
 // v0.199: la scheda Fiamme è organizzata per STILE DI TUNING, come nella realtà ogni scena ha le sue fiamme: la hot hatch con la mappa crackle, la

@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.287**
+**Versione attuale: v0.288**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -316,3 +316,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.286 · 06/12/2026 · proprietario · **La frenata si sente**: stridio delle gomme quando blocchi o sgommi (sul bagnato fruscio d'acqua), il «trrrr» a impulsi dell'ABS col colpetto della pompa, soffio delle pastiglie nelle frenate forti, fischio delle pastiglie sotto i 20 km/h (solo a volte, più spesso con le sportive e da gara), cigolio al fermo, dischi roventi che ticchettano; SCREEECH! quando blocchi, più fumo, rosso dei fanali stop sull'asfalto di notte, muso che torna su con un dondolio.
 - v0.287 · 07/12/2026 · cognato · **Gomme che tengono e impennate col turbo**: mescole a cinque gradini (originali, sportive, semi-slick, radiali da drag, slick: grip ×1 → ×1,9), larghezza della gomma di trazione regolabile da Luca col numero del grip; col 4-link il turbo che entra alza il muso anche in terza e quarta.
 - v0.288 · 06/12/2026 · Taurus · **Il Ritrovo Notturno rifatto**: quattro aree, auto ospiti, lampeggi, foto e semaforo con tempi e record, piazzale sotto il cavalcavia con fondali giorno/notte e nuova interfaccia, ruote corrette nelle scene, uscita protetta dalle scene o interazioni rimaste aperte, profilo del rispetto e bonus per le due prove gratuite.
+- v0.288 · 07/12/2026 · cognato · **Marmitta: il lumino rosso aspetta**: i secondi contano da quando entri negli alti giri a quando comincia il lumino rosso dal motore: moderna di serie 19 s, turbo di serie 15, medio tuning 12 → 9, tanto lavorata 5 → 4; prima non si vede niente, mollando l'attesa torna indietro piano
