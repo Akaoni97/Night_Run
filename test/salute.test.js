@@ -69,3 +69,19 @@ test('mini acceleratore: passi da 5, tra 5 e 100, e W segue la % scelta', () => 
   assert.ok(html.includes('window.NR_GAS') && html.indexOf('src="gaspedale.js"') > html.indexOf('src="tachimetro.js"'));
   assert.ok(html.indexOf('src="salute.js"') > html.indexOf('src="game.js"'));
 });
+
+test('manometrini: accensione 0 → massimo → 0 → valore e cambio di grandezza che si spegne e si riaccende (v0.293)', () => {
+  const { tachManoPasso, tachManoFraz } = require('../tachimetro.js');
+  const s = {}, dt = 1 / 60; let t = 0, P, fmax = 0;
+  for (; t < 1.5; t += dt) { P = tachManoPasso(s, 'acqua', t, dt, 0.4, t / 1.5); fmax = Math.max(fmax, P.f); }
+  assert.ok(fmax > 0.98 && P.f < 0.05, `giro di prova: max ${fmax}, fine ${P.f}`);
+  P = tachManoPasso(s, 'acqua', t, dt, 0.4, -1); assert.ok(P.f < 0.1);            // non salta al valore
+  for (let i = 0; i < 180; i++) { t += dt; P = tachManoPasso(s, 'acqua', t, dt, 0.4, -1); }
+  assert.ok(Math.abs(P.f - 0.4) < 0.02 && P.luce === 1);
+  // cambio: si spegne, poi la nuova grandezza riparte da 0 e risale
+  const luci = []; let id2 = null, fDopo = null;
+  for (let i = 0; i < 90; i++) { t += dt; P = tachManoPasso(s, 'olioT', t, dt, 0.7, -1); luci.push(P.luce); if (P.id === 'olioT' && id2 === null) { id2 = i; fDopo = P.f; } }
+  assert.ok(Math.min(...luci) < 0.05 && luci[luci.length - 1] === 1);
+  assert.ok(id2 > 10 && fDopo < 0.1, `cambia dopo ${id2} fotogrammi, lancetta ${fDopo}`);
+  assert.equal(tachManoFraz('acqua', 40), 0); assert.equal(tachManoFraz('acqua', 130), 1);
+});

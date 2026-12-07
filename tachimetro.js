@@ -96,7 +96,37 @@ const TACH_MANO = {
   oilP: { nome: 'P. OLIO', unita: 'BAR', min: 0, max: 6, rosso: null, basso: 0.8, dec: 1 },
   egt: { nome: 'SCARICO', nomeTurbo: 'TURBINA', unita: '°C', min: 200, max: 1100, rosso: 950, dec: 0 },
   giro: 4.5,                          // s tra una grandezza e l'altra nel secondo manometrino
+  spegni: 0.38, accendi: 0.55,        // s del cambio di grandezza: lo schermino si spegne piano e si riaccende con quella nuova (v0.293)
+  lancetta: 3.2,                      // quanto in fretta la lancetta raggiunge il valore (più basso = più morbida)
 };
+// frazione 0-1 della scala per la lancetta di un manometrino (boost: fondo scala dalla pressione del turbo)
+function tachManoFraz(id, v, tune) {
+  const M = TACH_MANO[id] || TACH_MANO.acqua, tm = (tune && tune.max) || 1;
+  const max = id === 'boost' ? Math.max(0.6, tm * 1.35) : M.max;
+  return Math.max(0, Math.min(1, (v - M.min) / (max - M.min)));
+}
+// un passo di un manometrino (v0.293): slot = { id, nuovo, t0, f } che si porta dietro; voluto = grandezza da mostrare,
+// fraz = dove deve stare la lancetta, prova = 0-1 del giro di prova all'accensione (o <0). Al giro di prova la lancetta
+// va da 0 al massimo e torna a 0 come i giri, poi sale morbida al valore; cambiando grandezza lo schermino si spegne
+// (luce → 0), la lancetta torna a 0, si riaccende con la nuova e la lancetta risale. Torna { id, luce, f }
+function tachManoPasso(slot, voluto, t, dt, fraz, prova) {
+  if (slot.id === undefined || slot.id === null) { slot.id = voluto; slot.f = 0; slot.t0 = -9; }
+  if (voluto !== slot.id && slot.t0 < 0) { slot.t0 = t; }
+  slot.nuovo = voluto;
+  let luce = 1;
+  if (slot.t0 >= 0) {
+    const e = t - slot.t0, liscio = (q) => q * q * (3 - 2 * q);
+    if (e < TACH_MANO.spegni) { luce = 1 - liscio(e / TACH_MANO.spegni); slot.f *= Math.max(0, 1 - dt * 6); }
+    else {
+      if (slot.id !== slot.nuovo) { slot.id = slot.nuovo; slot.f = 0; }
+      const q = Math.min(1, (e - TACH_MANO.spegni) / TACH_MANO.accendi); luce = liscio(q);
+      if (q >= 1) { slot.t0 = -9; if (slot.id !== voluto) slot.t0 = t; }
+    }
+  }
+  if (prova >= 0) slot.f = Math.sin(Math.PI * Math.min(1, prova));
+  else if (slot.t0 < 0 || t - slot.t0 >= TACH_MANO.spegni) slot.f += (fraz - slot.f) * Math.min(1, dt * TACH_MANO.lancetta);
+  return { id: slot.id, luce, f: slot.f };
+}
 function tachMano(p, turbo, giro) {
   const fisso = turbo ? 'boost' : 'acqua';
   const altri = turbo ? ['acqua', 'olioT', 'egt', 'oilP'] : ['olioT', 'egt', 'oilP'];
@@ -126,7 +156,7 @@ function tachAutonomia(litri, riserva, km) {
   document.head.appendChild(css);
 
   let W = 0, Hh = 0, k = 1, dpr = 1, base = null, baseKey = '', misT = 0, strada = 0, ultimo = 0;
-  let manoT = 0, manoGiro = 0, panico = 0; const sevS = {};
+  let manoT = 0, manoGiro = 0, panico = 0; const sevS = {}, slotM = [{}, {}];
   let accT = -9, accPrima = false, picco = 0, piccoT = 0, rpmV = 0, vV = 0, boostV = 0, marciaPrima = '', marciaT = -9, limPrima, limCambioT = -9;
 
   // la strada si sta disegnando? lo dice il radar, chiamato a ogni fotogramma (come in leggibilita.js)
@@ -303,17 +333,20 @@ function tachAutonomia(litri, riserva, km) {
   // un manometrino rotondo (arco di 270°): nome sopra, valore sotto. sev 0-1 = allarme: il bordo passa dall'ambra al
   // rosso e lampeggia sempre più in fretta, in mezzo il triangolo di pericolo; il passaggio da calmo ad allarme è graduale
   const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
-  function manometro(x, y, id, v, sev, turbo, tune, t, acceso) {
+  function manometro(x, y, id, v, sev, turbo, tune, t, acceso, f, luce) {
     const M = TACH_MANO[id] || TACH_MANO.acqua, r = 15;
     const max = id === 'boost' ? Math.max(0.6, ((tune && tune.max) || 1) * 1.35) : M.max;
     const rosso = id === 'boost' ? ((tune && tune.max) || 1) * 1.15 : M.rosso;
-    const f = Math.max(0, Math.min(1, (v - M.min) / (max - M.min))), a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, aa = (q) => a0 + (a1 - a0) * q;
+    // lo schermino: mentre si riaccende sfarfalla appena, come un piccolo display
+    const lu = luce >= 1 ? 1 : Math.max(0, luce * (0.88 + 0.12 * Math.sin(t * 47)));
+    sev *= lu; const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, aa = (q) => a0 + (a1 - a0) * q;
     const lamp = sev > 0.02 ? 0.5 + 0.5 * Math.sin(t * (4 + 14 * sev)) : 0;
     const allC = sev < 0.5 ? mix([255, 190, 60], [255, 120, 40], sev * 2) : mix([255, 120, 40], [255, 36, 36], (sev - 0.5) * 2);
     const allS = `rgb(${allC[0]},${allC[1]},${allC[2]})`;
     cx.save();
     // fondo e, in allarme, il bordo che lampeggia
     cx.beginPath(); cx.arc(x, y, r + 3, 0, Math.PI * 2); cx.fillStyle = 'rgba(4,5,10,.55)'; cx.fill();
+    cx.globalAlpha *= 0.06 + 0.94 * lu;
     if (sev > 0.02) { cx.shadowColor = allS; cx.shadowBlur = 4 + 12 * sev * lamp; cx.lineWidth = 1.2 + 1.4 * sev; cx.strokeStyle = `rgba(${allC[0]},${allC[1]},${allC[2]},${0.35 + 0.65 * lamp})`; cx.stroke(); cx.shadowBlur = 0; }
     // scala, zona rossa, arco del valore
     cx.lineCap = 'round'; cx.lineWidth = 3;
@@ -326,7 +359,7 @@ function tachAutonomia(litri, riserva, km) {
       cx.beginPath(); cx.arc(x, y, r, a0, aa(f)); cx.strokeStyle = sev > 0.02 ? allS : cn; cx.shadowColor = cx.strokeStyle; cx.shadowBlur = 6; cx.stroke(); cx.shadowBlur = 0;
     }
     // lancetta
-    const an = aa(acceso ? f : 0); cx.lineWidth = 1.4; cx.strokeStyle = '#fff6e8';
+    const an = aa(f); cx.lineWidth = 1.4; cx.strokeStyle = '#fff6e8';
     cx.beginPath(); cx.moveTo(x + Math.cos(an) * 3, y + Math.sin(an) * 3); cx.lineTo(x + Math.cos(an) * (r - 4), y + Math.sin(an) * (r - 4)); cx.stroke();
     cx.beginPath(); cx.arc(x, y, 2, 0, Math.PI * 2); cx.fillStyle = '#fff6e8'; cx.fill();
     // triangolo di pericolo in mezzo, che lampeggia
@@ -337,12 +370,14 @@ function tachAutonomia(litri, riserva, km) {
     }
     cx.restore();
     // nome sopra, valore sotto
+    cx.save(); cx.globalAlpha *= lu;
     cx.font = `700 8.5px ${F.lab()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.fillStyle = sev > 0.02 ? `rgba(${allC[0]},${allC[1]},${allC[2]},${0.6 + 0.4 * lamp})` : 'rgba(200,190,215,.62)';
     cx.fillText(turbo && M.nomeTurbo ? M.nomeTurbo : M.nome, x, y - 21);
     const vt = acceso ? (id === 'boost' && v >= 0 ? '+' : '') + v.toFixed(M.dec).replace('.', ',') : '--';
     cx.font = `400 10.5px ${F.mono()}`; cx.fillStyle = sev > 0.5 ? (lamp > 0.5 ? '#ff5a4a' : '#ffd0a0') : 'rgba(225,220,236,.88)';
     cx.fillText(vt + ' ' + M.unita, x, y + 22);
+    cx.restore();
   }
 
   let spieT = 0, spieD = null, autT = 0, autKm = null;
@@ -506,8 +541,11 @@ function tachAutonomia(litri, riserva, km) {
       const gw = cx.createRadialGradient(596, 128, 4, 596, 128, 110); gw.addColorStop(0, `rgba(255,40,30,${a})`); gw.addColorStop(1, 'rgba(255,40,30,0)');
       cx.fillStyle = gw; cx.fillRect(486, 96, 240, 60);
     }
-    manometro(562, 129, ids[0], val[ids[0]], sevS[ids[0]] || 0, turbo, tune, t, acceso);
-    manometro(630, 129, ids[1], val[ids[1]], sevS[ids[1]] || 0, turbo, tune, t, acceso);
+    [562, 630].forEach((mx, i) => {
+      const fz = acceso ? tachManoFraz(slotM[i].id ?? ids[i], val[slotM[i].id ?? ids[i]], tune) : 0;
+      const P = tachManoPasso(slotM[i], ids[i], t, dt, fz, acceso ? pr : -1);
+      manometro(mx, 129, P.id, val[P.id], sevS[P.id] || 0, turbo, tune, t, acceso, P.f, P.luce);
+    });
     if (panico > 0.05) {   // anche la mensola delle spie partecipa: il bordo prende il rosso
       const pulsa = 0.5 + 0.5 * Math.sin(t * (3 + 6 * Math.min(1.5, panico)));
       cx.save(); mensola(cx, 36, 238); cx.lineWidth = 1.6; cx.strokeStyle = `rgba(255,60,40,${Math.min(0.9, 0.25 * panico + 0.35 * panico * pulsa)})`;
@@ -546,4 +584,4 @@ function tachAutonomia(litri, riserva, km) {
   requestAnimationFrame(passo);
 })();
 
-if (typeof module !== 'undefined') module.exports = { TACH, TACH_SPIE, TACH_MANO, tachMano, tachScala, tachLed, tachColore, tachBenzina, tachSpie, tachAutonomia };
+if (typeof module !== 'undefined') module.exports = { TACH, TACH_SPIE, TACH_MANO, tachMano, tachManoFraz, tachManoPasso, tachScala, tachLed, tachColore, tachBenzina, tachSpie, tachAutonomia };

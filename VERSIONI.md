@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.292**
+**Versione attuale: v0.293**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -321,3 +321,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.290 · 08/12/2026 · cognato · **Marmitta: il rosso corre più piano**: dal motore allo scarico il doppio più lento (moderna di serie ~7 s, tanto lavorata 3 s) e il lumino comincia 1-2 s prima, così i tempi complessivi restano quelli di prima
 - v0.291 · 08/12/2026 · cognato · **Volanti che rispettano il traffico, schianti e BECCATO 3-2-1**: le volanti dell'inseguimento non attraversano più le auto: rallentano e si accodano, scartano se c'è posto, e se sei di fianco rallentano e ti vanno dietro; ogni 15-20 frenate vere una non frena e centra l'auto davanti (tutte e due ferme coi danni, volante fuori dall'inseguimento); da ricercato, sotto i 60 km/h con una volante vicina parte BECCATO 3-2-1 e a zero ti arrestano.
 - v0.292 · 08/12/2026 · cognato · **Salute del motore e mini acceleratore**: acqua, olio e scarico/turbina scaldano coi motori tirati (le auto di serie restano tranquille), oltre le soglie si rovinano piano testata, turbina e blocco (poca potenza, vapore o fumo, spie, protezione al 75 %, mai morto), Revisione motore da Nico; nel contachilometri due manometrini che coi guai lampeggiano dall'ambra al rosso; barretta del gas a sinistra che decide quanto spinge W
+- v0.293 · 08/12/2026 · cognato · **Manometrini morbidi**: all'accensione le lancette fanno il giro 0 → massimo → 0 come i giri e poi salgono piano al valore; cambiando grandezza (acqua, olio, allarmi) lo schermino si spegne piano e si riaccende con quella nuova, e la lancetta risale da zero
