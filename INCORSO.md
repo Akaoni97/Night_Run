@@ -10,3 +10,4 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
+| cognato (Luca) | Polizia: le volanti non attraversano più il traffico (rallentano, si accodano, ti vanno dietro); ogni 15-20 frenate una si schianta | `polizia.js`, test polizia | 08/12/2026 |
