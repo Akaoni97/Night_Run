@@ -1396,8 +1396,11 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   const audio = { ctx: null, send: () => {}, ready: false, starting: null };
   // scoppi e fiamme insieme (v0.175): ogni botto del motore audio (sintesi, registrazioni, campioni dei pezzi) conta qui, e la fiamma esce con lui
   // (`fpop` nello stato di render, effetti2d.js); le fiamme che nascono da sole (kit, cambiata) chiedono il loro botto (`askPop`)
-  // eventi di after-fire (v0.208, afterfire.js): una sola decisione per grafica e suono. `localStorage` nr_fiamme_ev = '0' (Sviluppatori) torna al vecchio innesco
-  const FE_FLAG = (() => { try { return localStorage.getItem('nr_fiamme_ev') !== '0'; } catch (e) { return true; } })();
+  // eventi di after-fire (v0.208, afterfire.js): una sola decisione per grafica e suono. Definitivo dalla v0.294 (Luca: «i suoni
+  // vanno benissimo così»): niente più interruttore, il vecchio innesco resta nel codice ma non si accende più. Via anche le
+  // vecchie scelte di prova rimaste nel browser (fiamme, botti di prima, libreria di file dei botti).
+  const FE_FLAG = true;
+  try { for (const k of ['nr_fiamme_ev', 'nr_botti_vecchi', 'nr_bang', 'nr_bang_forza']) localStorage.removeItem(k); } catch (e) { /* niente localStorage */ }
   const feTempi = {};                                                                   // id → { ask, vis } in ms: serve alla telemetria (Sviluppatori)
   const popBus = {
     n: 0, big: false, ask: 0, askT: 0,
@@ -1418,8 +1421,8 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     return game.track === 'city' && (bg === 'city' || bg === 'village') ? 1 : 0;
   }
   let sentView = -1, sentEnv = -1;
-  // botto pulito (v0.262, dsp.js fx.popClean): di serie. localStorage nr_botti_vecchi = '1' (Sviluppatori) rimette quello di prima, con tubo ed eco
-  const bottiVecchi = () => { try { return localStorage.getItem('nr_botti_vecchi') === '1'; } catch (e) { return false; } };
+  // botto pulito (v0.262, dsp.js fx.popClean): definitivo dalla v0.294, quello di prima (tubo ed eco) non si rimette più
+  const bottiVecchi = () => false;
   // scarico silenzioso (v0.283, Luca, chiesto più volte): con la valvola chiusa il suono torna quello ORIGINALE dell'auto, solo il
   // motore che sale di giri: scarico, catalizzatore, aspirazione, valvola e wastegate di serie, niente scoppi, botti, ritmo del
   // limitatore né borbottio dei campioni, fischio del turbo più basso (SILENZIO.fischio), qualche dB in meno (SILENZIO.vol).

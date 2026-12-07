@@ -51,4 +51,4 @@
 - Il limite vero: a gas pieno il motore è quasi al massimo dell'uscita e il botto (tetto 0,98) non può stargli sopra di molto;
   nel limitatore a ritmo il motore scende di 8 dB e quasi tace sotto ogni colpo, così il botto esce (stacco 300 Hz-8 kHz ~11 dB contro ~5).
 - Limitatore a ritmo suonato da `dsp.js` (sequencer al campione, `addSeqPop`): accenti, swing, un botto per colpo esatto. Dettagli in `DIARIO.md`.
-
+- v0.294 (08/12, cognato): **suoni definitivi** (Luca: «vanno benissimo così»). Tolti da Sviluppatori «Botto pulito» e «Libreria di file (prova)»: il botto pulito di `dsp.js` è l'unico (`bottiVecchi()` sempre falso), la libreria `bang.js` resta nel codice ma spenta (si accende solo da console con `NightBang.acceso(true)`), le vecchie chiavi `nr_botti_vecchi`, `nr_bang`, `nr_bang_forza` si cancellano all'avvio (con la libreria accesa da una prova vecchia Luca sentiva sparire i botti).

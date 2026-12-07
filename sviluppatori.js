@@ -229,32 +229,17 @@
   </div>
   <div class="dk-card wide" style="--c:#d58bff">
     <div class="dk-h"><span class="dk-ic">${IC.tel}</span><b>Storia e telefono</b></div>
-    <p class="dk-p">Un flag della storia o delle chat (es. <code>ev_fase_v</code>) apre le conversazioni che lo aspettano. Le app si installano senza aspettare i cartelloni.</p>
-    <div class="dk-row"><input id="devFlag" type="text" placeholder="flag, es. ev_fase_v" autocapitalize="off" spellcheck="false"><button type="button" id="devFlagGo" class="dk-b go">Imposta flag</button></div>
+    <p class="dk-p">Le app si installano senza aspettare i cartelloni.</p>
     <div class="dk-row"><button type="button" id="devApp" class="dk-b">Installa tutte le app</button><button type="button" id="devLuca" class="dk-b">Sblocca Luca Garage</button><button type="button" id="devPorta" class="dk-b">Vai a L'ultima porta</button></div>
   </div>
 </div>
 
 <div class="dk-sez"><i>04</i>Laboratorio</div>
 <div class="dk-grid">
-  <div class="dk-card" style="--c:#ff5c8a">
-    <div class="dk-h"><span class="dk-ic">${IC.bang}</span><b>Botti · progetto bang</b><em>Nuovo</em></div>
-    <label class="dk-sw"><input type="checkbox" id="devPulito"><span class="lv"></span><span>Botto pulito (senza eco né saturazione)</span></label>
-    <label class="dk-sw"><input type="checkbox" id="devBang"><span class="lv"></span><span>Libreria di file (prova)</span></label>
-    <div class="dk-row" id="devBangAsc"></div>
-    <p class="dk-p">Di serie il botto pulito. Spento torna quello di prima, col tubo che risuona e l'eco della città. La libreria di file è una prova, spenta di serie. ▶ fa sentire un botto della libreria: serve l'audio acceso (motore avviato).</p>
-  </div>
   <div class="dk-card" style="--c:#ffa040">
     <div class="dk-h"><span class="dk-ic">${IC.wheel}</span><b>Impennata</b><em>In prova</em></div>
     <label class="dk-sw"><input type="checkbox" id="devImp"><span class="lv"></span><span>Progetto impennata</span></label>
     <p class="dk-p">Le trazioni posteriori hanno in officina barre di reazione e wheelie bar; il muso si alza solo se gomme, peso e motore lo permettono. Ricarica la pagina.</p>
-  </div>
-  <div class="dk-card wide" style="--c:#ff6a2a">
-    <div class="dk-h"><span class="dk-ic">${IC.fuoco}</span><b>Fiamme · eventi di after-fire</b></div>
-    <label class="dk-sw"><input type="checkbox" id="devFE"><span class="lv"></span><span>Fiamme a eventi (nuovo innesco)</span></label>
-    <p class="dk-p">Rilascio, limitatore e cambiate fanno eventi con ID e orario (afterfire.js): botto e fiamma escono dallo stesso evento. Spento torna il vecchio innesco. Ricarica la pagina.</p>
-    <pre class="dk-tel" id="devFEtel"></pre>
-    <div class="dk-row"><button type="button" id="devFECsv" class="dk-b">Copia il registro (CSV)</button></div>
   </div>
 </div>
 <p class="dk-res" id="devRes" aria-live="polite"></p>`;
@@ -265,18 +250,14 @@
       const car = typeof CARS !== 'undefined' && CARS[g.car]; $('devSAuto').textContent = (car && (car.short || car.name)) || g.car || '-';
       $('devSKm').textContent = ((g.s.dist || 0) / 1000).toFixed(1).replace('.', ',');
       const on = [[dev.bisogni, 'Bisogni ∞'], [dev.indistruttibile, 'Indistruttibile'], [typeof POL !== 'undefined' && POL.off, 'Polizia off'], [typeof IMP !== 'undefined' && IMP.on, 'Impennata']].filter((x) => x[0]);
-      const bang = window.NightBang ? NightBang.on : null;
-      const html = (on.length ? on.map((x) => `<span class="dk-flag">${x[1]}</span>`).join('') : '<span class="dk-flag ok">Tutto di serie</span>') + (bang ? '<span class="dk-flag">Libreria botti</span>' : '');
+      const html = on.length ? on.map((x) => `<span class="dk-flag">${x[1]}</span>`).join('') : '<span class="dk-flag ok">Tutto di serie</span>';
       if ($('devFlags').innerHTML !== html) $('devFlags').innerHTML = html;
       for (const [box2, sel] of [['devMeteo', 'meteoSel'], ['devOra', 'clockSel']]) { const el = document.getElementById(sel), v = el ? el.value : ''; for (const b of $(box2).querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === v); }
-      if (window.NightBang && $('devBang').checked !== NightBang.on) $('devBang').checked = NightBang.on;
-      if (!$('devBangAsc').firstChild && typeof BANG_LIB !== 'undefined') $('devBangAsc').innerHTML = Object.entries(BANG_LIB).map(([id, b]) => `<button type="button" class="dk-b" data-b="${id}" title="${b.nota}">▶ ${b.nome}</button>`).join('');   // bang.js arriva dopo questo file
     };
     $('devSet').addEventListener('click', () => { const v = parseFloat($('devMoney').value); if (!isFinite(v) || v < 0) { say('Scrivi un importo.'); return; } setMoney(v); upd(); say('Contanti: € ' + fmt(v)); });
     $('devMoney').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('devSet').click(); });   // i tasti del gioco non devono muovere l'auto mentre si scrive
     $('devAdd').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n; if (n) addMoney(n); else setMoney(0); upd(); say(n ? '+ € ' + fmt(n) : 'Contanti azzerati'); });
     $('devKm').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('devVai').click(); });
-    $('devFlag').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') $('devFlagGo').click(); });
     $('devVai').addEventListener('click', () => { const k = parseFloat($('devKm').value); tutSaltato = false; say(vaiKm(k) ? `Sei al km ${k.toString().replace('.', ',')}, fermo.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '') : 'Scrivi un km.'); });
     $('devTappe').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tutSaltato = false; const k = vaiTappa(b.dataset.t); say(k === null ? (G() && !G().s.vg ? (G().placesOn ? 'In città ci sono solo Benzinaio, Luca Tuning, Niko e Russian Kùstòm: il resto è nel Viaggio.' : 'In questo posto non ci sono negozi.') : 'Tappa non trovata.') : `Davanti a ${b.textContent}, km ${k.toFixed(1).replace('.', ',')}.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '')); });
     $('devRiempi').addEventListener('click', () => say(riempi() ? 'Fame, sete, sonno, igiene e benzina al massimo.' : 'Serve una partita in corso.'));
@@ -285,7 +266,6 @@
     $('devInd').checked = !!dev.indistruttibile; $('devInd').addEventListener('change', (e) => { devSet('indistruttibile', e.target.checked); upd(); say(e.target.checked ? 'Indistruttibile: danni e usura restano a zero.' : 'Danni e usura tornano normali.'); });
     $('devMeteo').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) say(scegli('meteoSel', b.dataset.v) ? 'Meteo: ' + b.textContent.toLowerCase() + '.' : 'Meteo non cambiato.'); upd(); });
     $('devOra').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) say(scegli('clockSel', b.dataset.v) ? 'Ora: ' + b.textContent.toLowerCase() + '.' : 'Ora non cambiata.'); upd(); });
-    $('devFlagGo').addEventListener('click', () => { const f = $('devFlag').value.trim(); say(flag(f) ? `Flag «${f}» impostato.` : 'Scrivi un flag.'); });
     $('devApp').addEventListener('click', () => { const n = appTutte(); say(n ? `${n} app installate (aprile dal telefono, tasto 0).` : 'Telefono non pronto.'); });
     $('devLuca').addEventListener('click', () => say(luca() ? 'Luca Garage sbloccata: aprila dal telefono (tasto 0), ti porta da Luca Tuning.' : 'Telefono non pronto.'));
     $('devPorta').addEventListener('click', () => { const g = G(); if (g && g.vgPorta) { g.vgPorta(); say("L'ultima porta."); } else say('Non disponibile.'); });
@@ -293,39 +273,13 @@
     $('devPol').addEventListener('change', (e) => { const r = polizia(e.target.checked); e.target.checked = r; upd(); say(r ? 'Polizia disabilitata: non ti ferma, non multa, non insegue.' : 'Polizia di nuovo in servizio.'); });
     $('devUnlock').addEventListener('click', () => { const g = G(), n = unlock(); say(`${n ? n + ' modifiche sbloccate' : 'Era già tutto sbloccato'} per ${g && g.car ? g.car : "quest'auto"}.`); });
     $('devUnlockAll').addEventListener('click', () => { const n = unlockAll(); say(n ? `${n} modifiche sbloccate in tutto il garage.` : 'Era già tutto sbloccato.'); });
-    // progetto bang (v0.253): libreria nuova dei botti accesa o spenta, e un botto da ascoltare (docs/bang/)
-    const vecchi = () => { try { return localStorage.getItem('nr_botti_vecchi') === '1'; } catch (er) { return false; } };
-    $('devPulito').checked = !vecchi();
-    $('devPulito').addEventListener('change', (e) => { try { localStorage.setItem('nr_botti_vecchi', e.target.checked ? '0' : '1'); } catch (er) { /* niente localStorage */ } if (window.nightRun && nightRun.audioCfg) nightRun.audioCfg(); say(e.target.checked ? 'Botto pulito: niente eco, niente saturazione.' : 'Botto di prima: tubo che risuona ed eco della città.'); });
-    $('devBang').checked = !!(window.NightBang && NightBang.on);
-    $('devBang').addEventListener('change', (e) => { if (!window.NightBang) { e.target.checked = false; say('Libreria dei botti non caricata.'); return; } NightBang.acceso(e.target.checked); upd(); say(e.target.checked ? 'Botti dalla libreria nuova.' : 'Botti di prima (sintetizzati).'); });
-    $('devBangAsc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; say(window.NightBang && NightBang.suona(b.dataset.b) ? b.textContent.replace('▶ ', '') + ': ' + BANG_LIB[b.dataset.b].nota : "Prima accendi il motore: l'audio parte col primo gesto."); });
     $('devImp').checked = typeof IMP !== 'undefined' && !!IMP.on;
     $('devImp').addEventListener('change', (e) => {
       try { localStorage.setItem('nr_impennata', e.target.checked ? '1' : '0'); } catch (er) { /* niente localStorage */ }
       say(e.target.checked ? 'Progetto impennata acceso: ricarico…' : 'Progetto impennata spento: ricarico…');
       save(); setTimeout(() => location.reload(), 400);
     });
-    $('devFE').checked = (() => { try { return localStorage.getItem('nr_fiamme_ev') !== '0'; } catch (er) { return true; } })();
-    $('devFE').addEventListener('change', (e) => {
-      try { localStorage.setItem('nr_fiamme_ev', e.target.checked ? '1' : '0'); } catch (er) { /* niente localStorage */ }
-      say(e.target.checked ? 'Fiamme a eventi: ricarico…' : 'Vecchio innesco delle fiamme: ricarico…');
-      save(); setTimeout(() => location.reload(), 400);
-    });
-    const tel = () => {                                                       // telemetria delle fiamme: ultimo evento, motivo, conteggi, ritardi
-      const n = window.nightRun && nightRun.feTel ? nightRun.feTel() : null, o = $('devFEtel'); if (!o) return;
-      if (!n || !n.attivo) { o.textContent = n ? 'Fiamme a eventi spente (vecchio innesco).' : 'In attesa della partita.'; return; }
-      const u = n.ultimo;
-      o.textContent = `Eventi ${n.eventi} · visibili ${n.visibili} · botti chiesti ${n.suoni} · disegnati ${n.disegnati} · persi ${n.persi} · fusi ${n.fusi}\n`
-        + `Ultimo: ${u ? `#${u.id} ${u.kind} (${u.cause}) a ${Math.round(u.rpm)} giri, forza ${u.strength.toFixed(2)}, ${u.visible ? 'fiamma' : 'solo botto'}` : 'nessuno'}\n`
-        + `Ultimo no: ${n.motivo || '-'} · calore scarico ${n.calore} · fiamma dopo botto ${n.deltaMs === null ? '-' : n.deltaMs + ' ms'} · latenza audio stimata ${n.audioMs} ms · audio ${n.audioVivo ? 'acceso' : 'spento o sospeso dal browser (le fiamme escono lo stesso)'}`;
-    };
-    $('devFECsv').addEventListener('click', () => {
-      const n = window.nightRun && nightRun.feTel ? nightRun.feTel() : null, csv = n && n.csv ? n.csv() : '';
-      if (!csv) { say('Niente da copiare: nessun evento.'); return; }
-      (navigator.clipboard ? navigator.clipboard.writeText(csv) : Promise.reject()).then(() => say('Registro copiato (CSV, una riga per evento o per rilascio senza fiamma).'), () => say('Copia non riuscita: apri la console e scrivi nightRun.feTel().csv()'));
-    });
-    setInterval(() => { if (box.offsetParent) { upd(); tel(); } }, 500); upd(); tel();
+    setInterval(() => { if (box.offsetParent) upd(); }, 500); upd();
     return box;
   }
   window.NightDev = { panel, setMoney, addMoney, unlock, unlockAll, polizia, vaiKm, vaiTappa, riempi, ripara, flag, appTutte, luca, dev };

@@ -50,9 +50,9 @@ function bangGain(a, big) {
 
 const NightBang = (() => {
   let ctx = null, out = null, lp = null, on = false, info = null, vol = 0.8, view = 1, last = 0, wait = 0, ritmo = false, voci = [];
-  try { on = localStorage.getItem('nr_bang') === '1'; } catch (e) { on = false; }   // v0.262: spenta di serie (Luca: «non si sentono»); il botto pulito lo fa dsp.js
+  on = false;   // v0.262 spenta di serie, v0.294 spenta e basta (Luca: suoni definitivi): il botto pulito lo fa dsp.js; NightBang.acceso(true) solo dalla console
   const buf = {};                            // 'id/n' → AudioBuffer (o una promessa mentre scarica)
-  const forza = () => { try { const f = localStorage.getItem('nr_bang_forza'); return f && BANG_LIB[f] ? f : null; } catch (e) { return null; } };
+  const forza = () => null;   // v0.294: niente più botto forzato da localStorage
 
   function carica(id) {
     const L = BANG_LIB[id]; if (!L || !ctx) return;
@@ -116,7 +116,7 @@ const NightBang = (() => {
     Promise.all(att).then(() => { last = 0; pop({ pop: 1, big: !!big, a: 1.1, id }); });
     return true;
   }
-  function acceso(v) { if (v === undefined) return on; on = !!v; try { localStorage.setItem('nr_bang', on ? '1' : '0'); } catch (e) { /* */ } if (window.nightRun && nightRun.audioCfg) nightRun.audioCfg(); return on; }
+  function acceso(v) { if (v === undefined) return on; on = !!v; if (window.nightRun && nightRun.audioCfg) nightRun.audioCfg(); return on; }
   return { n: 0, set ritmo(v) { ritmo = !!v; }, attach, sync, pop, suona, colpo, carica, acceso, get on() { return on; }, get scelto() { return { rilascio: bangScegli(info, 'rilascio'), grosso: bangScegli(info, 'rilascio', true), limitatore: bangScegli(info, 'limitatore') }; } };
 })();
 if (typeof window !== 'undefined') window.NightBang = NightBang;

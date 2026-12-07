@@ -1,3 +1,7 @@
+## 08/12/2026 · cognato (Luca) · v0.294 (**Sviluppatori ripuliti, suoni definitivi**)
+- Luca: via «Fiamme · eventi di after-fire» e «Botti · progetto bang» (i suoni vanno bene così, definitivi; con la libreria di prova accesa gli sparivano i botti), in Storia e telefono solo Installa tutte le app, Sblocca Luca Garage, Vai a L'ultima porta; Impennata resta per ora.
+- `sviluppatori.js`: tolte le due schede, il campo del flag, la telemetria delle fiamme. `index.html`: `FE_FLAG = true`, `bottiVecchi = () => false`, all'avvio si cancellano `nr_fiamme_ev`, `nr_botti_vecchi`, `nr_bang`, `nr_bang_forza`. `bang.js`: libreria spenta al caricamento, niente più botto forzato da localStorage. Aggiornati `docs/bang` e `docs/fiamme`.
+- Prove: tutti i test passano; nel browser la scheda Sviluppatori con Mondo, Storia e telefono e Laboratorio (solo Impennata), nessun errore in console.
 ## 08/12/2026 · cognato (Luca) · v0.293 (**Manometrini morbidi**)
 - Luca, provando la v0.292: i due manometrini apparivano già sul valore e cambiavano di colpo. Ora `tachManoPasso` (slot per manometrino): al giro di prova la lancetta va 0 → massimo → 0 insieme ai giri, poi sale morbida al valore (`TACH_MANO.lancetta`); cambiando grandezza lo schermino si spegne (`spegni` 0,38 s), la lancetta torna a 0, si riaccende sfarfallando appena (`accendi` 0,55 s) e la lancetta risale. Vale anche per gli allarmi. Test in `test/salute.test.js`.
 
