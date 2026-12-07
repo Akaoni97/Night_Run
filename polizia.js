@@ -40,14 +40,22 @@ const POL = {
   off: POL_OFF_INIT,                                  // true = «Disabilita polizia» (sviluppatori): niente fermi, multe, inseguimenti, autovelox e Tutor che multano
   barOgni: 5,                                         // un bar su cinque ha l'etilometro
   alcLimite: 0.5, alcCala: 0.00035,                   // g/l: limite e quanto cala al secondo
-  fuga: { ritardo: 2.6, acc: 3.2, vmax: 50, perso: 450, tempo: 75, multa: 1000, aVolante: 400,
+  fuga: { ritardo: 2.6, acc: 3.2, vmax: 50, perso: 450, tempo: 75, multa: 1000, aVolante: 400, aStella: 300,   // € per ogni stella oltre la prima quando ti prendono
     sorpasso: 7, taglio: 9, frena: 5.5, vTaglio: 14, presa: 60 / 3.6, presaT: 1.2, fermoT: 2, reazione: 0.8,
     rinforzi: [26, 42], max: 4,   // m/s in più per superarti, m davanti per tagliare, decelerazione, 50 km/h, ti prendono sotto i 60
     visto: 20, vistoP: 1 / 3 },   // entrando in un locale con una volante a meno di 20 m: una volta su tre ti aspetta fuori
   // l'agente che scende (v0.281): al fermo scende dalla volante, viene al finestrino col blocchetto e solo allora ti chiede
   // di pagare; finito saluta e torna a bordo, se scappi corre a risalire. Si accende dove c'è chi lo disegna (il browser):
   // nei test in Node resta spento e la domanda arriva subito, come prima. Tempi in s, velocità in m/s, punti in m dal centro.
-  agente: { on: false, attesa: 3, scende: 0.9, passo: 2.6, corsa: 6, porta: 0.5, finestrino: 0.55, saluto: 1, sale: 0.6, salta: 0.35 },
+  agente: { on: false, attesa: 3, scende: 0.9, passo: 2.6, corsa: 6, porta: 0.5, finestrino: 0.55, saluto: 1, sale: 0.6, salta: 0.35,
+    dist: 9 },   // m fra il centro della volante e il centro dell'auto al fermo (~4-5 m tra i paraurti): sempre in quadro, davanti o dietro
+  // Le STELLE del ricercato (v0.289, chiesto da Luca): pagare una multa le azzera, sei a posto con la legge. Scappando parti da
+  // `fuga` stelle e salgono: una ogni `ogni` s di inseguimento vero (non in ricerca), una per ogni volante o posto di blocco
+  // bruciato. Più stelle = volanti più cattive: più veloci, ti superano prima, preavvisi e recuperi più corti, frenate più
+  // forti, rinforzi più spesso; da `giro` stelle, mentre frena davanti a te, la volante può cambiare corsia UNA volta per
+  // seguirti (con la freccia, un attimo dopo di te), poi non la cambia più. agg = (stelle − 1) / 4, da 0 a 1.
+  stelle: { fuga: 1, ogni: 35, max: 5, giro: 4, giroDopo: 0.25, giroT: 0.45, giroRipresa: 1.3,
+    vmax: 3, vmaxAgg: 10, sorpassoAgg: 5, frenaAgg: 3, pressK: 0.6, recuperoK: 0.6, preavvisoK: 0.3, seguiK: 0.5, rinforziK: 0.4 },
   // Il RITMO dell'inseguimento (v0.236): tutti i valori da regolare dopo il playtest stanno qui.
   // Pressione da dietro → tentativo da davanti (avvicina → preavviso → azione) → recupero condiviso → di nuovo pressione,
   // finché il vantaggio (tentativi falliti, distanza tenuta) porta alla ricerca. Dettagli in polChase.
@@ -169,6 +177,17 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
   const on = (g) => g.track === 'city' && (g.s.vg || (g.loc && g.loc.bg === 'highway'));
   const st = (g) => (g.s.pol = g.s.pol || { nextKm: null, ctl: [], verb: [], codaKm: null });
   P.polState = function () { return st(this); };
+  // stelle del ricercato (POL.stelle): zero se non scappi; aggressività 0-1 delle volanti
+  const stelle = (g) => (st(g).fuga ? Math.max(1, Math.min(POL.stelle.max, st(g).stelle || POL.stelle.fuga)) : 0);
+  const agg = (g) => Math.max(0, Math.min(1, (stelle(g) - 1) / 4));
+  P.polStelle = function (n, perche) {          // n = quante stelle (si sale soltanto, mai sopra il massimo)
+    const S = st(this), prima = stelle(this); S.fuga = true;
+    S.stelle = Math.max(prima, Math.min(POL.stelle.max, Math.round(n))); this.s.heat = S.stelle;
+    if (S.stelle > prima && prima > 0 && perche) this.say(`${'★'.repeat(S.stelle)} ${perche}: le volanti diventano più cattive.`, 'police');
+    return S.stelle;
+  };
+  P.polStelleSu = function (perche) { return this.polStelle(stelle(this) + 1, perche); };
+  P.polAgg = function () { return agg(this); };
 
   // ------------------------------------------------------------ fermo: velocità, documenti, alcol
   // e: la volante che ferma (o null: se ne crea una dietro), why: 'speed' | 'docs' | 'alcol' | 'fuga', data: { kmh, sf, gl }
@@ -185,7 +204,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
       if (f) { tot += f; voci.push(`Etilometro: ${gl.toFixed(2).replace('.', ',')} g/l, il limite è 0,5. € ${fmt(f)}${gl >= 0.8 ? ' e la patente la rivede tra un po\'' : ''}.`); }
       else voci.push(`Etilometro: ${gl.toFixed(2).replace('.', ',')} g/l. «Sotto il limite, vada pure. Piano.»`);
     }
-    if (why === 'fuga') { const f = Math.round((POL.fuga.multa + (data.base || 0) * 1.5 + Math.max(0, (data.n || 1) - 1) * POL.fuga.aVolante) / 10) * 10; tot += f; voci.push(`Fuga all'alt, guida pericolosa, resistenza: € ${fmt(f)}. «Le è andata bene che non l'abbiamo inseguita in elicottero.»`); }
+    if (why === 'fuga') { const f = Math.round((POL.fuga.multa + (data.base || 0) * 1.5 + Math.max(0, (data.n || 1) - 1) * POL.fuga.aVolante + Math.max(0, (data.st || 1) - 1) * POL.fuga.aStella) / 10) * 10; tot += f; voci.push(`Fuga all'alt, guida pericolosa, resistenza: € ${fmt(f)}. «Le è andata bene che non l'abbiamo inseguita in elicottero.»`); }
     // i documenti li guardano sempre (documenti.js); l'assicurazione scaduta si paga lì
     const sc = typeof this.docScaduti === 'function' && typeof DOC !== 'undefined' ? this.docScaduti() : [];
     for (const x of sc) tot += DOC.multa[x];
@@ -196,7 +215,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     if (!tot && !ass) { this.say(voci.join(' '), 'police'); return false; }
     if (!e) { e = { id: this.id++, kind: 'police', lane: this.lane, x: this.s.dist - 40, v: 0 }; this.ents.push(e); }
     const S = this.pol.stop = { e, why, data, tot, ass, voci, sc, contested: false };
-    if (why === 'fuga' && e.x > this.s.dist + 5) { S.ahead = e.x - this.s.dist; e.chase = false; e.lane = this.lane; e.checked = true; }   // ti ha tagliato la strada: resta davanti
+    if (why === 'fuga' && e.x > this.s.dist + 5) { S.ahead = e.x - this.s.dist; e.chase = false; e.lane = this.lane; e.checked = true; }   // ti ha tagliato la strada: resta davanti, e si porta a POL.agente.dist (update)
     else { e.chase = true; e.lane = this.lane; e.x = Math.min(e.x, this.s.dist - 40); e.checked = true; }
     this.siren = 1;
     this.say(why === 'speed' ? `Polizia! Fermato a ${Math.round(data.kmh)} km/h, limite ${data.lim ?? this.speedLimit() ?? GAME_SPEED_LIMIT}` : why === 'alcol' ? 'Polizia: «Accosti, controllo con l\'etilometro.»' : why === 'fuga' ? 'Ti hanno preso.' : 'La paletta si alza: accosta, controllo documenti', 'police');
@@ -276,7 +295,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
   P.polPay = function (S) {
     const pay = S.tot + S.ass;
     this.s.money -= pay; this.s.fines = (this.s.fines || 0) + S.tot;
-    if (S.why !== 'docs' || S.tot > 0) this.s.heat = Math.min(5, (this.s.heat || 0) + (S.why === 'fuga' ? 3 : 1));
+    this.s.heat = 0; st(this).stelle = 0;          // pagato: sei a posto con la legge (v0.289), anche dopo una fuga
     if (S.ass) { const d = this.docs(), k = this.s.dist / 1000; d.ass = Math.max(d.ass, k) + DOC.durata.ass; }
     congeda(this, S);
     this.siren = 0; this.ap = null; this.pol.stop = null;
@@ -314,18 +333,19 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     S.e.chase = false; S.e.checked = true; S.e.v = 0;
     st(this).fuga = true; this.pol.cs = []; this.pol.ep = null; this.pol.rinfT = between(this, POL.fuga.rinforzi);
     if (this.statAdd) this.statAdd('fughe');
-    this.s.heat = Math.min(5, Math.max(3, (this.s.heat || 0) + 1));
+    st(this).stelle = 0; this.polStelle(POL.stelle.fuga);
     const C0 = this.polJoin(S.e, 12, S.tot, true);
     if (this.polAgVia(S, true) && C0) C0.t = Math.min(0, POL.fuga.ritardo - this.polAgManca() - 0.3);   // l'agente corre a risalire: la volante parte con lui
-    this.say('Sgommi via. Sei ricercato: le volanti non ti fermano più al passaggio, ti inseguono e provano a tagliarti la strada. Per farti dimenticare entra in un locale o in un negozio a bordo strada.', 'police');
+    this.say(`Sgommi via. Sei ricercato (${'★'.repeat(stelle(this))}): più resisti più stelle prendi e più si incattiviscono. Le volanti non ti fermano più al passaggio, ti inseguono e provano a tagliarti la strada. Per farti dimenticare entra in un locale o in un negozio a bordo strada.`, 'police');
     if (this.vgThink && this.s.vg) this.vgThink('Adesso tutte le volanti mi cercano. Se mi si piazzano davanti è finita: devo infilarmi da qualche parte e sparire.');
   };
   const chs = (g) => (g.pol.cs = g.pol.cs || []);
+  const pressT = (g) => between(g, POL.ins.pressMin) * (1 - POL.stelle.pressK * agg(g));   // più stelle, meno pazienza da dietro
   const sync = (g) => { g.pol.ch = chs(g)[0] || null; };
   // l'episodio (da quando scappi a quando vieni preso o ti dimenticano): fase, vantaggio, recupero condiviso, tentativo in corso.
   // Non si salva: ricaricando, se sei ancora ricercato e nessuno ti segue, riparte dalla ricerca.
   const epOf = (g) => {
-    if (!g.pol.ep) g.pol.ep = { mode: chs(g).length ? 'pressione' : 'ricerca', van: 0, rec: 0, press: 0, pressT: between(g, POL.ins.pressMin), cur: null, tent: 0, fall: 0, errori: 0, grazia: 0, multato: false, ultima: null, log: [] };
+    if (!g.pol.ep) g.pol.ep = { mode: chs(g).length ? 'pressione' : 'ricerca', van: 0, rec: 0, press: 0, pressT: pressT(g), st: 0, cur: null, tent: 0, fall: 0, errori: 0, grazia: 0, multato: false, ultima: null, log: [] };
     return g.pol.ep;
   };
   P.polEpisodio = function () { return epOf(this); };
@@ -337,10 +357,12 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     e.pursuit = true; e.checked = true; e.chase = false; e.busy = false; e.still = false; e.hazard = false; e.block = false; e.blockDone = false; e.alcol = false;
     const C = { e, gap: Math.max(12, gap || 12), t: first ? 0 : F.ritardo, vP: first ? 0 : Math.max(0, e.v || 0), fase: 'segue', seg: 0, premi: 0, hold: 9 + 9 * cs.length,   // hold: a che distanza si accoda (con più volanti non stanno tutte in fila affiancate)
      
-      vmax: F.vmax + (this.s.heat || 0) * 1.5 + R(this) * 3, base };
+      vr: R(this) * 3, vmax: 0, base };
+    C.vmax = F.vmax + POL.stelle.vmax + POL.stelle.vmaxAgg * agg(this) + C.vr;
     cs.push(C); sync(this); this.siren = 1;
     const ep = epOf(this);
-    if (ep.mode === 'ricerca') { ep.mode = 'pressione'; ep.van = 0; ep.press = 0; ep.pressT = between(this, POL.ins.pressMin); }   // una volante nuova ti ha visto: si ricomincia
+    if (ep.mode === 'ricerca') { ep.mode = 'pressione'; ep.van = 0; ep.press = 0; ep.pressT = pressT(this); }   // una volante nuova ti ha visto: si ricomincia
+    if (!first && !msg && st(this).fuga) this.polStelleSu('Volante bruciata');   // i rinforzi (msg) non contano: le stelle le prendi tu
     if (!first) this.say(msg || (cs.length > 1 ? `Hai bruciato un'altra volante: adesso sono ${cs.length}.` : 'Hai bruciato una volante: sirena accesa, ti sta dietro.'), 'police');
     return C;
   };
@@ -357,11 +379,11 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
   // hai una risposta praticabile? una corsia accanto alla tua libera attorno a te (se no, niente blocco: sarebbe un muro); `skip` è la volante che tenta
   const scappatoia = (g, me, d, skip) => [me - 1, me + 1].some((L) => L >= 1 && L <= 3 && !g.ents.some((o) => o !== skip && ostacolo(o) && !(o.pursuit && o.x < d - 3) && (o.lane === L || o.to === L)
     && o.x >= d - POL.ins.fugaDietro - (o.len || 4.6) / 2 && o.x <= d + POL.ins.fugaDavanti + (o.len || 4.6) / 2));   // chi ti insegue da dietro non ti chiude la strada
-  const recuperoT = (g, n) => { const I = POL.ins, k = Math.max(0, Math.min(1, (n - 1) / 2)); return I.recupero[1] - (I.recupero[1] - Math.max(I.recupero[0], I.recuperoTre)) * k + (R(g) - 0.5) * 0.8; };
+  const recuperoT = (g, n) => { const I = POL.ins, k = Math.max(0, Math.min(1, (n - 1) / 2)); return (I.recupero[1] - (I.recupero[1] - Math.max(I.recupero[0], I.recuperoTre)) * k + (R(g) - 0.5) * 0.8) * (1 - POL.stelle.recuperoK * agg(g)); };
   // fine di un tentativo: recupero condiviso (nessuno ne comincia un altro), vantaggio se l'hai sventato
   const tentFine = (g, C, evitato) => {
     const I = POL.ins, ep = epOf(g), n = chs(g).length;
-    ep.cur = null; ep.press = 0; ep.pressT = between(g, I.pressMin); ep.rec = recuperoT(g, n);
+    ep.cur = null; ep.press = 0; ep.pressT = pressT(g); ep.rec = recuperoT(g, n);
     ep.ultima = { mira: C.mira, side: C.side, evitato }; ep.log.push({ t: ep.t, k: 'fine', evitato, mira: C.mira, side: C.side });
     C.fase = 'recupero'; C.rt = 0; C.e.sig = 0; C.e.to = 0;
     if (evitato) { ep.fall++; ep.van += I.vFallito; g.say('Tentativo sventato: la volante si ritira per un momento.', 'police'); }
@@ -369,7 +391,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
   };
   const tentAnnulla = (g, C, perche) => {
     const I = POL.ins, ep = epOf(g);
-    ep.cur = null; ep.press = 0; ep.pressT = between(g, I.pressMin); ep.rec = Math.max(ep.rec, I.annulla); ep.van += I.vAnnulla;   // non è riuscita a provarci: conta poco, ma conta (chiude i cicli)
+    ep.cur = null; ep.press = 0; ep.pressT = pressT(g); ep.rec = Math.max(ep.rec, I.annulla); ep.van += I.vAnnulla;   // non è riuscita a provarci: conta poco, ma conta (chiude i cicli)
     ep.log.push({ t: ep.t, k: 'annulla', perche });
     C.fase = 'recupero'; C.rt = 0; C.e.sig = 0; C.e.to = 0;
   };
@@ -383,13 +405,16 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.say('Le volanti perdono contatto. Ti stanno ancora cercando: restano la targa e la ricerca, entra in un locale per farti dimenticare.', 'police');
   };
   P.polChase = function (dt) {
-    const F = POL.fuga, I = POL.ins, sim = this.sim, d = this.s.dist, cs = chs(this), me = this.lane, ep = epOf(this);
-    ep.t = (ep.t || 0) + dt; ep.rec = Math.max(0, ep.rec - dt); ep.grazia = Math.max(0, ep.grazia - dt);
+    const F = POL.fuga, I = POL.ins, Z = POL.stelle, sim = this.sim, d = this.s.dist, cs = chs(this), me = this.lane, ep = epOf(this);
+    ep.t = (ep.t || 0) + dt;
+    // le stelle salgono col tempo che resisti a un inseguimento vero (in ricerca no)
+    if (ep.mode === 'pressione' && cs.length) { ep.st = (ep.st || 0) + dt; if (ep.st >= Z.ogni) { ep.st = 0; if (stelle(this) < Z.max) this.polStelleSu('Inseguimento lungo'); } }
+    const ag = agg(this), nst = stelle(this); ep.rec = Math.max(0, ep.rec - dt); ep.grazia = Math.max(0, ep.grazia - dt);
     // rinforzi: arrivano da dietro e si accodano alla pressione (non fanno tentativi durante il recupero). Dopo la ricerca
     // niente rinforzi per un po', e poi partono da lontano: non annullano subito quello che hai ottenuto
     this.pol.rinfT = (this.pol.rinfT ?? between(this, F.rinforzi)) - dt;
     if (this.pol.rinfT <= 0) {
-      this.pol.rinfT = between(this, F.rinforzi) * (cs.length ? 1 : 1.6);
+      this.pol.rinfT = between(this, F.rinforzi) * (cs.length ? 1 : 1.6) * (1 - Z.rinforziK * ag);
       if (ep.grazia <= 0 && cs.length < Math.min(3, F.max)) {
         const lontano = ep.mode === 'ricerca' || !cs.length, gap = lontano && ep.mode === 'ricerca' ? between(this, I.rinfLontano) : 230;
         const e = { id: this.id++, kind: 'police', lane: 1 + Math.floor(R(this) * 3), x: d - gap, v: Math.max(sim.v, 30) };
@@ -400,7 +425,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     let premuta = false;
     for (const C of cs.slice()) {
       const e = C.e, inside = this.ents.includes(e);
-      C.t += dt;
+      C.t += dt; C.vmax = F.vmax + Z.vmax + Z.vmaxAgg * ag + (C.vr || 0);
       if (inside) { C.gap = d - e.x; C.vP = e.v; }          // la strada muove l'auto (e i tamponamenti la spostano)
       const ahead = -C.gap;                                   // metri davanti a te (negativi: dietro)
       let want = C.vP, luce = false;
@@ -408,7 +433,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
         if (C.fase === 'segue') {
           want = C.gap > 30 + C.hold ? C.vmax : Math.min(C.vmax, sim.v + (C.gap - C.hold - 1) * 0.6 + 1);
           // dietro di te: la corsia la segue con un attimo di ritardo (non scatta a ogni tuo spostamento)
-          if (e.lane !== me && C.gap > 4) { C.seg += dt; if (C.seg > 0.8 && laneFor(this, C, [me]) === me) { e.lane = me; C.seg = 0; } } else C.seg = 0;
+          if (e.lane !== me && C.gap > 4) { C.seg += dt; if (C.seg > 0.8 * (1 - Z.seguiK * ag) && laneFor(this, C, [me]) === me) { e.lane = me; C.seg = 0; } } else C.seg = 0;
           if (C.gap > 0 && C.gap < I.pressGap) { C.premi += dt; premuta = true; } else C.premi = Math.max(0, C.premi - dt);
           // tentativo da davanti: dopo un po' di pressione, col recupero finito, se c'è varco davanti e tu hai una via d'uscita
           if (!ep.cur && ep.rec <= 0 && ep.press >= ep.pressT && C.gap > 0 && C.gap < I.avvicina && sim.v > 10 && !this.prompt && !this.ap
@@ -421,10 +446,10 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
           }
         }
         if (C.fase === 'avvicina') {                         // ti supera nella corsia accanto, senza ancora mostrare dove va
-          want = Math.min(C.vmax, sim.v + F.sorpasso); C.ta += dt; e.lane = C.side; e.to = 0;
+          want = Math.min(C.vmax, sim.v + F.sorpasso + Z.sorpassoAgg * ag); C.ta += dt; e.lane = C.side; e.to = 0;
           if (!varco(this, C.side, e.x + 2, e.x + 30, e) || C.ta > I.tentaMax || C.gap > I.avvicina + 10) tentAnnulla(this, C, 'via bloccata o troppo lenta');
           else if (ahead >= F.taglio && varco(this, me, d + 4, e.x + 10, e) && scappatoia(this, me, d, e)) {   // (la corsia che lascia lei, una volta in azione, è libera)
-            C.mira = me; C.fase = 'preavviso'; C.tp = 0; C.ft = between(this, I.preavviso); C.said = 0;
+            C.mira = me; C.fase = 'preavviso'; C.tp = 0; C.ft = between(this, I.preavviso) * (1 - Z.preavvisoK * ag); C.said = 0; C.girato = false; C.giro = null;
             this.say(`La volante davanti accende freccia e stop: punta la corsia ${C.mira}. Esci da lì!`, 'police'); ep.log.push({ t: ep.t, k: 'preavviso', mira: C.mira });
           }
         }
@@ -439,6 +464,15 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
           if (me === C.mira) want = ahead > 25 ? sim.v - 1 : Math.max(F.vTaglio, Math.min(C.vP, sim.v + 1) - 3);
           else want = Math.min(C.vmax, sim.v - 0.5);
           C.fuori = me !== C.mira ? C.fuori + dt : 0;
+          // da POL.stelle.giro stelle: frenando ti segue UNA volta nella corsia dove sei scappato (freccia, un attimo dopo di te)
+          if (C.giro) {
+            C.giro.t -= dt; C.fuori = 0; luce = true; e.to = C.giro.L; e.sig = Math.max(0.05, C.giro.t);
+            if (C.giro.t <= 0) { C.mira = C.giro.L; e.lane = C.mira; e.to = 0; e.sig = 0; C.giro = null; C.girato = true; C.tz = Math.min(C.tz, Math.max(0, C.tdur - Z.giroRipresa)); if (C.fase === 'chiusa') { C.fase = 'azione'; } ep.log.push({ t: ep.t, k: 'giro', mira: C.mira }); }
+          } else if (!C.girato && nst >= Z.giro && me !== C.mira && C.fuori > Z.giroDopo && Math.abs(me - C.mira) === 1 && ahead > 3 && ahead < 25
+            && varco(this, me, d + 3, e.x + 10, e) && scappatoia(this, me, d, e)) {
+            C.giro = { L: me, t: Z.giroT }; C.fuori = 0; luce = true; e.to = me; e.sig = Z.giroT;
+            this.say(`La volante sterza anche lei: ti viene dietro nella corsia ${me}. Ancora una volta e non ti segue più!`, 'police');
+          }
           if (ahead < -4) tentFine(this, C, true);            // l'hai passata
           else if (C.fuori > 0.4) tentFine(this, C, true);    // sei uscito dalla corsia: il blocco è rotto
           else if (C.fase === 'azione' && C.tz >= C.tdur) {   // finita l'azione (~2 s): se sei ancora dietro di lei il blocco si chiude, e da lì conta la presa
@@ -451,15 +485,15 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
           const dura = C.fase === 'perso' ? 12 : 6;
           if (ahead > -6 && e.lane === me) { const L = laneFor(this, C, [me + 1, me - 1]); if (L) e.lane = L; }
           want = Math.max(0, ahead > -6 ? Math.min(C.vP, sim.v - 5) : sim.v - (C.fase === 'perso' ? dura : 3));
-          if (C.fase === 'recupero' && (ahead < -8 || C.rt > 9)) { C.fase = 'segue'; C.seg = 0; }
+          if (C.fase === 'recupero' && (ahead < -8 || C.rt > 9 * (1 - Z.seguiK * ag))) { C.fase = 'segue'; C.seg = 0; }
         }
       }
       const wk = 1 - 0.3 * (sim.wet || 0);                  // sotto la pioggia anche le volanti frenano e scattano meno
       const dur = (C.fase === 'azione' || C.fase === 'chiusa') && me === C.mira;
-      const acc = Math.max((dur ? -F.frena : C.gap < 25 ? -9 : -6) * wk, Math.min(F.acc * (C.fase === 'avvicina' ? 1.4 : 1) * wk, (want - C.vP) * 2));
-      C.vP = Math.max(0, C.vP + acc * dt); e.v = C.vP; e.acc = luce ? Math.min(acc, -3) : acc; e._z = undefined;
+      const acc = Math.max((dur ? -(F.frena + Z.frenaAgg * ag) : C.gap < 25 ? -9 : -6) * wk, Math.min(F.acc * (C.fase === 'avvicina' ? 1.4 : 1) * wk, (want - C.vP) * 2));
+      C.vP = Math.max(0, C.vP + acc * dt); e.v = C.vP; e.acc = luce ? Math.min(acc, -3) : acc;
       if (!inside) C.gap += (sim.v - C.vP) * dt;
-      if (C.gap < 200 && !inside) { e.x = d - C.gap; this.ents.push(e); }
+      if (C.gap < 200 && !inside) { e.x = d - C.gap; e._z = undefined; this.ents.push(e); }
       else if (C.gap >= 200 && inside) this.ents.splice(this.ents.indexOf(e), 1);
       if (C.gap > F.perso || (C.fase === 'perso' && C.gap > I.persoDrop)) this.polDrop(C);
     }
@@ -495,7 +529,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.pol.cs = []; sync(this); this.pol.presa = 0; this.pol.fermo = 0; this.pol.block = null; this.pol.mossa = null; this.pol.presaK = 0;
     e.pursuit = false; e.sig = 0; e.to = 0;
     if (this.statAdd) this.statAdd('prese');
-    this.polStop(e, 'fuga', { base, n });
+    this.polStop(e, 'fuga', { base, n, st: stelle(this) });
   };
   P.polDrop = function (C) {
     const cs = chs(this); C = C || cs[0]; if (!C) return;
@@ -518,7 +552,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.sirenK = 0;
     for (const C of chs(this)) { const i = this.ents.indexOf(C.e); if (i >= 0) this.ents.splice(i, 1); }
     this.pol.cs = []; sync(this); this.pol.block = null; this.siren = 0; this.pol.presa = 0; this.pol.fermo = 0; this.pol.ep = null; this.pol.mossa = null; this.pol.presaK = 0;
-    st(this).fuga = false; this.s.heat = 0;
+    st(this).fuga = false; st(this).stelle = 0; this.s.heat = 0;
     if (this.statAdd) this.statAdd('seminate');
     this.say(msg, 'police');
   };
@@ -527,7 +561,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.pol.block = null;
     this.ents.forEach((o) => { if (o.block) o.blockDone = true; });
     if (!st(this).fuga) return;                  // (la fuga è finita prima del posto di blocco)
-    this.say('Hai bruciato il posto di blocco.', 'police');   // una delle due volanti ti insegue (update, polJoin)
+    this.say('Hai bruciato il posto di blocco.', 'police'); this.polStelleSu('Posto di blocco bruciato');   // una delle due volanti ti insegue (update, polJoin)
   };
 
   // ------------------------------------------------------------ autovelox (pochi, a volte niente per 7-12 km) e Tutor (uno ogni 10-15 km, lungo 0,5-1 km)
@@ -711,7 +745,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     if (sc.length) { const f = sc.reduce((a, x) => a + DOC.multa[x], 0); tot += f; voci.push(`${sc.map((x) => DOC_NOMI[x].toLowerCase()).join(', ')} ${sc.length > 1 ? 'scaduti' : 'scaduta'}: € ${fmt(f)}`); }
     if (docs) this.s.docCtl = (this.s.docCtl || 0) + 1;
     if (!tot) { if (docs) this.say('Posto di controllo: patente e libretto. «Tutto in regola, buona strada.»', 'police'); return false; }
-    this.s.money -= tot; this.s.fines = (this.s.fines || 0) + tot; this.s.heat = Math.min(5, heat + 1);
+    this.s.money -= tot; this.s.fines = (this.s.fines || 0) + tot; this.s.heat = 0;   // pagato: a posto con la legge
     if (this.statAdd) this.statAdd('verbali');
     if (e) e.fined = true;
     this.say(`Posto di controllo: ${voci.join(' · ')}. Passi e ti multano: − € ${fmt(tot)}.${sc.length ? ' Mettiti in regola dall\'app Libretto' + (sc.includes('rev') ? ' e da Nico' : '') : ''}`, 'police');
@@ -732,7 +766,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     const S = st(this); this.pol = this.pol || {};
     if (S.fuga || (this.pol.cs && this.pol.cs.length)) { this.sirenK = 0; for (const C of chs(this)) { const i = this.ents.indexOf(C.e); if (i >= 0) this.ents.splice(i, 1); } this.pol.cs = []; sync(this); S.fuga = false; this.siren = 0; this.pol.presa = 0; this.pol.fermo = 0; this.pol.ch = null; this.pol.ep = null; this.pol.mossa = null; }
     this.pol.block = null; this.pol.tail = null; S.verb = [];
-    if (this.s.heat) this.s.heat = 0;
+    if (this.s.heat) this.s.heat = 0; S.stelle = 0;
   };
   const up = P.update;
   P.update = function (dt) {
@@ -741,15 +775,14 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.pol = this.pol || {};
     this.ents = this.ents.filter((o) => !o.blockDone || o.x - this.s.dist > -60);
     if (this.inside || !on(this)) return;
-    { const T = this.pol.stop; if (T && T.ahead) { T.e.x = this.s.dist + T.ahead; T.e.v = this.sim.v; T.e.lane = this.lane; T.e._z = undefined; } }   // la volante che ti ha preso resta davanti finché accosti
+    { const T = this.pol.stop; if (T && T.ahead) { T.ahead += (POL.agente.dist - T.ahead) * Math.min(1, dt * 1.6); T.e.x = this.s.dist + T.ahead; T.e.v = this.sim.v; T.e.lane = this.lane; T.e._z = undefined; } }   // la volante che ti ha preso resta davanti finché accosti, a 4-5 m: se no esce dal quadro
     this.polAgTick(dt);                          // l'agente a piedi (POL.agente)
     if (this.s.vg) this.polAlc(dt);
     this.polPlan(); this.polCams(dt, d0);
     if (POL.off) { this.polSpegni(); return; }   // polizia disabilitata: niente ricercato, volanti che inseguono, coda, etilometro del bar
     const S = st(this);
-    if (S.fuga) {                                // ricercato: le stelle non scendono finché non entri in un locale
-      this.s.heat = Math.max(3, this.s.heat || 0);
-    }
+    // le stelle: da ricercato quelle prese (non scendono finché non entri in un locale), se no zero (POL.stelle)
+    this.s.heat = S.fuga ? (S.stelle = stelle(this)) : 0;
     if (this.pol.block) this.polBlock();
     // ricercato: ogni volante che passi accende la sirena e si aggiunge all'inseguimento
     if (S.fuga) for (const e of this.ents.slice()) if (e.kind === 'police' && !e.pursuit && !e.checkedFuga && e.x < this.s.dist && e.x > this.s.dist - 25) { e.checkedFuga = true; this.polJoin(e, this.s.dist - e.x, this.pol.block ? this.pol.block.base : 0); }
@@ -829,7 +862,7 @@ if (typeof window !== 'undefined') Object.assign(window, { POL, POL_ALCOLICI, PO
   // divisa blu della Polizia: berretto e giubbotto blu scuro; la pelle cambia da una volante all'altra
   const LOOK = { capelli: 'corti', capCol: 1, testa: 'cappellino', testaCol: 1, sopra: 'giubbotto', sopraCol: 0, barba: 'no', occhiali: 'no' };
   const looks = [0, 1, 2, 3, 4].map((p) => Object.assign({ pelle: p }, LOOK));
-  const AG_CAM = { min: 0.3, max: 0.7, domanda: 0.8 };   // dove sta l'auto sullo schermo (frazione della larghezza)
+  const AG_CAM = { min: 0.25, max: 0.7, domanda: 0.8, davanti: 0.2 };   // dove sta l'auto sullo schermo (frazione della larghezza); davanti: con la domanda e la volante davanti a te (ti ha tagliato la strada) l'auto va a sinistra, se no la volante esce dal quadro
   const up = P.update;
   P.update = function (dt, s, game) {
     const ag = game && game.pol && game.pol.ag; this._ag = ag || null; this._agG = game || null;
@@ -840,7 +873,7 @@ if (typeof window !== 'undefined') Object.assign(window, { POL, POL_ALCOLICI, PO
     if (ag && !game.inside && (game.ap || Math.abs(game.sim ? game.sim.v : 0) < 1) && !this.camHold) {
       const prev = this.st.cam, finestrino = ag.ph === 'qui' || ag.ph === 'saluta';
       this.camHold = (cam, dist, W) => {
-        const b = prev ?? cam, cv = finestrino && game.prompt ? AG_CAM.domanda : Math.max(AG_CAM.min, Math.min(AG_CAM.max, 0.5 - (ag.e.x - dist) * 15 / (W || 640)));
+        const b = prev ?? cam, cv = finestrino && game.prompt ? (ag.e.x > dist ? AG_CAM.davanti : AG_CAM.domanda) : Math.max(AG_CAM.min, Math.min(AG_CAM.max, 0.5 - (ag.e.x - dist) * 15 / (W || 640)));
         return b + (cv - b) * Math.min(1, dt * 1.6);
       };
       hold = true;

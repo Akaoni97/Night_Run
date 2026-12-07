@@ -28,7 +28,7 @@ test('polizia: fermato oltre i 136, si può pagare, contestare o scappare; i doc
   assert.deepEqual(game.prompt.options.map((o) => o.label), ['Paga € 170', 'Contesta', 'Scappa']);
   assert.match(game.prompt.text, /in regola/);
   const m = game.s.money; game.answer(0);
-  assert.equal(game.s.money, m - 170); assert.equal(game.s.heat, 1); assert.equal(game.pol.stop, null);
+  assert.equal(game.s.money, m - 170); assert.equal(game.s.heat, 0, 'pagato: a posto con la legge'); assert.equal(game.pol.stop, null);
 });
 
 test('polizia: con l\'assicurazione scaduta la paghi lì, oltre alle multe dei documenti', () => {
@@ -58,7 +58,7 @@ test('polizia: scappando sei ricercato; con l\'auto veloce la volante sparisce m
   run(game, 20, 70);                                             // 252 km/h: più forte della volante
   assert.equal(game.pol.stop, null);
   assert.equal(game.pol.cs.filter((C) => C.gap < POL.fuga.perso).length, 0, 'sparite dagli specchietti'); assert.equal(game.polState().fuga, true, 'ancora ricercato');
-  assert.ok(game.s.heat >= 3, 'ricercato: ' + game.s.heat);
+  assert.ok(game.s.heat >= 1, 'ricercato: ' + game.s.heat);
 });
 
 test('polizia: con l\'auto lenta la volante ti supera, ti fa il blocco davanti (con preavviso) e se resti dietro ti prende: multone e fuga finita', () => {
@@ -176,7 +176,7 @@ test('polizia: il posto di controllo non ti ferma e non ti insegue: passi e ti m
   // documenti scaduti: multa subito, senza fermarti né far partire una volante che ti segue
   { const { game } = trip(); game.docRnd = () => 0; game.docs().ass = 0; game.sim.v = 30 / 3.6; const m = game.s.money; const e = posto(game); game.update(1 / 30);
     assert.equal(game.s.money, m - DOC.multa.ass); assert.ok(!game.pol.stop); assert.ok(!game.ap); assert.ok(!e.chase, 'nessuna volante che ti insegue'); assert.ok(!game.prompt);
-    assert.equal(game.s.heat, 1); }
+    assert.equal(game.s.heat, 0); }
   // velocità: la vedono sempre, anche se i documenti non li guardano questa volta
   { const { game } = trip(); game.docRnd = () => 0.99; const m = game.s.money; posto(game, 30); run(game, 1.5, 160 / 3.6);
     assert.equal(game.s.money, m - 170); assert.ok(!game.pol.stop); assert.ok(!game.ap); }

@@ -46,7 +46,7 @@ const PROF = {};
 const prof = (k) => PROF[k] || (PROF[k] = profilo(AUTO[k]));
 
 // --- la partita: appena scappato da un fermo, auto e volante ferme una dietro l'altra
-function parti({ n = 1, traffico = 0, polSeme = 7 }) {
+function parti({ n = 1, traffico = 0, polSeme = 7, stelle = 1 }) {
   const sim = new SupraSim(), game = new StreetGame(sim, lcg); game.startTrip(); game.s.money = 100000; game.s.vg.firstDone = true;
   let ps = polSeme; game.polRnd = () => { ps = (ps * 1103515245 + 12345) % 2147483648; return ps / 2147483648; };
   game.autoLane = false; game.nextSpawn = 1e9; game.nextRoadEvent = 1e9;   // niente sorpasso automatico: guida chi gioca game.trafficOn = traffico > 0; if (traffico) { game.loc = Object.assign({}, game.loc, { traffic: traffico }); game.nextTraffic = 0; }
@@ -59,6 +59,7 @@ function parti({ n = 1, traffico = 0, polSeme = 7 }) {
   sim.v = 0;
   for (let i = 1; i < n; i++) { const e = { id: 900 + i, kind: 'police', lane: 1 + (i % 3), x: game.s.dist - 20 - 18 * i, v: 0 }; game.ents.push(e); game.polJoin(e, 20 + 18 * i, 0); }
   game.pol.rinfT = 1e9;                                 // i rinforzi si provano a parte
+  game.polState().stelle = stelle; game.s.heat = stelle;   // le volanti messe dalla prova non sono «bruciate»: il ritmo di base è a 1 stella (POL.stelle)
   return game;
 }
 
@@ -90,9 +91,9 @@ function guida(game, stile, P, st, dt) {
 const C_ok = (m, q) => q !== m.mira;
 
 // esito di una partita: preso / distacco (ricerca, nessuna volante in vista) / in corso allo scadere
-function scena({ auto, stile, n = 1, traffico = 0, sec = 180, seed = 11, polSeme = 7, traccia }) {
+function scena({ auto, stile, n = 1, traffico = 0, sec = 180, seed = 11, polSeme = 7, stelle = 1, traccia }) {
   reseme(seed);
-  const P = prof(auto), game = parti({ n, traffico, polSeme }), st = {}, dt = 1 / 30;
+  const P = prof(auto), game = parti({ n, traffico, polSeme, stelle }), st = {}, dt = 1 / 30;
   const money0 = game.s.money, R = { auto, stile, n, traffico, esito: 'in corso', t: sec, vmax: 0, multe: 0 };
   let ultimaFase = '';
   for (let t = 0; t < sec; t += dt) {
@@ -216,7 +217,7 @@ test('inseguimento: dalla ricerca niente rinforzo immediato; i rinforzi partono 
   assert.equal(ep.mode, 'ricerca'); assert.ok(ep.grazia >= I.grazia[0] && ep.grazia <= I.grazia[1]); assert.ok(game.pol.cs.every((C) => C.fase === 'perso'));
   const ids = new Set(game.pol.cs.map((C) => C.e.id)); game.pol.rinfT = 0;
   for (let t = 0; t < 30; t += 1 / 30) { game.sim.v = 40; game.update(1 / 30); }
-  assert.equal(game.pol.cs.length, 0, 'le volanti perse sono sparite'); assert.ok(game.polState().fuga, 'resti ricercato'); assert.ok(game.s.heat >= 3);
+  assert.equal(game.pol.cs.length, 0, 'le volanti perse sono sparite'); assert.ok(game.polState().fuga, 'resti ricercato'); assert.ok(game.s.heat >= 1);
   assert.equal(game.ents.filter((o) => o.kind === 'police' && !ids.has(o.id) && o.pursuit).length, 0, 'nessun rinforzo durante la grazia');
   // finita la grazia arriva un rinforzo, ma da lontano, e si ricomincia la pressione da zero
   ep.grazia = 0; game.pol.rinfT = 0; game.update(1 / 30);
@@ -254,7 +255,7 @@ test('inseguimento: rallentare da solo non è essere presi; serve il blocco; se 
 
 test('collaudo: tre auto vere, tre stili, 1 e 3 volanti, strada libera e traffico: gli esiti attesi', () => {
   const run = (o) => scena(Object.assign({ sec: 160 }, o));
-  const vmaxPol = POL.fuga.vmax + 3 * 1.5 + 3;               // la volante più veloce possibile (ricercato a 3 stelle)
+  const vmaxPol = POL.fuga.vmax + POL.stelle.vmax + POL.stelle.vmaxAgg * 0.5 + 3;   // la volante più veloce possibile a 3 stelle
   // lenta guidata bene: arriva al distacco (con 1 e con 3 volanti, anche nel traffico) senza toccare la velocità massima della volante
   for (const n of [1, 3]) for (const traffico of [0, 3]) { const r = run({ auto: 'lenta', stile: 'bravo', n, traffico }); assert.equal(r.esito, 'distacco', riga(r)); assert.ok(r.vmax < vmaxPol * 0.9, 'la lenta non arriva a ' + (vmaxPol * 3.6).toFixed(0) + ' km/h: ' + (r.vmax * 3.6).toFixed(0)); assert.ok(r.fall >= 2, 'per tentativi sventati: ' + riga(r)); }
   // lenta che va solo a gas, o che sbaglia apposta: viene presa, con la multa

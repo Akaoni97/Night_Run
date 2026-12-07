@@ -54,6 +54,9 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 ### Gomme e impennate
 49. [gomme] **Grip e larghezza delle gomme, impennate col turbo** (v0.287): provare sul PC se le slick larghe tengono abbastanza (o troppo), se la larghezza si sente e se le impennate in 3ª-4ª col 4-link da drag sono belle o esagerate. Le trazioni anteriori molto potenti sgommano ancora un po': va bene così? · (Luca)
 
+### Polizia
+50. [polizia] **Stelline del ricercato e aggressività** (v0.289, `POL.stelle` in `polizia.js`): provare sul PC una fuga lunga fino a 4-5 stelle con 2 volanti: se sale troppo in fretta (una stella ogni 35 s, una per volante o blocco bruciato), se a 5 stelle il ciclo davanti/frena/dietro/supera è assillante ma non impossibile, se il cambio corsia unico in frenata (da 4 stelle) si vede arrivare. Al fermo, la volante a 4-5 m e sempre in quadro anche quando ti taglia la strada. · (Luca)
+
 ### Bagagliaio e gomme
 32. [gomme] **Cambio gomma animato e pulsante BAGAGLIAIO** (v0.161, `cambiogomma.js`): da provare sul PC il ritmo (~15 s, U accelera), se si capisce che è in ginocchio, e se in corsia di destra il traffico da dietro si comporta bene con l'auto ferma. (cognato)
 

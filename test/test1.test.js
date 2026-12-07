@@ -145,7 +145,7 @@ const flatOut = (sim) => {
   return { thr: 1, brake: 0 };
 };
 
-test('polizia: passarle accanto oltre i 136 km/h costa una multa e alza il livello di ricercato', () => {
+test('polizia: passarle accanto oltre i 136 km/h costa una multa; pagata, il ricercato resta a zero (v0.289)', () => {
   const { sim, game } = career();
   sim.shift(1);
   for (let k = 0; k < 60 && sim.gear < 6; k++) play(sim, game, 1, flatOut);   // fino alla sesta (la massa conta pilota e benzina)
@@ -157,7 +157,7 @@ test('polizia: passarle accanto oltre i 136 km/h costa una multa e alza il livel
   assert.ok(game.prompt && game.prompt.kind === 'police', 'deve fermarti');
   assert.ok(Math.abs(sim.v) < 0.5, 'il gioco frena fino a fermarti');
   game.answer(0);
-  assert.ok(game.s.money < money && game.s.heat >= 1);
+  assert.ok(game.s.money < money && game.s.heat === 0);
 });
 
 test('polizia: sotto i 136 km/h si passa senza problemi, anche in sesta', () => {

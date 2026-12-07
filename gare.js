@@ -289,7 +289,7 @@ function garaEsito(G, io, lui, ioP, luiP) {
         if (o.kind !== 'police' || o.busy || o.chase || o.pursuit || o.garaVista || Math.abs(o.x - d) > GARA.polizia.raggio) continue;
         o.garaVista = true;
         if (Math.random() < GARA.polizia.p && this.polJoin) {
-          const S = this.polState(); S.fuga = true; this.s.heat = Math.min(5, Math.max(2, (this.s.heat || 0) + 1));
+          if (this.polStelle) this.polStelle(1); else { this.polState().fuga = true; this.s.heat = 1; }
           if (this.polJoin(o, 25, 0, true)) this.say('Una volante vi ha visto correre: sirena accesa, ti sta dietro!', 'police');
         }
       }

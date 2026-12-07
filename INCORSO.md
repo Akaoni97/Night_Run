@@ -10,4 +10,3 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
-| cognato (Luca) | Polizia: volante sempre a 4-5 m al fermo, stelline del ricercato rifatte (pagare azzera, scappare le alza, aggressività con le stelle) | `polizia.js`, `game.js`, `strada.js`, `gare.js`, test polizia | 07/12/2026 |

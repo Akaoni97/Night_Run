@@ -671,7 +671,7 @@ class StreetGame {
     });
   }
   payFine(e, fine) {
-    this.s.money -= fine; this.s.fines += fine; this.s.heat = Math.min(5, this.s.heat + 1);
+    this.s.money -= fine; this.s.fines += fine; this.s.heat = 0;   // pagato: a posto con la legge
     e.chase = false; e.v = 0; e.lane = 0; this.siren = 0; this.ap = null;
     this.say(`Multa pagata: − € ${fine}`, 'police');
   }

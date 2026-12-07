@@ -30,7 +30,7 @@ function stCat(id) { for (const k in ST_CAT) if (ST_CAT[k].includes(id)) return 
     if (lead.kind === 'police') {
       if (typeof POL !== 'undefined' && POL.off) return null;   // polizia disabilitata (sviluppatori)
       if (lead.flashed) return null; lead.flashed = true;
-      const fine = 80; this.s.money -= fine; this.s.heat = Math.min(3, (this.s.heat || 0) + 0.5);
+      const fine = 80; this.s.money -= fine;   // verbale pagato: niente stelle (v0.289)
       this.say(`Hai sfanalato una volante. Accosta, verbale: − € ${fine}`, 'police'); return 'police';
     }
     if (lead.flashed) return null;
