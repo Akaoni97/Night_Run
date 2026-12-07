@@ -56,6 +56,7 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 
 ### Polizia
 50. [polizia] **Stelline del ricercato e aggressività** (v0.289, `POL.stelle` in `polizia.js`): provare sul PC una fuga lunga fino a 4-5 stelle con 2 volanti: se sale troppo in fretta (una stella ogni 35 s, una per volante o blocco bruciato), se a 5 stelle il ciclo davanti/frena/dietro/supera è assillante ma non impossibile, se il cambio corsia unico in frenata (da 4 stelle) si vede arrivare. Al fermo, la volante a 4-5 m e sempre in quadro anche quando ti taglia la strada. · (Luca)
+51. [polizia] **Volanti nel traffico, schianti e BECCATO** (v0.291, `POL.traffico`, `POL.beccato`): se si accodano bene senza scatti, se uno schianto ogni 15-20 frenate è troppo o troppo poco, se BECCATO sotto i 60 entro 32 m è giusto (o troppo facile da prendere nel traffico). · (Luca)
 
 ### Bagagliaio e gomme
 32. [gomme] **Cambio gomma animato e pulsante BAGAGLIAIO** (v0.161, `cambiogomma.js`): da provare sul PC il ritmo (~15 s, U accelera), se si capisce che è in ginocchio, e se in corsia di destra il traffico da dietro si comporta bene con l'auto ferma. (cognato)

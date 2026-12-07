@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.290**
+**Versione attuale: v0.291**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -319,3 +319,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.288 · 07/12/2026 · cognato · **Marmitta: il lumino rosso aspetta**: i secondi contano da quando entri negli alti giri a quando comincia il lumino rosso dal motore: moderna di serie 19 s, turbo di serie 15, medio tuning 12 → 9, tanto lavorata 5 → 4; prima non si vede niente, mollando l'attesa torna indietro piano
 - v0.289 · 07/12/2026 · cognato · **Stelline del ricercato rifatte e volante sempre in vista al fermo**: pagare la multa azzera le stelle; scappando parti da una e salgono col tempo e con le volanti o i posti di blocco bruciati; più stelle = volanti più veloci, tentativi e frenate più ravvicinati e forti, rinforzi più spesso, da 4 stelle la volante cambia corsia una volta mentre ti frena davanti; multa della fuga +300 € a stella. Al fermo la volante sta a 4-5 m, anche quando ti ha tagliato la strada (prima usciva dal quadro).
 - v0.290 · 08/12/2026 · cognato · **Marmitta: il rosso corre più piano**: dal motore allo scarico il doppio più lento (moderna di serie ~7 s, tanto lavorata 3 s) e il lumino comincia 1-2 s prima, così i tempi complessivi restano quelli di prima
+- v0.291 · 08/12/2026 · cognato · **Volanti che rispettano il traffico, schianti e BECCATO 3-2-1**: le volanti dell'inseguimento non attraversano più le auto: rallentano e si accodano, scartano se c'è posto, e se sei di fianco rallentano e ti vanno dietro; ogni 15-20 frenate vere una non frena e centra l'auto davanti (tutte e due ferme coi danni, volante fuori dall'inseguimento); da ricercato, sotto i 60 km/h con una volante vicina parte BECCATO 3-2-1 e a zero ti arrestano.

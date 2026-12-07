@@ -56,6 +56,16 @@ const POL = {
   // seguirti (con la freccia, un attimo dopo di te), poi non la cambia più. agg = (stelle − 1) / 4, da 0 a 1.
   stelle: { fuga: 1, ogni: 35, max: 5, giro: 4, giroDopo: 0.25, giroT: 0.45, giroRipresa: 1.3,
     vmax: 3, vmaxAgg: 10, sorpassoAgg: 5, frenaAgg: 3, pressK: 0.6, recuperoK: 0.6, preavvisoK: 0.3, seguiK: 0.5, rinforziK: 0.4 },
+  // Le volanti e il TRAFFICO (v0.291, chiesto da Luca: «ci passa attraverso»): chi insegue guarda chi ha davanti nella sua
+  // corsia (traffico, auto ferme, altre volanti) e rallenta per accodarsi a `dist` m; se può scarta in una corsia libera, ma
+  // mai se tu le sei di fianco (entro `fianco` m): allora rallenta e ti va dietro. Ogni `schianto` frenate vere (una volante
+  // che arriva almeno `dvInc` m/s più forte entro `incontro` m da chi ha davanti) una non frena e lo centra: la volante si
+  // scassa e resta lì con l'auto del traffico, fuori dall'inseguimento. Le volanti fra loro non si schiantano.
+  // BECCATO (v0.291, chiesto da Luca: «a 50-60 all'ora, fermo, non mi arrestano più»): da ricercato, sotto i `v` m/s con una
+  // volante entro `raggio` m (sullo schermo) parte il conto BECCATO 3-2-1; a zero ti prendono (inchioda, scende l'agente,
+  // multa). Se acceleri o la volante si allontana il conto torna indietro `cala` volte più in fretta.
+  beccato: { v: 60 / 3.6, raggio: 32, t: 3, cala: 2 },
+  traffico: { guarda: 60, dist: 6, k: 0.7, min: 0.8, fianco: 8, incontro: 28, dvInc: 4, schianto: [15, 20] },
   // Il RITMO dell'inseguimento (v0.236): tutti i valori da regolare dopo il playtest stanno qui.
   // Pressione da dietro → tentativo da davanti (avvicina → preavviso → azione) → recupero condiviso → di nuovo pressione,
   // finché il vantaggio (tentativi falliti, distanza tenuta) porta alla ricerca. Dettagli in polChase.
@@ -404,6 +414,44 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.pol.presa = 0; this.pol.fermo = 0; this.pol.mossa = null;
     this.say('Le volanti perdono contatto. Ti stanno ancora cercando: restano la targa e la ricerca, entra in un locale per farti dimenticare.', 'police');
   };
+  // il primo che la volante e ha davanti nella sua corsia: { o, gap } (gap = metri liberi tra i paraurti), o null
+  const davanti = (g, e) => {
+    let best = null;
+    for (const o of g.ents) {
+      if (o === e || !(o.kind === 'traffic' || o.kind === 'police' || o.hazard || o.still) || o.lane === 0 && e.lane !== 0) continue;
+      if (o.lane !== e.lane && o.to !== e.lane) continue;
+      const gap = o.x - e.x - ((o.len || 4.6) + (e.len || 4.6)) / 2;
+      if (o.x <= e.x || gap < -2 || gap > POL.traffico.guarda) continue;
+      if (!best || gap < best.gap) best = { o, gap };
+    }
+    return best;
+  };
+  // una corsia accanto dove scartare chi ha davanti: libera, senza un'altra volante vicina, e mai se tu le sei di fianco
+  const scarto = (g, C, me, d) => {
+    const e = C.e, T = POL.traffico;
+    if (Math.abs(C.gap) < T.fianco) return null;                     // ce l'hai di fianco: rallenta e ti va dietro
+    const pref = [e.lane - 1, e.lane + 1].sort((a, b) => (b === me) - (a === me));
+    for (const L of pref) if (L >= 1 && L <= 3 && laneFor(g, C, [L]) === L && varco(g, L, e.x - 8, e.x + T.guarda * 0.6, e)) return L;
+    return null;
+  };
+  // una volante centra un'auto del traffico: tutte e due ferme coi danni, la volante esce dall'inseguimento
+  P.polSchianto = function (C, o) {
+    const cs = chs(this), ep = epOf(this), e = C.e, i = cs.indexOf(C);
+    if (i < 0) return;
+    cs.splice(i, 1); sync(this);
+    if (ep.cur === C) { ep.cur = null; ep.rec = Math.max(ep.rec, 2); }
+    if (this.pol.mossa && this.pol.mossa.e === e) this.pol.mossa = null;
+    const I = Math.min(1, Math.max(0.4, ((C.vP || 0) - (o.v || 0)) / 14));
+    e.x = Math.min(e.x, o.x - ((o.len || 4.6) + (e.len || 4.6)) / 2 + 0.5);
+    Object.assign(e, { pursuit: false, wreck: true, v: 0, acc: 0, sig: 0, to: 0, still: true, hazard: true, dent: 1, busy: false, checked: true, checkedFuga: true, docChk: true, fined: true, alcol: false, block: false });
+    if (o.kind === 'traffic') { o.x += 1 + I * 2; Object.assign(o, { v: 0, vT: 0, vBase: 0, acc: 0, still: true, hazard: true, dent: 1, sig: 0, to: 0, parked: false }); }
+    this.fx.push({ k: 'polCrash', x: o.x - (o.len || 4.6) / 2, lane: e.lane, I, id: e.id });
+    ep.van += POL.ins.vFallito;
+    if (this.statAdd) this.statAdd('volantiKo');
+    if (cs.length) { this.say(`Una volante centra un'auto del traffico e si scassa. Ne restano ${cs.length}.`, 'police'); return; }
+    this.siren = 0; this.sirenK = 0; this.pol.presa = 0; this.pol.fermo = 0; ep.cur = null; ep.mode = 'ricerca';
+    this.say('La volante centra un\'auto del traffico e si scassa: dietro non hai più nessuno. Sei ancora ricercato: entra in un locale per farti dimenticare.', 'police');
+  };
   P.polChase = function (dt) {
     const F = POL.fuga, I = POL.ins, Z = POL.stelle, sim = this.sim, d = this.s.dist, cs = chs(this), me = this.lane, ep = epOf(this);
     ep.t = (ep.t || 0) + dt;
@@ -433,7 +481,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
         if (C.fase === 'segue') {
           want = C.gap > 30 + C.hold ? C.vmax : Math.min(C.vmax, sim.v + (C.gap - C.hold - 1) * 0.6 + 1);
           // dietro di te: la corsia la segue con un attimo di ritardo (non scatta a ogni tuo spostamento)
-          if (e.lane !== me && C.gap > 4) { C.seg += dt; if (C.seg > 0.8 * (1 - Z.seguiK * ag) && laneFor(this, C, [me]) === me) { e.lane = me; C.seg = 0; } } else C.seg = 0;
+          if (e.lane !== me && C.gap > 4) { C.seg += dt; if (C.seg > 0.8 * (1 - Z.seguiK * ag) && laneFor(this, C, [me]) === me && C.gap > POL.traffico.fianco * 0.75 && varco(this, me, e.x - 5, e.x + 10, e)) { e.lane = me; C.seg = 0; } } else C.seg = 0;
           if (C.gap > 0 && C.gap < I.pressGap) { C.premi += dt; premuta = true; } else C.premi = Math.max(0, C.premi - dt);
           // tentativo da davanti: dopo un po' di pressione, col recupero finito, se c'è varco davanti e tu hai una via d'uscita
           if (!ep.cur && ep.rec <= 0 && ep.press >= ep.pressT && C.gap > 0 && C.gap < I.avvicina && sim.v > 10 && !this.prompt && !this.ap
@@ -483,21 +531,47 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
         if (C.fase === 'recupero' || C.fase === 'perso') {   // si scansa e cala per farti passare, poi torna dietro a seguirti
           C.rt = (C.rt || 0) + dt;
           const dura = C.fase === 'perso' ? 12 : 6;
-          if (ahead > -6 && e.lane === me) { const L = laneFor(this, C, [me + 1, me - 1]); if (L) e.lane = L; }
+          if (ahead > -6 && e.lane === me) { const L = laneFor(this, C, [me + 1, me - 1]); if (L && varco(this, L, e.x - 6, e.x + 10, e)) e.lane = L; }
           want = Math.max(0, ahead > -6 ? Math.min(C.vP, sim.v - 5) : sim.v - (C.fase === 'perso' ? dura : 3));
           if (C.fase === 'recupero' && (ahead < -8 || C.rt > 9 * (1 - Z.seguiK * ag))) { C.fase = 'segue'; C.seg = 0; }
         }
       }
+      // il traffico davanti nella sua corsia (POL.traffico): si accoda o scarta; ogni tanto non frena e lo centra
+      let fermaA = null;
+      if (inside && C.t > F.ritardo) {
+        const T = POL.traffico, L = davanti(this, e);
+        if (C.schianto && (!L || L.o !== C.schianto)) C.schianto = null;           // il bersaglio non è più lì davanti
+        if (L) {
+          const vL = Math.max(0, L.o.v || 0), wantL = vL + (L.gap - T.dist) * T.k;
+          if (C.schianto) { want = Math.max(want, C.vP); if (L.gap <= 0.3) { this.polSchianto(C, L.o); continue; } }
+          else if (wantL < want) {
+            const libero = (C.fase === 'segue' || C.fase === 'recupero' || C.fase === 'perso') && vL < C.vP - 1 && L.gap < T.guarda * 0.7 ? scarto(this, C, me, d) : null;
+            if (libero) e.lane = libero; else want = Math.max(0, wantL);
+            // frenata vera dietro al traffico: conta per lo schianto (una per auto davanti)
+            const pol = L.o.kind === 'police' && !L.o.wreck;
+            if (!libero && !pol && C.vP - vL > T.dvInc && L.gap < T.incontro && C.incontro !== L.o.id) {
+              C.incontro = L.o.id;
+              this.pol.schN = (this.pol.schN ?? Math.round(between(this, T.schianto))) - 1;
+              if (this.pol.schN <= 0) { this.pol.schN = Math.round(between(this, T.schianto)); C.schianto = L.o; want = Math.max(want, C.vP); }
+            }
+          }
+          if (!C.schianto && e.lane === L.o.lane) fermaA = L;
+        }
+      }
       const wk = 1 - 0.3 * (sim.wet || 0);                  // sotto la pioggia anche le volanti frenano e scattano meno
       const dur = (C.fase === 'azione' || C.fase === 'chiusa') && me === C.mira;
-      const acc = Math.max((dur ? -(F.frena + Z.frenaAgg * ag) : C.gap < 25 ? -9 : -6) * wk, Math.min(F.acc * (C.fase === 'avvicina' ? 1.4 : 1) * wk, (want - C.vP) * 2));
+      const acc = Math.max((dur ? -(F.frena + Z.frenaAgg * ag) : C.gap < 25 || fermaA ? -9 : -6) * wk, Math.min(F.acc * (C.fase === 'avvicina' ? 1.4 : 1) * wk, (want - C.vP) * 2));
       C.vP = Math.max(0, C.vP + acc * dt); e.v = C.vP; e.acc = luce ? Math.min(acc, -3) : acc;
+      if (fermaA && Math.min(fermaA.gap, fermaA.gap + ((fermaA.o.v || 0) - C.vP) * dt) < POL.traffico.min) {   // mai attraverso: si ferma attaccata, alla sua velocità
+        e.x = Math.min(e.x, fermaA.o.x - ((fermaA.o.len || 4.6) + (e.len || 4.6)) / 2 - POL.traffico.min);
+        C.vP = e.v = Math.min(C.vP, Math.max(0, fermaA.o.v || 0)); C.gap = d - e.x;
+      }
       if (!inside) C.gap += (sim.v - C.vP) * dt;
       if (C.gap < 200 && !inside) { e.x = d - C.gap; e._z = undefined; this.ents.push(e); }
       else if (C.gap >= 200 && inside) this.ents.splice(this.ents.indexOf(e), 1);
       if (C.gap > F.perso || (C.fase === 'perso' && C.gap > I.persoDrop)) this.polDrop(C);
     }
-    if (!cs.length) { this.sirenK = 0; this.pol.presa = 0; this.pol.mossa = null; return; }
+    if (!cs.length) { this.sirenK = 0; this.pol.presa = 0; this.pol.mossa = null; this.pol.becT = 0; this.pol.beccato = 0; return; }
     { const g0 = Math.min(...cs.map((C) => Math.abs(C.gap))); this.sirenK = 0.2 + 0.8 * Math.max(0, Math.min(1, 1 - (g0 - 10) / 300)); }   // sirena: forte vicino, appena udibile lontano
     // pressione da dietro: se tre volanti ti stanno attaccate il tentativo parte prima, ma il conto va avanti solo senza recupero
     if (ep.mode === 'pressione' && !ep.cur && ep.rec <= 0 && premuta) ep.press += dt;
@@ -517,6 +591,11 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.pol.fermo = (near && sim.v < 2) ? (this.pol.fermo || 0) + dt : 0;
     this.pol.presaK = Math.min(1, this.pol.presa / presaT);
     this.pol.mossa = cur && (cur.fase === 'preavviso' || cur.fase === 'azione' || cur.fase === 'chiusa') ? { fase: cur.fase, lane: cur.mira, e: cur.e } : null;
+    // BECCATO: lento con una volante vicina, conto alla rovescia e arresto (POL.beccato)
+    const B = POL.beccato, vic = cs.filter((C) => !C.e.wreck && this.ents.includes(C.e) && Math.abs(C.gap) < B.raggio).sort((a, b) => Math.abs(a.gap) - Math.abs(b.gap))[0];
+    this.pol.becT = vic && sim.v < B.v ? (this.pol.becT || 0) + dt : Math.max(0, (this.pol.becT || 0) - dt * B.cala);
+    this.pol.beccato = this.pol.becT > 0 ? Math.max(1, Math.ceil(B.t - this.pol.becT)) : 0;
+    if (vic && this.pol.becT >= B.t) { this.pol.becT = 0; this.pol.beccato = 0; this.polPresa(vic.e); return; }
     if (this.pol.presa > presaT || this.pol.fermo > F.fermoT) this.polPresa(block ? block.e : cs[0].e);
   };
   // ti hanno preso: le altre volanti restano indietro, accosti e paghi il multone (una sola multa per episodio)
@@ -526,7 +605,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     const cs = chs(this), n = cs.length, base = Math.max(0, ...cs.map((C) => C.base || 0));
     ep.multato = true;
     for (const C of cs) if (C.e !== e) { const i = this.ents.indexOf(C.e); if (i >= 0) this.ents.splice(i, 1); }
-    this.pol.cs = []; sync(this); this.pol.presa = 0; this.pol.fermo = 0; this.pol.block = null; this.pol.mossa = null; this.pol.presaK = 0;
+    this.pol.cs = []; sync(this); this.pol.presa = 0; this.pol.fermo = 0; this.pol.block = null; this.pol.mossa = null; this.pol.presaK = 0; this.pol.becT = 0; this.pol.beccato = 0;
     e.pursuit = false; e.sig = 0; e.to = 0;
     if (this.statAdd) this.statAdd('prese');
     this.polStop(e, 'fuga', { base, n, st: stelle(this) });
@@ -551,7 +630,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
   P.polClear = function (msg) {
     this.sirenK = 0;
     for (const C of chs(this)) { const i = this.ents.indexOf(C.e); if (i >= 0) this.ents.splice(i, 1); }
-    this.pol.cs = []; sync(this); this.pol.block = null; this.siren = 0; this.pol.presa = 0; this.pol.fermo = 0; this.pol.ep = null; this.pol.mossa = null; this.pol.presaK = 0;
+    this.pol.cs = []; sync(this); this.pol.block = null; this.siren = 0; this.pol.presa = 0; this.pol.fermo = 0; this.pol.ep = null; this.pol.mossa = null; this.pol.presaK = 0; this.pol.becT = 0; this.pol.beccato = 0;
     st(this).fuga = false; st(this).stelle = 0; this.s.heat = 0;
     if (this.statAdd) this.statAdd('seminate');
     this.say(msg, 'police');
@@ -601,7 +680,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
   P.polMap = function (a, b) {
     const d = this.s.dist, S = st(this), out = [];
     for (const e of this.ents) {
-      if (e.kind !== 'police' || e.chase || e.pursuit || e.x < a || e.x > b) continue;      // chase: quella che ti sta fermando; pursuit: sotto
+      if (e.kind !== 'police' || e.chase || e.pursuit || e.wreck || e.x < a || e.x > b) continue;      // chase: quella che ti sta fermando; pursuit: sotto
       const t = e.block ? 'block' : e.alcol ? 'alcol' : e.tail ? 'tail' : e.busy ? 'check' : 'patrol';
       if (t === 'block' && out.some((o) => o.t === 'block' && Math.abs(o.x - e.x) < 30)) continue;   // le due volanti del blocco sono un segno solo
       out.push({ x: e.x, t, name: POL_MAP_NOMI[t] });
@@ -883,7 +962,27 @@ if (typeof window !== 'undefined') Object.assign(window, { POL, POL_ALCOLICI, PO
   const pr = P.present;
   P.present = function (...a) {
     if (this._ag && this.g && this.carPos && this._agG && !this._agG.inside) { try { this.agDraw(this.g, this._ag, this._agG); } catch (err) { /* niente scena */ } }
+    if (this._agG && this.g && this.carPos && !this._agG.inside) { try { this.polFxDraw(this.g, this._agG); } catch (err) { /* niente */ } }
     return pr.apply(this, a);
+  };
+  // BECCATO 3-2-1 sopra la tua auto (POL.beccato), lo schianto di una volante col traffico e il fumo delle volanti scassate
+  P.polFxDraw = function (g, game) {
+    const pol = game.pol || {}, cp = this.carPos, t = this.st.t, PPM = 30, dist = game.s.dist;
+    if (pol.beccato > 0 && !pol.stop) {
+      const n = pol.beccato, x = Math.round(cp.x), y = Math.round(this.laneY(this.st.lz) - 70), blink = Math.floor(t * 6) % 2;
+      const txt = 'BECCATO ' + n;
+      if (this.text) { this.text(g, txt, x - txt.length * 4 + 1, y + 1, '#000', 2); this.text(g, txt, x - txt.length * 4, y, blink ? '#ff2e4d' : '#ffffff', 2); }
+    }
+    for (const f of game.fx || []) if (f.k === 'polCrash' && !f._visto) {
+      f._visto = true;
+      const sx = cp.x + (f.x - dist) * PPM, sy = this.laneY(GAME_LANE_Z[f.lane] ?? this.st.lz) - 8;
+      if (this.comicEv) this.comicEv('colpo', sx, sy - 30, (f.I || 0.8) * 1.4);
+      if (this.parts) for (let q = 0; q < 26; q++) this.parts.push({ k: q < 18 ? 'spark' : 'shard', m: f.x, y: sy - Math.random() * 14, vy: -40 - Math.random() * 90, dx: (Math.random() - 0.5) * 160, life: 1, rate: 1 + Math.random(), gy: sy + 10 });
+      this.st.trauma = Math.min(1, (this.st.trauma || 0) + 0.15);
+    }
+    if (this.parts && this.quality !== 'bassa') for (const e of game.ents) if (e.wreck && Math.abs(e.x - dist) < 40 && Math.random() < 0.35) {
+      this.parts.push({ k: Math.random() < 0.5 ? 'soot' : 'steam', m: e.x + 1.6, y: this.laneY(GAME_LANE_Z[e.lane]) - 18, vy: -12 - Math.random() * 10, dx: -4 + Math.random() * 8, r: 2 + Math.random() * 2, gr: 10, a: 0.4, life: 1, v: (Math.random() * 3) | 0 });
+    }
   };
   P.agDraw = function (g, ag, game) {
     if (ag.ph === 'attesa' || ag.ph === 'finito' || typeof pgStanding !== 'function') return;
