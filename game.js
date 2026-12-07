@@ -435,6 +435,7 @@ class StreetGame {
     if (level > 0.97) return { ok: false, why: 'Non serve: è a posto' };
     if (c > this.s.money) return { ok: false, why: `Nico vuole € ${c}` };
     this.s.money -= c; if (id === 'wash') m.dirt = 0; else m[id] = 1;
+    if (id === 'motore') { m.testata = 1; m.turbina = 1; m.blocco = 1; }   // Revisione motore (salute.js)
     this.say(`${s.name}${c ? `: − € ${c}` : ''}`, 'buy'); return { ok: true };
   }
 

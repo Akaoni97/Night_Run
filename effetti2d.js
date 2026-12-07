@@ -702,6 +702,8 @@
     if (st.popFlash > 0.02 && !nuovo) this.light(g, rx - 20, y0, 70 * st.popFlash, 8, kit && (FLAME_PAL[st.flamePal] || {}).g || '#ff8a20', 0.22 * st.popFlash, 3);   // lampo sull'asfalto
     // scarico: sbuffi scuri al minimo, più radi in marcia
     if (s.running) emit('ePuff', s.rpm < 1500 ? 2.5 : 0.7, () => this.parts.push({ k: 'puff', m: mOf(rx), y: exY, vy: -5, r: 1.5 + R(), life: 1, dx: v * PPM * 0.3 - 12, v: (R() * 3) | 0 }));
+    // motore rovinato (salute.js, v0.292): vapore bianco (guarnizione), fumo azzurrino (fasce) o scuro (turbina) dallo scarico
+    if (s.running && s.fumo) emit('eFumo', s.fumo.n * (low ? 5 : 11), () => this.parts.push({ k: s.fumo.tipo, m: mOf(rx - 2), y: exY, vy: -6 - R() * 4, dx: v * PPM * 0.3 - 14, r: 2 + R() * 1.5, gr: 10, a: 0.38, life: 1, v: (R() * 3) | 0 }));
     // auto molto danneggiata: vapore dal cofano, fumo nero quando è quasi distrutta
     const dmg = s.damage || 0;
     if (dmg > 0.45 && s.running && GE.head) emit('eSteam', (dmg - 0.35) * (low ? 8 : 16), () => this.parts.push({ k: dmg > 0.8 && R() < 0.6 ? 'soot' : 'steam', m: mOf(left + (GE.head[0] - 12 - R() * 14) * k), y: top + (GE.head[1] - 6) * k, vy: -12 - R() * 10, dx: v * PPM * 0.12, r: 2 + R() * 2, gr: 12, a: 0.42, life: 1, v: (R() * 3) | 0 }));

@@ -107,6 +107,7 @@ const HudPro = {
     else if (id === 'luci') { g.beginPath(); g.moveTo(-0.1 * r, -0.6 * r); g.quadraticCurveTo(-0.95 * r, 0, -0.1 * r, 0.6 * r); g.closePath(); g.stroke(); for (const k of [-0.45, 0, 0.45]) { P([[0.15, k], [0.9, k + 0.15]]); g.stroke(); } P([[-0.9, -0.9], [0.9, 0.9]]); g.stroke(); }
     else if (id === 'batteria') { g.strokeRect(-0.9 * r, -0.45 * r, 1.8 * r, 1.2 * r); g.fillRect(-0.65 * r, -0.7 * r, 0.3 * r, 0.25 * r); g.fillRect(0.35 * r, -0.7 * r, 0.3 * r, 0.25 * r); P([[-0.6, 0.1], [-0.2, 0.1]]); g.stroke(); P([[0.2, 0.1], [0.6, 0.1]]); g.stroke(); P([[0.4, -0.1], [0.4, 0.3]]); g.stroke(); }
     else if (id === 'gomme') { g.beginPath(); g.moveTo(-0.75 * r, -0.7 * r); g.quadraticCurveTo(-1 * r, 0.3 * r, -0.5 * r, 0.75 * r); g.lineTo(0.5 * r, 0.75 * r); g.quadraticCurveTo(1 * r, 0.3 * r, 0.75 * r, -0.7 * r); g.stroke(); P([[0, -0.45], [0, 0.15]]); g.stroke(); g.beginPath(); g.arc(0, 0.42 * r, 0.08 * r, 0, 7); g.fill(); }
+    else if (id === 'turbo') { g.beginPath(); g.arc(-0.1 * r, 0.1 * r, 0.7 * r, 0.3, 5.9); g.stroke(); g.beginPath(); g.arc(-0.1 * r, 0.1 * r, 0.32 * r, 0, 7); g.stroke(); P([[0.5, -0.55], [1.0, -0.55], [1.0, -0.15], [0.55, -0.15]]); g.stroke(); }   // turbina (salute.js, v0.292)
     else if (id === 'benzina') { g.strokeRect(-0.8 * r, -0.75 * r, 1 * r, 1.55 * r); g.fillRect(-0.65 * r, -0.6 * r, 0.7 * r, 0.4 * r); P([[0.2, -0.3], [0.65, -0.3], [0.65, 0.5], [0.9, 0.5], [0.9, -0.5], [0.6, -0.8]]); g.stroke(); }
     g.restore();
   },

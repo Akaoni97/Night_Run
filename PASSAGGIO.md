@@ -276,6 +276,16 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
   `volanoCat` in `tuning.js`); la mappa pop & bang è l'ultimo livello della centralina, non più una spunta del menu.
 - **Ruote che si fermano** (`sim.js`, v0.104): la gomma oltre il picco tiene il segno anche con lo slittamento all'indietro (prima
   spingeva avanti: sgommate infinite passando da in movimento a fermi); quando il gioco ferma l'auto di colpo si usa `sim.ferma()`.
+- **Salute del motore** (`salute.js`, v0.292, chiesta da Luca, ispirata a BeamNG ma leggera): calore a strati in `sim.js`
+  (acqua, olio, scarico/turbina `sim.egt`) che sale col carico e con lo **stress** (cavalli attuali ÷ cavalli di serie, oltre +15 %);
+  le auto di serie restano tranquille, un motore tirato oltre il doppio a gas pieno scalda in 1-2 minuti. Oltre le soglie (`SAL`)
+  si rovinano piano testata, turbina e blocco (`maint.testata/turbina/blocco`): poca potenza in meno, vapore o fumo, battito in
+  testa, spie. Il motore non muore mai: con l'acqua o l'olio in rosso va in **protezione** (75 % di potenza) finché non si raffredda.
+  Si ripara con la **Revisione motore** da Nico (650 €). Nel contachilometri l'ala destra ha **due manometrini** (`TACH_MANO`,
+  `tachMano`): turbo fisso (o acqua) + uno che gira; coi guai mostrano i problemi, lampeggiano ambra→rosso e, con più guai,
+  l'ala e la mensola delle spie si scaldano di rosso. Spia nuova della turbina sulla mensola sinistra.
+- **Mini acceleratore** (`gaspedale.js`, v0.292): barretta trasparente a sinistra, decide quanto gas dà W (5-100 %, rotella o
+  trascina, doppio clic = 100 %, salvato in `nr_gas`). Pedali, joystick e tocco restano analogici.
 
 ## Lavori aperti e idee in sospeso
 

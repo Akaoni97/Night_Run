@@ -261,8 +261,15 @@ class SupraSim {
     for (let i = 0; i < n; i++) this.step(h);
     // grandezze lente: temperature, carburante, cronometri
     const load = this.running ? SIM_CLAMP(this.charge, 0, 2.4) * this.rpm / 7000 : 0;
-    this.waterT += ((this.running ? 86 + 5 * load + 9 * (this.tune.heat || 0) * load : this.waterT > 40 ? 60 : this.waterT) - this.waterT) * dt * 0.012;   // heat: mappa spinta della centralina (v0.260)
-    this.oilT += ((this.running ? 90 + 14 * load : 60) - this.oilT) * dt * 0.006;
+    // calore (v0.292, salute.js): stress = quanto è spinto il motore rispetto a quello di serie (0 di serie, ~2 al massimo),
+    // raff = radiatore (1 di serie). Di serie l'acqua sta sui 90 °C; un motore tirato a manetta va oltre il rosso in 1-2 minuti.
+    // L'aria della corsa aiuta un po' quando non si spinge. acquaExtra = guarnizione della testa rovinata
+    const stress = this.saluteStress || 0, raff = this.saluteRaff || 1, aria = Math.min(1, Math.abs(this.v) / 30), loadN = Math.min(1.3, load);
+    this.waterT += ((this.running ? 86 + load * (5 + 9 * (this.tune.heat || 0) + 16 * stress) / raff - 4 * aria * Math.max(0, 1 - load) + (this.saluteAcqua || 0) : this.waterT > 40 ? 60 : this.waterT) - this.waterT) * dt * 0.012;   // heat: mappa spinta della centralina (v0.260)
+    this.oilT += ((this.running ? 90 + load * (14 + 12 * stress) / raff : 60) - this.oilT) * dt * 0.006;
+    // collettore e turbina (gas di scarico): veloci a scaldare, di serie restano sotto i 900 °C anche tirati
+    const turbo = !!(this.tune.turbo && this.tune.turbo.max > 0.05);
+    this.egt = (this.egt ?? 40) + (Math.min(1050, this.running ? 250 + loadN * (330 + (turbo ? 150 : 0) + 220 * stress) : 40) - (this.egt ?? 40)) * dt * (this.running ? 0.12 : 0.03);
     const mt = this.tune.maint || {}, oilK = 0.35 + 0.65 * Math.min(1, (mt.oil ?? 1) / 0.25);
     const oilTarget = (this.running ? (this.oilT > 85 ? 0.9 : 1.4) + 4.0 * Math.min(1, this.rpm / 5500) : (this.starter ? 0.35 : 0)) * oilK;
     this.oilP += (oilTarget - this.oilP) * Math.min(1, dt * 4);
@@ -502,7 +509,7 @@ class SupraSim {
     // (SIM_TB.over): la wastegate comincia ad aprire poco prima (SIM_TB.crack) e la sua capsula risponde in ritardo
     // (SIM_TB.wgLag), quindi la pressione sale, sfora un attimo e si assesta, con un filo di tremolio intorno al target.
     // A gas chiuso la valvola sfiata, la girante continua a girare per inerzia e nel collettore c'è depressione (mapB).
-    const TB = SIM_TB, B = tc.max > 0 ? this.boostTop(tc) : 0;
+    const TB = SIM_TB, B = tc.max > 0 ? this.boostTop(tc) * (this.saluteBoostK ?? 1) : 0;   // saluteBoostK: turbina stanca (salute.js)
     if (tc.sc && B > 0) {
       // compressore a cinghia (tc.sc, v0.107): la girante va coi giri, niente ritardo, niente wastegate né picchi. Il volumetrico
       // dà quasi tutto dai bassi e cala un filo in cima, il centrifugo cresce col quadrato dei giri; a farfalla chiusa la valvola
@@ -571,7 +578,7 @@ class SupraSim {
     const maintK = 1 - Math.max(0, 0.25 - (mt.oil ?? 1)) * 0.25;
     if (burning && (mt.plugs ?? 1) < 0.4 && Math.random() < (0.4 - mt.plugs) * h * 30) this.misT = 0.04 + Math.random() * 0.05;
     this.misT = Math.max(0, (this.misT || 0) - h);
-    const Tcomb = burning ? Tind * tn.pw * (this.extraPw || 1) * camF * lopeF * maintK * (1 - 0.18 * this.iat) * (this.misT > 0 ? 0.4 : 1) * this.softK * (1 - (this.hes || 0)) * Math.max(0, this.air * (1 + 0.78 * (tn.boostK || 1) * this.pipeP) - 0.1) / 0.9 : 0;
+    const Tcomb = burning ? Tind * tn.pw * (this.extraPw || 1) * (this.salutePw ?? 1) * camF * lopeF * maintK * (1 - 0.18 * this.iat) * (this.misT > 0 ? 0.4 : 1) * this.softK * (1 - (this.hes || 0)) * Math.max(0, this.air * (1 + 0.78 * (tn.boostK || 1) * this.pipeP) - 0.1) / 0.9 : 0;
     const Tfric = rpm > 0 ? 16 + 0.0035 * rpm + 0.9e-6 * rpm * rpm + 9 * (1 - this.air) * (rpm / 3000) : 0;
     let Tcomp = 0;
     if (!this.running && rpm > 0.5) Tcomp = -38 * Math.sin(3 * this.theta) * SIM_CLAMP(1 - rpm / 700, 0, 1);
@@ -718,7 +725,7 @@ class SupraSim {
   audioParams() {
     const P = this.P, vw = this.ww * P.r;
     return {
-      knock: (this.tune.knock || 0) * (this.running && this.thr > 0.6 && this.rpm > 2500 ? 1 : 0),   // battito in testa (centralina.js, v0.260)
+      knock: Math.min(1, (this.tune.knock || 0) + (this.saluteKnock || 0)) * (this.running && this.thr > 0.6 && this.rpm > 2500 ? 1 : 0),   // battito in testa (centralina.js, v0.260)
       rpm: this.rpm, charge: this.charge * (0.35 + 0.65 * (this.softK ?? 1)), soft: 1 - (this.softK ?? 1), air: this.air, thr: this.thr, boost: this.pipeP, turbo: this.tur,
       seq: this.seqT > 0 ? 1 : 0, seqT: this.seqT || 0,   // limitatore a ritmo (v0.272): dsp.js suona i colpi della sequenza col suo orologio
       cut: this.cut, ovr: this.ovr, running: this.running ? 1 : 0, starter: this.starter ? 1 : 0,

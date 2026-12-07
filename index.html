@@ -1286,6 +1286,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <script src="componenti.js"></script>   <!-- illustrazioni dei componenti (zip del proprietario): officina e valigette -->
 <script src="radio.js"></script>
 <script src="game.js"></script>
+<script src="salute.js"></script>   <!-- salute del motore: calore, usura, guasti leggeri (v0.292) -->
 <script src="viaggio.js"></script>
 <script src="strada.js"></script>
 <script src="forature.js"></script>   <!-- un guaio ogni 75-150 km: foratura lenta o scoppio sul cerchione, col loro suono -->
@@ -1850,6 +1851,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     };
     const ramp = (cur, t, up, down) => (t.direct ? t.v : t.v > cur ? Math.min(t.v, cur + up * dt) : Math.max(t.v, cur - down * dt));
     const tThr = tgt('thr', k('w'));
+    if (!tThr.direct && tThr.v > 0) tThr.v = window.NR_GAS ?? 1;   // il mini acceleratore a sinistra (gaspedale.js, v0.292): W dà solo la % scelta
     inp.thr = ramp(inp.thr, tThr, 18, 22);
     inp.brake = ramp(inp.brake, tgt('brake', k('s')), 14, 16);
     inp.clutch = ramp(inp.clutch, tgt('clutch', k(' ')), 9, 2.3);
@@ -2323,7 +2325,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       box.appendChild(d);
     }
     for (const d of box.children) {
-      const s = GAME_SERVICES.find((x) => x.id === d.dataset.s), lv = s.id === 'wash' ? 1 - m.dirt : m[s.id];
+      const s = GAME_SERVICES.find((x) => x.id === d.dataset.s), lv = s.id === 'wash' ? 1 - m.dirt : (m[s.id] ?? 1);
       const txt = s.id === 'wash' ? (m.dirt < 0.15 ? 'pulita e lucida' : m.dirt < 0.5 ? 'un po\' di polvere' : 'sporca di fango') : `${Math.round(lv * 100)} % · ${lv < 0.25 ? s.note : 'a posto'}`;
       const sp = d.querySelector('span'); if (sp.textContent !== txt) sp.textContent = txt;
       const bar = d.querySelector('i'); bar.style.width = (lv * 100).toFixed(0) + '%'; bar.style.background = lv < 0.25 ? 'var(--crit)' : lv < 0.5 ? 'var(--warn)' : '';
@@ -3130,8 +3132,10 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   function spie(lit, T) {
     const st = game.carState ? game.carState() : {}, m = game.maint ? game.maint() : {}, dmg = sim.damage || 0;
     return [
-      { id: 'motore', col: '#ffb000', on: lit && (!sim.running || !!st.tired || (m.plugs ?? 1) < 0.2 || dmg > 0.6), blink: lit && dmg > 0.85 },
-      { id: 'olio', col: '#ff3a24', on: lit && (!sim.running || (m.oil ?? 1) < 0.12) },
+      // salute del motore (salute.js, v0.292): protezione o componenti rovinati accendono motore, olio e turbo
+      { id: 'motore', col: '#ffb000', on: lit && (!sim.running || !!st.tired || (m.plugs ?? 1) < 0.2 || dmg > 0.6 || (m.motore ?? 1) < 0.5 || !!(window.NightSalute && NightSalute.protezione)), blink: lit && (dmg > 0.85 || !!(window.NightSalute && NightSalute.protezione)) },
+      { id: 'olio', col: '#ff3a24', on: lit && (!sim.running || (m.oil ?? 1) < 0.12 || sim.oilT > 130 || (m.blocco ?? 1) < 0.3), blink: lit && sim.oilT > 138 },
+      { id: 'turbo', col: '#ffb000', on: lit && !!(sim.tune.turbo && sim.tune.turbo.max > 0.05) && ((sim.egt || 0) > 950 || (m.turbina ?? 1) < 0.5), blink: lit && (sim.egt || 0) > 1000 },
       { id: 'temp', col: '#ff3a24', on: lit && sim.waterT > 108, blink: lit && sim.waterT > 115 },
       { id: 'freni', col: '#ff3a24', on: lit && ((m.pads ?? 1) < 0.15 || sim.brakeT > 480 || !!sim.park), blink: lit && (m.pads ?? 1) < 0.06 },
       { id: 'luci', col: '#ffb000', on: lit && dmg > 0.35 },
@@ -3679,7 +3683,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
           feTempi[e.id] = { ask: performance.now(), vis: 0 }; const ks = Object.keys(feTempi); if (ks.length > 48) delete feTempi[ks[0]];
         }
       }
-      const vs = { v: sim.v, ww: sim.ww, raggioGomma: sim.P.r, acc: sim.acc, pz: sim.pz, wheelie: sim.whTh || 0, whK: sim.whK || 0, hop: (sim.hopE || 0) * Math.sin((sim.hopPh || 0) * 6.2832), rpm: sim.rpm, running: sim.running, lope: TP.sim.lope, torque: sim.Tc,
+      const vs = { fumo: window.NightSalute ? NightSalute.fumo : null, v: sim.v, ww: sim.ww, raggioGomma: sim.P.r, acc: sim.acc, pz: sim.pz, wheelie: sim.whTh || 0, whK: sim.whK || 0, hop: (sim.hopE || 0) * Math.sin((sim.hopPh || 0) * 6.2832), rpm: sim.rpm, running: sim.running, lope: TP.sim.lope, torque: sim.Tc,
         ign: sim.ign, brake: sim.in.brake, flame: flameT, fkind: fkind, ftier: ft.tier, fkit: fkit ? fkit.id : '', flen: fiammeLunghezza(game.s, game.car).scala, fcol: (typeof fiammeColore === 'function' && fiammeColore(game.s, game.car)) || '', frpm: sim.rpm / sim.P.limiter, marmitta: typeof marmittaRossa === 'function' ? marmittaRossa(marmH, ft.tier, marmTp) : 0, marmSotto: marmS, marmSottoI: marmI, fkick: kick, fsh: shift && fkit ? shiftKick : 0, spin: Math.min(1, Math.max(0, (Math.abs(sim.ww * sim.P.r - sim.v) - 1.5) / 5)),
         thr: sim.thr, events: ev, skid: sim.skid, locked: sim.locked, win: sim.winPos || 0, brakeT: sim.brakeT, waterT: sim.waterT, lockF: sim.lockF, lockR: sim.lockR, abs: sim.abs, damage: sim.damage, tireT: sim.tireT, gear: sim.gear, signal: game.signal ? game.signal.dir : null, high: !!S.flash || lightsMode() === 2, lamps: lightsMode() !== 0 || !!S.flash, fwd: !!sim.P.fwd, fturbo: finfo.turbo, fdiesel: finfo.diesel, fpop: popBus.vivo ? popBus.n : undefined, fpopBig: popBus.big };
       if (feOn) { vs.fev = fe.ring; vs.fnow = fe.now; vs.flame = exhClosed() ? 0 : fe.glow; vs.fkind = fe.glow > 0.05 ? fe.lastKind : ''; vs.fkick = 0; vs.fsh = 0; vs.fpop = undefined; }
@@ -4009,6 +4013,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <script src="pausa.js"></script>
 <script src="impostazioni.js"></script>   <!-- v0.261: Impostazioni del menu a banner, righe con icona e descrizione -->
 <script src="tachimetro.js"></script>
+<script src="gaspedale.js"></script>   <!-- mini acceleratore: quanto gas dà W (v0.292) -->
 <script src="leggibilita.js"></script>   <!-- leggibilità da pilota: contachilometri digitale, pulsanti compatti, radio piccola (v0.193) -->
 <script src="leggibile.js"></script>
 </body>

@@ -1,0 +1,71 @@
+// La salute del motore (salute.js, v0.292): calore a strati (acqua, olio, scarico/turbina), usura che cresce solo
+// oltre le soglie, guai leggeri; i due manometrini del contachilometri e il mini acceleratore a sinistra.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { SAL, salStress, salSev, salDanno, salProblemi } = require('../salute.js');
+const { TACH_SPIE, TACH_MANO, tachMano, tachSpie } = require('../tachimetro.js');
+const { gasPasso } = require('../gaspedale.js');
+
+const dir = new URL('../', import.meta.url);
+const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'cars.js', 'samples.js'].map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
+const E = new Function(src + ';return { CARS, SupraSim }')();
+const H = 1 / 120;
+
+test('salute: stress, gravità, danno solo oltre soglia e problemi dal peggiore', () => {
+  assert.equal(salStress(200, 200), 0); assert.equal(salStress(220, 200), 0);          // fino a +15 % niente
+  assert.ok(salStress(400, 200) > 0.4 && salStress(400, 200) <= SAL.stress.max);
+  assert.equal(salStress(5000, 100), SAL.stress.max);
+  assert.equal(salSev(90, 104, 118), 0); assert.equal(salSev(118, 104, 118), 1); assert.ok(Math.abs(salSev(111, 104, 118) - 0.5) < 1e-9);
+  assert.equal(salDanno(100, 112, 80), 0); assert.ok(salDanno(125, 112, 80) > 0);
+  assert.ok(salDanno(130, 112, 80) > salDanno(120, 112, 80));
+  assert.deepEqual(salProblemi({ waterT: 90, oilT: 100, egt: 600 }), []);
+  const p = salProblemi({ waterT: 117, oilT: 125, egt: 1000 });
+  assert.equal(p.length, 3); assert.ok(p[0].sev >= p[1].sev && p[1].sev >= p[2].sev);
+  assert.equal(salProblemi({ waterT: 90, oilT: 100, egt: 600, testata: 0.2 })[0].id, 'acqua');   // guarnizione andata: l'acqua resta in allarme anche fredda
+});
+
+function guida(stress, sec) {
+  const s = new E.SupraSim(), c = E.CARS.e36;
+  const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
+  s.setCar(Object.assign({}, c.P)); s.P.fwd = !!c.fwd; s.P.rearW = c.driveW; s.setTune(c.params(sel).sim);
+  s.saluteStress = stress; s.setIgnition(true);
+  for (let t = 0; t < 3; t += H) { s.setStarter(t < 1.2); s.update(H); s.events.length = 0; }
+  s.shift(1); let max = 0;
+  for (let t = 0; t < sec; t += H) {
+    s.in.thr = 1; const P = s.P, g = s.gear;
+    if (g >= 1 && g < 3 && !s.shiftSeq && s.rpm > P.limiter * 0.92) s.shift(g + 1);
+    s.update(H); s.events.length = 0; max = Math.max(max, s.waterT);
+  }
+  return { acqua: max, olio: s.oilT, egt: s.egt };
+}
+
+test('salute: di serie a gas pieno resta tranquilla, un motore tirato oltre il doppio scalda in un paio di minuti', () => {
+  const a = guida(0, 120), b = guida(2, 120);
+  assert.ok(a.acqua < SAL.acqua.avviso, `di serie acqua ${a.acqua.toFixed(1)}`);
+  assert.ok(b.acqua > SAL.acqua.avviso, `tirato acqua ${b.acqua.toFixed(1)}`);
+  assert.ok(b.egt > a.egt + 200, `scarico ${a.egt.toFixed(0)} → ${b.egt.toFixed(0)}`);
+});
+
+test('manometrini: tranquillo = turbo fisso + uno che gira; coi guai i problemi, due guai = tutti e due', () => {
+  assert.deepEqual(tachMano([], true, 0), ['boost', 'acqua']);
+  assert.deepEqual(tachMano([], true, 1), ['boost', 'olioT']);
+  assert.deepEqual(tachMano([], false, 0), ['acqua', 'olioT']);
+  assert.deepEqual(tachMano([{ id: 'egt', sev: 0.5 }], true, 0), ['boost', 'egt']);
+  assert.deepEqual(tachMano([{ id: 'acqua', sev: 0.5 }], false, 2), ['acqua', 'oilP']);
+  assert.deepEqual(tachMano([{ id: 'acqua', sev: 0.9 }, { id: 'olioT', sev: 0.4 }, { id: 'egt', sev: 0.2 }], true, 0), ['olioT', 'acqua']);
+  for (const id of ['boost', 'acqua', 'olioT', 'oilP', 'egt']) assert.ok(TACH_MANO[id]);
+  // la spia della turbina sulla mensola di sinistra
+  assert.ok(TACH_SPIE.some((x) => x.id === 'turbo'));
+  assert.equal(tachSpie({ lit: true, spie: [{ id: 'turbo', on: true }] }).turbo, true);
+});
+
+test('mini acceleratore: passi da 5, tra 5 e 100, e W segue la % scelta', () => {
+  assert.equal(gasPasso(100, 1), 100); assert.equal(gasPasso(100, -1), 95); assert.equal(gasPasso(5, -1), 5);
+  assert.equal(gasPasso(50, 0, 0.81), 80); assert.equal(gasPasso(50, 0, 0), 5); assert.equal(gasPasso(50, 0, 1), 100);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('window.NR_GAS') && html.indexOf('src="gaspedale.js"') > html.indexOf('src="tachimetro.js"'));
+  assert.ok(html.indexOf('src="salute.js"') > html.indexOf('src="game.js"'));
+});
