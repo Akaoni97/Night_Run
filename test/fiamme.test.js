@@ -494,12 +494,13 @@ test('marmitta: secondi negli alti giri prima del lumino rosso (v0.288): moderna
   const lumino = (score) => { const tp = S.marmittaTempi(score); let st = { s: 0, h: 0 }, t = 0; while (!(st.s > 0) && t < 60) { st = S.marmittaCalore(st, 0.05, { ...su, tempi: tp }); t += 0.05; } return t; };
   const asp = S.flameTier({ tune: { pw: 1 } }, 1).score, tur = S.flameTier({ tune: { pw: 1, turbo: { max: 0.6 } } }, 1).score;
   const near = (v, x, d) => Math.abs(v - x) <= d;
-  assert.ok(near(lumino(asp), 19, 0.3), 'moderna di serie ' + lumino(asp));
-  assert.ok(near(lumino(tur), 15, 0.5), 'turbo di serie ' + lumino(tur));
-  assert.ok(lumino(0.6) <= 12.1 && lumino(1.9) >= 8.9, 'medio tuning tra 12 e 9');
-  assert.ok(near(lumino(2.5), 4.7, 0.5) && near(lumino(9), 4, 0.2), 'tanto lavorata 5-4');
+  assert.ok(near(lumino(asp), 17.1, 0.3), 'moderna di serie (19 - 1,9 di anticipo, v0.290) ' + lumino(asp));
+  assert.ok(near(lumino(tur), 14, 0.5), 'turbo di serie ' + lumino(tur));
+  assert.ok(lumino(0.6) <= 11.1 && lumino(1.9) >= 7.9, 'medio tuning tra 11 e 8');
+  assert.ok(near(lumino(2.5), 3.7, 0.5) && near(lumino(9), 3, 0.2), 'tanto lavorata 4-3');
+  { const tp = S.marmittaTempi(asp); assert.ok(near(tp.sale, 19 * 0.36, 0.01), 'corsa dal motore allo scarico il doppio di prima (v0.290)'); assert.ok(S.marmittaTempi(9).sale >= 3); }
   // prima del lumino non si vede niente; mollando l'attesa torna indietro piano
-  const tp = S.marmittaTempi(asp); let st = { s: 0, h: 0 };
+  const tp = S.marmittaTempi(asp); let st = { s: 0, h: 0 }; // attesa 17,1 s
   for (let t = 0; t < 10; t += 0.05) st = S.marmittaCalore(st, 0.05, { ...su, tempi: tp });
   assert.equal(st.s, 0); assert.equal(st.i, 0); assert.ok(near(st.w, 10, 0.1));
   for (let t = 0; t < 3; t += 0.05) st = S.marmittaCalore(st, 0.05, { ...giu, tempi: tp });

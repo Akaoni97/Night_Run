@@ -90,13 +90,16 @@ MARMITTA.sotto = { sale: [3.5, 2.8, 2], accende: 0.35, coda: 2.2 };
 // corre sotto l'auto (`sale`) e la marmitta si arrossa (da `a` a `b`) in tempi proporzionali all'attesa, mai sotto `minimi`.
 // Mollando prima del lumino l'attesa torna indietro piano (`riposo` s per ogni secondo): ritirando subito riparte quasi da lì.
 MARMITTA.tempo = [[0, 19], [0.3, 15.5], [0.45, 15], [0.5, 12], [2, 9], [2.01, 5], [3.5, 4]];   // [punteggio, secondi prima del lumino]
-MARMITTA.dopo = { sale: 0.18, rosso: 0.42, minimi: [1.5, 3], riposo: 1 };
+// v0.290 (Luca): la corsa del rosso dal motore allo scarico il doppio più lenta (sale 0,18 → 0,36, minimo 1,5 → 3 s) e il lumino
+// che comincia un po' prima (`anticipo`: il 10 % dell'attesa, tra 1 e 2 s), così i tempi complessivi restano quelli che gli piacciono.
+MARMITTA.dopo = { sale: 0.36, rosso: 0.42, minimi: [3, 3], riposo: 1, anticipo: [0.1, 1, 2] };
 function marmittaTempi(score) {
   const P = MARMITTA.tempo, x = Math.max(0, score || 0), D = MARMITTA.dopo;
   let T = P[P.length - 1][1];
   for (let k = 1; k < P.length; k++) if (x <= P[k][0]) { const [x0, y0] = P[k - 1], [x1, y1] = P[k]; T = y0 + (y1 - y0) * (x - x0) / (x1 - x0); break; }
   const a = MARMITTA.inizio[0];
-  return { attesa: T, sale: Math.max(D.minimi[0], T * D.sale), a, b: a + Math.max(D.minimi[1], T * D.rosso) };
+  const ant = Math.max(D.anticipo[1], Math.min(D.anticipo[2], T * D.anticipo[0]));
+  return { attesa: Math.max(0, T - ant), sale: Math.max(D.minimi[0], T * D.sale), a, b: a + Math.max(D.minimi[1], T * D.rosso) };
 }
 function marmittaCalore(st, dt, o) {
   const t = Math.max(0, Math.min(2, (o && o.tier) | 0)), M = MARMITTA, tp = o && o.tempi;   // tempi = marmittaTempi(score) (v0.285)

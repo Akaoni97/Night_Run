@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.289**
+**Versione attuale: v0.290**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -318,3 +318,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.288 · 06/12/2026 · Taurus · **Il Ritrovo Notturno rifatto**: quattro aree, auto ospiti, lampeggi, foto e semaforo con tempi e record, piazzale sotto il cavalcavia con fondali giorno/notte e nuova interfaccia, ruote corrette nelle scene, uscita protetta dalle scene o interazioni rimaste aperte, profilo del rispetto e bonus per le due prove gratuite.
 - v0.288 · 07/12/2026 · cognato · **Marmitta: il lumino rosso aspetta**: i secondi contano da quando entri negli alti giri a quando comincia il lumino rosso dal motore: moderna di serie 19 s, turbo di serie 15, medio tuning 12 → 9, tanto lavorata 5 → 4; prima non si vede niente, mollando l'attesa torna indietro piano
 - v0.289 · 07/12/2026 · cognato · **Stelline del ricercato rifatte e volante sempre in vista al fermo**: pagare la multa azzera le stelle; scappando parti da una e salgono col tempo e con le volanti o i posti di blocco bruciati; più stelle = volanti più veloci, tentativi e frenate più ravvicinati e forti, rinforzi più spesso, da 4 stelle la volante cambia corsia una volta mentre ti frena davanti; multa della fuga +300 € a stella. Al fermo la volante sta a 4-5 m, anche quando ti ha tagliato la strada (prima usciva dal quadro).
+- v0.290 · 08/12/2026 · cognato · **Marmitta: il rosso corre più piano**: dal motore allo scarico il doppio più lento (moderna di serie ~7 s, tanto lavorata 3 s) e il lumino comincia 1-2 s prima, così i tempi complessivi restano quelli di prima
