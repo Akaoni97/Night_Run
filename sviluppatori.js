@@ -13,7 +13,10 @@
   function setMoney(n) { const g = G(); if (!g || !isFinite(n)) return false; g.s.money = Math.max(0, Math.round(n)); save(); return true; }
   function addMoney(n) { const g = G(); return !!g && setMoney((g.s.money || 0) + n); }
 
-  // tutti i pezzi dell'officina e dell'estetica di un'auto: si segnano come posseduti, come se li avessi comprati (km e prezzo non contano più)
+  // tutte le modifiche di Luca Tuning per un'auto, come se le avessi comprate (km e prezzo non contano più; v0.310 controllato
+  // pezzo per pezzo con game.owns/partLocked): pezzi di ogni reparto (anche NOS, raffreddamento, centralina, limitatore e,
+  // con uno swap montato, i pezzi del motore nuovo), estetica, tutti i motori dello swap, la protezione motore da togliere;
+  // e una volta per tutte le auto i suoni dei pezzi e i tipi e i colori delle fiamme.
   function unlock(carId) {
     const g = G(); if (!g) return 0;
     const id = carId || g.car, pre = id === 'supra' ? '' : id + '|', own = g.s.owned || (g.s.owned = {});
@@ -23,15 +26,40 @@
     let n = 0;
     const mark = (key) => { if (!own[key]) { own[key] = true; n++; } };
     for (const k of Object.keys(cat)) for (const it of (cat[k].items || [])) mark(pre + k + ':' + it.id);
+    if (id === g.car && typeof TUNING !== 'undefined') for (const k of Object.keys(TUNING)) for (const it of (TUNING[k].items || [])) mark(pre + k + ':' + it.id);   // swap: i reparti «donatore:pezzo»
     for (const k of Object.keys(cos)) for (const it of (cos[k].items || [])) mark(pre + 'cos:' + k + ':' + it.id);
+    // swap motore: tutti i motori (rimontarli è gratis)
+    const sw = g.s.swapOwn || (g.s.swapOwn = {});
+    if (id !== 'supra') for (const d of Object.keys(CARS)) if (d !== id && d !== 'supra' && CARS[d].tuning && !sw[id + '|' + d]) { sw[id + '|' + d] = 1; n++; }
+    // protezione motore (carta 05 della Centralina): comprata, resta accesa finché non la spegni tu
+    const st = g.carState ? g.carState(id) : null; if (st && !st.protComprata) { st.protComprata = true; n++; }
+    n += unlockComuni(g);
     save();
     return n;
   }
+  // suoni dei pezzi (campioni.js) e fiamme (fiamme.js): si comprano una volta e valgono per tutte le auto
+  function unlockComuni(g) {
+    let n = 0;
+    if (typeof CMP_KIT !== 'undefined' && typeof cmpStato === 'function') { const o = cmpStato(g).own; for (const k of Object.keys(CMP_KIT)) if (CMP_KIT[k].prezzo && !o[k]) { o[k] = 1; n++; } }
+    if (typeof FIAMME_KIT !== 'undefined') {
+      const f = (typeof fiammeMigra === 'function' && fiammeMigra(g.s)) || g.s.fiamme || (g.s.fiamme = { own: {}, mont: {}, col: {}, mig: 1 }); f.own = f.own || {};
+      for (const k of FIAMME_KIT.concat(typeof FIAMME_COLORI !== 'undefined' ? FIAMME_COLORI : [])) if (k.prezzo && !f.own[k.id]) { f.own[k.id] = true; n++; }
+    }
+    return n;
+  }
+  // «per tutte le auto»: ogni auto del gioco, anche quelle che non hai ancora (quando le compri le trovi già sbloccate)
   function unlockAll() {
     const g = G(); if (!g) return 0;
-    const ids = new Set(Object.keys(g.s.cars || {})); ids.add(g.car);
+    const ids = new Set(Object.keys(CARS).filter((id) => CARS[id].tuning)); ids.add(g.car);
     let n = 0; for (const id of ids) n += unlock(id);
     return n;
+  }
+  // le auto del concessionario che si sbloccano coi km (VG_SHOP): tutte in salone subito (concessionario.js, game.s.vg.dlTutte)
+  function autoSalone() {
+    const g = G(); if (!g || !g.s.vg) return 0;
+    const k = (g.s.dist || 0) / 1000, prima = typeof VG_SHOP !== 'undefined' ? VG_SHOP.filter((q) => q.car && q.km > k).length : 0;
+    g.s.vg.dlTutte = true; save();
+    return prima;
   }
 
   // ---- teletrasporto: a un km, o davanti alla prossima tappa di un tipo (come fa strumenti/prova.js), da fermi
@@ -227,8 +255,8 @@
   </div>
   <div class="dk-card wide" style="--c:#ffb347">
     <div class="dk-h"><span class="dk-ic">${IC.pezzi}</span><b>Modifiche</b></div>
-    <p class="dk-p">Tutti i pezzi dell'officina (motore, turbo, scarico, centralina, limitatore...) e tutta l'estetica, senza pagarli e senza chilometri. Poi si montano come sempre.</p>
-    <div class="dk-row"><button type="button" id="devUnlock" class="dk-b go">Sblocca tutto per questa auto</button><button type="button" id="devUnlockAll" class="dk-b">Sblocca per tutto il garage</button></div>
+    <p class="dk-p">Tutte le modifiche di Luca Tuning, senza pagarle e senza chilometri: pezzi di ogni reparto (motore, turbo, scarico, centralina, limitatore, raffreddamento, NOS...), estetica, motori dello swap, protezione motore, suoni dei pezzi e fiamme. Poi si montano come sempre. Le auto del concessionario arrivano tutte in salone subito.</p>
+    <div class="dk-row"><button type="button" id="devUnlock" class="dk-b go">Sblocca modifiche per questa auto</button><button type="button" id="devUnlockAll" class="dk-b">Sblocca modifiche per tutte le auto</button><button type="button" id="devSalone" class="dk-b">Sblocca le auto del concessionario</button></div>
   </div>
 </div>
 
@@ -299,7 +327,8 @@
     $('devPol').checked = typeof POL !== 'undefined' && !!POL.off;
     $('devPol').addEventListener('change', (e) => { const r = polizia(e.target.checked); e.target.checked = r; upd(); say(r ? 'Polizia disabilitata: non ti ferma, non multa, non insegue.' : 'Polizia di nuovo in servizio.'); });
     $('devUnlock').addEventListener('click', () => { const g = G(), n = unlock(); say(`${n ? n + ' modifiche sbloccate' : 'Era già tutto sbloccato'} per ${g && g.car ? g.car : "quest'auto"}.`); });
-    $('devUnlockAll').addEventListener('click', () => { const n = unlockAll(); say(n ? `${n} modifiche sbloccate in tutto il garage.` : 'Era già tutto sbloccato.'); });
+    $('devUnlockAll').addEventListener('click', () => { const n = unlockAll(); say(n ? `${n} modifiche sbloccate su tutte le auto.` : 'Era già tutto sbloccato.'); });
+    $('devSalone').addEventListener('click', () => { const n = autoSalone(); say(n ? `${n} auto sbloccate: all'Autosalone Notte sono tutte in vendita.` : 'Al concessionario era già tutto in vendita.'); });
     $('devImp').checked = typeof IMP !== 'undefined' && !!IMP.on;
     $('devImp').addEventListener('change', (e) => {
       try { localStorage.setItem('nr_impennata', e.target.checked ? '1' : '0'); } catch (er) { /* niente localStorage */ }
@@ -309,5 +338,5 @@
     setInterval(() => { if (box.offsetParent) upd(); }, 500); upd();
     return box;
   }
-  window.NightDev = { panel, setMoney, addMoney, unlock, unlockAll, polizia, traffico, vaiKm, vaiTappa, riempi, ripara, flag, appTutte, luca, dev };
+  window.NightDev = { panel, setMoney, addMoney, unlock, unlockAll, autoSalone, polizia, traffico, vaiKm, vaiTappa, riempi, ripara, flag, appTutte, luca, dev };
 })();

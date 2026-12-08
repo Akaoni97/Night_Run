@@ -39,6 +39,8 @@ if (typeof VG_PLACE !== 'undefined') {
   const fmt = (n) => Number(n || 0).toLocaleString('it-IT', { maximumFractionDigits: 0 });
   const r50 = (v) => Math.round(v / 50) * 50, r10 = (v) => Math.ceil(v / 10) * 10;
   const km = (g) => (g.s.dist || 0) / 1000;
+  // v0.310: con «Sblocca le auto del concessionario» (Sviluppatori, game.s.vg.dlTutte) i km non chiudono più il salone
+  const kmSalone = (g) => (g.s.vg && g.s.vg.dlTutte ? Infinity : km(g));
   const shop = () => VG_SHOP.filter((q) => q.car && CARS[q.id]);
   const V = (g) => g.s.vg;
   const fins = (g) => (V(g).fin = V(g).fin || []);
@@ -82,7 +84,7 @@ if (typeof VG_PLACE !== 'undefined') {
     const v = V(this), it = VG_SHOP.find((q) => q.id === id && q.car); if (!it) return { ok: false };
     const testing = v.test && v.test.id === id;
     if (v.garage.includes(id) && !testing) return { ok: false, why: 'Ce l\'hai già' };
-    if (km(this) < it.km) return { ok: false, why: `In vendita dal km ${it.km}` };
+    if (kmSalone(this) < it.km) return { ok: false, why: `In vendita dal km ${it.km}` };
     const price = this.dlPrice(id, n);
     if (how === 'fin') {
       if (fins(this).length >= DL.maxFin) return { ok: false, why: `Hai già ${DL.maxFin} finanziamenti aperti` };
@@ -165,7 +167,7 @@ if (typeof VG_PLACE !== 'undefined') {
     if (!it) return { ok: false };
     if (v.test) return { ok: false, why: 'Hai già un giro di prova in corso' };
     if (v.garage.includes(id)) return { ok: false, why: 'Ce l\'hai già' };
-    if (km(this) < it.km) return { ok: false, why: `In vendita dal km ${it.km}` };
+    if (kmSalone(this) < it.km) return { ok: false, why: `In vendita dal km ${it.km}` };
     if (v.pax && v.pax.length) return { ok: false, why: 'Con i passeggeri a bordo niente prova' };
     if (cargoAboard(this)) return { ok: false, why: 'Prima consegna la merce che hai a bordo' };
     v.garage.push(id); const st = this.carState(id); st.fuel = Math.max(st.fuel || 0, 0.35);
@@ -303,7 +305,7 @@ if (typeof VG_PLACE !== 'undefined') {
   let lastCtx = null;
   function panel(body, I, ctx) {
     const g = G(); if (!g) return; lastCtx = ctx;
-    const v = g.s.vg, n = Math.round((I.x - VG_STOP0) / VG_STEP), deal = g.dlDeal(n), k = (g.s.dist || 0) / 1000;
+    const v = g.s.vg, n = Math.round((I.x - VG_STOP0) / VG_STEP), deal = g.dlDeal(n), k = kmSalone(g);
     const redraw = () => ctx.refresh();
     const act = (fn) => (e) => { const r = fn(); if (r && r.ok === false && r.why) ctx.flash(r.why, 2.4); else if (r && r.ok) { ctx.save(); } redraw(); };
     const wrap = document.createElement('div'); wrap.style.cssText = 'display:grid;gap:12px';

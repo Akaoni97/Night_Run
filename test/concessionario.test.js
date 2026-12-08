@@ -100,3 +100,10 @@ test('concessionario: se ti piace durante la prova la compri e resta tua', () =>
   assert.ok(game.dlBuy('r5', 'cash').ok); assert.ok(!game.s.vg.test && game.s.vg.garage.includes('r5'));
   game.s.dist += 6000; game.dlTick(); assert.equal(game.car, 'r5', 'non se la riprendono');
 });
+
+test('concessionario: «Sblocca le auto del concessionario» degli Sviluppatori (v0.310) toglie i km del salone', () => {
+  const { game } = trip(30, 200000);
+  assert.match(game.dlBuy('supra', 'cash').why, /dal km/);
+  game.s.vg.dlTutte = true;
+  assert.ok(game.dlBuy('supra', 'cash').ok, 'la Supra si compra subito');
+});

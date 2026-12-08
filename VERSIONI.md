@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.309**
+**Versione attuale: v0.310**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -338,3 +338,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.307 · 08/12/2026 · cognato · **Turbo Drag Competition e mappa DRAG**: da Luca il Pro Mod 98 Drag Competition (4 bar, FORTE 4,8) su tutte le auto tranne la Supra; solo con lui il pulsante TURBO ha la mappa DRAG, che tiene la pressione tra 5 e 5,2 bar, mai sopra; oltre i 2,2-2,4 bar vuole centralina stand-alone e iniettori grossi. Disegno suo nell'officina.
 - v0.308 · 08/12/2026 · cognato · **Motore fuso: corsia d'emergenza e il pilota che scende**: rotto il motore l'auto si trascina da sola in corsia d'emergenza (anche da ferma), il pilota scende, va davanti al cofano a guardare il motore che fuma, torna e risale; poi il carro attrezzi si chiama subito (prima diceva «l'auto sta finendo una manovra») e arriva in corsia d'emergenza
 - v0.309 · 08/12/2026 · cognato · **10 secondi per scappare dal fermo**: premuto Scappa, sopra l'auto parte SCAPPA 10…1 e per quei secondi non ti prende nessuno (né il BECCATO né il fermo); poi tornano le regole di prima.
+- v0.310 · 08/12/2026 · cognato · **Sviluppatori: sblocchi completi**: «Sblocca modifiche per questa auto» e «per tutte le auto» sbloccano davvero tutto quello di Luca Tuning (pezzi di ogni reparto anche col motore dello swap, estetica, motori dello swap, protezione motore, suoni dei pezzi, tipi e colori delle fiamme) e «tutte le auto» vale per ogni auto del gioco, non solo il garage; nuovo «Sblocca le auto del concessionario»: tutte in salone senza aspettare i km
