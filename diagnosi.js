@@ -59,10 +59,19 @@ function diagCodici(d) {
   else if (dmg >= 0.1) add('B1001', 0, `Carrozzeria al ${DIAG_PCT(dmg)} % di danni`, 'Qualche bozzo. Niente che una pacca non sistemi.', 'Nico · Carrozzeria');
   if (d.friz) add('P0811', 2, 'Frizione che slitta', `Il motore dà più coppia di quella che la frizione regge${d.frizNm ? ' (' + Math.round(d.frizNm) + ' Nm)' : ''}: i giri salgono ma la macchina non spinge, e in alto non passa i 200. Da Luca, Trasmissione: rinforzata o da corsa.`, 'Luca');   // v0.318
   if (d.finito) add('P0219', 1, 'Limitatore in ultima', `In ultima sei al limitatore${d.finitoKmh ? ' a ' + Math.round(d.finitoKmh) + ' km/h' : ''}: il motore ce la farebbe, è il cambio che è finito. Da Luca, Trasmissione: marce lunghe, da corsa o doppia frizione.`, 'Luca');   // v0.318
+  if (d.rischio && (d.rischio.oltre || d.rischio.k > 0.6)) add('P1300', 2, d.rischio.oltre ? 'Motore oltre il limite' : 'Motore al limite', d.rischio.oltre ? 'Hai tirato troppo in zona rossa: adesso può rompersi da un momento all\'altro. Molla il gas e fallo raffreddare, subito.' : 'Troppo tempo in zona rossa: ancora un po\' e il motore può saltare. Gas giù finché la barra del rischio non scende.', 'Gas giù · raffreddamento da Luca');   // v0.319
   if ((d.fuel ?? 1) < 0.12) add('P0460', 1, 'Riserva', 'Benzina agli sgoccioli: il prossimo benzinaio è tuo amico.', 'Benzinaio');
-  return out.sort((a, b) => b.sev - a.sev);
+  const urg = (c) => (c.cod === 'P0000' ? 2 : c.cod === 'P1300' ? 1 : 0);   // motore fuso e rischio di rottura in cima ai rossi (v0.319)
+  return out.sort((a, b) => b.sev - a.sev || urg(b) - urg(a));
 }
 // riassunto per le barrette: motore, gomme, carrozzeria (0-1, 1 = sano)
+// rischio di rottura (v0.319): il conto dei secondi in zona rossa di rottura.js (NightRottura.stato.rischio = { t, soglia }).
+// 0 = tranquillo, 1 = è passato il minimo e può rompersi da un momento all'altro. Con la protezione motore non si accumula.
+function diagRischio(r, prot, minimo = 45) {
+  if (prot) return { k: 0, oltre: false, prot: true };
+  const t = (r && r.t) || 0, sg = (r && r.soglia) || 0, den = sg > 0 ? sg : minimo;
+  return { k: Math.max(0, Math.min(1, t / den)), oltre: sg > 0 && t >= sg, prot: false };
+}
 function diagSalute(d) {
   const m = d.m || {}, t = d.tyres || [2.3, 2.3, 2.3, 2.3];
   return {
@@ -87,6 +96,8 @@ function diagSalute(d) {
   .diag-h b{font:700 11px "Share Tech Mono",monospace;letter-spacing:.12em;color:#6cf0a6}.diag-h button{background:none;border:0;color:#9fbfae;font-size:14px;cursor:pointer;padding:0 2px}
   .diag-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:7px}.diag-bars div{font-size:10px;color:#9fbfae;letter-spacing:.04em}
   .diag-bars i{display:block;height:5px;margin-top:2px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.diag-bars i u{display:block;height:100%;border-radius:3px}
+  .diag-ris{display:flex;align-items:center;gap:7px;margin:-2px 0 7px;font-size:10px;color:#9fbfae;letter-spacing:.04em}.diag-ris i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.diag-ris i u{display:block;height:100%;border-radius:3px;transition:width .4s}.diag-ris b{min-width:58px;text-align:right;color:#fff;font:700 11px "Share Tech Mono",monospace}
+  .diag-ris.oltre b{color:#ff4a3a;animation:diagP .5s steps(2) infinite}@keyframes diagP{50%{opacity:.35}}
   .diag-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;max-height:46vh;overflow:auto}
   .diag-l li{display:grid;grid-template-columns:44px 1fr;gap:6px;padding:5px 6px;border-radius:7px;background:rgba(255,255,255,.04);box-shadow:inset 3px 0 0 var(--c)}
   .diag-l code{font:700 11px "Share Tech Mono",monospace;color:var(--c)}.diag-l b{display:block;color:#fff;font-weight:700}.diag-l span{color:#b9cfc3}
@@ -114,6 +125,7 @@ function diagSalute(d) {
       running: !!sim.running, waterT: sim.waterT, oilT: sim.oilT, egt: sim.egt || 0, turbo: !!(sim.tune && sim.tune.turbo && sim.tune.turbo.max > 0.05),
       m, dmg: sim.damage || 0, tyres: T.p.slice(), fuel: sim.fuel, brakeT: sim.brakeT || 0, stanco: !!cs.tired,
       prot: !!(window.NightSalute && NightSalute.protezione), kmh: Math.abs(sim.v || 0) * 3.6,
+      rischio: diagRischio(window.NightRottura && NightRottura.stato && NightRottura.stato.rischio, !!(window.NightSalute && NightSalute.prot && NightSalute.prot().attiva), typeof ROT !== 'undefined' ? ROT.minimo[0] : 45),
       friz: frizT > 0, frizNm: sim.P && sim.P.clutchMax, finito: finT > 0, finitoKmh: finKmh,
     };
   }
@@ -133,6 +145,8 @@ function diagSalute(d) {
     const s = diagSalute(d), bar = (n, v) => `<div>${n}<i><u style="width:${DIAG_PCT(v)}%;background:${v > 0.6 ? '#3ad46a' : v > 0.3 ? '#ffb000' : '#ff4a3a'}"></u></i></div>`;
     let h = `<div class="diag-h"><b>DIAGNOSI · OBD</b><button type="button" data-diag-x aria-label="Chiudi la diagnosi">✕</button></div>`;
     h += `<div class="diag-bars">${bar('MOTORE', s.motore)}${bar('GOMME', s.gomme)}${bar('CARROZZERIA', s.carrozzeria)}</div>`;
+    { const r = d.rischio || { k: 0 }, k = r.k, col = r.oltre ? '#ff2a2a' : k > 0.6 ? '#ff4a3a' : k > 0.3 ? '#ffb000' : '#3ad46a';
+      h += `<div class="diag-ris${r.oltre ? ' oltre' : ''}"><span>RISCHIO ROTTURA</span><i><u style="width:${Math.max(r.prot ? 0 : 2, DIAG_PCT(k))}%;background:${col}"></u></i><b>${r.prot ? 'PROTETTO' : r.oltre ? 'OLTRE!' : DIAG_PCT(k) + ' %'}</b></div>`; }
     h += cod.length ? `<ul class="diag-l">${cod.map((c) => `<li style="--c:${COL[c.sev]}"><code>${E(c.cod)}</code><div><b>${E(c.tit)}</b><span>${E(c.txt)}</span>${c.dove ? `<em>→ ${E(c.dove)}</em>` : ''}</div></li>`).join('')}</ul>`
       : '<div class="diag-ok">Nessun codice guasto. Sta bene, per ora.</div>';
     if (storico.length) {
@@ -177,4 +191,4 @@ function diagSalute(d) {
   window.NightDiagnosi = { apri, get aperto() { return aperto; }, codici: () => { const d = dati(); return d ? diagCodici(d) : []; } };
 })();
 
-if (typeof module !== 'undefined') module.exports = { DIAG, diagCodici, diagSalute };
+if (typeof module !== 'undefined') module.exports = { DIAG, diagCodici, diagSalute, diagRischio };

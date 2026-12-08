@@ -478,6 +478,7 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
   window.NightRottura = {
     ROT,
     suono,
+    provaRischio(t, soglia) { rischio = { t: +t || 0, soglia: +soglia || 0 }; },   // per provare la barra della DIAGNOSI (v0.319)
     get stato() { const g = R() && R().game; return { ev: ev ? { tipo: ev.tipo, t: +ev.t.toFixed(1), morto: ev.morto, fermo: ev.fermo } : null, rotto: g && g.motoreRotto ? g.motoreRotto() : null, rischio: { t: +rischio.t.toFixed(1), soglia: +rischio.soglia.toFixed(1) } }; },
     // prova: rompe subito (tipo a scelta), ripara gratis
     rompi(tipo) { const r = R(); if (!r || !r.sim.running) return 'Accendi il motore prima'; if (ev && !ev.morto) return 'Si sta già rompendo'; inizia(ROT.copioni[tipo] ? tipo : 'botto', r.game, r.sim); return ev.tipo; },

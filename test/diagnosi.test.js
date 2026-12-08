@@ -58,3 +58,14 @@ test('diagnosi (v0.318): frizione che slitta e cambio finito in ultima', () => {
   assert.equal(f[0].cod, 'P0219'); assert.match(f[0].txt, /258 km\/h/);
   assert.match(leggi('index.html'), /const rg = Math\.min\(sim\.rpm, rpmAt\(g\) \+ 150\)/, 'il cambio automatico decide sui giri della marcia');
 });
+
+test('diagnosi (v0.319): barra del rischio di rottura e codice P1300', () => {
+  const { diagRischio } = require('../diagnosi.js');
+  assert.deepEqual(diagRischio({ t: 10, soglia: 0 }, false, 45).oltre, false);
+  assert.ok(Math.abs(diagRischio({ t: 30, soglia: 60 }, false).k - 0.5) < 1e-9);
+  assert.equal(diagRischio({ t: 70, soglia: 60 }, false).oltre, true);
+  assert.equal(diagRischio({ t: 70, soglia: 60 }, true).k, 0, 'con la protezione non si accumula');
+  assert.ok(!diagCodici({ rischio: { k: 0.4, oltre: false } }).some((c) => c.cod === 'P1300'));
+  assert.equal(diagCodici({ rischio: { k: 0.7, oltre: false } })[0].cod, 'P1300');
+  assert.match(diagCodici({ rischio: { k: 1, oltre: true } })[0].tit, /oltre il limite/);
+});

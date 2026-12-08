@@ -1,3 +1,8 @@
+## 08/12/2026 · cognato (Luca) · v0.319 (**Barra del rischio di rottura, piano delle rotture**)
+- Luca: gli sono piaciuti tutti e dieci i consigli su motore e rotture; avviso per lui in `AVVISI.md` coi 10 punti, e fatto subito il punto 4.
+- `diagnosi.js`: `diagRischio(r, prot, minimo)` pura sul conto di `rottura.js` (`NightRottura.stato.rischio` = `{ t, soglia }`): barra RISCHIO ROTTURA (verde, ambra, rossa, OLTRE! che lampeggia, PROTETTO con la protezione attiva), codice P1300 sopra il 60 % o oltre il minimo, in cima ai rossi con il motore fuso. `rottura.js`: `NightRottura.provaRischio(t, soglia)` per provarla. Test in `test/diagnosi.test.js`; nel browser 50 s su 60 → 83 % e P1300.
+- Aperto: gli altri 9 punti dell'avviso, uno alla volta (consigliati 1 e 2).
+
 ## 08/12/2026 · cognato (Luca) · v0.318 (**Velocità di punta: cambio automatico e frizione che slitta**)
 - Luca: la V40 bella potente (turbo su, serbatoio endurance) faticava a passare i 220; rivedere la fisica della velocità con tutto quello che abbiamo aggiunto.
 - Controllo: aria, rapporti e potenza sono giusti (di serie V40 200, Golf 186, Panda 141 134, E36 264, Supra 286 a gas pieno; V40 al massimo 349). Serbatoio, NOS, salute e diagnosi non frenano. La causa vera: con molta coppia la frizione di serie slitta (voluto), il motore va al limitatore anche a 100 km/h e `autoBox` di `index.html` decideva sui giri del motore, quindi saliva fino all'ultima e la macchina si trascinava (V40 a 467 CV con la frizione di serie: 134 km/h a 12 s in 5ª a 7.065 giri).
