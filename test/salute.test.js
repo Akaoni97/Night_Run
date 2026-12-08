@@ -85,3 +85,37 @@ test('manometrini: accensione 0 → massimo → 0 → valore e cambio di grandez
   assert.ok(id2 > 10 && fDopo < 0.1, `cambia dopo ${id2} fotogrammi, lancetta ${fDopo}`);
   assert.equal(tachManoFraz('acqua', 40), 0); assert.equal(tachManoFraz('acqua', 130), 1);
 });
+
+test('sintomi senza protezione (v0.295): acqua −10 %, turbina −20 % (aspirato −10 %), insieme −30 %, olio −5 %', () => {
+  const { salSintomi } = require('../salute.js');
+  const ok = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} invece di ${b}`);
+  ok(salSintomi({ waterT: 95, oilT: 110, egt: 700, turbo: true }).pw, 1);
+  ok(salSintomi({ waterT: 115, oilT: 110, egt: 700, turbo: true }).pw, 0.9);
+  ok(salSintomi({ waterT: 95, oilT: 110, egt: 1000, turbo: true }).pw, 0.8);
+  ok(salSintomi({ waterT: 115, oilT: 110, egt: 1000, turbo: true }).pw, 0.7);
+  ok(salSintomi({ waterT: 95, oilT: 110, egt: 1000, turbo: false }).pw, 0.9);
+  ok(salSintomi({ waterT: 95, oilT: 140, egt: 700, turbo: false }).pw, 0.95);
+  const m = salSintomi({ waterT: 107.5, oilT: 110, egt: 700, turbo: true }); assert.ok(m.acqua > 0.4 && m.acqua < 0.6);
+  // la protezione interviene prima del danno
+  assert.ok(SAL.protezione.acqua < SAL.acqua.danno && SAL.protezione.olio < SAL.olio.danno && SAL.protezione.egt < SAL.egt.danno);
+});
+
+test('protezione motore: carta nella Centralina di Luca, clic passato a centralina.js, collettori e vapore dal cofano disegnati', () => {
+  const cen = readFileSync(new URL('../centralina.js', import.meta.url), 'utf8'), off = readFileSync(new URL('../officina.js', import.meta.url), 'utf8');
+  assert.ok(cen.includes('data-ecu-prot') && cen.includes('NightSalute.protCambia'));
+  assert.ok(off.includes('[data-ecu-prot]'));
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), fx = readFileSync(new URL('../effetti2d.js', import.meta.url), 'utf8');
+  assert.ok(html.includes('NightSalute.collettori') && html.includes('fumoCofano') && html.includes('NightSalute.suono'));
+  assert.ok(fx.includes('s.fumoCofano'));
+});
+
+test('turbo timer: dopo una tirata il collettore al minimo scende piano (serve una ventina di secondi)', () => {
+  const s = new E.SupraSim(), c = E.CARS.e36;
+  const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
+  s.setCar(Object.assign({}, c.P)); s.setTune(c.params(sel).sim); s.setIgnition(true);
+  for (let t = 0; t < 3; t += H) { s.setStarter(t < 1.2); s.update(H); s.events.length = 0; }
+  s.egt = 950; s.in.thr = 0;
+  let t5 = 0; for (let t = 0; t < 30; t += H) { s.update(H); s.events.length = 0; if (Math.abs(t - 5) < H / 2) t5 = s.egt; }
+  assert.ok(t5 > SAL.turboTimer.egt, `dopo 5 s ${t5.toFixed(0)}`);
+  assert.ok(s.egt < SAL.turboTimer.egt, `dopo 30 s ${s.egt.toFixed(0)}`);
+});

@@ -337,6 +337,15 @@ const NightCentralina = (() => {
     h += '</div>';
     // ---- limitatore e launch: giri, discesa, durata, launch (il riquadro della pagina che index.html presta, v0.256 di Nico)
     if (extra) h += `<div class="ecu-card" style="--c:#9fb4ff"><div class="ecu-t"><i>04</i>Giri del limitatore e launch</div><p class="ecu-p">A che giri taglia, di quanto scende, quanto dura il taglio e a che giri tiene il launch. Gratis: sono solo numeri.</p>${extra}</div>`;
+    // ---- protezione motore (salute.js, v0.295): di serie accesa; la disattivazione si compra una volta, poi si cambia gratis
+    if (window.NightSalute && NightSalute.prot) {
+      const pr = NightSalute.prot();
+      h += `<div class="ecu-card" style="--c:#ff7a45"><div class="ecu-t"><i>05</i>Protezione motore<em>${pr.attiva ? 'attiva' : 'tolta'}</em></div>`
+        + '<p class="ecu-p">Di serie la centralina protegge il motore: un filo prima che acqua, olio o turbina arrivino in zona critica toglie un quarto della potenza finché non si raffredda. Niente fumo, niente usura, ma la macchina si siede.</p>'
+        + '<p class="ecu-p">Senza protezione il motore va dove lo porti: l\'acqua bollente fa uscire vapore dal cofano e lo fa singhiozzare (−10 %), la turbina rovente fuma da dietro, arrossa i collettori e la pressione va e viene (−20 %), l\'olio bollente ticchetta e si consuma. I tagli si sommano e finché esce fumo il motore si consuma tre volte più in fretta: la revisione da Nico la paghi tu.</p>'
+        + `<div class="ecu-row"><button type="button" class="ecu-go${pr.attiva ? '' : ' sec'}" data-ecu-prot>${pr.comprata ? (pr.attiva ? 'Togli la protezione' : 'Rimetti la protezione') : 'Togli la protezione · € ' + fmt(pr.prezzo)}</button>`
+        + `<small style="opacity:.75">${pr.comprata ? 'Già sbloccata su questa auto: la cambi gratis quando vuoi.' : 'Si paga una volta per auto, poi si toglie e si rimette gratis.'}</small></div></div>`;
+    }
     h += '</div>';
     return h;
   }
@@ -364,6 +373,11 @@ const NightCentralina = (() => {
   function click(el, ctx) {
     const g = ctx.game, car = g.car, s = st(g, car);
     if (el.dataset.ecuBuy) { ctx.mount('ecu', el.dataset.ecuBuy); return true; }
+    if (el.dataset.ecuProt !== undefined && window.NightSalute) {
+      const r = NightSalute.protCambia();
+      if (!r.ok) { ctx.flash && ctx.flash(r.why || 'Non si può', 2); return false; }
+      salva(ctx); ctx.flash && ctx.flash(r.off ? 'Protezione motore tolta' + (r.pagato ? ': − € ' + fmt(r.pagato) : '') + '. Occhio alle temperature' : 'Protezione motore rimessa', 2.2); return true;
+    }
     if (el.dataset.limBuy) { ctx.mount('limiter', el.dataset.limBuy); return true; }
     if (el.dataset.ecuMappa) { const M = ECU_MAPPE.find((q) => q.id === el.dataset.ecuMappa); Object.assign(s, ecuNorm(M.v, livNow, infoNow)); salva(ctx); ctx.flash && ctx.flash('Mappa ' + M.nome + ' caricata', 1.8); return true; }
     if (el.dataset.ecuK) { s[el.dataset.ecuK] = +el.dataset.v; salva(ctx); return true; }

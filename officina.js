@@ -304,7 +304,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(); return; }
       const g = e.target.closest('[data-grp]'); if (g) { grp = g.dataset.grp; render(); return; }
       const i = e.target.closest('[data-i]'); if (i) { open[i.dataset.i] = !open[i.dataset.i]; render(); return; }
-      const ec = e.target.closest('[data-ecu-buy], [data-lim-buy], [data-ecu-mappa], [data-ecu-k], [data-ecu-rit], [data-ecu-step], [data-ecu-clear], [data-ecu-play]');   // scheda Centralina (centralina.js)
+      const ec = e.target.closest('[data-ecu-buy], [data-lim-buy], [data-ecu-mappa], [data-ecu-k], [data-ecu-rit], [data-ecu-step], [data-ecu-clear], [data-ecu-play], [data-ecu-prot]');   // scheda Centralina (centralina.js)
       if (ec && window.NightCentralina) { if (!ec.disabled && NightCentralina.click(ec, ctx)) render(); return; }
       const cp = e.target.closest('[data-cmp], [data-cmp-play], [data-cmp-i], [data-cmp-buy], [data-cmp-x], [data-cmp-v1]');            // scheda Suoni (campioni.js)
       if (cp && window.NightCampioni) { if (NightCampioni.click(cp, ctx)) render(); return; }
