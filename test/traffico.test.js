@@ -136,3 +136,19 @@ test('pioggia: meno aderenza, di più sopra i 130 (aquaplaning); il traffico fre
   const dry = game.trafficAccel(e, game.s.dist).acc; sim.wet = 1; const wet = game.trafficAccel(e, game.s.dist).acc;
   assert.ok(wet > dry && dry <= -8, `${dry} ${wet}`);
 });
+
+test('traffico: la quantità scelta in Sviluppatori (trafficK) va da strada vuota a come il gioco, mai di più (v0.297)', () => {
+  const conta = (k) => {
+    let seme = 5; const rnd = () => { seme = (seme * 1103515245 + 12345) % 2147483648; return seme / 2147483648; };
+    const sim = new SupraSim(), game = new StreetGame(sim, rnd); game.trafficK = k;
+    game.track = 'city'; game.trafficOn = true; game.nextSpawn = 1e9; game.loc = Object.assign({}, game.loc, { traffic: 2 });
+    let nati = 0; const sp = game.spawnTraffic.bind(game); game.spawnTraffic = (...a) => { nati++; return sp(...a); };
+    for (let t = 0; t < 60; t += 1 / 30) { sim.v = 30; game.s.dist += 1; game.update(1 / 30); }
+    return nati;
+  };
+  assert.equal(new StreetGame(new SupraSim()).trafficK, 1, 'di serie come il gioco');
+  const n0 = conta(0), n1 = conta(0.01), n50 = conta(0.5), n100 = conta(1);
+  assert.equal(n0, 0, 'a 0 nessuna auto');
+  assert.ok(n1 < n100 * 0.15, `all'1 % pochissime: ${n1} contro ${n100}`);
+  assert.ok(n50 < n100 && n50 > n1, `a metà in mezzo: ${n50}`);
+});

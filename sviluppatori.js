@@ -86,6 +86,19 @@
   }
 
   // «Disabilita polizia»: la polizia si vede ma non può fermarti, multarti né inseguirti; autovelox e Tutor non multano (polizia.js, POL.off)
+  // quantità di traffico in percento (0-100, di serie 100 = come il gioco): si ricorda nel browser; abbassandola sparisce subito
+  // la parte in più delle auto fuori dallo schermo (non incidenti, auto ferme, sfidanti)
+  function traffico(p) {
+    const g = G(); p = Math.max(0, Math.min(100, Math.round(+p))); if (!isFinite(p)) return null;
+    try { if (p >= 100) localStorage.removeItem('nr_traffico'); else localStorage.setItem('nr_traffico', String(p)); } catch (e) { /* niente localStorage */ }
+    if (!g) return p;
+    const k = p / 100, d = g.s.dist, prima = g.trafficK ?? 1; g.trafficK = k;
+    if (k < prima && Array.isArray(g.ents)) {
+      const via = (e) => e.kind === 'traffic' && !e.hazard && !e.still && !e.racing && !e.gara && !e.parked && Math.abs(e.x - d) > 25 && Math.random() > k / prima;
+      g.ents = g.ents.filter((e) => !via(e));
+    }
+    return p;
+  }
   function polizia(v) { const g = G(); if (!g || !g.polOffSet) return false; const r = g.polOffSet(v === undefined ? !POL.off : v); save(); return r; }
 
   // icone del banco prova (v0.255): disegni semplici a tratto, colore dalla scheda (currentColor)
@@ -145,6 +158,10 @@
 .dk-p { margin: 0; font: 12px/1.45 var(--f-text, system-ui, sans-serif); color: var(--dk-dim); }
 .dk-p code { color: #ffd27a; }
 .dk-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.dk-sr { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 10px; padding: 8px 10px; box-shadow: inset 0 0 0 1px var(--dk-line); background: #0e0c14; }
+.dk-sr small { font: 700 9px/1 var(--f-data, monospace); letter-spacing: .18em; color: var(--dk-dim); text-transform: uppercase; }
+.dk-sr b { justify-self: end; font: 700 14px/1 var(--f-data, monospace); color: var(--dk-lcd); }
+.dk-sr input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--c, var(--dk-acc)); }
 .dk-row input[type=number], .dk-row input[type=text] { flex: 1 1 130px; min-width: 0; padding: 9px 11px; background: #0e0c14; color: #fff; border: 0; box-shadow: inset 0 0 0 1px var(--dk-line), inset 0 2px 6px rgba(0,0,0,.5); font: 700 15px/1 var(--f-data, monospace); border-radius: 0; }
 .dk-row input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--dk-acc), 0 0 0 3px rgba(255,179,71,.18); }
 .dk-b { padding: 9px 12px; border: 0; border-radius: 0; cursor: pointer; font: 700 12px/1 var(--f-data, monospace); letter-spacing: .06em; color: var(--dk-txt); background: linear-gradient(180deg, #2e2840, #241f33); box-shadow: inset 0 0 0 1px var(--dk-line), inset 0 -3px 0 rgba(0,0,0,.35); transition: transform .08s, box-shadow .12s, color .12s; }
@@ -223,7 +240,10 @@
     <div class="dk-seg" id="devOra"><small>Ora</small>${[['auto', 'Dinamica'], ['giorno', 'Giorno'], ['tramonto', 'Tramonto'], ['notte', 'Notte']].map(([v, n]) => `<button type="button" class="dk-b" data-v="${v}">${n}</button>`).join('')}</div>
   </div>
   <div class="dk-card" style="--c:#5f8bff">
-    <div class="dk-h"><span class="dk-ic">${IC.pol}</span><b>Polizia</b></div>
+    <div class="dk-h"><span class="dk-ic">${IC.pol}</span><b>Traffico e polizia</b></div>
+    <div class="dk-sr"><small>Traffico</small><b id="devTrafV">100 %</b><input type="range" id="devTraf" min="0" max="100" step="1" value="100" aria-label="Quantità di traffico"></div>
+    <div class="dk-row" id="devTrafP"><button type="button" class="dk-b" data-p="0">0 %</button><button type="button" class="dk-b" data-p="1">1 %</button><button type="button" class="dk-b" data-p="10">10 %</button><button type="button" class="dk-b" data-p="50">50 %</button><button type="button" class="dk-b" data-p="100">100 %</button></div>
+    <p class="dk-p">100 % è il traffico normale del gioco; 0 % strada vuota. Incidenti, posti di controllo e sfidanti restano. Resta in questo browser.</p>
     <label class="dk-sw"><input type="checkbox" id="devPol"><span class="lv"></span><span>Disabilita polizia</span></label>
     <p class="dk-p">La polizia si vede ma non ferma, non multa e non insegue; autovelox e Tutor non fanno niente, il ricercato si azzera. Resta in questo browser finché non la togli.</p>
   </div>
@@ -249,7 +269,9 @@
       $('devCash').textContent = '€ ' + fmt(g.s.money || 0);
       const car = typeof CARS !== 'undefined' && CARS[g.car]; $('devSAuto').textContent = (car && (car.short || car.name)) || g.car || '-';
       $('devSKm').textContent = ((g.s.dist || 0) / 1000).toFixed(1).replace('.', ',');
-      const on = [[dev.bisogni, 'Bisogni ∞'], [dev.indistruttibile, 'Indistruttibile'], [typeof POL !== 'undefined' && POL.off, 'Polizia off'], [typeof IMP !== 'undefined' && IMP.on, 'Impennata']].filter((x) => x[0]);
+      const tk = Math.round((g.trafficK ?? 1) * 100);
+      if (document.activeElement !== $('devTraf')) { $('devTraf').value = tk; $('devTrafV').textContent = trafLab(tk); }
+      const on = [[dev.bisogni, 'Bisogni ∞'], [dev.indistruttibile, 'Indistruttibile'], [tk < 100, 'Traffico ' + tk + ' %'], [typeof POL !== 'undefined' && POL.off, 'Polizia off'], [typeof IMP !== 'undefined' && IMP.on, 'Impennata']].filter((x) => x[0]);
       const html = on.length ? on.map((x) => `<span class="dk-flag">${x[1]}</span>`).join('') : '<span class="dk-flag ok">Tutto di serie</span>';
       if ($('devFlags').innerHTML !== html) $('devFlags').innerHTML = html;
       for (const [box2, sel] of [['devMeteo', 'meteoSel'], ['devOra', 'clockSel']]) { const el = document.getElementById(sel), v = el ? el.value : ''; for (const b of $(box2).querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === v); }
@@ -269,6 +291,11 @@
     $('devApp').addEventListener('click', () => { const n = appTutte(); say(n ? `${n} app installate (aprile dal telefono, tasto 0).` : 'Telefono non pronto.'); });
     $('devLuca').addEventListener('click', () => say(luca() ? 'Luca Garage sbloccata: aprila dal telefono (tasto 0), ti porta da Luca Tuning.' : 'Telefono non pronto.'));
     $('devPorta').addEventListener('click', () => { const g = G(); if (g && g.vgPorta) { g.vgPorta(); say("L'ultima porta."); } else say('Non disponibile.'); });
+    const trafLab = (p) => p >= 100 ? '100 % · come il gioco' : p <= 0 ? '0 % · strada vuota' : p + ' %';
+    const trafSet = (p) => { const r = traffico(p); if (r === null) return; $('devTraf').value = r; $('devTrafV').textContent = trafLab(r); upd(); say(r >= 100 ? 'Traffico normale.' : r <= 0 ? 'Traffico spento: niente auto nuove sulla strada.' : `Traffico al ${r} %.`); };
+    $('devTraf').addEventListener('input', (e) => { $('devTrafV').textContent = trafLab(+e.target.value); });
+    $('devTraf').addEventListener('change', (e) => trafSet(e.target.value));
+    $('devTrafP').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) trafSet(b.dataset.p); });
     $('devPol').checked = typeof POL !== 'undefined' && !!POL.off;
     $('devPol').addEventListener('change', (e) => { const r = polizia(e.target.checked); e.target.checked = r; upd(); say(r ? 'Polizia disabilitata: non ti ferma, non multa, non insegue.' : 'Polizia di nuovo in servizio.'); });
     $('devUnlock').addEventListener('click', () => { const g = G(), n = unlock(); say(`${n ? n + ' modifiche sbloccate' : 'Era già tutto sbloccato'} per ${g && g.car ? g.car : "quest'auto"}.`); });
@@ -282,5 +309,5 @@
     setInterval(() => { if (box.offsetParent) upd(); }, 500); upd();
     return box;
   }
-  window.NightDev = { panel, setMoney, addMoney, unlock, unlockAll, polizia, vaiKm, vaiTappa, riempi, ripara, flag, appTutte, luca, dev };
+  window.NightDev = { panel, setMoney, addMoney, unlock, unlockAll, polizia, traffico, vaiKm, vaiTappa, riempi, ripara, flag, appTutte, luca, dev };
 })();

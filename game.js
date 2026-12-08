@@ -165,9 +165,14 @@ function speedFine(kmh, lim = GAME_SPEED_LIMIT) {
   return { over, fine: over <= 10 ? 42 : over <= 40 ? 173 : over <= 60 ? 543 : 845 };
 }
 
+// quantità di traffico (Sviluppatori, v0.297): 1 = come il gioco, 0 = strada vuota. Si ricorda nel browser (nr_traffico, in
+// percento), non nel salvataggio; nei test vale 1. Tocca solo il traffico che nasce da solo: incidenti, posti di controllo,
+// sfidanti e storia restano.
+const TRAFFICO_K_INIT = (() => { try { const v = typeof localStorage !== 'undefined' ? localStorage.getItem('nr_traffico') : null; return v === null ? 1 : Math.max(0, Math.min(1, (+v || 0) / 100)); } catch (e) { return 1; } })();
 class StreetGame {
   constructor(sim, rnd = Math.random) {
     this.sim = sim;
+    this.trafficK = TRAFFICO_K_INIT;
     this.rnd = rnd;
     this.mode = 'career';                 // 'career' | 'free'
     this.s = { money: 3000, heat: 0, dist: 0, owned: {}, fines: 0, jobs: 0,
@@ -612,7 +617,7 @@ class StreetGame {
     for (const [n, p] of w) { if ((k -= p) < 0) { kind = n; break; } }
     if (kind === 'traffic') {
       const n = 1 + (r() < 0.35 ? 1 : 0);
-      for (let i = 0; i < n; i++) this.spawnTraffic(d + 230 + r() * 160 + i * 45);
+      for (let i = 0; i < n; i++) if (r() < (this.trafficK ?? 1)) this.spawnTraffic(d + 230 + r() * 160 + i * 45);   // trafficK: quantità scelta in Sviluppatori
     } else if (kind === 'police') {
       const parked = r() < 0.6;
       this.ents.push({ id: this.id++, kind: 'police', lane: parked ? 0 : 1 + (r() < 0.5 ? 1 : 0), x: d + (parked ? 380 : 260), v: parked ? 0 : (80 + r() * 20) / 3.6 });   // in giro: 80-100 km/h, si supera
@@ -781,8 +786,8 @@ class StreetGame {
 
     // traffico continuo (città e luoghi della mappa): densità secondo il luogo
     if (this.track === 'city' && !this.ap && !this.inside && this.trafficOn !== false && d > (this.nextTraffic || 0)) {
-      const dens = (this.loc && this.loc.traffic) || 1;
-      if (this.ents.filter((e) => e.kind === 'traffic' && e.x - d > -60 && e.x - d < 700).length < 3 + dens * 5) {
+      const dens = (this.loc && this.loc.traffic) || 1, tk = this.trafficK ?? 1;   // tk: quantità di traffico scelta in Sviluppatori (1 = come il gioco)
+      if (tk > 0 && this.rnd() < tk && this.ents.filter((e) => e.kind === 'traffic' && e.x - d > -60 && e.x - d < 700).length < Math.max(1, Math.round((3 + dens * 5) * tk))) {
         // se andiamo più piano del traffico qualcuno arriva da dietro e ci sorpassa
         if (sim.v < 29 && this.rnd() < 0.45) { const e = this.spawnTraffic(d - 140 - this.rnd() * 80, this.rnd() < 0.6 ? 2 : 3); if (e && e.v < sim.v + 3) e.v = e.vT = e.vBase = sim.v + 4 + this.rnd() * 6; }
         else this.spawnTraffic(d + 240 + this.rnd() * 260);
