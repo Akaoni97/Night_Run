@@ -104,3 +104,17 @@ test('rottura (v0.306): di serie non si rompe mai, senza raffreddamento si scass
   assert.strictEqual(rotRaff({}, true), 0);
   assert.strictEqual(rotRaff({ coolW: 2.8, coolO: 4.5, bendSoak: 0.65, ic: { heat: 0 } }, true), 1);
 });
+
+test('rottura: la scena (v0.308) scende dal lato strada, gira intorno al muso, guarda il motore, torna e risale', () => {
+  const { ROT_SCENA, rotScena, rotScenaDur } = require('../rottura.js');
+  const T = rotScenaDur();
+  assert.ok(T > 9 && T < 15, 'dura ' + T.toFixed(1));
+  assert.equal(rotScena(0.1).k, 'out'); assert.equal(rotScena(0.1).lato, 'strada');
+  const g = rotScena(T / 2);
+  assert.equal(g.k, 'guarda'); assert.equal(g.lato, 'vicino'); assert.equal(g.x, ROT_SCENA.cofano); assert.equal(g.dir, -1, 'guarda verso il motore');
+  const fasi = []; for (let t = 0; t < T; t += 0.05) { const m = rotScena(t); if (fasi[fasi.length - 1] !== m.fase) fasi.push(m.fase); }
+  assert.deepEqual(fasi, ['scende', 'va', 'guarda', 'torna', 'sale']);
+  // camminando dal lato strada passa a quello del marciapiede solo davanti al muso
+  for (let t = 0; t < T; t += 0.05) { const m = rotScena(t); if (m.k === 'walk' && m.x < ROT_SCENA.giro) assert.ok(m.z <= -0.99); }
+  assert.equal(rotScena(T + 0.1), null); assert.equal(rotScena(-1), null);
+});

@@ -44,6 +44,7 @@ const ROT = {
       grippato: ['Grippato. Fermo come un sasso.', 'Si è piantato. Ho fuso tutto.'],
       turbina: ['Turbina esplosa… e il motore le è andato dietro.', 'Ho fuso la turbina. E pure il motore, minchia.'],
     },
+    guarda: ['Fuma tutto. Pure l\'olio per terra. È finita.', 'Guarda che macello… questo non riparte più.', 'Minchia che puzza di bruciato. Addio motore.'],
     fermo: ['E adesso chi glielo dice a Nico…', 'Silenzio. Che bel silenzio di merda.', 'Va bene. Respira. Chiama Nico.'],
   },
 };
@@ -101,6 +102,27 @@ function rotCambioPrezzo(cv) {
   return Math.max(C.min, Math.round((C.base + Math.max(0, cv || 0) * C.perCv) / 50) * 50);
 }
 
+// la scena dopo la rottura (v0.308, Luca): l'auto si trascina in corsia d'emergenza, il pilota scende, va davanti al cofano a
+// guardare il motore che fuma, torna e risale. Metri dal centro dell'auto, secondi; rotScena(t) dà la posa per cgDraw di
+// cambiogomma.js (stesso disegno del cambio gomma), null fuori dalla scena.
+const ROT_SCENA = { porta: 0.3, cofano: 2.05, giro: 1.45, walkV: 1.3, scende: 0.8, sale: 0.75, guarda: 6.5, z: 1 };   // cofano: davanti al motore, dal lato del marciapiede (non nel fascio dei fari)
+function rotScenaDur() { const S = ROT_SCENA, w = Math.abs(S.cofano - S.porta) / S.walkV; return S.scende + w + S.guarda + w + S.sale; }
+function rotScena(t) {
+  const S = ROT_SCENA, w = Math.abs(S.cofano - S.porta) / S.walkV, ez = (u) => u * u * (3 - 2 * u), cl = (u) => Math.max(0, Math.min(1, u));
+  const zDi = (x) => -1 + (1 + S.z) * ez(cl((x - S.giro) / (S.cofano - S.giro)));   // gira intorno al muso: dal lato strada a quello del marciapiede
+  if (t < 0) return null;
+  if (t < S.scende) { const ing = ez(t / S.scende); return { k: 'out', x: S.porta - ing * 0.26, lato: 'strada', z: -ing, dir: -1, ingresso: ing, u: t / S.scende, fase: 'scende' }; }
+  t -= S.scende;
+  if (t < w) { const u = ez(t / w), x = S.porta + (S.cofano - S.porta) * u; return { k: 'walk', x, lato: 'strada', z: zDi(x), dir: 1, walk: true, ph: (x - S.porta) / 1.1, u: t / w, fase: 'va' }; }
+  t -= w;
+  if (t < S.guarda) return { k: 'guarda', x: S.cofano, lato: 'vicino', z: S.z, dir: -1, u: t / S.guarda, fase: 'guarda' };
+  t -= S.guarda;
+  if (t < w) { const u = ez(t / w), x = S.cofano - (S.cofano - S.porta) * u; return { k: 'walk', x, lato: 'strada', z: zDi(x), dir: -1, walk: true, ph: (S.cofano - x) / 1.1, u: t / w, fase: 'torna' }; }
+  t -= w;
+  if (t < S.sale) { const ing = ez(1 - t / S.sale); return { k: 'in', x: S.porta - ing * 0.26, lato: 'strada', z: -ing, dir: 1, ingresso: ing, u: t / S.sale, fase: 'sale' }; }
+  return null;
+}
+
 // il servizio da Nico: si vede nella lista (barra al 100 % = motore sano) e si fa solo col motore rotto
 const ROT_SERVIZIO = { id: 'cambiomotore', name: 'Cambio motore', km: 0, price: ROT.cambio.min, note: 'Motore fuso: Nico ne monta uno nuovo, uguale a quello di serie della tua auto. I pezzi di Luca restano tuoi.' };
 if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === ROT_SERVIZIO.id)) GAME_SERVICES.push(ROT_SERVIZIO);
@@ -135,7 +157,7 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
 
 (function rotBrowser() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  let rischio = { t: 0, soglia: 0 }, ev = null, last = 0, avviato = false, chiazze = [], tentT = 0, chiestoKey = null;
+  let aggancia = null, rischio = { t: 0, soglia: 0 }, ev = null, last = 0, avviato = false, chiazze = [], tentT = 0, chiestoKey = null;
   const R = () => window.nightRun, rnd = Math.random;
   const coda = [];                                       // suoni da suonare: { k, t }
 
@@ -156,8 +178,26 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     coda.push({ k: ev.tipo === 'botto' ? 'botto' : ev.tipo === 'bielle' ? 'clonk' : ev.tipo === 'grippato' ? 'blocca' : 'tossisce' });
     if (game.vgThink) game.vgThink(pesca(ROT.frasi.dopo[ev.tipo]), true);
     if (game.diaAdd) game.diaAdd('guasto', { botto: 'Il motore è esploso', bielle: 'Biella fuori: motore fuso', grippato: 'Motore grippato', turbina: 'Turbina esplosa, motore fuso' }[ev.tipo], true);
-    // accosta a destra e si ferma, come quando chiami il soccorso
-    if (Math.abs(sim.v) > 1 && !game.ap && !game.inside && game.stopAt) { game.lane = 3; game.manualT = 0; game.stopAt(null, () => {}); if (game.ap) game.ap.enter = true; }
+    // si trascina da solo in corsia d'emergenza (anche da fermo) e si ferma; poi il pilota scende a guardare (v0.308)
+    if (!game.ap && !game.inside && game.stopAt) {
+      game.lane = 0; game.manualT = 0; game.free = false; game.latV = 0;
+      game.stopAt(null, () => {});
+      const ap = game.ap; ap.enter = true; ap.rottura = true;
+      ap.gomma = { i: 0, tl: null, t: 0, go: false, fast: 1, colpo: 0 };         // street2d.js disegna la scena come il cambio gomma
+      ap.motore = { t: 0, go: false, fast: 1 };
+      ev.scena = true;
+      ap.tick = (dt) => {
+        if (game.ap !== ap) return;
+        game.lane = 0;
+        const Z0 = typeof GAME_LANE_Z !== 'undefined' ? GAME_LANE_Z[0] : 6.1;
+        if (Math.abs(game.laneZ - Z0) >= 0.08 || Math.abs(sim.v) >= 0.25) return;
+        const M = ap.motore; M.go = true; M.t += (dt || 0) * (M.fast || 1);
+        if (!M.porta && M.t > 0.1) { M.porta = 1; coda.push({ k: 'portiera' }); }
+        if (!M.detto && M.t > rotScenaDur() * 0.45) { M.detto = 1; if (game.vgThink) game.vgThink(pesca(ROT.frasi.guarda), true); }
+        if (!M.chiude && M.t > rotScenaDur() - 0.4) { M.chiude = 1; coda.push({ k: 'portiera' }); }
+        if (M.t >= rotScenaDur()) { game.ap = null; ev.scenaFatta = true; }
+      };
+    }
   }
 
   function chiedi(game) {
@@ -176,6 +216,7 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     requestAnimationFrame(passo);
     const r = R(), sim = r && r.sim, game = r && r.game; if (!sim || !game || !game.maint) return;
     const now = performance.now(), dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
+    if (aggancia) { try { aggancia(); } catch (e) { /* senza scena */ } }   // ogni giro: si aggancia appena cambiogomma.js c'è (una volta sola, _rot)
     if (!avviato) {   // il motorino: col motore rotto dice «clac» o gira a vuoto, e il gioco te lo ricorda
       avviato = true; const ss = sim.setStarter;
       sim.setStarter = function (on) {
@@ -204,7 +245,7 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     if (ev && ev.morto) {
       ev.t += dt;
       if (!ev.fermo && Math.abs(sim.v) < 0.3) { ev.fermo = true; ev.fermoT = ev.t; }
-      if (ev.fermo && ev.t - ev.fermoT > 2.5) chiedi(game);
+      if (ev.fermo && (!ev.scena ? ev.t - ev.fermoT > 2.5 : ev.scenaFatta || !(game.ap && game.ap.rottura))) chiedi(game);
     } else if (rottoOra && !ev && Math.abs(sim.v) < 0.3 && sim.ign) chiedi(game);   // rotto da una partita salvata
     // il rischio: solo nel Viaggio, in strada, motore acceso, senza protezione
     if (!ev && !rottoOra && sim.running && game.mode === 'career' && game.s.vg && !game.inside && !game.soc && !game.rulli && window.NightSalute) {
@@ -273,6 +314,26 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
         chiazze.push(ev.chiazza); if (chiazze.length > 3) chiazze.shift();
       }
     }
+    // la scena: il pilota che scende a guardare il motore, con lo stesso disegno del cambio gomma (cambiogomma.js)
+    // cambiogomma.js si carica dopo: gli agganci si mettono al primo giro, quando ci sono tutti (aggancia())
+    aggancia = function () {
+    const cgS0 = S2.cgStart, cgT0 = S2.cgStatus;
+    if (!cgS0 || cgS0._rot) return;
+    S2.cgStart = function (G) {
+      const g = R() && R().game, M = g && g.ap && g.ap.motore;
+      if (M && G === g.ap.gomma) return M.go ? rotScena(M.t) : null;
+      return cgS0.call(this, G);
+    };
+    S2.cgStart._rot = true;
+    if (cgT0) S2.cgStatus = function (g, m, center, y) {
+      const gm = R() && R().game; if (!(gm && gm.ap && gm.ap.motore)) return cgT0.call(this, g, m, center, y);
+      const text = { scende: 'MOTORE FUSO · SCENDI', va: 'VAI A GUARDARE IL MOTORE', guarda: 'IL MOTORE E ANDATO', torna: 'TORNI IN AUTO', sale: 'RISALI E CHIAMA NICO' }[m.fase] || 'MOTORE FUSO';
+      const w = this.textW(text, 1), left = Math.round(center - w / 2 - 10);
+      g.fillStyle = 'rgba(22,8,8,.92)'; g.fillRect(left, y, w + 20, 14);
+      g.fillStyle = '#ff5a3c'; g.fillRect(left, y + 13, Math.round((w + 20) * Math.min(1, gm.ap.motore.t / rotScenaDur())), 1);
+      this.text(g, text, left + 10, y + 4, '#ffe2d6', 1);
+    };
+    };
     // la chiazza si disegna con i riflessi sull'asfalto: sotto le auto
     if (rifl) S2.vitaRiflessi = function (g, dist, t, bg, dt, s) {
       const out = rifl.apply(this, arguments);
@@ -351,6 +412,7 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     tossisce(c, out, t, v) { for (let i = 0; i < 4; i++) burst(c, out, t + i * (0.22 + Math.random() * 0.2), { dur: 0.12, vol: (0.5 - i * 0.1) * v, f0: 500, f1: 120 }); SUONI.cola(c, out, t + 1.1, v); },
     // dopo: metallo caldo che ticchetta e qualcosa che sfrigola
     cola(c, out, t, v) { for (let i = 0; i < 9; i++) tono(c, out, t + 0.5 + i * (0.4 + Math.random() * 0.7), { f0: 2400 + Math.random() * 2600, dur: 0.03, vol: 0.03 * v, type: 'square' }); },
+    portiera(c, out, t, v) { burst(c, out, t, { dur: 0.12, vol: 0.3 * v, type: 'bandpass', f0: 275, q: 0.85 }); },
     clac(c, out, t, v) { burst(c, out, t, { dur: 0.06, vol: 0.4 * v, type: 'bandpass', f0: 1400, q: 3 }); tono(c, out, t, { f0: 230, f1: 120, dur: 0.12, vol: 0.3 * v, type: 'triangle' }); },
     avaria(c, out, t, v) { for (let i = 0; i < 6; i++) SUONI.batt(c, out, t + 0.15 + i * 0.16, v * 0.7); },
   };
@@ -403,6 +465,13 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     });
   }
 
+  // U durante la scena la accelera ×3 (prima di cambiogomma.js, che userebbe lo stesso tasto per il cambio gomma)
+  window.addEventListener('keydown', (e) => {
+    const g = R() && R().game, M = g && g.ap && g.ap.motore;
+    if (!M || e.repeat || (e.key !== 'u' && e.key !== 'U')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); M.fast = M.fast > 1 ? 1 : 3;
+  }, true);
+
   window.NightRottura = {
     ROT,
     suono,
@@ -414,4 +483,4 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
   requestAnimationFrame(passo);
 })();
 
-if (typeof module !== 'undefined') module.exports = { ROT, ROT_SERVIZIO, rotAbuso, rotTipo, rotPasso, rotRaff, rotCopione, rotCambioPrezzo };
+if (typeof module !== 'undefined') module.exports = { ROT, ROT_SERVIZIO, ROT_SCENA, rotScena, rotScenaDur, rotAbuso, rotTipo, rotPasso, rotRaff, rotCopione, rotCambioPrezzo };

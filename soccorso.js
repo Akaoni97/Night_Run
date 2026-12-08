@@ -94,7 +94,7 @@ const SOC_LOOK = { pelle: 2, capelli: 'corti', capCol: 0, testa: 'cappellino', t
     if (this.soc) return 'Il furgone è già in arrivo';
     if (this.inside) return 'Il furgone si chiama dalla strada, non da dentro un locale';
     if (this.prompt) return 'Prima rispondi alla domanda';
-    if (this.ap) return 'Aspetta: l\'auto sta finendo una manovra';
+    if (this.ap && !this.ap.rottura) return 'Aspetta: l\'auto sta finendo una manovra';   // col motore fuso (rottura.js) si chiama anche mentre accosta
     if (this.sim.v < -0.5) return 'Fermati prima di chiamare';
     return null;
   };
@@ -107,7 +107,8 @@ const SOC_LOOK = { pelle: 2, capelli: 'corti', capCol: 0, testa: 'cappellino', t
     if (career(this) && T.total > this.s.money + (typeof GAME_FIDO !== 'undefined' ? GAME_FIDO : 0)) return { ok: false, why: `Costa € ${T.total}: non bastano nemmeno i soldi e il fido` };
     this.soc = { ph: 'brake', t: 0, still: 0, stopped: false, fast: 1, total: T.total, spent: 0, L: this.lane,
       sv: T.sv.map((s) => ({ id: s.id, name: s.name, price: s.price, full: s.full, bad: s.bad, keys: s.keys, litri: s.litri, st: s.st, dest: s.dest, p: 0, paid: false })) };
-    this.lane = 3; this.manualT = 0;                                                       // si accosta nella corsia più a destra, la più vicina ai bordi: dà meno fastidio al traffico
+    const fuso = this.motoreRotto && this.motoreRotto();
+    if (!fuso) this.lane = 3; this.manualT = 0;                                            // col motore fuso resta in corsia d'emergenza; altrimenti si accosta nella corsia più a destra, la più vicina ai bordi: dà meno fastidio al traffico
     this.stopAt(null, () => { if (this.soc) this.soc.stopped = true; });
     this.ap.enter = true;                                                                 // cambio di corsia deciso, come davanti a un locale
     this.say(Math.abs(this.sim.v) > 0.5 ? 'Hai chiamato Nico: accosto e aspetto il furgone' : 'Hai chiamato Nico: il furgone sta arrivando', 'info');
@@ -121,8 +122,8 @@ const SOC_LOOK = { pelle: 2, capelli: 'corti', capCol: 0, testa: 'cappellino', t
 
   // il furgone nasce dietro e ci passa accanto: la corsia vicina alla nostra
   P.socSpawn = function () {
-    const S = this.soc, d = this.s.dist, L = S.L = this.lane || 1;
-    const A = L === 2 ? 1 : 2;
+    const S = this.soc, d = this.s.dist, L = S.L = this.lane ?? 1;     // 0 = corsia d'emergenza (motore fuso, rottura.js)
+    const A = L === 2 || L === 0 ? 1 : 2;
     const carro = S.sv && S.sv.some((x) => x.id === 'traino') && typeof CAMION !== 'undefined' && CAMION.carro;   // per il traino arriva il carro attrezzi vero di Nico
     S.dd = SOC.dist + (carro ? 3.4 : 0);                                // il carro è lungo 10,8 m: si ferma un po' più avanti
     S.tx = d + S.dd;
