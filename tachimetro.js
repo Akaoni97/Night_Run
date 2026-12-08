@@ -92,10 +92,11 @@ const TACH_MANO = {
   boost: { nome: 'TURBO', unita: 'BAR', min: -1, max: 2.4, rosso: null, dec: 2 },
   // v0.300 (Luca: «entro i 95 deve essere normale»): scala come i quadri veri, con la temperatura giusta a metà e un tratto
   // largo intorno (punti = [valore, frazione]); fino a «caldo» la lancetta è azzurra, poi ambra, dal «rosso» rossa
-  acqua: { nome: 'ACQUA', unita: '°C', min: 40, max: 130, caldo: 104, rosso: 112, dec: 0, punti: [[40, 0], [70, 0.2], [85, 0.44], [95, 0.56], [104, 0.7], [112, 0.82], [130, 1]] },
-  olioT: { nome: 'OLIO', unita: '°C', min: 40, max: 150, caldo: 122, rosso: 130, dec: 0, punti: [[40, 0], [80, 0.28], [100, 0.46], [112, 0.56], [122, 0.7], [130, 0.8], [150, 1]] },
+  acqua: { nome: 'ACQUA', unita: '°C', min: 40, max: 130, freddo: 70, caldo: 104, rosso: 112, dec: 0, punti: [[40, 0], [70, 0.2], [85, 0.44], [95, 0.56], [104, 0.7], [112, 0.82], [130, 1]] },
+  olioT: { nome: 'OLIO', unita: '°C', min: 40, max: 150, freddo: 75, caldo: 122, rosso: 130, dec: 0, punti: [[40, 0], [80, 0.28], [100, 0.46], [112, 0.56], [122, 0.7], [130, 0.8], [150, 1]] },
   oilP: { nome: 'P. OLIO', unita: 'BAR', min: 0, max: 6, rosso: null, basso: 0.8, dec: 1 },
-  egt: { nome: 'SCARICO', nomeTurbo: 'TURBINA', unita: '°C', min: 200, max: 1100, rosso: 950, dec: 0 },
+  // v0.301: una turbina sta bene fino a ~950 °C (a tavoletta un turbo di serie sta sugli 850), sopra i 1000 continui si rovina
+  egt: { nome: 'SCARICO', nomeTurbo: 'TURBINA', unita: '°C', min: 100, max: 1150, caldo: 950, rosso: 1000, dec: 0, punti: [[100, 0], [500, 0.3], [850, 0.6], [950, 0.74], [1000, 0.82], [1150, 1]] },
   spegni: 0.38, accendi: 0.55,        // s del cambio di grandezza: lo schermino si spegne piano e si riaccende con quella nuova (v0.293)
   lancetta: 3.2,                      // quanto in fretta la lancetta raggiunge il valore (più basso = più morbida)
 };
@@ -368,7 +369,7 @@ function tachAutonomia(litri, riserva, km) {
     if (M.basso) { const fb = (M.basso - M.min) / (max - M.min); cx.beginPath(); cx.arc(x, y, r, a0, aa(fb)); cx.strokeStyle = 'rgba(255,60,60,.35)'; cx.stroke(); }
     if (acceso && f > 0.004) {
       const inRosso = (rosso !== null && rosso !== undefined && v >= rosso) || (M.basso && v < M.basso && id === 'oilP' && v > 0.05);
-      const cn = inRosso ? '#ff4d4d' : M.caldo && v >= M.caldo ? '#ffb347' : id === 'boost' ? '#b38bff' : '#2ee6ff';
+      const cn = inRosso ? '#ff4d4d' : M.caldo && v >= M.caldo ? '#ffb347' : M.freddo && v < M.freddo ? '#4d7dff' : id === 'boost' ? '#b38bff' : '#2ee6ff';   // freddo: blu (v0.301)
       cx.beginPath(); cx.arc(x, y, r, a0, aa(f)); cx.strokeStyle = sev > 0.02 ? allS : cn; cx.shadowColor = cx.strokeStyle; cx.shadowBlur = 6; cx.stroke(); cx.shadowBlur = 0;
     }
     // lancetta

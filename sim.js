@@ -2,13 +2,32 @@
 //  SupraSim · fisica di Toyota Supra RZ (JZA80) con 2JZ-GTE e cambio Getrag V160
 //  Passo d'integrazione 1/4000 s: motore, turbo, frizione, ruote, gomme, auto.
 // ============================================================================
+// calore del motore (v0.300, rivisto v0.301): bilancio vero di acqua e olio, scarico/turbina e calore che si accumula nel
+// vano motore (soak). Tarato così: l'auto DI SERIE a tavoletta sta a 100 °C; ogni radiatore regge una certa potenza
+// (coolW = quante volte i kW di serie tiene a 100 °C); un motore spinto senza precauzioni scalda in fretta; col
+// kit completo, radiatore dell'olio maggiorato, intercooler da gara e bendaggi regge ~5 minuti a tavoletta e poi il
+// soak lo porta piano oltre le soglie. simCalore() dà le temperature a regime per i consigli di Luca (salute.js).
 const SIM_TH = {
-  aria: 20, pieno: 100, quota: 0.6, fondo: 3, cap: 0.9,                 // °C aria; °C dell'auto di serie a tavoletta; kW all'acqua per kW; kW di fondo; kJ/°C per kW di P0
-  apre: 88, tutto: 96, trafila: 0.08,                                // termostato
-  ventOn: 99, ventOff: 95, ventDopo: 20, ventola: 0.45,                 // ventola: °C, s a motore spento, flusso in più
+  aria: 20, pieno: 100, margine: 1.6, quota: 0.6, fondo: 3, cap: 2.5, chiuso: 0.25,   // radiatore di serie: tiene a «pieno» °C margine × i kW di serie (di serie a tavoletta resta sui 90); kW all'acqua per kW; kW di fondo; kJ/°C per kW; capacità col termostato chiuso
+  apre: 87, tutto: 92, trafila: 0.03,                                // termostato: comincia ad aprire a 87 °C, tutto aperto a 92 (l'acqua sta sui 90)
+  ventOn: 99, ventOff: 95, ventDopo: 20, ventola: 0.45,                 // ventola: °C, s a motore spento, flusso in più (da fermo)
   fermo: 0.35, spento: 0.04, vPiena: 25,                              // flusso d'aria da fermo, a motore spento, m/s a cui è pieno
-  olioBase: 6, olioPw: 13,                                           // olio = acqua + (base + pw × potenza/P0 + giri) / radiatore dell'olio
+  olio: { base: 6, giri: 3, pw: 11, soak: 20, su: 0.035, giu: 0.02 },  // olio = acqua + base + giri + pw × (kW/P0) / radiatore dell'olio + soak
+  egt: { base: 300, pieno: 480, turbo: 80, oltre: 110, max: 1120 },   // scarico: base + (pieno + turbo) × min(1, r) + oltre × log2(r) oltre la potenza di serie (turbo di serie a tavoletta ~860 °C)
+  soak: { da: 0.5, a: 2, su: 420, giu: 180, acqua: 0.35, egt: 160 },   // vano motore: sale sopra metà potenza (pieno a 2×) in ~7 min, scende in ~3; toglie il 35 % al radiatore, +160 °C allo scarico, +20 all'olio
+  ic: { acqua: 0.1, egt: 0.12 },                                      // intercooler da gara (icF 1): −10 % di calore all'acqua, −12 % allo scarico
 };
+// temperature a regime a tavoletta (pura, per i consigli): o = { r: kW/kW di serie, coolW, coolO, bendEgt, icF, turbo, soak }
+function simCalore(o) {
+  const TH = SIM_TH, r = Math.max(0, o.r || 0), soak = o.soak || 0, bend = o.bendEgt || 0, icF = o.icF || 0;
+  const Qin = TH.quota * r * (1 - TH.ic.acqua * icF) + TH.fondo / 150, K = TH.margine * (TH.quota + TH.fondo / 150) / (TH.pieno - TH.aria) * (o.coolW || 1) * (1 - TH.soak.acqua * soak);
+  const acqua = Math.max(89, TH.aria + Qin / K);
+  const olio = acqua + TH.olio.base + TH.olio.giri + TH.olio.pw * r / (o.coolO || 1) + TH.olio.soak * soak;
+  const E = TH.egt, pieno = (E.pieno + (o.turbo ? E.turbo : 0)) * Math.min(1, r) + E.oltre * Math.log2(Math.max(1, r));
+  const egt = Math.min(E.max, E.base + pieno * (1 - TH.ic.egt * icF - bend) + E.soak * soak);
+  return { acqua, olio, egt };
+}
+SIM_TH.egt.soak = SIM_TH.soak.egt;
 const SIM_CLAMP = (x, a, b) => (x < a ? a : x > b ? b : x);
 const SIM_SS = (a, b, x) => { const t = SIM_CLAMP((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // limitatore a ritmo (v0.272): a che passo della sequenza siamo dopo t secondi e a che punto del passo (fase 0-1). sq.ms = durata
@@ -267,45 +286,38 @@ class SupraSim {
     const n = Math.max(1, Math.ceil(dt * 4000)), h = dt / n;
     for (let i = 0; i < n; i++) this.step(h);
     // grandezze lente: temperature, carburante, cronometri
-    const load = this.running ? SIM_CLAMP(this.charge, 0, 2.4) * this.rpm / 7000 : 0;
-    // calore (v0.292, salute.js): stress = quanto è spinto il motore rispetto a quello di serie (0 di serie, ~2 al massimo),
-    // raff = radiatore (1 di serie). Di serie l'acqua sta sui 90 °C; un motore tirato a manetta va oltre il rosso in 1-2 minuti.
-    // L'aria della corsa aiuta un po' quando non si spinge. acquaExtra = guarnizione della testa rovinata
-    const stress = this.saluteStress || 0, raff = this.saluteRaff || 1, aria = Math.min(1, Math.abs(this.v) / 30), loadN = Math.min(1.3, load);
-    // v0.299: radiatore dell'acqua (tune.coolW) e dell'olio (tune.coolO); l'intercooler (ic.heat basso = aria fresca) toglie
-    // calore alla combustione: collettore/turbina più freschi e un filo meno calore all'acqua
-    const icH = this.tune.ic ? this.tune.ic.heat : 1.5, icF = this.tune.turbo && this.tune.turbo.max > 0.05 ? Math.max(0, Math.min(1, 1 - icH / 1.5)) : 0;
-    // ---- acqua e olio (v0.300, Luca: «a 100 in quarta col radiatore forte deve scendere»): bilancio di calore vero.
-    // Il calore che va all'acqua è circa metà della potenza che il motore sta facendo ADESSO (in crociera pochi kW, a
-    // tavoletta tanti), più un fondo di attriti. Il radiatore ne porta via K × (acqua − aria) × flusso d'aria: il flusso
-    // cresce con la velocità e con la ventola (parte a 99 °C, si spegne a 95; col kit sempre accesa). Il termostato tiene
-    // chiuso il radiatore sotto 88 °C e lo apre del tutto a 96: così l'acqua sta sui 90 e scalda presto da fredda.
-    // K del radiatore di serie = quello che tiene l'auto DI SERIE a 100 °C a tavoletta e in velocità (P0 = sua potenza
-    // massima, da salute.js); radiatori migliori × tune.coolW. Un motore che fa il doppio di serie a tavoletta scalda
-    // finché non molli, in crociera si raffredda in fretta. Capacità termica ∝ P0 (2 kJ/°C per kW): tempi simili per tutte.
-    const TH = SIM_TH, P0 = this.saluteP0 || this._p0kW || (this._p0kW = Math.max(30, this.estimatePeak().cv * 0.7355));
+    // ---- calore (v0.300-v0.301, SIM_TH): acqua, olio, scarico/turbina e vano motore. P0 = kW dell'auto di serie (salute.js);
+    // il calore viene dalla potenza di ADESSO (kWV), il radiatore porta via K × (acqua − aria) × aria che passa (velocità,
+    // ventola), il termostato tiene l'acqua sui 90. tune.coolW/coolO = radiatori, tune.bendSoak/bendEgt = bendaggi, ic.heat = intercooler.
+    const TH = SIM_TH, raff = this.saluteRaff || 1, P0 = this.saluteP0 || this._p0kW || (this._p0kW = Math.max(30, this.estimatePeak().cv * 0.7355));
+    const turbo = !!(this.tune.turbo && this.tune.turbo.max > 0.05), bendS = this.tune.bendSoak || 0, bendE = this.tune.bendEgt || 0;
+    const icH = this.tune.ic ? this.tune.ic.heat : 1.5, icF = turbo ? SIM_CLAMP(1 - icH / 1.5, 0, 1) : 0;
     const kW = this.running ? Math.max(0, this.Tc || 0) * this.rpm * Math.PI / 30000 : 0;
     this.kWV = (this.kWV || 0) + (kW - (this.kWV || 0)) * Math.min(1, dt * 1.5);
+    const rP = (this.kWV || 0) / P0;
+    // vano motore: sopra metà potenza accumula calore piano (~7 min), i bendaggi lo frenano (tune.bendSoak); mollando scende in ~3
+    const soakT = this.running ? SIM_CLAMP((rP - TH.soak.da) / (TH.soak.a - TH.soak.da), 0, 1) * (1 - bendS) : 0;
+    this.soak = (this.soak || 0) + (soakT - (this.soak || 0)) * dt / (soakT > (this.soak || 0) ? TH.soak.su : TH.soak.giu);
     const aperto = this.running ? TH.trafila + (1 - TH.trafila) * SIM_CLAMP((this.waterT - TH.apre) / (TH.tutto - TH.apre), 0, 1) : TH.trafila;
-    const Kst = (TH.quota * P0 + TH.fondo) / (TH.pieno - TH.aria), C = TH.cap * P0 * (0.6 + 0.4 * aperto);   // col termostato chiuso il radiatore è fuori dal giro: scalda prima
+    const Kst = TH.margine * (TH.quota * P0 + TH.fondo) / (TH.pieno - TH.aria), C = TH.cap * P0 * (TH.chiuso + (1 - TH.chiuso) * aperto);   // col termostato chiuso il radiatore è fuori dal giro: scalda prima
     if (this.waterT > TH.ventOn || (this.tune.fanSempre && this.running)) this.fanT = this.running ? 1e9 : TH.ventDopo;
     else if (this.running && this.waterT < TH.ventOff) this.fanT = 0;
     if (!this.running && this.fanT > TH.ventDopo) this.fanT = TH.ventDopo;
     if (!this.running) this.fanT = Math.max(0, (this.fanT || 0) - dt);
     this.fan = (this.fanT || 0) > 0 ? 1 : 0;
     const vF = Math.min(1, Math.abs(this.v) / TH.vPiena), flusso = (this.running ? TH.fermo + (1 - TH.fermo) * vF : TH.spento) + TH.ventola * this.fan * (1 - 0.8 * vF);   // la ventola conta da fermo e piano, in velocità c'è già l'aria
-    const K = Kst * (this.tune.coolW || 1) * raff * Math.max(0.6, 1 - 0.025 * (this.saluteAcqua || 0)) * (1 + 0.08 * icF);
-    let Qin = this.running ? TH.quota * (this.kWV || 0) * (1 + 0.15 * (this.tune.heat || 0)) + TH.fondo * (0.4 + 0.6 * Math.min(1, this.rpm / 3000)) : 0;
+    const K = Kst * (this.tune.coolW || 1) * raff * Math.max(0.6, 1 - 0.025 * (this.saluteAcqua || 0)) * (1 - TH.soak.acqua * this.soak);
+    let Qin = this.running ? TH.quota * (this.kWV || 0) * (1 + 0.15 * (this.tune.heat || 0)) * (1 - TH.ic.acqua * icF) + TH.fondo * (0.4 + 0.6 * Math.min(1, this.rpm / 3000)) : 0;
     const Qout = K * aperto * flusso * (this.waterT - TH.aria);
     if (this.saluteProt && Qin > Qout) Qin = Qout + (Qin - Qout) * 0.15;   // protezione: la centralina toglie finché il radiatore ce la fa
     this.waterT += (Qin - Qout) / C * dt;
-    // olio: segue l'acqua più un salto che cresce con la potenza (e coi giri); il radiatore dell'olio lo accorcia
-    const rP = (this.kWV || 0) / P0, oilEq = this.running ? this.waterT + (TH.olioBase + TH.olioPw * rP + 3 * Math.min(1, this.rpm / 7000)) / (this.tune.coolO || 1) : TH.aria;
-    this.oilT += (oilEq - this.oilT) * dt * (this.running ? (oilEq > this.oilT ? 0.035 : 0.02) : 0.004);
-    // collettore e turbina (gas di scarico): veloci a scaldare, di serie restano sotto i 900 °C anche tirati
-    const turbo = !!(this.tune.turbo && this.tune.turbo.max > 0.05);
-    // v0.296: scalda in fretta, raffredda più piano (al minimo ci vogliono ~15-20 s per scendere: turbo timer di salute.js)
-    const egtT = Math.min(1050, this.running ? 250 + loadN * (330 + (turbo ? 150 : 0) + 220 * stress) * (1 - 0.18 * icF) : 40);
+    // olio: segue l'acqua più un salto che cresce con la potenza e coi giri (il radiatore dell'olio lo accorcia) e col vano caldo
+    const O = TH.olio, oilEq = this.running ? this.waterT + O.base + O.giri * Math.min(1, this.rpm / 7000) + O.pw * rP / (this.tune.coolO || 1) + O.soak * this.soak : TH.aria;
+    this.oilT += (oilEq - this.oilT) * dt * (this.running ? (oilEq > this.oilT ? O.su : O.giu) : 0.004);
+    // collettore e turbina: dalla potenza di adesso rispetto a quella di serie; intercooler e bendaggi tolgono, il vano caldo
+    // aggiunge. Scalda in fretta, raffredda più piano (al minimo ~15-20 s per scendere: turbo timer di salute.js)
+    const EG = TH.egt, egtP = (EG.pieno + (turbo ? EG.turbo : 0)) * Math.min(1, rP) + EG.oltre * Math.log2(Math.max(1, rP));
+    const egtT = this.running ? Math.min(EG.max, EG.base + egtP * (1 - TH.ic.egt * icF - bendE) * (1 + 0.1 * (this.tune.heat || 0)) + EG.soak * this.soak) : 40;
     this.egt = (this.egt ?? 40) + (egtT - (this.egt ?? 40)) * dt * (this.running ? (egtT > (this.egt ?? 40) ? 0.12 : 0.05) : 0.03);
     const mt = this.tune.maint || {}, oilK = 0.35 + 0.65 * Math.min(1, (mt.oil ?? 1) / 0.25);
     const oilTarget = (this.running ? (this.oilT > 85 ? 0.9 : 1.4) + 4.0 * Math.min(1, this.rpm / 5500) : (this.starter ? 0.35 : 0)) * oilK;

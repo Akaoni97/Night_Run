@@ -16,7 +16,7 @@
 // ============================================================================
 const OFF_GRUPPI = [
   { id: 'motore', nome: 'Motore', cats: ['intake', 'displacement', 'cams', 'special', 'fuel', 'ecu', 'limiter'], hint: 'Aspirazione, cilindrata, camme, il reparto speciale dell\'auto, benzina, centralina e limitatore: quanta potenza fa il motore, a che giri la dà e quanta pressione regge.' },
-  { id: 'turbo', nome: 'Turbo', cats: ['turbo', 'intercooler', 'wastegate', 'bov'], hint: 'Turbo, intercooler, wastegate e valvola pop-off: pressione e fischio.' },
+  { id: 'turbo', nome: 'Turbo', cats: ['turbo', 'intercooler', 'wastegate', 'bov', 'bendaggi'], hint: 'Turbo, intercooler, wastegate, valvola pop-off e bendaggi termici: pressione, fischio e quanto scaldano collettore e turbina.' },
   { id: 'scarico', nome: 'Scarico', cats: ['exhaust', 'cat'], hint: 'Scarico e catalizzatore: voce, fiamme e qualche cavallo.' },
   { id: 'trasm', nome: 'Trasmissione', cats: ['gearbox', 'final', 'clutch', 'flywheel'], hint: 'Cambio, differenziale, frizione e volano: come la potenza arriva alle ruote.' },
   { id: 'telaio', nome: 'Ruote e telaio', cats: ['tires', 'brakes', 'suspension', 'weight'], hint: 'Gomme, freni, assetto e peso: aderenza e frenata.' },
@@ -443,6 +443,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     if (sch) h += `<p class="of-sch" style="margin:6px 2px 2px;font-size:11px;color:#8a8478;line-height:1.35">${E(sch)}</p>`;
     { const est = ctx.sim.estimatePeak(), cl = ctx.sim.P.clutchMax;      // frizione più debole del motore: slitta e il motore sale al limitatore senza spingere
       if (est.nm > cl * 0.97) h += `<p class="of-warn" style="margin:6px 2px 2px;padding:6px 8px;border:1px solid #ff453a;border-radius:8px;color:#ffb3ad;font-size:12px;line-height:1.35">⚠ La frizione regge ${fmt(Math.round(cl))} Nm e il motore ne fa ${fmt(Math.round(est.nm / 5) * 5)}: slitta e i giri vanno al limitatore senza spingere. Vai in <b>Trasmissione</b> e monta una frizione più forte.</p>`; }
+    if (window.NightSalute && NightSalute.consiglio) h += NightSalute.consiglio(ctx.sim, ctx.game.car);   // temperature: cosa scalda e dove rimediare (salute.js, v0.301)
     const suoni = !!window.NightCampioni;                                            // campioni audio dei pezzi (campioni.js)
     if (tab === 'suoni' && !suoni) tab = 'mod';
     const fiamme = typeof FIAMME_KIT !== 'undefined';                                // kit delle fiamme (fiamme.js)

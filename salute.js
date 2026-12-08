@@ -23,11 +23,11 @@ const SAL = {
   stress: { da: 1.15, k: 0.55, max: 2.2 },                 // stress = (CV / CV di serie − da) × k, tra 0 e max
   acqua: { avviso: 104, rosso: 118, danno: 112, tempo: 80 },   // °C; tempo = s per consumare tutta la testata a 15 °C oltre
   olio: { avviso: 122, rosso: 140, danno: 130, tempo: 120 },
-  egt: { avviso: 880, rosso: 1020, danno: 950, tempo: 90 },
+  egt: { avviso: 950, rosso: 1050, danno: 1000, tempo: 90 },   // v0.301: una turbina sta bene fino a ~950 °C, sopra i 1000 continui si rovina
   // protezione (di serie): oltre una soglia toglie potenza (pw) e smorza lo stress (calore) finché non scende di «fuori»
-  protezione: { acqua: 110, olio: 128, egt: 935, pw: 0.75, stress: 0.25, fuori: { acqua: 6, olio: 8, egt: 80 }, prezzo: 400 },
+  protezione: { acqua: 110, olio: 128, egt: 985, pw: 0.75, stress: 0.25, fuori: { acqua: 6, olio: 8, egt: 80 }, prezzo: 400 },
   // sintomi senza protezione: potenza tolta a pieno (pw) tra «da» e «pieno»; si sommano (acqua + turbina = 30 %)
-  sintomi: { acqua: { pw: 0.10, da: 104, pieno: 111 }, egt: { pw: 0.20, pwAsp: 0.10, da: 900, pieno: 975 }, olio: { pw: 0.05, da: 124, pieno: 136 } },
+  sintomi: { acqua: { pw: 0.10, da: 104, pieno: 111 }, egt: { pw: 0.20, pwAsp: 0.10, da: 960, pieno: 1040 }, olio: { pw: 0.05, da: 124, pieno: 136 } },
   singhiozzi: { base: 0.3, k: 2.6, min: 0.07, max: 0.17, pw: 0.3 },   // al secondo con l'acqua appena calda / in più al massimo; durata; potenza nel vuoto
   respiro: 0.09,                                           // quanto oscilla la pressione con la turbina rovente
   fumoUsura: 3,                                            // usura × finché esce fumo
@@ -58,12 +58,27 @@ function salDanno(v, soglia, tempo, scala = 15, dt = 1) {
 function salProblemi(d) {
   const p = [];
   const add = (id, sev) => { if (sev > 0.01) p.push({ id, sev: Math.min(1, sev) }); };
-  add('acqua', Math.max(salSev(d.waterT, SAL.acqua.avviso, SAL.acqua.rosso), (d.testata ?? 1) < 0.5 ? 0.35 + (0.5 - d.testata) : 0));
+  // v0.301 (Luca): i manometrini delle temperature vanno in allarme solo quando è caldo davvero; i pezzi rovinati li dicono
+  // le spie (motore, turbo, olio) e i messaggi, non un allarme fisso a motore freddo
+  add('acqua', salSev(d.waterT, SAL.acqua.avviso, SAL.acqua.rosso));
   add('olioT', salSev(d.oilT, SAL.olio.avviso, SAL.olio.rosso));
-  add('egt', Math.max(salSev(d.egt, SAL.egt.avviso, SAL.egt.rosso), d.turbo && (d.turbina ?? 1) < 0.5 ? 0.35 + (0.5 - d.turbina) : 0));
+  add('egt', salSev(d.egt, SAL.egt.avviso, SAL.egt.rosso));
   add('oilP', Math.max(d.olioVecchio ? 0.5 : 0, (d.blocco ?? 1) < 0.5 ? 0.35 + (0.5 - d.blocco) : 0));
   p.sort((a, b) => b.sev - a.sev);
   return p;
+}
+
+// consiglio di Luca sulle temperature (v0.301): o = { r: CV di picco / CV di serie, coolW, coolO, bendSoak, bendEgt, icF, turbo }.
+// A tavoletta per un po' si fa circa il 55 % del picco (cambiate, curve di coppia, traffico). Guarda il primo minuto
+// (vano motore freddo) e dopo ~5 minuti (vano caldo). Torna { subito: [zone], dopo: [zone] } con zone 'acqua', 'olio', 'egt'
+function salConsiglio(o) {
+  if (typeof simCalore !== 'function') return { subito: [], dopo: [] };
+  const r = Math.max(0, (o.r || 0) * 0.55), base = Object.assign({}, o, { r });
+  const sT = Math.min(1, Math.max(0, (r - SIM_TH.soak.da) / (SIM_TH.soak.a - SIM_TH.soak.da))) * (1 - (o.bendSoak || 0));
+  const a = simCalore(Object.assign({}, base, { soak: 0.1 * sT })), b = simCalore(Object.assign({}, base, { soak: sT * (1 - Math.exp(-300 / SIM_TH.soak.su)) }));
+  const zone = (c) => [c.acqua > SAL.acqua.avviso && 'acqua', c.olio > SAL.olio.avviso && 'olio', c.egt > SAL.egt.avviso && 'egt'].filter(Boolean);
+  const subito = zone(a), dopo = zone(b).filter((z) => !subito.includes(z));
+  return { subito, dopo, a, b };
 }
 
 // sintomi senza protezione: d = { waterT, oilT, egt, turbo }. Torna { acqua, egt, olio } (0-1 ciascuno) e pw (potenza
@@ -80,14 +95,24 @@ function salSintomi(d) {
 const SAL_PEZZI = {
   radiatore: { label: 'Radiatore dell\'acqua', items: [
     { id: 'oem', price: 0, km: 0, brand: '—', name: 'Originale', coolW: 1, note: 'Fatto per il motore di serie. Se il motore fa molti più cavalli, tirando a lungo l\'acqua sale fino a farlo bollire.' },
-    { id: 'alu', price: 700, km: 15, brand: 'Mishimoto', name: 'Radiatore maggiorato in alluminio', coolW: 1.35, note: 'Più grande e tutto in alluminio: l\'acqua resta più bassa di una decina di gradi a gas pieno. Ci vuole molto di più per farla bollire (vapore dal cofano, motore che singhiozza) o per far intervenire la protezione.' },
-    { id: 'gara', price: 1600, km: 35, brand: 'Setrab', name: 'Radiatore da gara a doppio passaggio', coolW: 1.7, note: 'Più spesso, a doppio passaggio: smaltisce il 70 % di calore in più. Un motore che fa una volta e mezza i cavalli di serie a tavoletta resta sotto i 100 °C; in crociera l\'acqua torna giù in fretta.' },
-    { id: 'kit', price: 2900, km: 50, brand: 'Setrab', name: 'Kit raffreddamento completo', coolW: 2.1, fan: true, note: 'Radiatore da gara, radiatore ausiliario davanti alla ruota, pompa dell\'acqua elettrica e due ventole elettriche sempre accese: raffredda anche da fermo e nel traffico. Per i motori che fanno il doppio di serie e oltre, e per chi toglie la protezione.' },
+    { id: 'alu', price: 700, km: 15, brand: 'Mishimoto', name: 'Radiatore maggiorato in alluminio', coolW: 1.4, note: 'Più grande e tutto in alluminio: con una preparazione media (una volta e mezza i cavalli di serie) l\'acqua resta sui 90 anche tirando.' },
+    { id: 'gara', price: 1600, km: 35, brand: 'Setrab', name: 'Radiatore da gara a doppio passaggio', coolW: 2, note: 'Più spesso, a doppio passaggio: tiene sui 90 un motore con il doppio dei cavalli di serie e regge anche i tiri lunghi di quelli più spinti, finché il vano motore non si scalda (bendaggi).' },
+    { id: 'kit', price: 2900, km: 50, brand: 'Setrab', name: 'Kit raffreddamento completo', coolW: 2.8, fan: true, note: 'Radiatore da gara, radiatore ausiliario davanti alla ruota, pompa dell\'acqua elettrica e due ventole elettriche sempre accese: raffredda anche da fermo e nel traffico. Con radiatore dell\'olio maggiorato, intercooler da gara e bendaggi tiene anche i motori più spinti per qualche minuto a tavoletta.' },
   ] },
   radolio: { label: 'Radiatore dell\'olio', items: [
     { id: 'no', price: 0, km: 0, brand: '—', name: 'Niente radiatore dell\'olio', coolO: 1, note: 'L\'olio si raffredda solo nella coppa. Con tanti cavalli in più, tirando a lungo scalda: perde pressione, le punterie ticchettano e si consuma.' },
-    { id: 'olio', price: 550, km: 12, brand: 'Setrab', name: 'Radiatore dell\'olio', coolO: 1.5, note: 'Un radiatorino davanti con il suo filtro: l\'olio resta più basso di una ventina di gradi. Pressione stabile, niente ticchettio, l\'olio dura.' },
-    { id: 'olio2', price: 1100, km: 30, brand: 'Mocal', name: 'Radiatore dell\'olio maggiorato con termostato', coolO: 1.9, note: 'Più grande, con il termostato che lo apre solo a motore caldo: l\'olio non arriva più a scaldare neanche con i motori più spinti, e il blocco si consuma meno.' },
+    { id: 'olio', price: 550, km: 12, brand: 'Setrab', name: 'Radiatore dell\'olio', coolO: 2.2, note: 'Un radiatorino davanti con il suo filtro: l\'olio resta più basso di una ventina di gradi. Pressione stabile, niente ticchettio, l\'olio dura.' },
+    { id: 'olio2', price: 1100, km: 30, brand: 'Mocal', name: 'Radiatore dell\'olio maggiorato con termostato', coolO: 4.5, note: 'Più grande, con il termostato che lo apre solo a motore caldo: l\'olio non arriva più a scaldare neanche con i motori più spinti, e il blocco si consuma meno.' },
+  ] },
+  // bendaggi (v0.301, Luca): tengono il calore dentro collettore, downpipe e turbina invece di spargerlo nel vano motore.
+  // Fino a metà del calore in meno nel vano (soak): aria d'aspirazione, acqua e olio restano freschi più a lungo nei tiri
+  // lunghi; l'aria più fresca abbassa un filo anche i picchi dello scarico (egt). Non raffreddano la turbina in sé.
+  bendaggi: { label: 'Bendaggi termici', items: [
+    { id: 'no', price: 0, km: 0, brand: '—', name: 'Niente bendaggi', soak: 0, egt: 0, note: 'Collettore e turbina nudi: a tavoletta scaldano tutto il vano motore, e quel calore fa salire piano l\'aria d\'aspirazione, l\'acqua, l\'olio e anche lo scarico.' },
+    { id: 'benda', price: 300, km: 8, brand: 'DEI', name: 'Base: bendaggio in fibra di vetro', soak: 0.2, egt: 0.01, note: 'Per ridurre i picchi di temperatura: fascia in fibra di vetro su collettore e downpipe. Un quinto del calore in meno nel vano motore.' },
+    { id: 'lava', price: 650, km: 18, brand: 'DEI', name: 'Medio: bendaggio in basalto e scudi termici', soak: 0.35, egt: 0.02, note: 'Per ridurre i picchi di temperatura: fibra di basalto (lava) che regge più calore, più gli scudi sopra i tubi vicini. Un terzo del calore in meno nel vano: acqua e olio reggono di più nei tiri lunghi.' },
+    { id: 'titanio', price: 1100, km: 30, brand: 'PTP', name: 'Racing: titanio e coperta termica della turbina', soak: 0.5, egt: 0.03, note: 'Per ridurre i picchi di temperatura: collettore fasciato in titanio e coperta sulla chiocciola della turbina. Metà del calore resta nello scarico: vano motore fresco, aria d\'aspirazione fresca, turbo che risponde prima.' },
+    { id: 'drag', price: 2200, km: 45, brand: 'Zircotec', name: 'Drag: rivestimento ceramico, titanio, coperta e scudi riflettenti', soak: 0.65, egt: 0.04, note: 'Per ridurre i picchi di temperatura: collettore e turbina rivestiti in ceramica al plasma, poi titanio, coperta della turbina e scudi d\'oro riflettenti. Il vano motore quasi non si scalda: il massimo per i tiri lunghi di un motore da drag.' },
   ] },
   saldato: { id: 'saldato', price: 300, km: 8, brand: 'Officina', name: 'Differenziale saldato', note: 'I satelliti saldati: le due ruote girano sempre insieme, in partenza non ne pattina mai una sola e tutta la coppia va a terra. Costa poco, ma saltella di più (wheel hop) e consuma le gomme.' },
   drag: { id: 'drag', price: 3800, km: 45, brand: 'Tilton', name: 'Frizione da drag a tre dischi', note: 'Tre dischi sinterizzati: non slitta mai, a nessuna coppia. Attacca come un interruttore: partenze secche, cambiate che non perdono niente. Pedale durissimo.' },
@@ -98,8 +123,8 @@ const SAL_PEZZI = {
     const c = CARS[id];
     if (!c || !c.tuning || typeof c.params !== 'function' || c.tuning.radiatore) continue;
     const $ = (p) => Math.round(p * (c.priceK || 1) / 10) * 10, T = c.tuning;
-    const cat = (k) => ({ label: SAL_PEZZI[k].label, items: SAL_PEZZI[k].items.map((x) => ({ id: x.id, price: $(x.price), km: x.km, brand: x.brand, name: x.name, note: x.note, sim: { coolW: x.coolW, coolO: x.coolO, fanSempre: !!x.fan }, dsp: {} })) });
-    T.radiatore = cat('radiatore'); T.radolio = cat('radolio');
+    const cat = (k) => ({ label: SAL_PEZZI[k].label, items: SAL_PEZZI[k].items.map((x) => ({ id: x.id, price: $(x.price), km: x.km, brand: x.brand, name: x.name, note: x.note, sim: { coolW: x.coolW, coolO: x.coolO, fanSempre: !!x.fan, bendSoak: x.soak, bendEgt: x.egt }, dsp: {} })) });
+    T.radiatore = cat('radiatore'); T.radolio = cat('radolio'); T.bendaggi = cat('bendaggi');
     if (T.final && T.final.items && T.final.items[0] && !T.final.items.some((x) => x.id === 'saldato')) {
       const o = T.final.items[0], S = SAL_PEZZI.saldato;
       T.final.items.push({ id: S.id, price: $(S.price), km: S.km, brand: S.brand, name: `${S.name}, finale ${String(o.sim.fd).replace('.', ',')}`, note: S.note, sim: Object.assign({}, o.sim, { diff: 'saldato' }), dsp: Object.assign({}, o.dsp || {}) });
@@ -114,7 +139,8 @@ const SAL_PEZZI = {
       const r = p0(sel, adj), s = sel || {};
       const w = SAL_PEZZI.radiatore.items.find((x) => x.id === s.radiatore) || SAL_PEZZI.radiatore.items[0];
       const o = SAL_PEZZI.radolio.items.find((x) => x.id === s.radolio) || SAL_PEZZI.radolio.items[0];
-      r.sim.coolW = w.coolW; r.sim.coolO = o.coolO; r.sim.fanSempre = !!w.fan;
+      const b = SAL_PEZZI.bendaggi.items.find((x) => x.id === s.bendaggi) || SAL_PEZZI.bendaggi.items[0];
+      r.sim.coolW = w.coolW; r.sim.coolO = o.coolO; r.sim.fanSempre = !!w.fan; r.sim.bendSoak = b.soak; r.sim.bendEgt = b.egt;
       return r;
     };
   }
@@ -291,9 +317,23 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
       }
       c.protOff = !c.protOff; return { ok: true, off: c.protOff };
     },
+    // il riquadro dei consigli in officina (officina.js): '' se il motore regge, altrimenti dove scalda e cosa montare
+    consiglio(sim, car) {
+      try {
+        const cv0 = cvSerie(car), cv = sim.estimatePeak().cv; if (!(cv0 > 0)) return '';
+        const tn = sim.tune || {}, turbo = !!(tn.turbo && tn.turbo.max > 0.05), icH = tn.ic ? tn.ic.heat : 1.5;
+        const c = salConsiglio({ r: cv / cv0, coolW: tn.coolW || 1, coolO: tn.coolO || 1, bendSoak: tn.bendSoak || 0, bendEgt: tn.bendEgt || 0, icF: turbo ? Math.max(0, Math.min(1, 1 - icH / 1.5)) : 0, turbo });
+        if (!c.subito.length && !c.dopo.length) return '';
+        const dove = { acqua: 'l\'<b>acqua</b> (Raffreddamento: radiatore dell\'acqua)', olio: 'l\'<b>olio</b> (Raffreddamento: radiatore dell\'olio)', egt: turbo ? 'la <b>turbina</b> (Turbo: intercooler e bendaggi termici)' : 'i <b>collettori</b> (Turbo: bendaggi termici)' };
+        const lista = (z) => z.map((k) => dove[k]).join(', ');
+        const st = (col, bg) => `margin:6px 2px 2px;padding:6px 8px;border:1px solid ${col};border-radius:8px;color:${bg};font-size:12px;line-height:1.35`;
+        if (c.subito.length) return `<p class="of-warn" style="${st('#ff9f0a', '#ffd9a0')}">⚠ Attenzione, temperature elevate: con ${Math.round(cv)} CV (${(cv / cv0).toFixed(1).replace('.', ',')} volte quelli di serie) a tavoletta scaldano in fretta ${lista(c.subito)}${c.dopo.length ? `; dopo qualche minuto anche ${lista(c.dopo)}` : ''}.${protAttiva() ? ' La protezione motore toglierà potenza.' : ' Senza protezione il motore si rovina in fretta.'}</p>`;
+        return `<p class="of-warn" style="${st('#5fd4ff', '#bfeeff')}">Regge qualche minuto a tavoletta, poi il vano motore si scalda e salgono ${lista(c.dopo)}.</p>`;
+      } catch (e) { return ''; }
+    },
     stato() { const g = window.nightRun && window.nightRun.game, m = g && g.maint ? g.maint() : {}; return { testata: m.testata ?? 1, turbina: m.turbina ?? 1, blocco: m.blocco ?? 1, stress: (window.nightRun && window.nightRun.sim && window.nightRun.sim.saluteStress) || 0, protezione: protAttiva() }; },
   };
   requestAnimationFrame(passo);
 })();
 
-if (typeof module !== 'undefined') module.exports = { SAL, SAL_PEZZI, salStress, salSev, salDanno, salProblemi, salSintomi };
+if (typeof module !== 'undefined') module.exports = { SAL, SAL_PEZZI, salConsiglio, salStress, salSev, salDanno, salProblemi, salSintomi };

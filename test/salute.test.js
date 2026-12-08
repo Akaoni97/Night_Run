@@ -24,7 +24,8 @@ test('salute: stress, gravità, danno solo oltre soglia e problemi dal peggiore'
   assert.deepEqual(salProblemi({ waterT: 90, oilT: 100, egt: 600 }), []);
   const p = salProblemi({ waterT: 117, oilT: 125, egt: 1000 });
   assert.equal(p.length, 3); assert.ok(p[0].sev >= p[1].sev && p[1].sev >= p[2].sev);
-  assert.equal(salProblemi({ waterT: 90, oilT: 100, egt: 600, testata: 0.2 })[0].id, 'acqua');   // guarnizione andata: l'acqua resta in allarme anche fredda
+  // v0.301: i pezzi rovinati non accendono l'allarme delle temperature a motore freddo (lo dicono spie e messaggi)
+  assert.deepEqual(salProblemi({ waterT: 81, oilT: 90, egt: 281, turbo: true, testata: 0.2, turbina: 0.1 }), []);
 });
 
 // fatt = quante volte i CV di serie fa il motore (il radiatore di serie è fatto per P0 = potenza di serie)
@@ -47,7 +48,7 @@ test('salute: di serie a gas pieno resta tranquilla, un motore tirato oltre il d
   const a = guida(1, 120), b = guida(2.5, 120);
   assert.ok(a.acqua < SAL.acqua.avviso, `di serie acqua ${a.acqua.toFixed(1)}`);
   assert.ok(b.acqua > SAL.acqua.avviso, `tirato acqua ${b.acqua.toFixed(1)}`);
-  assert.ok(b.egt > a.egt + 200, `scarico ${a.egt.toFixed(0)} → ${b.egt.toFixed(0)}`);
+  assert.ok(b.egt > a.egt + 100, `scarico ${a.egt.toFixed(0)} → ${b.egt.toFixed(0)}`);
 });
 
 test('manometrini (v0.298): tutti fissi e in vista, acqua e olio a sinistra, pressione olio, scarico e turbo a destra', () => {
@@ -97,9 +98,9 @@ test('sintomi senza protezione (v0.298): acqua −10 %, turbina −20 % (aspirat
   const ok = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} invece di ${b}`);
   ok(salSintomi({ waterT: 95, oilT: 110, egt: 700, turbo: true }).pw, 1);
   ok(salSintomi({ waterT: 115, oilT: 110, egt: 700, turbo: true }).pw, 0.9);
-  ok(salSintomi({ waterT: 95, oilT: 110, egt: 1000, turbo: true }).pw, 0.8);
-  ok(salSintomi({ waterT: 115, oilT: 110, egt: 1000, turbo: true }).pw, 0.7);
-  ok(salSintomi({ waterT: 95, oilT: 110, egt: 1000, turbo: false }).pw, 0.9);
+  ok(salSintomi({ waterT: 95, oilT: 110, egt: 1050, turbo: true }).pw, 0.8);
+  ok(salSintomi({ waterT: 115, oilT: 110, egt: 1050, turbo: true }).pw, 0.7);
+  ok(salSintomi({ waterT: 95, oilT: 110, egt: 1050, turbo: false }).pw, 0.9);
   ok(salSintomi({ waterT: 95, oilT: 140, egt: 700, turbo: false }).pw, 0.95);
   const m = salSintomi({ waterT: 107.5, oilT: 110, egt: 700, turbo: true }); assert.ok(m.acqua > 0.4 && m.acqua < 0.6);
   // la protezione interviene prima del danno
@@ -137,12 +138,13 @@ test('pezzi nuovi da Luca (v0.299): radiatori acqua e olio, differenziale saldat
     if (c.tuning.clutch) { const d = c.tuning.clutch.items.find((x) => x.id === 'drag'), o = c.tuning.clutch.items[0]; assert.ok(d && d.sim.clutch >= o.sim.clutch * 6, `${id}: frizione da drag`); }
     const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
     const p = c.params(sel).sim; assert.equal(p.coolW, 1); assert.equal(p.coolO, 1);
-    assert.equal(c.params(Object.assign({}, sel, { radiatore: 'gara', radolio: 'olio2' })).sim.coolW, 1.7);
+    assert.equal(c.params(Object.assign({}, sel, { radiatore: 'gara', radolio: 'olio2' })).sim.coolW, 2);
+    assert.equal(c.tuning.bendaggi.items.length, 5);
     assert.equal(c.params(Object.assign({}, sel, { radiatore: 'kit' })).sim.fanSempre, true);
   }
   // il kit di raffreddamento tiene l'acqua di un motore da due volte e mezza fuori dalla protezione, quello di serie no
-  const x = guida(2.5, 120), y = guida(2.5, 120, 2.1, 1.9);
-  assert.ok(x.acqua > SAL.protezione.acqua && y.acqua < SAL.protezione.acqua, `acqua ${x.acqua.toFixed(1)} → ${y.acqua.toFixed(1)}`);
+  const x = guida(2.5, 120), y = guida(2.5, 120, 2.8, 4.5);
+  assert.ok(x.acqua > SAL.acqua.avviso && y.acqua < 95, `acqua ${x.acqua.toFixed(1)} → ${y.acqua.toFixed(1)}`);
   assert.ok(y.olio < x.olio - 10, `olio ${x.olio.toFixed(1)} → ${y.olio.toFixed(1)}`);
   const off = readFileSync(new URL('../officina.js', import.meta.url), 'utf8');
   assert.ok(off.includes("nome: 'Raffreddamento', cats: ['radiatore', 'radolio']") && off.includes("nome: 'Kit drag'"));
@@ -172,4 +174,21 @@ test('temperature come in un\'auto vera (v0.300): acqua sui 90 in crociera, cald
   // i manometrini: 90 °C a metà scala, azzurro fino a 104
   const { tachManoFraz, TACH_MANO } = require('../tachimetro.js');
   assert.ok(Math.abs(tachManoFraz('acqua', 90) - 0.5) < 0.02 && TACH_MANO.acqua.caldo === 104);
+});
+
+test('consigli di Luca sulle temperature (v0.301): di serie niente, motore spinto nudo scalda subito, con tutte le precauzioni regge qualche minuto', () => {
+  const { salConsiglio } = require('../salute.js');
+  const src3 = src + '\n' + readFileSync(new URL('salute.js', dir), 'utf8');
+  const E3 = new Function(src3 + ';return { salConsiglio, SIM_TH, simCalore }')();
+  const serie = E3.salConsiglio({ r: 1, turbo: true });
+  assert.deepEqual(serie.subito, []); assert.deepEqual(serie.dopo, []);
+  const nudo = E3.salConsiglio({ r: 4.9, turbo: true });
+  assert.ok(['acqua', 'olio', 'egt'].every((z) => nudo.subito.includes(z)), JSON.stringify(nudo.subito));
+  const pieno = E3.salConsiglio({ r: 4.9, turbo: true, coolW: 2.8, coolO: 4.5, icF: 0.92, bendSoak: 0.5, bendEgt: 0.03 });
+  assert.deepEqual(pieno.subito, []); assert.ok(pieno.dopo.includes('egt'), JSON.stringify(pieno));
+  // turbo di serie a tavoletta sugli 850 °C, allarme a 950
+  const t = E3.simCalore({ r: 1, turbo: true }); assert.ok(t.egt > 820 && t.egt < 900, `turbo di serie ${t.egt.toFixed(0)}`);
+  assert.equal(SAL.egt.avviso, 950);
+  assert.equal(typeof salConsiglio, 'function');
+  const { tachManoFraz } = require('../tachimetro.js'); assert.ok(tachManoFraz('egt', 281) < 0.2);
 });
