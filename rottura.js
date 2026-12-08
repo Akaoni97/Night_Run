@@ -179,6 +179,9 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     if (game.vgThink) game.vgThink(pesca(ROT.frasi.dopo[ev.tipo]), true);
     if (game.diaAdd) game.diaAdd('guasto', { botto: 'Il motore è esploso', bielle: 'Biella fuori: motore fuso', grippato: 'Motore grippato', turbina: 'Turbina esplosa, motore fuso' }[ev.tipo], true);
     // si trascina da solo in corsia d'emergenza (anche da fermo) e si ferma; poi il pilota scende a guardare (v0.308)
+    // una fermata della polizia appena cominciata (agente ancora in macchina) aspetta: prima la scena del motore (v0.311)
+    { const S = game.pol && game.pol.stop;
+      if (S && game.ap && !game.ap.rottura && !game.prompt && (!game.pol.ag || game.pol.ag.ph === 'attesa')) { S.rotto = true; S.partito = false; if (game.pol.ag) { game.pol.ag = null; S.ag = null; } game.ap = null; } }
     if (!game.ap && !game.inside && game.stopAt) {
       game.lane = 0; game.manualT = 0; game.free = false; game.latV = 0;
       game.stopAt(null, () => {});
@@ -201,7 +204,7 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
   }
 
   function chiedi(game) {
-    if (game.prompt || game.inside || game.soc) return;
+    if (game.prompt || game.inside || game.soc || (game.pol && game.pol.stop)) return;   // con la polizia ferma lì, prima lei
     const key = game.car + ':' + (ev ? ev.tipo : 'r');
     if (chiestoKey === key) return; chiestoKey = key;
     game.ask({ kind: 'soccorso', title: 'Il motore è andato', time: 45,

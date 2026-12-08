@@ -126,6 +126,12 @@ class SupraSim {
     const fred = B.cold ? (T < B.cold.t ? B.cold.k + (1 - B.cold.k) * Math.max(0, T - 25) / (B.cold.t - 25) : 1) : (T < 60 ? 0.94 + 0.06 * T / 60 : 1);
     return T < f0 ? fred : Math.max(0.55, 1 - (T - f0) / sp * 0.4);
   }
+  // auto rimasta spenta in officina (v0.311, Luca: «uscivo da Nico con l'acqua ancora al massimo»): tutto all'aria
+  raffredda() {
+    const a = (typeof SIM_TH !== 'undefined' && SIM_TH.aria) || 20;
+    this.waterT = a; this.oilT = a; this.egt = a; this.brakeT = a; this.tireT = a; this.fanT = 0;
+    if ('saluteStress' in this) this.saluteStress = 0;
+  }
   setTune(t) {
     Object.assign(this.tune, t);
     this.P.limiter = this.tune.limiter; this.P.idle = this.tune.idle; this.P.Ie = this.tune.Ie;

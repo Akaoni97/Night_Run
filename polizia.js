@@ -231,6 +231,9 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     else { e.chase = true; e.lane = this.lane; e.x = Math.min(e.x, this.s.dist - 40); e.checked = true; }
     this.siren = 1;
     this.say(why === 'speed' ? `Polizia! Fermato a ${Math.round(data.kmh)} km/h, limite ${data.lim ?? this.speedLimit() ?? GAME_SPEED_LIMIT}` : why === 'alcol' ? 'Polizia: «Accosti, controllo con l\'etilometro.»' : why === 'fuga' ? 'Ti hanno preso.' : 'La paletta si alza: accosta, controllo documenti', 'police');
+    // motore fuso (v0.311, Luca): niente accostata della polizia sopra quella del guasto. La volante si mette dietro di te
+    // dov'è l'auto (anche in corsia d'emergenza), l'agente scende quando sei fermo e la scena del motore è finita (update)
+    if (this.sim && this.sim.rotto) { S.rotto = true; return true; }
     this.stopAt(null, () => this.polAgente(S));
     return true;
   };
@@ -300,9 +303,15 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
   P.polAsk = function (S, extra) {
     const pay = S.tot + S.ass, opts = [{ label: `Paga € ${fmt(pay)}`, act: () => this.polPay(S) }];
     if (!S.contested && S.tot > 0 && S.why !== 'fuga') opts.push({ label: 'Contesta', act: () => this.polContest(S) });
-    if (S.why !== 'fuga') opts.push({ label: 'Scappa', act: () => this.polFlee(S) });
+    if (S.why !== 'fuga') opts.push({ label: 'Scappa', act: () => (this.sim && this.sim.rotto ? this.polNoFuga(S) : this.polFlee(S)) });
     const ok = this.ask({ kind: 'police', title: titolo[S.why] || 'Polizia', time: 14, text: (extra ? extra + ' ' : '') + S.voci.join(' '), options: opts, onTimeout: () => this.polPay(S) });
     if (!ok) { this.prompt = null; this.ask({ kind: 'police', title: titolo[S.why] || 'Polizia', time: 14, text: S.voci.join(' '), options: opts, onTimeout: () => this.polPay(S) }); }
+  };
+  // Scappa col motore fuso: non vai da nessuna parte; l'agente lo fa notare e la domanda torna (update, S.riChiedi)
+  P.polNoFuga = function (S) {
+    S.noFuga = (S.noFuga || 0) + 1; S.riChiedi = 1.2;
+    this.say(S.noFuga > 1 ? 'Giri la chiave: niente. Il motore è morto e l\'agente ti guarda.' : 'Provi a ripartire, ma il motore è fuso: non si muove niente.', 'bad');
+    if (this.vgThink) this.vgThink(S.noFuga > 1 ? 'Ok. Pago e basta.' : 'Scappare con cosa? Con le gambe?', true);
   };
   P.polPay = function (S) {
     const pay = S.tot + S.ass;
@@ -861,6 +870,14 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.ents = this.ents.filter((o) => !o.blockDone || o.x - this.s.dist > -60);
     if (this.inside || !on(this)) return;
     { const T = this.pol.stop; if (T && T.ahead) { T.ahead += (POL.agente.dist - T.ahead) * Math.min(1, dt * 1.6); T.e.x = this.s.dist + T.ahead; T.e.v = this.sim.v; T.e.lane = this.lane; T.e._z = undefined; } }   // la volante che ti ha preso resta davanti finché accosti, a 4-5 m: se no esce dal quadro
+    // fermo col motore fuso: l'agente parte quando sei fermo e il pilota ha finito di guardare il motore; Scappa ti ridà la domanda
+    { const S = this.pol.stop;
+      if (S && S.rotto) {
+        if (S.e && !S.ahead) S.e.lane = this.lane;
+        if (!S.partito && Math.abs(this.sim.v) < 0.3 && !(this.ap && this.ap.rottura)) { S.partito = true; if (this.prompt && this.prompt.kind === 'soccorso') this.prompt = null; this.polAgente(S); }
+      }
+      if (S && S.riChiedi > 0 && (S.riChiedi -= dt) <= 0) { S.riChiedi = 0; if (!this.prompt) this.polAsk(S, '«Dove vorrebbe andare, scusi? Il motore le fuma davanti.»'); }
+    }
     this.polAgTick(dt);                          // l'agente a piedi (POL.agente)
     if (this.s.vg) this.polAlc(dt);
     this.polPlan(); this.polCams(dt, d0);

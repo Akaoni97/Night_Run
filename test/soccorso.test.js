@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const dir = new URL('../', import.meta.url);
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'cars.js', 'samples.js', 'game.js', 'viaggio.js', 'strada.js', 'missioni.js', 'soccorso.js']
   .map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const { SupraSim, StreetGame, SOC, GAME_FUEL_PRICE, GAME_LANE_Z } = new Function(src + ';return { SupraSim, StreetGame, SOC, GAME_FUEL_PRICE, GAME_LANE_Z };')();
+const { SupraSim, StreetGame, SOC, GAME_FUEL_PRICE, GAME_LANE_Z, GAME_POSTI } = new Function(src + ';return { SupraSim, StreetGame, SOC, GAME_FUEL_PRICE, GAME_LANE_Z, GAME_POSTI };')();
 const trip = () => { const sim = new SupraSim(), game = new StreetGame(sim, () => 0.5); game.startTrip(); game.s.money = 5000; game.trafficOn = false; game.prompt = null; return { sim, game }; };
 // fa girare il gioco come il ciclo vero: i pedali li decide il gioco (control) e poi update
 const run = (game, sec, until) => { for (let i = 0; i < sec * 30; i++) { game.control({ thr: 0, brake: 0 }, 1 / 30); game.update(1 / 30); if (until && until()) return i / 30; } return sec; };
@@ -98,7 +98,7 @@ test('carro attrezzi di Nico: auto distrutta = all\'Officina Nico; si arriva dav
   const soldi = game.s.money, prezzo = tw.price, x0 = tw.st.x;
   assert.ok(game.socCall(['traino']).ok); assert.ok(giro(game, 120, () => !game.soc), 'finisce');
   assert.equal(Math.round(soldi - game.s.money), prezzo, 'solo il traino, niente uscita');
-  assert.ok(Math.abs(game.s.dist - (x0 - 22)) < 1, 'davanti all\'officina'); assert.equal(game.ap, null);
+  assert.ok(Math.abs(game.s.dist - (x0 + (GAME_POSTI.niko ? GAME_POSTI.niko.park : 0) - 4)) < 1, 'davanti all\'entrata dell\'officina (v0.311)'); assert.equal(game.lane, 3, 'sulla corsia davanti al negozio'); assert.equal(game.ap, null);
   assert.ok(game.dia().some((e) => e.tipo === 'soc' && /carro attrezzi di Nico/.test(e.txt)));
   const b = trip2(); b.sim.damage = 0.1; assert.ok(!b.game.socServizi().find((s) => s.id === 'traino').ok, 'l\'auto cammina: niente traino');
 });

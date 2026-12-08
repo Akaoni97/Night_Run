@@ -254,12 +254,14 @@ const SOC_LOOK = { pelle: 2, capelli: 'corti', capCol: 0, testa: 'cappellino', t
       const e = S.van, tw = SOC.traino, v = tw.v * Math.min(1, S.t / 1.2);
       e.v = v; this.s.dist += v * dt; e.x = this.s.dist + (S.ddT ?? S.dd ?? SOC.dist); S.dark = cl((S.t - tw.dur) / 0.7);
       if (S.t >= tw.dur + 0.7) {
-        const sv = S.sv.find((x) => x.id === 'traino'), tgt = sv.st.x - 22;
+        // davanti all'entrata (v0.311): da lì la manovra la fa l'animazione, anche col motore fuso (enterPlace sotto i 9 m)
+        const sv = S.sv.find((x) => x.id === 'traino'), P0 = typeof GAME_POSTI !== 'undefined' && GAME_POSTI[sv.st.id], tgt = sv.st.x + (P0 ? P0.park : 0) - 4;
         this.socPaga(sv);
         this.s.dist = tgt; this.s.far = Math.max(this.s.far || 0, tgt); this.nextTraffic = 0;
         this.ents = this.ents.filter((x) => x === e); e.x = tgt + (S.dd || SOC.dist); e.v = 0;
         if (S.rear0 != null) { S.salita = false; S.cavo = false; S.bedU = 0; S.ddT = null; e.vt = 'carro'; e.dietro = false; }   // nel buio Nico ti ha già scaricato: l'auto è a terra dietro il carro
-        this.say('Nico ti ha lasciato davanti all\'officina: premi U per entrare', 'info');
+        this.say('Nico ti ha lasciato davanti all\'entrata dell\'officina: premi U per entrare', 'info');
+        S.entra = sv.st; this.lane = 3; this.laneZ = GAME_LANE_Z[3]; this.latV = 0;   // scaricata sulla corsia davanti al negozio, non in quella d'emergenza (lì finiva dietro la facciata)
         if (this.diaAdd) this.diaAdd('soc', 'Col carro attrezzi di Nico fino all\'Officina Nico', true);
         S.ph = 'arrivo'; S.t = 0;
       }
@@ -270,6 +272,9 @@ const SOC_LOOK = { pelle: 2, capelli: 'corti', capCol: 0, testa: 'cappellino', t
       if (e.x - d > SOC.libera || S.t > 25) {                                              // lontano: l'auto è di nuovo tua e il furgone è traffico normale
         e.soc = false; e.still = false; e.hazard = false; e.vBase = e.vT = Math.max(e.v, 16);
         this.ap = null; this.soc = null;
+        if (S.entra && !this.prompt && !this.inside && this.nearPlace) {      // dopo il traino: entrare è a un tasto
+          const p = this.nearPlace(); if (p && p.ok) this.ask({ kind: 'soccorso', title: 'Officina Nico', time: 30, text: 'Il carro ti ha lasciato davanti all\'entrata. Dentro si fa il Cambio motore.', options: [{ label: 'Entra in officina', act: () => this.enterPlace(this.nearPlace()) }, { label: 'Più tardi', act: () => {} }], onTimeout: () => {} });
+        }
       }
     }
   };

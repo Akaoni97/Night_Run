@@ -306,7 +306,8 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     problemi: () => problemiUltimi,
     get fumo() { return fumo; },
     get cofano() { return cofano; },           // 0-1 vapore dal cofano (acqua bollente)
-    get collettori() { return collettori; },   // 0-1 collettori incandescenti (calore rosso sotto l'auto)
+    get collettori() { return collettori; },
+    raffredda() { cofano = 0; collettori = 0; fumo = null; },   // uscendo da Nico (game.exitPlace, v0.311): niente vapore né collettori rossi   // 0-1 collettori incandescenti (calore rosso sotto l'auto)
     get protezione() { return !!prot; },
     get sintomi() { return sint; },
     get ventola() { return ventola; },

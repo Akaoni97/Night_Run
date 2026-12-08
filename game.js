@@ -393,6 +393,7 @@ class StreetGame {
       this.say(`Rifornimento interrotto: ${I.fill.got.toFixed(1).replace('.', ',')} litri, − € ${c.toFixed(2).replace('.', ',')}`, 'fuel');
     }
     I.fill = null; I.phase = 'out'; I.t = 0;
+    if (I.id === 'niko' && this.sim.raffredda) { this.sim.raffredda(); if (typeof window !== 'undefined' && window.NightSalute && NightSalute.raffredda) NightSalute.raffredda(); }   // da Nico l'auto è stata ferma e spenta: si esce a motore freddo (v0.311)
     // si riesce dal piazzale andando avanti: la strada riparte qualche metro più in là (mai indietro)
     I.outFrom = I.x + (I.park ?? 0); this.s.dist = Math.max(this.s.dist, I.outFrom + 4.5); I.outTo = this.s.dist;
   }
@@ -952,6 +953,8 @@ class StreetGame {
       this.lane = best; this.prevLane = best;
     } else {
       this.latV = 0;
+      if (!(this.lane >= 0 && this.lane <= 3)) this.lane = Math.max(0, Math.min(3, Math.round(this.lane) || 0));   // mai una corsia che non c'è (v0.311: si piantava tutto)
+      if (!Number.isFinite(this.laneZ)) this.laneZ = GAME_LANE_Z[this.lane];
       const zT = GAME_LANE_Z[this.lane];
       // cambio corsia deciso: ~0,7 s a velocità d'autostrada, più morbido da fermi
       this.laneZ += Math.sign(zT - this.laneZ) * Math.min(Math.abs(zT - this.laneZ), dt * (sim.v > 1 || (this.ap && this.ap.enter) ? 3 + Math.min(2.6, sim.v * 0.07) : 0.8));   // accostando a un locale si va a destra decisi, anche piano (prima si attraversavano le corsie a passo d'uomo e da dietro ti tamponavano)
