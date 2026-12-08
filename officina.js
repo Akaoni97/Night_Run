@@ -250,6 +250,8 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
 .of-card .car { color: #8fd8ff; }
 .of-dl { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .of-dl span { padding: 3px 8px; border-radius: 7px; background: #1b1826; font: 700 12px/1.2 ui-monospace, monospace; color: #a9a396; } .of-dl .su { color: #8fe0a0; } .of-dl .giu { color: #ff8a7a; }
 .of-card .of-go { width: 100%; margin-top: 6px; padding: 10px 12px; font-size: 13px; }
+.of-gbapp { margin-top: 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .of-gbapp button { padding: 8px 18px; border: 1px solid #ffb347; border-radius: 8px; background: #ffb347; color: #1a1206; font: 700 13px/1 var(--f-data, sans-serif); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; } .of-gbapp button:disabled { background: #2a2534; border-color: #4a4458; color: #8a8478; cursor: default; } .of-gbapp small { color: #ffd27a; font: 600 12px/1.2 var(--f-body, sans-serif); } .of-gbapp small.ok { color: #8fd18f; }
+.of-gbv { font: 400 12px/1.5 var(--f-data, monospace); color: #cfc8b8; margin: 4px 2px 0; } .of-gbv b { color: #b8ff3a; font-weight: 700; }
 .of-sbtn { display: flex; gap: 6px; margin-top: 2px; } .of-sbtn button { padding: 5px 10px; border: 1px solid #4a4458; border-radius: 8px; background: #17141f; color: #b8b0a0; font: 600 12px/1 var(--f-data, sans-serif); cursor: pointer; }
 .of-hint { color: #9a9486; font-size: 12.5px; margin: 6px 2px; }
 .of-cur { margin: 8px 0; padding: 8px 10px; border: 1px solid #38bdf8; border-radius: 10px; background: #0f1a22; font-size: 13px; }
@@ -286,7 +288,8 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
 .of-chip i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 6px currentColor; flex: none; }
 .of-chip small { color: #ffd27a; font: 700 11px/1 ui-monospace, monospace; }
 @media (max-width: 520px) { .of-sum { grid-template-columns: repeat(2, 1fr); } }`;
-  let tab = 'mod', grp = 'motore', open = {}, pick = null;   // pick = il pezzo toccato: si guarda prima, si compra dopo
+  let tab = 'mod', grp = 'motore', open = {}, pick = null;
+  let gbPend = null;   // cambio (v0.295): rapporti mossi coi cursori ma non ancora applicati { car, gb, adj }; li applica il pulsante Applica   // pick = il pezzo toccato: si guarda prima, si compra dopo
 
   function panel(body, I, ctx) {
     if (!document.getElementById('ofCss')) { const st = document.createElement('style'); st.id = 'ofCss'; st.textContent = css; document.head.appendChild(st); }
@@ -352,10 +355,17 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
         ctx.setAdj({ tw: twr.dataset.twres === 'serie' ? st.w0 : st.max }, () => render()); ctx.after && ctx.after(); render(); return;
       }
       const gres = e.target.closest('[data-gbres]');
-      if (gres && ctx.setAdj && ctx.adj) {                         // cambio: come di serie (×1) o i rapporti consigliati del pezzo
+      if (gres && ctx.adj) {                                       // cambio: come di serie (×1) o i rapporti consigliati del pezzo, da applicare
         const st = gbState(tuningItem('gearbox', ctx.S.tune.gearbox), ctx.adj()); if (!st) return;
         const serie = gres.dataset.gbres === 'serie';
-        ctx.setAdj(st.mode === 'all' ? { gk: serie ? 1 : st.k0 } : { gr: serie ? st.mul.map(() => 1) : st.m0.slice() }, () => render()); ctx.after && ctx.after(); render(); return;
+        gbPend = { car: ctx.game.car, gb: ctx.S.tune.gearbox, adj: st.mode === 'all' ? { gk: serie ? 1 : st.k0 } : { gr: serie ? st.mul.map(() => 1) : st.m0.slice() } }; render(); return;
+      }
+      const gapp = e.target.closest('[data-gbapp]');
+      if (gapp && ctx.setAdj && ctx.adj && gbPendOk(ctx)) {          // Applica: i rapporti scelti entrano nel cambio
+        const want = gbPend.adj; let ok = true;
+        ctx.setAdj(want, () => { ok = false; });
+        if (ok) { gbPend = null; ctx.flash('Cambio applicato: ' + gbRiga(ctx, gbGears(tuningItem('gearbox', ctx.S.tune.gearbox), ctx.adj())).split(' — ')[1], 2.4); ctx.after && ctx.after(); }
+        render(); return;
       }
       const c = e.target.closest('[data-k]');
       if (c) { pick = pick && pick.k === c.dataset.k && pick.id === c.dataset.id ? null : { k: c.dataset.k, id: c.dataset.id }; render(); return; }   // toccare un pezzo lo mostra, non spende niente
@@ -371,12 +381,16 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     box.addEventListener('input', (e) => {
       if (e.target.closest('[data-cmp-vol]') && window.NightCampioni) { NightCampioni.input(e.target); return; }   // volume dei campioni
       const gr = e.target.closest('[data-gb]');
-      if (gr && ctx.adj) {                                         // cambio: rapporti e velocità massima si aggiornano mentre trascini
-        const it = tuningItem('gearbox', ctx.S.tune.gearbox), st = gbState(it, ctx.adj()); if (!st) return;
-        const a = Object.assign({}, ctx.adj() || {}, gbAdjDa(box, st)), s2 = gbState(it, a), gears = gbGears(it, a);
+      if (gr && ctx.adj) {                                         // cambio: rapporti e velocità si aggiornano mentre trascini; entrano nel cambio con Applica
+        const it = tuningItem('gearbox', ctx.S.tune.gearbox), st = gbState(it, gbAdjOra(ctx)); if (!st) return;
+        gbPend = { car: ctx.game.car, gb: ctx.S.tune.gearbox, adj: gbAdjDa(box, st) };
+        const a = Object.assign({}, ctx.adj() || {}, gbPend.adj), s2 = gbState(it, a), gears = gbGears(it, a);
         if (s2.mode === 'all') box.querySelector('#ofGbK').textContent = gbKLab(s2.k);
-        else s2.mul.forEach((m, i) => { const b = i && box.querySelector('#ofGb' + i); if (b) b.textContent = `${gbF(gears[i])} · ×${gbF(m)}`; });
-        box.querySelector('#ofGbL').textContent = gbRiga(ctx, gears); return;
+        else s2.mul.forEach((m, i) => { const b = i && box.querySelector('#ofGb' + i); if (b) b.textContent = gbLab(ctx, gears, i, m); });
+        box.querySelector('#ofGbL').innerHTML = gbVel(ctx, gears);
+        const ap = box.querySelector('[data-gbapp]'), msg = box.querySelector('#ofGbMsg');
+        if (ap) ap.disabled = false; if (msg) { msg.textContent = 'Rapporti cambiati: premi Applica per metterli nel cambio'; msg.className = ''; }
+        return;
       }
       const tw = e.target.closest('[data-tw]');
       if (tw && ctx.adj) {                                         // gomme: grip e larghezza si aggiornano mentre trascini
@@ -388,11 +402,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       const L = suspLab(st, +h.value, +k.value); box.querySelector('#ofSuspHv').textContent = L.h; box.querySelector('#ofSuspKv').textContent = L.k;
     });
     box.addEventListener('change', (e) => {
-      const gr = e.target.closest('[data-gb]');
-      if (gr && ctx.setAdj && ctx.adj) {
-        const st = gbState(tuningItem('gearbox', ctx.S.tune.gearbox), ctx.adj()); if (!st) return;
-        ctx.setAdj(gbAdjDa(box, st), () => render()); ctx.after && ctx.after(); render(); return;
-      }
+      if (e.target.closest('[data-gb]')) return;                   // cambio: niente al rilascio, si applica col pulsante (v0.295)
       const tw = e.target.closest('[data-tw]');
       if (tw && ctx.setAdj) { ctx.setAdj({ tw: +tw.value }, () => render()); ctx.after && ctx.after(); render(); return; }
       const r = e.target.closest('[data-susp]'); if (!r || !ctx.setAdj) return;
@@ -663,17 +673,32 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
 
   // cambio sport (un rapporto per tutte le marce) e da corsa (marcia per marcia): gratis, da fermi e da Luca come l'assetto
   const gbF = (v, d = 2) => v.toFixed(d).replace('.', ',');
+  // km/h al limitatore in una marcia (rapporto g)
+  const gbKmh = (ctx, g) => { const P = ctx.sim.P; return g ? P.limiter / 60 * 2 * Math.PI * P.r / (g * P.fd) * 3.6 : 0; };
   function gbRiga(ctx, gears) {
-    const P = ctx.sim.P, n = gears.length - 1, v = P.limiter / 60 * 2 * Math.PI * P.r / (gears[n] * P.fd) * 3.6;
-    return gears.slice(1).map((x, i) => `${i + 1}ª ${gbF(x)}`).join(' · ') + ` — in ${n}ª al limitatore ${fmt(v)} km/h`;
+    const n = gears.length - 1;
+    return gears.slice(1).map((x, i) => `${i + 1}ª ${gbF(x)}`).join(' · ') + ` — in ${n}ª al limitatore ${fmt(gbKmh(ctx, gears[n]))} km/h`;
   }
+  // velocità di ogni marcia al limitatore e di punta: la tabellina sotto i cursori
+  function gbVel(ctx, gears) {
+    const n = gears.length - 1;
+    return `Al limitatore (${fmt(ctx.sim.P.limiter)} giri): ` + gears.slice(1).map((x, i) => `${i + 1}ª <b>${fmt(gbKmh(ctx, x))}</b>`).join(' · ')
+      + ` km/h<br>Velocità di punta in ${n}ª: <b>${fmt(gbKmh(ctx, gears[n]))} km/h</b> <span style="color:#8a8478">(se il motore ha la forza di arrivarci contro l'aria)</span>`;
+  }
+  const gbLab = (ctx, gears, i, m) => `${gbF(gears[i])} · ×${gbF(m)} · ${fmt(gbKmh(ctx, gears[i]))} km/h`;
   function gbKLab(k) { return '×' + gbF(k) + (k > 1.005 ? ' · più corte' : k < 0.995 ? ' · più lunghe' : ' · come di serie'); }
+  // i rapporti in attesa valgono solo per l'auto e il cambio per cui li hai mossi
+  const gbPendOk = (ctx) => !!(gbPend && gbPend.car === ctx.game.car && gbPend.gb === ctx.S.tune.gearbox);
+  const gbAdjOra = (ctx) => (gbPendOk(ctx) ? Object.assign({}, ctx.adj() || {}, gbPend.adj) : ctx.adj());
   function gbBlock(ctx, item) {
-    const st = gbState(item, ctx.adj()), gears = gbGears(item, ctx.adj());
+    const a = gbAdjOra(ctx), st = gbState(item, a), gears = gbGears(item, a), pend = gbPendOk(ctx);
     let h = '<div class="of-susp">';
-    if (st.mode === 'all') h += `<div class="of-sr"><span>Rapporto</span><b id="ofGbK">${E(gbKLab(st.k))}</b><input type="range" data-gb="k" min="${st.min}" max="${st.max}" step="0.01" value="${st.k}" aria-label="Rapporto di tutte le marce"></div>`;
-    else h += st.mul.slice(1).map((m, i) => `<div class="of-sr"><span>${i + 1}ª marcia</span><b id="ofGb${i + 1}">${gbF(gears[i + 1])} · ×${gbF(m)}</b><input type="range" data-gb="${i + 1}" min="${st.min}" max="${st.max}" step="0.01" value="${m}" aria-label="Rapporto della ${i + 1}ª"></div>`).join('');
-    return h + `<p class="of-hint" id="ofGbL" style="margin:2px">${E(gbRiga(ctx, gears))}</p><div class="of-sbtn"><button type="button" data-gbres="serie">Come di serie</button><button type="button" data-gbres="kit">Consigliato da Luca</button></div></div>`;
+    if (st.mode === 'all') h += `<div class="of-sr"><span>Rapporto</span><b id="ofGbK">${E(gbKLab(st.k))}</b><input type="range" data-gb="k" min="${st.min}" max="${st.max}" step="0.005" value="${st.k}" aria-label="Rapporto di tutte le marce"></div>`;
+    else h += st.mul.slice(1).map((m, i) => `<div class="of-sr"><span>${i + 1}ª marcia</span><b id="ofGb${i + 1}">${E(gbLab(ctx, gears, i + 1, m))}</b><input type="range" data-gb="${i + 1}" min="${st.min}" max="${st.max}" step="0.001" value="${m}" aria-label="Rapporto della ${i + 1}ª"></div>`).join('');
+    return h + `<p class="of-gbv" id="ofGbL">${gbVel(ctx, gears)}</p>`
+      + `<p class="of-hint" style="margin:2px">Verso sinistra la marcia si allunga (più velocità), verso destra si accorcia (più spunto). Una marcia non può essere più corta di quella prima: lì il rapporto si ferma.</p>`
+      + `<div class="of-sbtn"><button type="button" data-gbres="serie">Come di serie</button><button type="button" data-gbres="kit">Consigliato da Luca</button></div>`
+      + `<div class="of-gbapp"><button type="button" data-gbapp ${pend ? '' : 'disabled'}>Applica</button><small id="ofGbMsg" class="${pend ? '' : 'ok'}">${pend ? 'Rapporti cambiati: premi Applica per metterli nel cambio' : 'Questi sono i rapporti montati'}</small></div></div>`;
   }
   // la regolazione che darebbero i cursori adesso (mentre trascini)
   function gbAdjDa(box, st) {

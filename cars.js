@@ -252,6 +252,7 @@ const genDrag = (mu0, price, km, brand) => ({ id: 'drag', price, km, brand, name
 // ghiera arriva fino a quella velocità; il da corsa ha di serie l'ultima tarata lì e le marce in mezzo in progressione
 const GB_VMAX = { super: { sport: 300, race: 350 }, normale: { sport: 275, race: 320 }, piccola: { sport: 255, race: 300 }, pesante: { sport: 200, race: 300 } };
 const GB_PESANTI = ['bus', 'van', 'doblo', 'ambulanza'];
+const GB_400 = 400;   // km/h al limitatore in ultima: fin dove si allungano cambio da corsa e doppia frizione (v0.295)
 function gbClasse(id, cv) { return GB_PESANTI.includes(id) ? 'pesante' : cv >= 200 ? 'super' : cv && cv <= 90 ? 'piccola' : 'normale'; }
 // km/h in ultima al limitatore con questi rapporti (fd = rapporto al ponte, r = raggio della ruota in m)
 function gbVtop(P, g) { return (P.limiter || 6500) / 9.5493 / (g[g.length - 1] * (P.fd || 4)) * (P.r || 0.3) * 3.6; }
@@ -277,12 +278,16 @@ function genGearbox(c, $, kk) {
   // corta e l'ultima allungata fino alla velocità della classe; ogni marcia si regola da sola
   const b6 = gbSerie(g0[1], g0[n], 6), v6 = gbVtop(c.P, b6), top = Math.min(1.05, v6 / V.race);
   const m0 = b6.map((g, i) => (i ? Math.round((i === 1 ? 1.03 : Math.pow(top, (i - 1) / 5)) * 1000) / 1000 : 1));
-  const rc = { id: 'race', price: $(4200), km: kk(40), brand: 'Quaife', name: 'Cambio da corsa a 6 marce, innesti frontali', note: `Sei marce su qualunque auto, denti dritti e innesti frontali: cambiate da ${GB_TEMPI.race} s, l'innesto secco «ta-tac» e il fischio da pista. Di serie l'ultima tira fino a ${V.race} all'ora; ogni marcia si regola da sola.`, gb: { mode: 'each', m0, base: b6, lo: Math.min(0.7, Math.floor(Math.min(...m0.slice(1)) * 0.9 * 100) / 100) } };
-  // doppia frizione: 7 marce fisse, prima corta, settima lunga fino alla velocità della classe
-  const b7 = gbSerie(g0[1] * 1.06, g0[n], 7), t7 = Math.min(1.05, gbVtop(c.P, b7) / V.race);
-  const dc = { id: 'dct', price: $(7500), km: kk(60), brand: 'Getrag', name: 'Doppia frizione a 7 marce', note: `Due frizioni: mentre una tira, la marcia dopo è già innestata. Cambiate da ${GB_TEMPI.dct} s senza buco di coppia, sette marce dalla prima corta all'ultima che arriva a ${V.race} all'ora. Va da solo in D o con le palette (E/Q), frizione sempre automatica.`,
-    sim: { gears: b7.map((g, i) => (i ? Math.round(g * (i === 7 ? t7 : Math.pow(t7, (i - 1) / 6)) * 1000) / 1000 : 0)), shift: GB_TEMPI.dct / GB_TEMPI.serie, tipo: 'dct' } };
+  // la ghiera verso il lungo arriva fino a GB_400 km/h al limitatore in ultima (v0.295, Luca: «arriva a 400 e lì te la gestisci te»)
+  const rc = { id: 'race', price: $(4200), km: kk(40), brand: 'Quaife', name: 'Cambio da corsa a 6 marce, innesti frontali', note: `Sei marce su qualunque auto, denti dritti e innesti frontali: cambiate da ${GB_TEMPI.race} s, l'innesto secco «ta-tac» e il fischio da pista. Di serie l'ultima tira fino a ${V.race} all'ora; ogni marcia si regola da sola, l'ultima fino a ${GB_400} all'ora.`, gb: { mode: 'each', m0, base: b6, lo: Math.min(0.7, Math.floor(Math.min(...m0.slice(1)) * 0.9 * 100) / 100, Math.floor(v6 / GB_400 * 1000) / 1000) } };
+  // doppia frizione: 7 marce, prima corta, settima lunga fino alla velocità della classe; dalla v0.295 regolabili una per una
+  // come il cambio da corsa, l'ultima fino a GB_400 km/h al limitatore
+  const b7 = gbSerie(g0[1] * 1.06, g0[n], 7), v7 = gbVtop(c.P, b7), t7 = Math.min(1.05, v7 / V.race);
+  const m7 = b7.map((g, i) => (i ? Math.round((i === 7 ? t7 : Math.pow(t7, (i - 1) / 6)) * 1000) / 1000 : 1));
+  const dc = { id: 'dct', price: $(7500), km: kk(60), brand: 'Getrag', name: 'Doppia frizione a 7 marce', note: `Due frizioni: mentre una tira, la marcia dopo è già innestata. Cambiate da ${GB_TEMPI.dct} s senza buco di coppia, sette marce dalla prima corta all'ultima che arriva a ${V.race} all'ora; ogni marcia si regola da sola, l'ultima fino a ${GB_400} all'ora. Va da solo in D o con le palette (E/Q), frizione sempre automatica.`,
+    gb: { mode: 'each', m0: m7, base: b7, lo: Math.min(0.7, Math.floor(Math.min(...m7.slice(1)) * 0.9 * 100) / 100, Math.floor(v7 / GB_400 * 1000) / 1000) } };
   sp.sim = { gears: gbGears(sp, null), shift: GB_TEMPI.sport / GB_TEMPI.serie, tipo: 'sport' }; rc.sim = { gears: gbGears(rc, null), shift: GB_TEMPI.race / GB_TEMPI.serie, tipo: 'race' };
+  dc.sim = { gears: gbGears(dc, null), shift: GB_TEMPI.dct / GB_TEMPI.serie, tipo: 'dct' };
   return { label: 'Cambio', items: items.concat([lg, sp, rc, dc]) };
 }
 // la V40 ha il suo catalogo: le aggiunte di Luca Tuning (v0.91) si mettono qui, coi suoi giri e i suoi rapporti.

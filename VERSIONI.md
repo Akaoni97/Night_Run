@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.294**
+**Versione attuale: v0.295**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -323,3 +323,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.292 · 08/12/2026 · cognato · **Salute del motore e mini acceleratore**: acqua, olio e scarico/turbina scaldano coi motori tirati (le auto di serie restano tranquille), oltre le soglie si rovinano piano testata, turbina e blocco (poca potenza, vapore o fumo, spie, protezione al 75 %, mai morto), Revisione motore da Nico; nel contachilometri due manometrini che coi guai lampeggiano dall'ambra al rosso; barretta del gas a sinistra che decide quanto spinge W
 - v0.293 · 08/12/2026 · cognato · **Manometrini morbidi**: all'accensione le lancette fanno il giro 0 → massimo → 0 come i giri e poi salgono piano al valore; cambiando grandezza (acqua, olio, allarmi) lo schermino si spegne piano e si riaccende con quella nuova, e la lancetta risale da zero
 - v0.294 · 08/12/2026 · cognato · **Sviluppatori ripuliti, suoni definitivi**: via le schede dei botti (botto pulito e libreria di prova) e delle fiamme a eventi, e il flag a mano in Storia e telefono; botto pulito e fiamme a eventi restano fissi come sono, le vecchie scelte di prova nel browser si cancellano da sole.
+- v0.295 · 08/12/2026 · cognato · **Cambio regolabile con Applica e velocità per marcia**: i cursori dei rapporti non toccano più il cambio finché non premi Applica; accanto a ogni marcia i km/h al limitatore e sotto la velocità di punta; muovere una marcia non sposta più di un pelo le altre; il doppia frizione a 7 si regola marcia per marcia come il cambio da corsa e l'ultima di tutti e due arriva fino a 400 km/h.
