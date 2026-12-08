@@ -73,8 +73,8 @@ const SOC_LOOK = { pelle: 2, capelli: 'corti', capCol: 0, testa: 'cappellino', t
   P.socTraino = function () {
     const no = (info) => ({ ok: false, info, price: 0 });
     if (typeof VG === 'undefined' || !this.s.vg) return no('Il traino serve solo nel Viaggio');
-    const dm = this.sim.damage || 0;
-    if (dm < SOC.traino.danni) return no('L\'auto cammina ancora: il carro attrezzi serve con la carrozzeria distrutta');
+    const dm = this.sim.damage || 0, fuso = this.motoreRotto && this.motoreRotto();   // motore fuso: rottura.js, v0.303
+    if (dm < SOC.traino.danni && !fuso) return no('L\'auto cammina ancora: il carro attrezzi serve con la carrozzeria distrutta');
     const dest = 'niko', d = this.s.dist, n0 = Math.max(0, VG.stopIndex(d)); let st = null;
     for (let n = n0; n < n0 + 40; n++) { const q = VG.stop(n); if (q.x > d + 60 && q.id === dest) { st = q; break; } }
     if (!st) return no('Nessuna officina davanti');
@@ -82,7 +82,7 @@ const SOC_LOOK = { pelle: 2, capelli: 'corti', capCol: 0, testa: 'cappellino', t
     const price = Math.round((SOC.traino.base + SOC.traino.perKm * km) / 5) * 5, gl = this.vgGoal && this.vgGoal();
     const carico = this.s.trunk.some((it) => (it.to !== undefined && it.pay !== undefined) || it.kind === 'missione' || it.first);   // solo se hai una consegna in corso (andare a una bacheca non si perde)
     if (carico && gl && gl.x != null && gl.x > d && gl.x < st.x) return no(`Hai una consegna prima di arrivare ${nome}: col traino la salteresti`);
-    return { ok: true, dest, st, price, info: `Auto distrutta: Nico ti porta ${nome}, a ${km.toFixed(1).replace('.', ',')} km. Poi scegli tu` };
+    return { ok: true, dest, st, price, info: fuso ? `Motore fuso: Nico ti porta ${nome}, a ${km.toFixed(1).replace('.', ',')} km, lì si fa il Cambio motore` : `Auto distrutta: Nico ti porta ${nome}, a ${km.toFixed(1).replace('.', ',')} km. Poi scegli tu` };
   };
   P.socTotale = function (ids) {
     if (ids.includes('traino')) ids = ['traino'];                                // il traino sostituisce tutto: i lavori si fanno in officina

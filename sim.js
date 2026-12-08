@@ -550,6 +550,7 @@ class SupraSim {
     this.cut = !this.running ? 0 : this.cutLaunch || this.flatCut ? 3 : this.cutLim ? 2 : this.dfco ? 1 : 0;
     this.ovr = this.cut === 1 ? this.ovr + h : 0;
     if (this.running && this.fuel <= 0) { this.running = false; this.stalled = true; this.dry = true; }
+    if (this.running && this.rotto) { this.running = false; this.stalled = true; }   // motore fuso (rottura.js, v0.303)
     const burning = this.running && this.cut === 0;
 
     // ---- turbo (v0.106) -------------------------------------------------------------------
@@ -763,7 +764,7 @@ class SupraSim {
     if (this.running) this.runT += h;
     if (this.ign && this.starter && !this.running) {
       this.crankT += h;
-      if (this.crankT > this.catchAt && rpm > 110 && this.fuel > 0) { this.running = true; this.runT = 0; this.iacI = 0.05; }
+      if (this.crankT > this.catchAt && rpm > 110 && this.fuel > 0 && !this.rotto) { this.running = true; this.runT = 0; this.iacI = 0.05; }
     }
     if (this.running && this.starter && rpm > 500) this.starter = false;
     if (this.running && rpm < 300 && !this.starter) { this.running = false; this.stalled = true; }

@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.302**
+**Versione attuale: v0.303**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -331,3 +331,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.300 · 08/12/2026 · cognato · **Temperature vere e quarto radiatore**: acqua e olio con un bilancio di calore come in un'auto (calore dalla potenza che fai adesso, radiatore che smaltisce con l'aria della corsa e la ventola, termostato a 88-96 °C): in crociera l'acqua sta sui 90 e dopo una tirata scende in fretta, a tavoletta un motore spinto col radiatore piccolo scalda; manometrini con 90 °C a metà e azzurri fino a 104; radiatori rivisti e il Kit raffreddamento completo (ausiliario, pompa elettrica, ventole sempre accese)
 - v0.301 · 08/12/2026 · cognato · **Turbina e bendaggi veri, consigli di Luca sulle temperature**: allarmi solo quando è caldo davvero (prima i pezzi rovinati tenevano l'allarme acceso anche a 60 °C o a 281 °C); turbina in allarme da 950 °C e rovinata sopra i 1000; acqua blu da fredda e ferma sui 90 anche tirando; calore del vano motore che sale nei tiri lunghi; quattro bendaggi (base, medio, racing, drag) nel reparto Turbo; radiatori ritarati; da Luca un avviso dice cosa scalda e dove rimediare. Con tutte le precauzioni un motore spinto regge ~5 minuti a tavoletta, senza si cuoce in uno
 - v0.302 · 08/12/2026 · cognato · **Temperature controllate su tutte le auto**: tutte le 38 auto di serie a tavoletta restano sui 90 di acqua, sotto i 112 di olio e sotto gli 840 di scarico (test fisso); con uno swap il motore arriva col suo raffreddamento e non sembra più un motore tirato
+- v0.303 · 08/12/2026 · cognato · **Il motore si rompe davvero**: senza protezione motore, tenendo a lungo acqua, olio o turbina nella zona rossa, prima o poi (a sorpresa, di rado) il motore si rompe in quattro modi: botto con silenzio e chiazza d'olio, bielle che battono, grippato, turbina che esplode; il pilota lo dice, non riparte più, carro attrezzi di Nico e Cambio motore in officina (costa tanto)

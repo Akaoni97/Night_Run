@@ -1290,6 +1290,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <script src="viaggio.js"></script>
 <script src="strada.js"></script>
 <script src="forature.js"></script>   <!-- un guaio ogni 75-150 km: foratura lenta o scoppio sul cerchione, col loro suono -->
+<script src="rottura.js"></script>   <!-- il motore che si rompe davvero: botto, bielle, grippato, turbina; cambio motore da Nico (v0.303) -->
 <script src="frenata.js"></script>   <!-- la frenata: stridio delle gomme, ABS, pastiglie, cigolio, dischi roventi; SCREEECH e fanali stop sull'asfalto (v0.286) -->
 <script src="missioni.js"></script>
 <script src="pensieri.js"></script>
@@ -3612,7 +3613,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       joints[k] = j;
     }
     for (const e of ev) if (e.type === 'grind' && S.autoClutch && Math.abs(sim.v) > 1.2) flash('Retromarcia solo da fermo');
-    if (wasRunning && !sim.running && sim.stalled) flash('Motore spento: stallo. Folle e riavvia', 3);
+    if (wasRunning && !sim.running && sim.stalled && !sim.rotto) flash('Motore spento: stallo. Folle e riavvia', 3);   // col motore fuso lo dice rottura.js
     wasRunning = sim.running;
     if (audio.ready) audio.send({ p: sim.audioParams(), ev });
     if (audio.ready && window.NightCampioni) NightCampioni.tick(sim, ev, dt, { view: viewNow(), env: envNow(), vol: S.muted ? 0 : S.vol / 100, exh: exhVol(), silenzio: exhClosed() });
@@ -3701,6 +3702,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     if (window.NightForature) NightForature.tick(audio, game, sim, S.vol / 100, S.muted || !!window.__nrPausaM);   // la gomma a terra che sbatte
     if (window.NightFrenata) NightFrenata.passo(audio, game, sim, S.vol / 100, S.muted || !!window.__nrPausaM);   // gomme e freni (frenata.js)
     if (window.NightSalute) NightSalute.suono(audio, sim, S.vol / 100, S.muted || !!window.__nrPausaM);   // ventola e punterie (salute.js, v0.296)
+    if (window.NightRottura) NightRottura.suono(audio, sim, S.vol / 100, S.muted || !!window.__nrPausaM);   // il motore che si rompe (rottura.js, v0.303)
     game.fx.length = 0;
     if (msgT > 0) {
       msgT -= dt; msgShown += dt;
