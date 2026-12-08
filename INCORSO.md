@@ -10,4 +10,3 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
-| cognato (Claude) | Consumo delle auto spinte e serbatoio da Luca | `sim.js`, `salute.js`, `benzina.js` (nuovo), `officina.js` | 08/12/2026 |

@@ -99,6 +99,7 @@ class SupraSim {
   setCar(over) {
     if (!this.P0) this.P0 = JSON.parse(JSON.stringify(this.P));
     this.P = Object.assign(JSON.parse(JSON.stringify(this.P0)), over || {});
+    this.P.tankBase = this.P.tank;
     if (this.gear > this.P.gears.length - 1) this.gear = this.P.gears.length - 1;
   }
   topGear() { return this.P.gears.length - 1; }
@@ -115,7 +116,7 @@ class SupraSim {
   }
   // massa vera in movimento: l'auto (P.mass: peso a secco col 90 % di carburante, più il carico) + pilota 75 kg
   // + il carburante che c'è davvero (0,74 kg/l). Il rimorchio (trailerKg) ha le sue ruote: spinge e frena, ma non pesa sugli assi.
-  massNow() { const P = this.P; return Math.max(P.mass * 0.6, P.mass + 75 + (this.fuel - 0.9) * (P.tank || 60) * 0.74); }
+  massNow() { const P = this.P, t = P.tank || 60; return Math.max(P.mass * 0.6, P.mass + 75 + (this.fuel * t - 0.9 * (P.tankBase || t)) * 0.74); }   // tankBase: col serbatoio maggiorato conta solo la benzina in più (v0.316)
   // finestrini: si aprono e si chiudono col motorino elettrico (2,6 s per tutta la corsa); si può invertire a metà
   setWindows(open) { this.winT = open ? 1 : 0; }
   toggleWindows() { this.winT = this.winT > 0.5 ? 0 : 1; return this.winT > 0.5; }
@@ -136,6 +137,11 @@ class SupraSim {
     Object.assign(this.tune, t);
     this.P.limiter = this.tune.limiter; this.P.idle = this.tune.idle; this.P.Ie = this.tune.Ie;
     if (this.tune.mu) this.P.mu = this.tune.mu;
+    // serbatoio maggiorato (benzina.js, v0.316): tankK × il serbatoio dell'auto; cambiandolo sulla stessa auto i litri restano quelli
+    if (this.P.tankBase === undefined) this.P.tankBase = this.P.tank;
+    { const k = this.tune.tankK || 1, nuovo = Math.round(this.P.tankBase * k);
+      if (this._tankB === this.P.tankBase && this._tankK !== undefined && this._tankK !== k && nuovo > 0) this.fuel = Math.min(1, this.fuel * Math.round(this._tankB * this._tankK) / nuovo);
+      this._tankB = this.P.tankBase; this._tankK = k; this.P.tank = nuovo; }
     if (this.tune.fd) this.P.fd = this.tune.fd;
     if (this.tune.clutchMax) this.P.clutchMax = this.tune.clutchMax;
     if (Array.isArray(this.tune.gears)) this.P.gears = this.tune.gears.slice();

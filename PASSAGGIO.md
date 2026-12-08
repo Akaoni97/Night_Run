@@ -296,6 +296,7 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
   (barre di reazione, wheelie bar). Da fare: wheelie bar vera disegnata e anti-wheelie (`SOSPESI.md`, 52).
 - **NOS** (`nos.js`, v0.305): da Luca Tuning una o due bombole da 5 kg, erogazione da +40 a +300 CV (più cavalli, meno secondi),
   spurgo da fermo; in strada SPAZIO (frizione a pedale su MAIUSC), fiamma blu dedicata `fxNos`. Da fare (Nico): bombole visibili dietro.
+- **Serbatoio maggiorato** (`benzina.js`, v0.316): da Luca, Modifiche → Motore, quattro serbatoi fino al doppio dei litri; il consumo è stato controllato e resta quello di prima.
 - **Diagnosi e presa OBD** (`diagnosi.js`, `obd.js`, v0.313): tasto DIAGNOSI al posto di MAPPA (la mappa sul T), codici guasto
   sotto i pulsanti; da Luca la presa OBD (€ 250) sblocca l'app OBD: melodia del limitatore, lunghezza della fiammata, mappa turbo, NOS.
 - **Mini acceleratore** (`gaspedale.js`, v0.292): barretta trasparente a sinistra, decide quanto gas dà W (5-100 %, rotella o
