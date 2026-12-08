@@ -54,7 +54,10 @@ const POL = {
   // bruciato. Più stelle = volanti più cattive: più veloci, ti superano prima, preavvisi e recuperi più corti, frenate più
   // forti, rinforzi più spesso; da `giro` stelle, mentre frena davanti a te, la volante può cambiare corsia UNA volta per
   // seguirti (con la freccia, un attimo dopo di te), poi non la cambia più. agg = (stelle − 1) / 4, da 0 a 1.
-  stelle: { fuga: 1, ogni: 35, max: 5, giro: 4, giroDopo: 0.25, giroT: 0.45, giroRipresa: 1.3,
+  // v0.315 (Luca): le stelle SCENDONO man mano che scappi (partenza `fuga`), salgono solo se bruci volanti o posti di blocco;
+  // −1 per ogni tentativo sventato, −1 quando ti perdono di vista, −1 ogni `calaRicerca` s mentre ti cercano; a zero sei libero.
+  // Dalle `tenaglia` stelle con almeno due volanti: la seconda si affianca alla prima e frenano insieme, libera resta una corsia.
+  stelle: { fuga: 3, ogni: 35, max: 5, giro: 4, giroDopo: 0.25, giroT: 0.45, giroRipresa: 1.3, calaRicerca: 15, tenaglia: 4, maxVolanti5: 4, holdK: 0.45,
     vmax: 3, vmaxAgg: 10, sorpassoAgg: 5, frenaAgg: 3, pressK: 0.6, recuperoK: 0.6, preavvisoK: 0.3, seguiK: 0.5, rinforziK: 0.4 },
   // Le volanti e il TRAFFICO (v0.291, chiesto da Luca: «ci passa attraverso»): chi insegue guarda chi ha davanti nella sua
   // corsia (traffico, auto ferme, altre volanti) e rallenta per accodarsi a `dist` m; se può scarta in una corsia libera, ma
@@ -199,6 +202,25 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     return S.stelle;
   };
   P.polStelleSu = function (perche) { return this.polStelle(stelle(this) + 1, perche); };
+  // una stella in meno: scappando bene si scende; a zero non sei più ricercato
+  P.polStelleGiu = function (perche) {
+    const S = st(this); if (!S.fuga) return 0;
+    S.stelle = Math.max(0, stelle(this) - 1); this.s.heat = S.stelle;
+    if (!S.stelle) { this.polLibero(); return 0; }
+    this.say(`${'★'.repeat(S.stelle)}${'☆'.repeat(POL.stelle.max - S.stelle)} ${perche}: una stella in meno.`, 'police');
+    return S.stelle;
+  };
+  // zero stelle: le volanti mollano (si tolgono la sirena e restano indietro), non sei più ricercato
+  P.polLibero = function () {
+    const sim = this.sim;
+    for (const C of chs(this)) { const e = C.e; Object.assign(e, { pursuit: false, checked: true, checkedFuga: true, fined: true, sig: 0, to: 0 }); e.v = Math.max(0, Math.min(C.vP || 0, (sim ? sim.v : 20) * 0.75)); }
+    this.pol.cs = []; sync(this); this.pol.block = null; this.siren = 0; this.sirenK = 0; this.pol.presa = 0; this.pol.fermo = 0; this.pol.ep = null; this.pol.mossa = null; this.pol.presaK = 0; this.pol.becT = 0; this.pol.beccato = 0; this.pol.grazia = 0;
+    this.ents.forEach((o) => { if (o.block) o.blockDone = true; });
+    st(this).fuga = false; st(this).stelle = 0; this.s.heat = 0;
+    if (this.statAdd) this.statAdd('seminate');
+    this.say('☆☆☆☆☆ Ti hanno perso: non sei più ricercato. Le volanti spengono la sirena.', 'police');
+    if (this.vgThink && this.s.vg) this.vgThink('Andata. Non mi cerca più nessuno.', true);
+  };
   P.polAgg = function () { return agg(this); };
 
   // ------------------------------------------------------------ fermo: velocità, documenti, alcol
@@ -358,7 +380,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     const C0 = this.polJoin(S.e, 12, S.tot, true);
     this.pol.grazia = POL.beccato.grazia; this.pol.becT = 0; this.pol.beccato = 0;   // 10 s per partire e scappare
     if (this.polAgVia(S, true) && C0) C0.t = Math.min(0, POL.fuga.ritardo - this.polAgManca() - 0.3);   // l'agente corre a risalire: la volante parte con lui
-    this.say(`Sgommi via. Sei ricercato (${'★'.repeat(stelle(this))}): più resisti più stelle prendi e più si incattiviscono. Le volanti non ti fermano più al passaggio, ti inseguono e provano a tagliarti la strada. Per farti dimenticare entra in un locale o in un negozio a bordo strada.`, 'police');
+    this.say(`Sgommi via. Sei ricercato (${'★'.repeat(stelle(this))}): sventa i blocchi e sparisci dagli specchietti e le stelle scendono; a zero sei libero. Se bruci volanti o posti di blocco salgono, e a 4-5 stelle fanno la tenaglia in coppia. Le volanti non ti fermano più al passaggio, ti inseguono e provano a tagliarti la strada. Per farti dimenticare entra in un locale o in un negozio a bordo strada.`, 'police');
     if (this.vgThink && this.s.vg) this.vgThink('Adesso tutte le volanti mi cercano. Se mi si piazzano davanti è finita: devo infilarmi da qualche parte e sparire.');
   };
   const chs = (g) => (g.pol.cs = g.pol.cs || []);
@@ -408,8 +430,20 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     ep.cur = null; ep.press = 0; ep.pressT = pressT(g); ep.rec = recuperoT(g, n);
     ep.ultima = { mira: C.mira, side: C.side, evitato }; ep.log.push({ t: ep.t, k: 'fine', evitato, mira: C.mira, side: C.side });
     C.fase = 'recupero'; C.rt = 0; C.e.sig = 0; C.e.to = 0;
-    if (evitato) { ep.fall++; ep.van += I.vFallito; g.say('Tentativo sventato: la volante si ritira per un momento.', 'police'); }
+    if (evitato) { ep.fall++; ep.van += I.vFallito; if (g.polStelleGiu('Tentativo sventato') === 0) return; }
     else { ep.errori++; g.say('Il blocco regge ma la volante molla: la prossima volta esci dalla corsia.', 'police'); }
+  };
+  // tenaglia: una seconda volante vicina si affianca a C nella corsia accanto a quella puntata (mai dove sei tu adesso
+  // se non è quella puntata), con varco; ne resta libera una
+  const tenaglia = (g, C, cs, mira) => {
+    const d = g.s.dist, cand = cs.filter((X) => X !== C && (X.fase === 'segue' || X.fase === 'recupero') && X.t > POL.fuga.ritardo && Math.abs(X.gap) < 90 && g.ents.includes(X.e));
+    if (!cand.length) return null;
+    for (const L of [mira - 1, mira + 1].filter((q) => q >= 1 && q <= 3 && q !== C.side).concat([mira - 1, mira + 1].filter((q) => q === C.side)).sort((a, b) => Math.abs(a - cand[0].e.lane) - Math.abs(b - cand[0].e.lane))) {
+      const X = cand.find((x) => varco(g, L, Math.min(x.e.x, d) - 4, C.e.x + 12, x.e)); if (!X) continue;
+      X.fase = 'socio'; X.leader = C; X.socL = L; C.socio = X; epOf(g).log.push({ t: epOf(g).t, k: 'tenaglia', lane: L });
+      return X;
+    }
+    return null;
   };
   const tentAnnulla = (g, C, perche) => {
     const I = POL.ins, ep = epOf(g);
@@ -424,7 +458,8 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.pol.rinfT = Math.max(this.pol.rinfT || 0, ep.grazia + between(this, POL.fuga.rinforzi));
     for (const C of chs(this)) { C.fase = 'perso'; C.e.sig = 0; C.e.to = 0; }
     this.pol.presa = 0; this.pol.fermo = 0; this.pol.mossa = null;
-    this.say('Le volanti perdono contatto. Ti stanno ancora cercando: restano la targa e la ricerca, entra in un locale per farti dimenticare.', 'police');
+    this.say('Le volanti perdono contatto. Ti stanno ancora cercando: continua a sparire e le stelle scendono, o entra in un locale.', 'police');
+    this.polStelleGiu('Ti hanno perso di vista');
   };
   // il primo che la volante e ha davanti nella sua corsia: { o, gap } (gap = metri liberi tra i paraurti), o null
   const davanti = (g, e) => {
@@ -468,15 +503,15 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     const F = POL.fuga, I = POL.ins, Z = POL.stelle, sim = this.sim, d = this.s.dist, cs = chs(this), me = this.lane, ep = epOf(this);
     ep.t = (ep.t || 0) + dt;
     if (this.pol.grazia > 0) this.pol.grazia = Math.max(0, this.pol.grazia - dt);   // i secondi per scappare dopo il fermo
-    // le stelle salgono col tempo che resisti a un inseguimento vero (in ricerca no)
-    if (ep.mode === 'pressione' && cs.length) { ep.st = (ep.st || 0) + dt; if (ep.st >= Z.ogni) { ep.st = 0; if (stelle(this) < Z.max) this.polStelleSu('Inseguimento lungo'); } }
+    // v0.315: mentre ti cercano senza vederti le stelle scendono (a zero sei libero)
+    if (ep.mode === 'ricerca') { ep.giuT = (ep.giuT || 0) + dt; if (ep.giuT >= Z.calaRicerca) { ep.giuT = 0; if (!this.polStelleGiu('Non ti trovano')) return; } } else ep.giuT = 0;
     const ag = agg(this), nst = stelle(this); ep.rec = Math.max(0, ep.rec - dt); ep.grazia = Math.max(0, ep.grazia - dt);
     // rinforzi: arrivano da dietro e si accodano alla pressione (non fanno tentativi durante il recupero). Dopo la ricerca
     // niente rinforzi per un po', e poi partono da lontano: non annullano subito quello che hai ottenuto
     this.pol.rinfT = (this.pol.rinfT ?? between(this, F.rinforzi)) - dt;
     if (this.pol.rinfT <= 0) {
       this.pol.rinfT = between(this, F.rinforzi) * (cs.length ? 1 : 1.6) * (1 - Z.rinforziK * ag);
-      if (ep.grazia <= 0 && cs.length < Math.min(3, F.max)) {
+      if (ep.grazia <= 0 && cs.length < Math.min(nst >= Z.max ? Z.maxVolanti5 : 3, Math.max(F.max, nst >= Z.max ? Z.maxVolanti5 : 0))) {
         const lontano = ep.mode === 'ricerca' || !cs.length, gap = lontano && ep.mode === 'ricerca' ? between(this, I.rinfLontano) : 230;
         const e = { id: this.id++, kind: 'police', lane: 1 + Math.floor(R(this) * 3), x: d - gap, v: Math.max(sim.v, 30) };
         const C = this.polJoin(e, gap, this.pol.block ? this.pol.block.base : 0, false, 'Alla radio: rinforzi. Un\'altra volante arriva da dietro.');
@@ -485,6 +520,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     }
     let premuta = false;
     for (const C of cs.slice()) {
+      if (!st(this).fuga) return;                         // a zero stelle (polLibero) l'inseguimento è finito
       const e = C.e, inside = this.ents.includes(e);
       C.t += dt; C.vmax = F.vmax + Z.vmax + Z.vmaxAgg * ag + (C.vr || 0);
       if (inside) { C.gap = d - e.x; C.vP = e.v; }          // la strada muove l'auto (e i tamponamenti la spostano)
@@ -492,7 +528,8 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
       let want = C.vP, luce = false;
       if (C.t > F.ritardo) {
         if (C.fase === 'segue') {
-          want = C.gap > 30 + C.hold ? C.vmax : Math.min(C.vmax, sim.v + (C.gap - C.hold - 1) * 0.6 + 1);
+          const hold = C.hold * (1 - Z.holdK * ag);              // ad alte stelle ti sta più addosso
+          want = C.gap > 30 + hold ? C.vmax : Math.min(C.vmax, sim.v + (C.gap - hold - 1) * 0.6 + 1);
           // dietro di te: la corsia la segue con un attimo di ritardo (non scatta a ogni tuo spostamento)
           if (e.lane !== me && C.gap > 4) { C.seg += dt; if (C.seg > 0.8 * (1 - Z.seguiK * ag) && laneFor(this, C, [me]) === me && C.gap > POL.traffico.fianco * 0.75 && varco(this, me, e.x - 5, e.x + 10, e)) { e.lane = me; C.seg = 0; } } else C.seg = 0;
           if (C.gap > 0 && C.gap < I.pressGap) { C.premi += dt; premuta = true; } else C.premi = Math.max(0, C.premi - dt);
@@ -503,7 +540,10 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
             const L = laneFor(this, C, pref);
             const va = (q) => q >= 1 && q <= 3 && varco(this, q, e.x + 2, d + I.avvicina + 10, e);   // conta quello che ha davanti, non chi la affianca dietro di te
             const side = [L, ...pref].find((q) => q && q !== me && va(q));
-            if (side && varco(this, me, d + 6, d + 6 + I.varcoDavanti, e)) { ep.cur = C; ep.tent++; C.fase = 'avvicina'; C.side = side; C.mira = null; C.ta = 0; ep.log.push({ t: ep.t, k: 'avvicina', side }); }
+            if (side && varco(this, me, d + 6, d + 6 + I.varcoDavanti, e)) {
+              ep.cur = C; ep.tent++; C.fase = 'avvicina'; C.side = side; C.mira = null; C.ta = 0; ep.log.push({ t: ep.t, k: 'avvicina', side });
+              if (nst >= Z.tenaglia) tenaglia(this, C, cs, me);   // la compagna parte con lei, così arriva affiancata
+            }
           }
         }
         if (C.fase === 'avvicina') {                         // ti supera nella corsia accanto, senza ancora mostrare dove va
@@ -511,7 +551,12 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
           if (!varco(this, C.side, e.x + 2, e.x + 30, e) || C.ta > I.tentaMax || C.gap > I.avvicina + 10) tentAnnulla(this, C, 'via bloccata o troppo lenta');
           else if (ahead >= F.taglio && varco(this, me, d + 4, e.x + 10, e) && scappatoia(this, me, d, e)) {   // (la corsia che lascia lei, una volta in azione, è libera)
             C.mira = me; C.fase = 'preavviso'; C.tp = 0; C.ft = between(this, I.preavviso) * (1 - Z.preavvisoK * ag); C.said = 0; C.girato = false; C.giro = null;
-            this.say(`La volante davanti accende freccia e stop: punta la corsia ${C.mira}. Esci da lì!`, 'police'); ep.log.push({ t: ep.t, k: 'preavviso', mira: C.mira });
+            let soc = C.socio && C.socio.fase === 'socio' ? C.socio : null;
+            if (soc && soc.socL === C.mira) { const alt = [C.mira - 1, C.mira + 1].find((q) => q >= 1 && q <= 3 && q !== soc.socL && varco(this, q, soc.e.x - 4, C.e.x + 12, soc.e)); if (alt) soc.socL = alt; else { soc.fase = 'recupero'; soc.rt = 0; soc.leader = null; C.socio = soc = null; } }
+            if (!soc && nst >= Z.tenaglia) soc = tenaglia(this, C, cs, C.mira);
+            if (soc) this.say(`Tenaglia! Due volanti si affiancano davanti e frenano insieme: libera resta solo la corsia ${[1, 2, 3].find((q) => q !== C.mira && q !== soc.socL)}.`, 'police');
+            else this.say(`La volante davanti accende freccia e stop: punta la corsia ${C.mira}. Esci da lì!`, 'police');
+            ep.log.push({ t: ep.t, k: 'preavviso', mira: C.mira, soc: soc ? soc.socL : null });
           }
         }
         if (C.fase === 'preavviso') {                        // ~1 s di preavviso: freccia e luce dei freni verso la corsia puntata
@@ -540,6 +585,15 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
             if (dentro) { C.fase = 'chiusa'; C.tc = 0; this.say('Il blocco si chiude: sei dietro la volante. Esci dalla corsia o ti prendono!', 'police'); }
             else tentFine(this, C, true);
           } else if (C.fase === 'chiusa') { C.tc += dt; if (C.tc > I.chiusa) tentFine(this, C, false); }   // regge troppo a lungo senza prenderti: molla
+        }
+        if (C.fase === 'socio') {                           // tenaglia: affiancata alla volante che tenta, frena con lei
+          const Ld = C.leader, att = Ld && ep.cur === Ld && cs.includes(Ld) && ['avvicina', 'preavviso', 'azione', 'chiusa'].includes(Ld.fase);
+          if (!att) { C.fase = 'recupero'; C.rt = 0; C.leader = null; e.sig = 0; e.to = 0; if (Ld) Ld.socio = null; }
+          else {
+            if (e.lane !== C.socL) { if (varco(this, C.socL, e.x - 5, e.x + 8, e)) { e.lane = C.socL; e.to = 0; e.sig = 0; } else { e.to = C.socL; e.sig = 0.3; } }
+            want = Math.max(0, Math.min(C.vmax, Ld.vP + (Ld.e.x - 0.5 - e.x) * 0.9));
+            luce = Ld.fase !== 'avvicina';
+          }
         }
         if (C.fase === 'recupero' || C.fase === 'perso') {   // si scansa e cala per farti passare, poi torna dietro a seguirti
           C.rt = (C.rt || 0) + dt;
@@ -572,8 +626,8 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
         }
       }
       const wk = 1 - 0.3 * (sim.wet || 0);                  // sotto la pioggia anche le volanti frenano e scattano meno
-      const dur = (C.fase === 'azione' || C.fase === 'chiusa') && me === C.mira;
-      const acc = Math.max((dur ? -(F.frena + Z.frenaAgg * ag) : C.gap < 25 || fermaA ? -9 : -6) * wk, Math.min(F.acc * (C.fase === 'avvicina' ? 1.4 : 1) * wk, (want - C.vP) * 2));
+      const dur = ((C.fase === 'azione' || C.fase === 'chiusa') && me === C.mira) || (C.fase === 'socio' && C.leader && C.leader.fase !== 'preavviso' && me === C.socL);
+      const acc = Math.max((dur ? -(F.frena + Z.frenaAgg * ag) : C.gap < 25 || fermaA ? -9 : -6) * wk, Math.min(F.acc * (C.fase === 'avvicina' || C.fase === 'socio' ? 1.4 : 1) * wk, (want - C.vP) * 2));
       C.vP = Math.max(0, C.vP + acc * dt); e.v = C.vP; e.acc = luce ? Math.min(acc, -3) : acc;
       if (fermaA && Math.min(fermaA.gap, fermaA.gap + ((fermaA.o.v || 0) - C.vP) * dt) < POL.traffico.min) {   // mai attraverso: si ferma attaccata, alla sua velocità
         e.x = Math.min(e.x, fermaA.o.x - ((fermaA.o.len || 4.6) + (e.len || 4.6)) / 2 - POL.traffico.min);
@@ -593,11 +647,14 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
       const gmin = Math.min(...cs.map((C) => Math.abs(C.gap)));
       if (!ep.cur && gmin > I.lontano) ep.van += dt / I.vTenuta;
       else if (premuta) ep.van = Math.max(0, ep.van - dt * I.vCala);
-      if (ep.van >= 1) this.polRicerca();
+      if (ep.van >= 1) { this.polRicerca(); if (!st(this).fuga) return; }
     }
+    if (!st(this).fuga) return;
     // presa: serve il blocco intatto (una volante in azione davanti a te nella tua corsia) e tu sotto i 60: se il blocco si rompe cala in fretta.
     // Fermo con una volante addosso ti prendono comunque. Rallentare da solo, senza blocco, non basta
-    const cur = ep.cur, block = cur && (cur.fase === 'azione' || cur.fase === 'chiusa') && cur.e.lane === me && -cur.gap > 0 && -cur.gap < 20 ? cur : null;
+    const cur0 = ep.cur, socio = cur0 && cur0.socio && cur0.socio.fase === 'socio' ? cur0.socio : null;
+    const inBlocco = (X) => X && (X.fase === 'azione' || X.fase === 'chiusa' || (X === socio && cur0.fase !== 'preavviso')) && X.e.lane === me && -X.gap > 0 && -X.gap < 20;
+    const cur = cur0, block = inBlocco(cur0) ? cur0 : inBlocco(socio) ? socio : null;   // tenaglia: anche la compagna ti blocca se finisci nella sua corsia
     const near = cs.some((C) => C.fase !== 'perso' && Math.abs(C.gap) < I.fermoRaggio && C.t > F.ritardo + 1);   // fermo con una volante in vista = preso
     const presaT = Math.max(I.presaMin, I.presaT - I.presaErrore * ep.errori);
     this.pol.presa = (block && sim.v < F.presa) ? (this.pol.presa || 0) + dt : Math.max(0, (this.pol.presa || 0) - dt * I.presaCala);

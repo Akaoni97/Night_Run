@@ -60,7 +60,8 @@ function parti({ n = 1, traffico = 0, polSeme = 7, stelle = 1 }) {
   for (let i = 1; i < n; i++) { const e = { id: 900 + i, kind: 'police', lane: 1 + (i % 3), x: game.s.dist - 20 - 18 * i, v: 0 }; game.ents.push(e); game.polJoin(e, 20 + 18 * i, 0); }
   game.pol.rinfT = 1e9;                                 // i rinforzi si provano a parte
   game.pol.grazia = 0;                                  // i 10 s di grazia dopo il fermo si provano in volanti_traffico.test.js
-  game.polState().stelle = stelle; game.s.heat = stelle;   // le volanti messe dalla prova non sono «bruciate»: il ritmo di base è a 1 stella (POL.stelle)
+  game.polState().stelle = stelle; game.s.heat = stelle;
+  game.polStelleGiu = () => stelle;   // v0.315: qui si prova il ritmo; le stelle che scendono (e la fine a zero) si provano in stelle.test.js   // le volanti messe dalla prova non sono «bruciate»: il ritmo di base è a 1 stella (POL.stelle)
   return game;
 }
 

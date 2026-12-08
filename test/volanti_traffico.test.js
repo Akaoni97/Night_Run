@@ -17,7 +17,7 @@ const fuga = (rnd = () => 0.9) => {
   for (let i = 0; i < 6; i++) { game.update(dt); if (game.prompt) game.answer(0); }
   game.prompt = null; game.polState().nextKm = 1e9; game.ents = [];
   game.polStop(null, 'speed', { kmh: 150, sf: { over: 13, fine: 173 } }); game.ap.onStop(); game.answer(2);
-  game.pol.rinfT = 1e9; game.pol.grazia = 0;   // la grazia dopo il fermo si prova a parte
+  game.pol.rinfT = 1e9; game.pol.grazia = 0; game.polState().stelle = 1; game.s.heat = 1;   // ritmo di base a 1 stella (v0.315 si parte da 3)   // la grazia dopo il fermo si prova a parte
   const C = game.pol.cs[0]; C.t = 10;
   return { game, sim, C };
 };
