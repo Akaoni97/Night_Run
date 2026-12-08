@@ -2860,6 +2860,8 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     // l'annuncio di un privato a questa tappa, e da Nico la revisione del motore (usato.js)
     if (window.NightDocs) NightDocs.panel(body, I, { flash, save: () => { renderPlaceCash(); saveGame(); } });   // da Nico: la revisione (documenti.js)
     if (window.NightUsed) NightUsed.panel(body, I, { flash, save: () => { applySettings(); renderServices(); saveGame(); renderPlaceCash(); } });
+    // da Nico: l'auto di cortesia, la Panda che ti presta col motore fuso (cortesia.js, v0.312)
+    if (window.NightCortesia && I.id === 'niko') NightCortesia.panel(body, I, { flash, S, save: () => { applySettings(); renderServices(); saveGame(); renderPlaceCash(); } });
     // «Ti tengo compagnia»: la storia secondaria di Jeshka (Neon) e Luca (tuning), in cima al pannello (jeshka.js)
     if (window.NightJL && (I.id === 'style' || I.id === 'shop')) NightJL.panel(body, I, { flash, save: () => saveGame(), refresh: () => { if (placeOpen === I) openPlace(I); } });
     box.hidden = false;
@@ -3993,6 +3995,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 <script src="ruota.js"></script>
 <script src="concessionario.js"></script>
 <script src="usato.js"></script>
+<script src="cortesia.js"></script>   <!-- l'auto di cortesia di Nico: la Panda che ti presta col motore fuso (v0.312) -->
 <script src="sfascio.js"></script>
 <script src="piazzetta.js"></script>
 <script src="obiettivo.js"></script>

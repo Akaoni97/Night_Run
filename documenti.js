@@ -112,7 +112,7 @@ const DOC_NOMI = { ass: 'Assicurazione', bollo: 'Bollo', rev: 'Revisione' };
   const inh = P.vgInherit;
   if (inh) P.vgInherit = function () { const r = inh.call(this); if (r) this.carState(this.car).docs = { ass: 0, bollo: 0, rev: 0 }; return r; };
   if (typeof TRG_LIST !== 'undefined') TRG_LIST.push({ id: 'regola', name: 'In regola', text: 'Metti in regola assicurazione, bollo e revisione dell\'auto che guidi.', prize: { soldi: 500 },
-    check: (g) => g.s.vg && g.s.vg.inherited && g.docScaduti().length === 0 && g.s.vg.garage.length > 0 });
+    check: (g) => g.s.vg && g.s.vg.inherited && g.docScaduti().length === 0 && g.s.vg.garage.length > 0 && !(g.s.vg.cort && g.s.vg.cort.lasciata) });   // la Panda di cortesia (cortesia.js) non conta
 })();
 
 // ---------------------------------------------------------------- app Libretto e revisione da Nico (solo nel browser)

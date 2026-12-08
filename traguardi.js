@@ -19,7 +19,7 @@ const TRG_LIST = [
   { id: 'valig1', name: 'Curioso', text: 'Apri la prima valigetta.', prize: { soldi: 300 }, check: (g) => [g.s.cases ? g.s.cases.opened : 0, 1] },
   { id: 'epico', name: 'Viola', text: 'Trova un premio epico o migliore in una valigetta.', prize: { cassa: 'argento' }, check: (g) => !!(g.s.cases && g.s.cases.log.some((l) => l.rar >= 3)) },
   { id: 'legg', name: 'Leggenda', text: 'Trova un premio leggendario.', prize: { soldi: 10000 }, check: (g) => !!(g.s.cases && g.s.cases.log.some((l) => l.rar >= 5)) },
-  { id: 'garage', name: 'Collezionista', text: 'Abbi 3 mezzi nel garage del motel.', prize: { cassa: 'argento' }, check: (g) => [g.s.vg ? g.s.vg.garage.length : 1, 3] },
+  { id: 'garage', name: 'Collezionista', text: 'Abbi 3 mezzi nel garage del motel.', prize: { cassa: 'argento' }, check: (g) => [g.s.vg ? g.s.vg.garage.length - (g.s.vg.cort && g.s.vg.cort.aggiunta ? 1 : 0) : 1, 3] },
   { id: 'v200', name: 'Duecento', text: 'Raggiungi i 200 km/h.', prize: { cassa: 'bronzo' }, check: (g, c) => [Math.floor(c.maxKmh || 0), 200] },
   { id: 'v250', name: 'Muro del suono', text: 'Raggiungi i 250 km/h.', prize: { cassa: 'argento' }, check: (g, c) => [Math.floor(c.maxKmh || 0), 250] },
   { id: 'rovente', name: 'Ferro rovente', text: 'Porta i dischi dei freni oltre i 600 °C.', prize: { soldi: 800 }, check: (g) => g.sim.brakeT > 600 },

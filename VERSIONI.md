@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.311**
+**Versione attuale: v0.312**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -340,3 +340,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.309 · 08/12/2026 · cognato · **10 secondi per scappare dal fermo**: premuto Scappa, sopra l'auto parte SCAPPA 10…1 e per quei secondi non ti prende nessuno (né il BECCATO né il fermo); poi tornano le regole di prima.
 - v0.310 · 08/12/2026 · cognato · **Sviluppatori: sblocchi completi**: «Sblocca modifiche per questa auto» e «per tutte le auto» sbloccano davvero tutto quello di Luca Tuning (pezzi di ogni reparto anche col motore dello swap, estetica, motori dello swap, protezione motore, suoni dei pezzi, tipi e colori delle fiamme) e «tutte le auto» vale per ogni auto del gioco, non solo il garage; nuovo «Sblocca le auto del concessionario»: tutte in salone senza aspettare i km
 - v0.311 · 08/12/2026 · cognato · **Motore fuso e polizia insieme, carro attrezzi davanti all'entrata, da Nico si esce freddi**: col motore fuso la pattuglia non si prende l'accostata (si piantava tutto): la volante si mette dietro, prima il pilota guarda il motore, poi scende l'agente; Scappa non ti fa scappare; mai più l'auto in una corsia che non esiste. Il carro attrezzi ti lascia davanti all'entrata dell'officina con «Entra in officina» pronto. Uscendo da Nico acqua, olio, scarico, freni e gomme sono a temperatura ambiente.
+- v0.312 · 08/12/2026 · cognato · **L'auto di cortesia di Nico**: all'Officina Nico un riquadro «Auto di cortesia»: una Panda 141 bianca un po' sistemata (filtro a cono, terminale, collettore sportivo, turbo piccolo, cilindrata, ~150 CV) che si sblocca una volta per € 2.500 e resta da Nico; te la presta solo se il motore della tua auto è fuso, la tua resta in officina e la riprendi da qualunque Officina Nico; la ⓘ spiega e consiglia di non spingere troppo la prima auto

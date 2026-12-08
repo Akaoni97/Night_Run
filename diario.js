@@ -70,7 +70,7 @@ function diaPunto(perc, km) {
     this._diaFuga = fuga;
     // auto nuova
     const nG = (v.garage || []).length;
-    if (this._diaG !== undefined && nG > this._diaG) { const id = v.garage[nG - 1]; this.diaAdd('auto', `Nuova auto: ${(typeof CARS !== 'undefined' && CARS[id] && CARS[id].name) || id}`, true); }
+    if (this._diaG !== undefined && nG > this._diaG && !(v.cort && v.cort.aggiunta && v.garage[nG - 1] === 'panda141')) { const id = v.garage[nG - 1]; this.diaAdd('auto', `Nuova auto: ${(typeof CARS !== 'undefined' && CARS[id] && CARS[id].name) || id}`, true); }
     this._diaG = nG;
     // ogni 100 km
     const m = Math.floor(k / DIA.ogni);

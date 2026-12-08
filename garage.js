@@ -13,7 +13,7 @@ const GAR_NOMARCA = ['Taxi', 'Furgone', 'Autobus', 'Auto', 'Ambulanza'];    // m
   if (typeof StreetGame === 'undefined') return;
   const P = StreetGame.prototype;
   // auto avute almeno una volta (si aggiorna da sola guardando il garage)
-  P.garColl = function () { const v = this.s.vg; if (!v) return {}; const c = v.coll || (v.coll = {}); for (const id of v.garage || []) c[id] = 1; return c; };
+  P.garColl = function () { const v = this.s.vg; if (!v) return {}; const c = v.coll || (v.coll = {}); for (const id of v.garage || []) if (!(v.cort && v.cort.aggiunta && id === 'panda141')) c[id] = 1; return c; };   // la Panda di cortesia (cortesia.js) non è tua
   P.garMarca = function (id) { const n = (CARS[id] && CARS[id].name) || ''; const m = n.split(' ')[0]; return GAR_NOMARCA.includes(m) ? null : m; };
   // stato di un'auto: quella che guidi dalla fisica, le altre da quello che è salvato quando le hai lasciate
   P.garState = function (id) {
