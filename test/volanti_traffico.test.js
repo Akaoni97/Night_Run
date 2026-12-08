@@ -17,7 +17,7 @@ const fuga = (rnd = () => 0.9) => {
   for (let i = 0; i < 6; i++) { game.update(dt); if (game.prompt) game.answer(0); }
   game.prompt = null; game.polState().nextKm = 1e9; game.ents = [];
   game.polStop(null, 'speed', { kmh: 150, sf: { over: 13, fine: 173 } }); game.ap.onStop(); game.answer(2);
-  game.pol.rinfT = 1e9;
+  game.pol.rinfT = 1e9; game.pol.grazia = 0;   // la grazia dopo il fermo si prova a parte
   const C = game.pol.cs[0]; C.t = 10;
   return { game, sim, C };
 };
@@ -86,4 +86,14 @@ test('BECCATO: sotto i 60 con una volante vicina parte il 3-2-1 e ti prendono; s
   const b = fuga(); b.game.lane = 2; metti(b.game, b.C, 2, -80, 10);
   for (let t = 0; t < 1; t += dt) { b.sim.v = 10; b.game.update(dt); if (b.C.gap < 60) metti(b.game, b.C, 2, -80, 10); }
   assert.equal(b.game.pol.beccato, 0);
+});
+
+test('grazia: appena scappato dal fermo hai 10 s (SCAPPA 10…1) in cui non ti prende nessuno, poi torna il BECCATO', () => {
+  const { game, sim, C } = fuga(); game.pol.grazia = POL.beccato.grazia;
+  game.lane = 2; metti(game, C, 2, -10, 8);
+  for (let t = 0; t < POL.beccato.grazia - 0.2; t += dt) { sim.v = 8; metti(game, C, 2, -10, 8); game.update(dt); assert.ok(!game.pol.stop, 'preso durante la grazia a ' + t.toFixed(1) + ' s'); assert.equal(game.pol.beccato, 0); }
+  assert.ok(game.pol.grazia > 0 && game.pol.grazia < 0.5);
+  let preso = false;
+  for (let t = 0; t < 4 && !preso; t += dt) { sim.v = 8; game.update(dt); preso = !!game.pol.stop; }
+  assert.ok(preso, 'finita la grazia, lento con la volante vicina: beccato');
 });

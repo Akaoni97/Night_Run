@@ -64,7 +64,9 @@ const POL = {
   // BECCATO (v0.291, chiesto da Luca: «a 50-60 all'ora, fermo, non mi arrestano più»): da ricercato, sotto i `v` m/s con una
   // volante entro `raggio` m (sullo schermo) parte il conto BECCATO 3-2-1; a zero ti prendono (inchioda, scende l'agente,
   // multa). Se acceleri o la volante si allontana il conto torna indietro `cala` volte più in fretta.
-  beccato: { v: 60 / 3.6, raggio: 32, t: 3, cala: 2 },
+  // grazia (v0.309, Luca: «mi beccano subito, non mi dà il tempo di scappare»): appena premi Scappa al fermo hai `grazia` s
+  // (conto SCAPPA 10…1 sopra l'auto) in cui non ti prende nessuno, né BECCATO né il fermo; poi tornano le regole di sempre.
+  beccato: { v: 60 / 3.6, raggio: 32, t: 3, cala: 2, grazia: 10 },
   traffico: { guarda: 60, dist: 6, k: 0.7, min: 0.8, fianco: 8, incontro: 28, dvInc: 4, schianto: [15, 20] },
   // Il RITMO dell'inseguimento (v0.236): tutti i valori da regolare dopo il playtest stanno qui.
   // Pressione da dietro → tentativo da davanti (avvicina → preavviso → azione) → recupero condiviso → di nuovo pressione,
@@ -345,6 +347,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     if (this.statAdd) this.statAdd('fughe');
     st(this).stelle = 0; this.polStelle(POL.stelle.fuga);
     const C0 = this.polJoin(S.e, 12, S.tot, true);
+    this.pol.grazia = POL.beccato.grazia; this.pol.becT = 0; this.pol.beccato = 0;   // 10 s per partire e scappare
     if (this.polAgVia(S, true) && C0) C0.t = Math.min(0, POL.fuga.ritardo - this.polAgManca() - 0.3);   // l'agente corre a risalire: la volante parte con lui
     this.say(`Sgommi via. Sei ricercato (${'★'.repeat(stelle(this))}): più resisti più stelle prendi e più si incattiviscono. Le volanti non ti fermano più al passaggio, ti inseguono e provano a tagliarti la strada. Per farti dimenticare entra in un locale o in un negozio a bordo strada.`, 'police');
     if (this.vgThink && this.s.vg) this.vgThink('Adesso tutte le volanti mi cercano. Se mi si piazzano davanti è finita: devo infilarmi da qualche parte e sparire.');
@@ -455,6 +458,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
   P.polChase = function (dt) {
     const F = POL.fuga, I = POL.ins, Z = POL.stelle, sim = this.sim, d = this.s.dist, cs = chs(this), me = this.lane, ep = epOf(this);
     ep.t = (ep.t || 0) + dt;
+    if (this.pol.grazia > 0) this.pol.grazia = Math.max(0, this.pol.grazia - dt);   // i secondi per scappare dopo il fermo
     // le stelle salgono col tempo che resisti a un inseguimento vero (in ricerca no)
     if (ep.mode === 'pressione' && cs.length) { ep.st = (ep.st || 0) + dt; if (ep.st >= Z.ogni) { ep.st = 0; if (stelle(this) < Z.max) this.polStelleSu('Inseguimento lungo'); } }
     const ag = agg(this), nst = stelle(this); ep.rec = Math.max(0, ep.rec - dt); ep.grazia = Math.max(0, ep.grazia - dt);
@@ -591,6 +595,8 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     this.pol.fermo = (near && sim.v < 2) ? (this.pol.fermo || 0) + dt : 0;
     this.pol.presaK = Math.min(1, this.pol.presa / presaT);
     this.pol.mossa = cur && (cur.fase === 'preavviso' || cur.fase === 'azione' || cur.fase === 'chiusa') ? { fase: cur.fase, lane: cur.mira, e: cur.e } : null;
+    // appena scappato dal fermo: per POL.beccato.grazia s non ti prende nessuno
+    if (this.pol.grazia > 0) { this.pol.becT = 0; this.pol.beccato = 0; this.pol.presa = 0; this.pol.fermo = 0; this.pol.presaK = 0; return; }
     // BECCATO: lento con una volante vicina, conto alla rovescia e arresto (POL.beccato)
     const B = POL.beccato, vic = cs.filter((C) => !C.e.wreck && this.ents.includes(C.e) && Math.abs(C.gap) < B.raggio).sort((a, b) => Math.abs(a.gap) - Math.abs(b.gap))[0];
     this.pol.becT = vic && sim.v < B.v ? (this.pol.becT || 0) + dt : Math.max(0, (this.pol.becT || 0) - dt * B.cala);
@@ -605,7 +611,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
     const cs = chs(this), n = cs.length, base = Math.max(0, ...cs.map((C) => C.base || 0));
     ep.multato = true;
     for (const C of cs) if (C.e !== e) { const i = this.ents.indexOf(C.e); if (i >= 0) this.ents.splice(i, 1); }
-    this.pol.cs = []; sync(this); this.pol.presa = 0; this.pol.fermo = 0; this.pol.block = null; this.pol.mossa = null; this.pol.presaK = 0; this.pol.becT = 0; this.pol.beccato = 0;
+    this.pol.cs = []; sync(this); this.pol.presa = 0; this.pol.fermo = 0; this.pol.block = null; this.pol.mossa = null; this.pol.presaK = 0; this.pol.becT = 0; this.pol.beccato = 0; this.pol.grazia = 0;
     e.pursuit = false; e.sig = 0; e.to = 0;
     if (this.statAdd) this.statAdd('prese');
     this.polStop(e, 'fuga', { base, n, st: stelle(this) });
@@ -630,7 +636,7 @@ const POL_SOBRIO = ['Mi sta passando. La testa torna al suo posto.', 'Ok, adesso
   P.polClear = function (msg) {
     this.sirenK = 0;
     for (const C of chs(this)) { const i = this.ents.indexOf(C.e); if (i >= 0) this.ents.splice(i, 1); }
-    this.pol.cs = []; sync(this); this.pol.block = null; this.siren = 0; this.pol.presa = 0; this.pol.fermo = 0; this.pol.ep = null; this.pol.mossa = null; this.pol.presaK = 0; this.pol.becT = 0; this.pol.beccato = 0;
+    this.pol.cs = []; sync(this); this.pol.block = null; this.siren = 0; this.pol.presa = 0; this.pol.fermo = 0; this.pol.ep = null; this.pol.mossa = null; this.pol.presaK = 0; this.pol.becT = 0; this.pol.beccato = 0; this.pol.grazia = 0;
     st(this).fuga = false; st(this).stelle = 0; this.s.heat = 0;
     if (this.statAdd) this.statAdd('seminate');
     this.say(msg, 'police');
@@ -968,6 +974,10 @@ if (typeof window !== 'undefined') Object.assign(window, { POL, POL_ALCOLICI, PO
   // BECCATO 3-2-1 sopra la tua auto (POL.beccato), lo schianto di una volante col traffico e il fumo delle volanti scassate
   P.polFxDraw = function (g, game) {
     const pol = game.pol || {}, cp = this.carPos, t = this.st.t, PPM = 30, dist = game.s.dist;
+    if (pol.grazia > 0 && !pol.stop && !pol.beccato) {           // SCAPPA 10…1: i secondi per partire dopo il fermo
+      const n = Math.ceil(pol.grazia), x = Math.round(cp.x), y = Math.round(this.laneY(this.st.lz) - 70), txt = 'SCAPPA ' + n;
+      if (this.text) { this.text(g, txt, x - txt.length * 4 + 1, y + 1, '#000', 2); this.text(g, txt, x - txt.length * 4, y, n <= 3 ? '#ffd23a' : '#7dff8a', 2); }
+    }
     if (pol.beccato > 0 && !pol.stop) {
       const n = pol.beccato, x = Math.round(cp.x), y = Math.round(this.laneY(this.st.lz) - 70), blink = Math.floor(t * 6) % 2;
       const txt = 'BECCATO ' + n;
