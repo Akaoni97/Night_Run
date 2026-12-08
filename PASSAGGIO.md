@@ -206,7 +206,7 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
   col conto di quanto costa sistemarla e quanto vale dopo), rottamazione a peso.
 - **Classifiche online** (`classifiche.js`, v0.215): pronte ma spente finché `CL.url` e `CL.chiave` sono vuoti; per accenderle il proprietario crea il progetto Supabase con `docs/CLASSIFICHE.md`. App Classifiche nel telefono, quattro classifiche, soprannome, invio automatico dei record migliorati.
 - **Ritrovo Notturno** (`ritrovo.js`, v0.247): quinta tappa di ogni giro (al posto del secondo bar), primo al km 14,6.
-- **Gare in strada** (`gare.js`, v0.284): nei tratti liberi o a 150-160, più spesso di notte, un'auto preparata ti si affianca, sfanala e sgasa: sprint fino a un traguardo o stacco di 200 m, puntata coi km mai a credito, rivale rosso sul radar; si spengono in Impostazioni → Guida.
+- **Gare in strada** (`gare.js`, v0.284): nei tratti liberi o a 150-160, più spesso di notte, un'auto preparata ti si affianca, sfanala e sgasa: sprint fino a un traguardo o stacco di 200 m, puntata coi km mai a credito, rivale rosso sul radar; si spengono in Impostazioni → Guida. Dalla v0.314 il rivale ha la punta, l'aderenza e l'aria della tua auto, in media un filo più lento, e la gara è elastica (se scappa molla un po').
   Piazzale dietro un capannone: auto preparate, neon, gente, furgoncino dei panini (aperto anche di giorno). Di notte, una
   volta per serata: «Fai sentire lo scarico» (punti dai pezzi di scarico, centralina, turbo, fiamme), «Mostra l'auto» (punti
   dall'estetica: batti l'auto della serata e vinci soldi), sfida dei 400 m con scommessa contro un'auto vicina alla tua.

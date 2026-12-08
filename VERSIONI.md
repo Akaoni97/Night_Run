@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.313**
+**Versione attuale: v0.314**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -342,3 +342,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.311 · 08/12/2026 · cognato · **Motore fuso e polizia insieme, carro attrezzi davanti all'entrata, da Nico si esce freddi**: col motore fuso la pattuglia non si prende l'accostata (si piantava tutto): la volante si mette dietro, prima il pilota guarda il motore, poi scende l'agente; Scappa non ti fa scappare; mai più l'auto in una corsia che non esiste. Il carro attrezzi ti lascia davanti all'entrata dell'officina con «Entra in officina» pronto. Uscendo da Nico acqua, olio, scarico, freni e gomme sono a temperatura ambiente.
 - v0.312 · 08/12/2026 · cognato · **L'auto di cortesia di Nico**: all'Officina Nico un riquadro «Auto di cortesia»: una Panda 141 bianca un po' sistemata (filtro a cono, terminale, collettore sportivo, turbo piccolo, cilindrata, ~150 CV) che si sblocca una volta per € 2.500 e resta da Nico; te la presta solo se il motore della tua auto è fuso, la tua resta in officina e la riprendi da qualunque Officina Nico; la ⓘ spiega e consiglia di non spingere troppo la prima auto
 - v0.313 · 08/12/2026 · cognato · **Tasto DIAGNOSI e presa OBD**: nel cruscotto DIAGNOSI prende il posto di MAPPA (la mappa resta sul tasto T): sotto i pulsanti un riquadro coi codici guasto (acqua, olio, turbina, pezzi del motore, olio e candele, freni, gomme per posizione, carrozzeria, riserva) dal più grave, tre barre di salute e gli ultimi eventi; aperto, missione, ora e bisogni si tolgono. Da Luca, Centralina, carta 06 «Presa OBD» (€ 250): sblocca l'app OBD nel telefono per cambiare guidando la melodia del limitatore, la lunghezza della fiammata (piccola, media, grande), la mappa del turbo e l'erogazione del NOS, coi dati del motore dal vivo
+- v0.314 · 08/12/2026 · cognato · **Gare in strada bilanciate**: lo sfidante non va più oltre quello che può fare la tua auto (velocità di punta dei tuoi rapporti, aderenza delle tue gomme, la tua aria): con 1000 CV prima arrivava a 380 km/h mentre tu eri fermo al limitatore in ultima. In media un filo più lento di te (potenza dall'86 al 106 % della tua) e gara viva: se scappa molla un po', se resta indietro spinge un po'

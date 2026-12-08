@@ -28,7 +28,9 @@ const GARA = {
   stacco: 200, staccoMax: 4000,       // m di vantaggio per vincere lo stacco, m oltre i quali vince chi è davanti
   sprintP: 0.6,                       // quante sfide sono sprint (le altre stacco)
   quote: [0.25, 0.5, 1],              // puntate in parti del tetto
-  forza: [0.88, 1.12],                // rapporto potenza/peso del rivale rispetto al tuo
+  forza: [0.86, 1.06],                // rapporto potenza/peso del rivale rispetto al tuo (v0.314: prima 0,88-1,12, con le auto potenti era imprendibile)
+  punta: [0.95, 1.03],                // velocità di punta del rivale rispetto alla tua (rapporti e limitatore veri della tua auto)
+  elastico: { m: 250, giu: 0.16, su: 0.06 }, // gara viva: davanti di tanti m il rivale molla fino a giu, dietro spinge fino a su (solo in accelerazione)
   eff: 0.77,                          // potenza che arriva a terra (cambiate, perdite): tarata sulla fisica vera, test/gare.test.js
   cda: 0.72, roll: 0.012, presa: 7.5, // aria (m²), rotolamento, accelerazione massima (aderenza) del rivale
   frenata: 7,                         // m/s² del rivale quando deve accodarsi
@@ -37,10 +39,26 @@ const GARA = {
 };
 
 // accelerazione del rivale a velocità v (m/s): R = { w (watt), kg }
+// v0.314: R.presa (m/s², aderenza vera della tua auto), R.cda (la tua aria), R.vmax (m/s: la tua punta ai rapporti veri) se ci sono
 function garaAcc(v, R) {
   const P = R.w * GARA.eff, m = R.kg, vv = Math.max(4, v);
-  const spinta = Math.min(GARA.presa * m, P / vv), aria = 0.5 * 1.2 * GARA.cda * v * v, rot = m * 9.81 * GARA.roll;
+  let spinta = Math.min((R.presa || GARA.presa) * m, P / vv);
+  if (R.vmax) spinta *= Math.max(0, Math.min(1, (R.vmax - v) / (R.vmax * 0.04)));   // come al limitatore in ultima: oltre la punta non spinge
+  const aria = 0.5 * 1.2 * (R.cda || GARA.cda) * v * v, rot = m * 9.81 * GARA.roll;
   return (spinta - aria - rot) / m;
+}
+// i limiti veri della tua auto (sim = SupraSim): aderenza in spinta, aria, velocità di punta coi rapporti e il limitatore
+function garaLimiti(sim) {
+  const P = sim.P || {}, top = (P.gears || []).length - 1, rat = top > 0 ? P.gears[top] * (P.fd || 1) : 0;
+  const vmax = rat > 0 && P.limiter && P.r ? P.limiter * P.r / (rat * 9.5493) : 0;
+  const mu = (P.mu || 1) * (P.tr ?? 1.08);
+  const presa = Math.max(4, Math.min(GARA.presa + 1.5, 9.81 * mu * (P.rearW || 0.5) * (P.fwd ? 0.92 : 1.12)));
+  return { presa, cda: P.cd && P.A ? P.cd * P.A : GARA.cda, vmax };
+}
+// gara viva (v0.314): quanto il rivale spinge secondo il distacco (m, positivo = è davanti lui)
+function garaElastico(dist) {
+  const E = GARA.elastico, k = Math.max(-1, Math.min(1, dist / E.m));
+  return k > 0 ? 1 - E.giu * k : 1 - E.su * k;
 }
 // il tetto della puntata coi km (come il Ritrovo)
 function garaTetto(km) { return km >= 120 ? 1000 : km >= 60 ? 600 : km >= 30 ? 300 : 150; }
@@ -107,7 +125,8 @@ function garaEsito(G, io, lui, ioP, luiP) {
     const kg = (CARS[vt] && (CARS[vt].mass || (CARS[vt].P && CARS[vt].P.mass))) || 1200;
     const f = GARA.forza[0] + rnd() * (GARA.forza[1] - GARA.forza[0]);
     const cv = Math.max(60, Math.round(kg * cvP / kgP * f));
-    return { vt, kg, cv, w: cv * 735.5, f, cvP: Math.round(cvP), len: (typeof GAME_TRAFFIC !== 'undefined' && (GAME_TRAFFIC.find((t) => t.vt === vt) || {}).len) || 4.3 };
+    const L = garaLimiti(sim), vmax = L.vmax ? L.vmax * (GARA.punta[0] + rnd() * (GARA.punta[1] - GARA.punta[0])) : 0;
+    return { vt, kg, cv, w: cv * 735.5, f, presa: L.presa, cda: L.cda, vmax, cvP: Math.round(cvP), len: (typeof GAME_TRAFFIC !== 'undefined' && (GAME_TRAFFIC.find((t) => t.vt === vt) || {}).len) || 4.3 };
   };
   // arriva lo sfidante: si mette dietro nella corsia accanto e ti raggiunge
   P.garaArriva = function (rnd = Math.random) {
@@ -198,6 +217,8 @@ function garaEsito(G, io, lui, ioP, luiP) {
     }
     if (e.sig > 0) { e.sig -= dt; if (e.sig <= 0 && e.to) { e.lane = e.to; e.to = 0; } }
     let a = garaAcc(e.v, R);
+    const G = this.gara;
+    if (G && G.fase === 'corsa' && a > 0) a *= garaElastico(e.x - d);
     if (gap < look && vl < e.v + 0.5) {
       if (!e.to) {
         for (const l of [e.lane + 1, e.lane - 1]) {
@@ -438,5 +459,5 @@ if (typeof STAT_VOCI !== 'undefined' && !STAT_VOCI.some((v) => v[0] === 'gareVin
   };
 })();
 
-if (typeof module !== 'undefined') module.exports = { GARA, garaAcc, garaTetto, garaPuntate, garaPosto, garaEsito };
-if (typeof window !== 'undefined') Object.assign(window, { GARA, garaAcc, garaTetto, garaPuntate, garaPosto, garaEsito });
+if (typeof module !== 'undefined') module.exports = { GARA, garaAcc, garaLimiti, garaElastico, garaTetto, garaPuntate, garaPosto, garaEsito };
+if (typeof window !== 'undefined') Object.assign(window, { GARA, garaAcc, garaLimiti, garaElastico, garaTetto, garaPuntate, garaPosto, garaEsito });

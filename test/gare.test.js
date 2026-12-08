@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const dir = new URL('../', import.meta.url);
 const files = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'cars.js', 'samples.js', 'game.js', 'viaggio.js', 'strada.js', 'missioni.js', 'valigette.js', 'traguardi.js', 'ruota.js', 'concessionario.js', 'usato.js', 'sfascio.js', 'garage.js', 'documenti.js', 'polizia.js', 'limiti.js', 'statistiche.js', 'gare.js'];
 const src = files.map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const E = new Function(src + ';return { SupraSim, StreetGame, CARS, TUNING_PRESETS, tuningParams, GARA, garaAcc, garaTetto, garaPuntate, garaPosto, garaEsito, limPiano, TRG_LIST, GAME_LOCS, VG };')();
+const E = new Function(src + ';return { SupraSim, StreetGame, CARS, TUNING_PRESETS, tuningParams, GARA, garaAcc, garaLimiti, garaElastico, garaTetto, garaPuntate, garaPosto, garaEsito, limPiano, TRG_LIST, GAME_LOCS, VG };')();
 
 // un viaggio in un tratto senza limite, senza traffico né polizia
 const trip = () => {
@@ -67,6 +67,33 @@ test('gare: la fisica del rivale sta entro il 4 % di quella vera, stessa potenza
     while (xr < 1500) { v += E.garaAcc(v, R) * H; xr += v * H; tr += H; }
     assert.ok(Math.abs(tr / T - 1) < 0.04, `${id}: vero ${T.toFixed(2)} s, rivale ${tr.toFixed(2)} s`);
   }
+});
+
+test('gare (v0.314): con 800-2000 CV il rivale alla pari non scappa più (punta, aderenza e aria della tua auto)', () => {
+  const H = 1 / 240, drive = (s, sec, each) => { for (let t = 0; t < sec; t += H) { if (each?.(s, t) === false) return t; s.update(H); s.events.length = 0; } return sec; };
+  for (const [id, pre] of [['supra', 'drag'], ['golf', 'max'], ['e36', 'max'], ['v40', 'max']]) {
+    const s = new E.SupraSim(), c = E.CARS[id];
+    if (id === 'supra') s.setTune(E.tuningParams(E.TUNING_PRESETS.find((p) => p.id === pre).sel).sim);
+    else { const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[c.tuning[k].items.length - 1].id])); s.setCar(Object.assign({}, c.P)); s.setTune(c.params(sel).sim); s.P.fwd = !!c.fwd; s.P.rearW = c.driveW; }
+    s.cfg.tc = true; s.setIgnition(true); drive(s, 4, (x, t) => x.setStarter(t < 1.2)); s.shift(1);
+    let boxT = 0.5, x = 0, t0 = null, vMax = 0;
+    const T = drive(s, 160, (q, t) => {
+      q.in.thr = 1; boxT -= H; vMax = Math.max(vMax, q.v);
+      if (boxT <= 0 && !q.shiftSeq && q.gear >= 1) {
+        const P = q.P, top = P.gears.length - 1, g = q.gear, rpmAt = (n) => Math.abs(q.wo * q.ratio(n)) * 9.5493, up = P.idle + (P.limiter - P.idle) * 0.91;
+        if (g < top && q.rpm > up && rpmAt(g + 1) > P.idle + 350 && q.shift(g + 1)) boxT = 0.7;
+      }
+      if (t0 === null && q.v >= 80 / 3.6) t0 = t;
+      if (t0 !== null) { x += q.v * H; if (x >= 4000) return false; }
+    }) - t0;
+    const R = Object.assign({ w: s.estimatePeak().cv * 735.5, kg: s.P.mass }, E.garaLimiti(s)); let v = 80 / 3.6, xr = 0, tr = 0, vr = 0;
+    while (xr < 4000 && tr < 200) { v += E.garaAcc(v, R) * H; xr += v * H; tr += H; vr = Math.max(vr, v); }
+    assert.ok(s.estimatePeak().cv > 700, id);
+    assert.ok(Math.abs(tr / T - 1) < 0.05, `${id}: vero ${T.toFixed(2)} s, rivale ${tr.toFixed(2)} s`);
+    assert.ok(vr < vMax * 1.04, `${id}: punta vera ${(vMax * 3.6).toFixed(0)}, rivale ${(vr * 3.6).toFixed(0)} km/h`);
+  }
+  assert.ok(E.GARA.forza[1] <= 1.06 && (E.GARA.forza[0] + E.GARA.forza[1]) / 2 < 1, 'in media un filo sotto di te');
+  assert.equal(E.garaElastico(0), 1); assert.ok(E.garaElastico(400) < 0.9 && E.garaElastico(-400) > 1 && E.garaElastico(-400) <= 1.06);
 });
 
 test('gare: lo sfidante arriva, sfanala e chiede; se non rispondi se ne va', () => {
