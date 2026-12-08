@@ -57,6 +57,7 @@ function diagCodici(d) {
   if (dmg >= 0.6) add('B1001', 2, `Carrozzeria al ${DIAG_PCT(dmg)} % di danni`, 'Il muso è un origami: da qui il fumo dal cofano e la spia del motore.', 'Nico · Carrozzeria');
   else if (dmg >= 0.35) add('B1001', 1, `Carrozzeria al ${DIAG_PCT(dmg)} % di danni`, 'Botta seria: un faro è andato.', 'Nico · Carrozzeria');
   else if (dmg >= 0.1) add('B1001', 0, `Carrozzeria al ${DIAG_PCT(dmg)} % di danni`, 'Qualche bozzo. Niente che una pacca non sistemi.', 'Nico · Carrozzeria');
+  if ((d.frizVita ?? 1) < 0.5) add('P0810', d.frizVita < 0.25 ? 2 : 1, d.frizVita < 0.08 ? 'Frizione bruciata' : 'Frizione consumata', `Frizione al ${DIAG_PCT(d.frizVita)} %: ${d.frizVita < 0.25 ? 'regge sempre meno coppia, slitta e si consuma ancora più in fretta.' : 'ancora un po\' e comincia a slittare anche con poca coppia.'} Non farla slittare a gas pieno.`, 'Nico · Frizione nuova');   // v0.320
   if (d.friz) add('P0811', 2, 'Frizione che slitta', `Il motore dà più coppia di quella che la frizione regge${d.frizNm ? ' (' + Math.round(d.frizNm) + ' Nm)' : ''}: i giri salgono ma la macchina non spinge, e in alto non passa i 200. Da Luca, Trasmissione: rinforzata o da corsa.`, 'Luca');   // v0.318
   if (d.finito) add('P0219', 1, 'Limitatore in ultima', `In ultima sei al limitatore${d.finitoKmh ? ' a ' + Math.round(d.finitoKmh) + ' km/h' : ''}: il motore ce la farebbe, è il cambio che è finito. Da Luca, Trasmissione: marce lunghe, da corsa o doppia frizione.`, 'Luca');   // v0.318
   if (d.rischio && (d.rischio.oltre || d.rischio.k > 0.6)) add('P1300', 2, d.rischio.oltre ? 'Motore oltre il limite' : 'Motore al limite', d.rischio.oltre ? 'Hai tirato troppo in zona rossa: adesso può rompersi da un momento all\'altro. Molla il gas e fallo raffreddare, subito.' : 'Troppo tempo in zona rossa: ancora un po\' e il motore può saltare. Gas giù finché la barra del rischio non scende.', 'Gas giù · raffreddamento da Luca');   // v0.319
@@ -126,6 +127,7 @@ function diagSalute(d) {
       m, dmg: sim.damage || 0, tyres: T.p.slice(), fuel: sim.fuel, brakeT: sim.brakeT || 0, stanco: !!cs.tired,
       prot: !!(window.NightSalute && NightSalute.protezione), kmh: Math.abs(sim.v || 0) * 3.6,
       rischio: diagRischio(window.NightRottura && NightRottura.stato && NightRottura.stato.rischio, !!(window.NightSalute && NightSalute.prot && NightSalute.prot().attiva), typeof ROT !== 'undefined' ? ROT.minimo[0] : 45),
+      frizVita: window.NightFrizione ? NightFrizione.vita : 1,
       friz: frizT > 0, frizNm: sim.P && sim.P.clutchMax, finito: finT > 0, finitoKmh: finKmh,
     };
   }

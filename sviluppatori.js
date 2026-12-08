@@ -251,6 +251,7 @@
   <div class="dk-card" style="--c:#ff7a5c">
     <div class="dk-h"><span class="dk-ic">${IC.danni}</span><b>Danni e usura</b></div>
     <button type="button" id="devRipara" class="dk-b go">Ripara tutto</button>
+    <button type="button" id="devFrizGiu" class="dk-b">Consuma la frizione (20 %)</button> <button type="button" id="devFrizSu" class="dk-b">Frizione nuova</button>
     <label class="dk-sw"><input type="checkbox" id="devInd"><span class="lv"></span><span>Indistruttibile · carrozzeria e gomme sempre a posto</span></label>
   </div>
   <div class="dk-card wide" style="--c:#ffb347">
@@ -311,6 +312,8 @@
     $('devVai').addEventListener('click', () => { const k = parseFloat($('devKm').value); tutSaltato = false; say(vaiKm(k) ? `Sei al km ${k.toString().replace('.', ',')}, fermo.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '') : 'Scrivi un km.'); });
     $('devTappe').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; tutSaltato = false; const k = vaiTappa(b.dataset.t); say(k === null ? (G() && !G().s.vg ? (G().placesOn ? 'In città ci sono solo Benzinaio, Luca Tuning, Niko e Russian Kùstòm: il resto è nel Viaggio.' : 'In questo posto non ci sono negozi.') : 'Tappa non trovata.') : `Davanti a ${b.textContent}, km ${k.toFixed(1).replace('.', ',')}.` + (tutSaltato ? ' Primo lavoro dato per fatto.' : '')); });
     $('devRiempi').addEventListener('click', () => say(riempi() ? 'Fame, sete, sonno, igiene e benzina al massimo.' : 'Serve una partita in corso.'));
+    $('devFrizGiu').addEventListener('click', () => say(window.NightFrizione && NightFrizione.consuma(0.2) !== null ? 'Frizione al 20 %: slitta con poca coppia.' : 'Serve una partita in corso.'));
+    $('devFrizSu').addEventListener('click', () => say(window.NightFrizione && NightFrizione.nuova() ? 'Frizione nuova.' : 'Serve una partita in corso.'));
     $('devRipara').addEventListener('click', () => say(ripara() ? 'Carrozzeria e gomme come nuove.' : 'Serve una partita in corso.'));
     $('devBis').checked = !!dev.bisogni; $('devBis').addEventListener('change', (e) => { devSet('bisogni', e.target.checked); upd(); say(e.target.checked ? 'Bisogni e benzina fissi al massimo.' : 'Bisogni e benzina tornano a scendere.'); });
     $('devInd').checked = !!dev.indistruttibile; $('devInd').addEventListener('change', (e) => { devSet('indistruttibile', e.target.checked); upd(); say(e.target.checked ? 'Indistruttibile: danni e usura restano a zero.' : 'Danni e usura tornano normali.'); });

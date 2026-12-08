@@ -713,7 +713,7 @@ class SupraSim {
     // semiassi e albero di trasmissione elastici: oscillazione di 3–5 Hz su attacco e stacco del gas
     const Ig = 0.5 * (P.Ks ? P.Ks / 16000 : 1), Ks = P.Ks || 16000, Cs = 260 * (P.Ks ? Math.sqrt(P.Ks / 16000) : 1);
     const Ts = Ks * this.phi + Cs * (this.wo - this.ww);
-    const cap = P.clutchMax * SIM_SS(0.15, 0.85, 1 - clutchPos);
+    const cap = P.clutchMax * (this.frizK ?? 1) * SIM_SS(0.15, 0.85, 1 - clutchPos);   // frizK: frizione consumata (frizione.js, v0.320)
     let Tc = 0;
     if (G !== 0 && cap > 0) {
       const s = this.we - this.wo * G;

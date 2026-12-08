@@ -296,6 +296,7 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
   (barre di reazione, wheelie bar). Da fare: wheelie bar vera disegnata e anti-wheelie (`SOSPESI.md`, 52).
 - **NOS** (`nos.js`, v0.305): da Luca Tuning una o due bombole da 5 kg, erogazione da +40 a +300 CV (più cavalli, meno secondi),
   spurgo da fermo; in strada SPAZIO (frizione a pedale su MAIUSC), fiamma blu dedicata `fxNos`. Da fare (Nico): bombole visibili dietro.
+- **Frizione che si consuma** (`frizione.js`, v0.320): slittando perde vita, sotto il 60 % regge meno coppia, si rifà da Nico o con un'altra frizione da Luca; P0810 in DIAGNOSI. Il piano delle rotture che resta è in `AVVISI.md`.
 - **Rischio di rottura in DIAGNOSI** (v0.319): barra che si riempie coi secondi in zona rossa e P1300; piano delle rotture in 10 punti in `AVVISI.md` (per Luca).
 - **Cambio automatico e frizione** (v0.318): `autoBox` decide sui giri della marcia, non del motore: con la frizione che slitta non sale più in ultima a 100 km/h. In DIAGNOSI P0811 (frizione) e P0219 (cambio finito).
 - **AUTO 1 coi limiti** (`autoguida.js`, v0.317): nel Viaggio va tra il limite e 5 km/h sotto, libero a 200-220, rallenta prima dei lavori, lampeggia se bloccato; il traffico dopo un cambio di corsia ci resta qualche secondo (niente zig-zag).
