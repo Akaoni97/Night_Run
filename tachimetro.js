@@ -90,8 +90,10 @@ function tachSpie(d) {
 // i manometrini delle ali (v0.292, salute.js; fissi dalla v0.298): scale e nomi
 const TACH_MANO = {
   boost: { nome: 'TURBO', unita: 'BAR', min: -1, max: 2.4, rosso: null, dec: 2 },
-  acqua: { nome: 'ACQUA', unita: '°C', min: 40, max: 130, rosso: 112, dec: 0 },
-  olioT: { nome: 'OLIO', unita: '°C', min: 40, max: 150, rosso: 130, dec: 0 },
+  // v0.300 (Luca: «entro i 95 deve essere normale»): scala come i quadri veri, con la temperatura giusta a metà e un tratto
+  // largo intorno (punti = [valore, frazione]); fino a «caldo» la lancetta è azzurra, poi ambra, dal «rosso» rossa
+  acqua: { nome: 'ACQUA', unita: '°C', min: 40, max: 130, caldo: 104, rosso: 112, dec: 0, punti: [[40, 0], [70, 0.2], [85, 0.44], [95, 0.56], [104, 0.7], [112, 0.82], [130, 1]] },
+  olioT: { nome: 'OLIO', unita: '°C', min: 40, max: 150, caldo: 122, rosso: 130, dec: 0, punti: [[40, 0], [80, 0.28], [100, 0.46], [112, 0.56], [122, 0.7], [130, 0.8], [150, 1]] },
   oilP: { nome: 'P. OLIO', unita: 'BAR', min: 0, max: 6, rosso: null, basso: 0.8, dec: 1 },
   egt: { nome: 'SCARICO', nomeTurbo: 'TURBINA', unita: '°C', min: 200, max: 1100, rosso: 950, dec: 0 },
   spegni: 0.38, accendi: 0.55,        // s del cambio di grandezza: lo schermino si spegne piano e si riaccende con quella nuova (v0.293)
@@ -100,6 +102,11 @@ const TACH_MANO = {
 // frazione 0-1 della scala per la lancetta di un manometrino (boost: fondo scala dalla pressione del turbo)
 function tachManoFraz(id, v, tune) {
   const M = TACH_MANO[id] || TACH_MANO.acqua, tm = (tune && tune.max) || 1;
+  if (M.punti) {
+    const P = M.punti; if (v <= P[0][0]) return 0;
+    for (let i = 1; i < P.length; i++) if (v <= P[i][0]) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (v - P[i - 1][0]) / (P[i][0] - P[i - 1][0]);
+    return 1;
+  }
   const max = id === 'boost' ? Math.max(0.6, tm * 1.35) : M.max;
   return Math.max(0, Math.min(1, (v - M.min) / (max - M.min)));
 }
@@ -356,11 +363,12 @@ function tachAutonomia(litri, riserva, km) {
     // scala, zona rossa, arco del valore
     cx.lineCap = 'round'; cx.lineWidth = 3;
     cx.beginPath(); cx.arc(x, y, r, a0, a1); cx.strokeStyle = 'rgba(255,255,255,.09)'; cx.stroke();
-    if (rosso !== null && rosso !== undefined) { const fr = Math.max(0, Math.min(1, (rosso - M.min) / (max - M.min))); cx.beginPath(); cx.arc(x, y, r, aa(fr), a1); cx.strokeStyle = 'rgba(255,60,60,.35)'; cx.stroke(); }
+    if (rosso !== null && rosso !== undefined) { const fr = tachManoFraz(id, rosso, tune); cx.beginPath(); cx.arc(x, y, r, aa(fr), a1); cx.strokeStyle = 'rgba(255,60,60,.35)'; cx.stroke(); }
+    if (M.caldo) { cx.beginPath(); cx.arc(x, y, r, aa(tachManoFraz(id, M.caldo, tune)), aa(tachManoFraz(id, rosso, tune))); cx.strokeStyle = 'rgba(255,180,70,.22)'; cx.stroke(); }
     if (M.basso) { const fb = (M.basso - M.min) / (max - M.min); cx.beginPath(); cx.arc(x, y, r, a0, aa(fb)); cx.strokeStyle = 'rgba(255,60,60,.35)'; cx.stroke(); }
     if (acceso && f > 0.004) {
       const inRosso = (rosso !== null && rosso !== undefined && v >= rosso) || (M.basso && v < M.basso && id === 'oilP' && v > 0.05);
-      const cn = inRosso ? '#ff4d4d' : id === 'boost' ? '#b38bff' : '#2ee6ff';
+      const cn = inRosso ? '#ff4d4d' : M.caldo && v >= M.caldo ? '#ffb347' : id === 'boost' ? '#b38bff' : '#2ee6ff';
       cx.beginPath(); cx.arc(x, y, r, a0, aa(f)); cx.strokeStyle = sev > 0.02 ? allS : cn; cx.shadowColor = cx.strokeStyle; cx.shadowBlur = 6; cx.stroke(); cx.shadowBlur = 0;
     }
     // lancetta

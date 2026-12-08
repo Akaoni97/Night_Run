@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.299**
+**Versione attuale: v0.300**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -328,3 +328,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.297 · 08/12/2026 · cognato · **Quantità di traffico in Sviluppatori**: nel riquadro «Traffico e polizia» un cursore 0-100 % (e pulsanti 0, 1, 10, 50, 100): 100 % il traffico normale del gioco, 0 % strada vuota, mai più del normale; si ricorda nel browser.
 - v0.298 · 08/12/2026 · cognato · **Contachilometri: manometrini fissi e la marcia in vetrina**: niente più manometrino che cambia grandezza, tutti in vista e fissi (a sinistra benzina tonda che si riempie dal basso, acqua e olio; a destra pressione dell'olio, scarico/turbina e turbo), la marcia nel suo riquadro col bordo che si accende; l'autonomia nella riga dell'ODO; arco dei giri e velocità come prima
 - v0.299 · 08/12/2026 · cognato · **Raffreddamento, differenziale saldato e frizione da drag**: da Luca Tuning il gruppo Raffreddamento (radiatore dell'acqua maggiorato o da gara, radiatore dell'olio normale o maggiorato) che tiene basse le temperature dei motori spinti; l'intercooler ora rinfresca davvero collettori e turbina (e un filo l'acqua) e lo dice; differenziale saldato e frizione da drag che non slitta mai per tutte le auto; il gruppo Altro si chiama Kit drag. In sospeso (52): wheelie bar vera
+- v0.300 · 08/12/2026 · cognato · **Temperature vere e quarto radiatore**: acqua e olio con un bilancio di calore come in un'auto (calore dalla potenza che fai adesso, radiatore che smaltisce con l'aria della corsa e la ventola, termostato a 88-96 °C): in crociera l'acqua sta sui 90 e dopo una tirata scende in fretta, a tavoletta un motore spinto col radiatore piccolo scalda; manometrini con 90 °C a metà e azzurri fino a 104; radiatori rivisti e il Kit raffreddamento completo (ausiliario, pompa elettrica, ventole sempre accese)

@@ -288,6 +288,8 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
   `tachMano`): turbo fisso (o acqua) + uno che gira; coi guai mostrano i problemi, lampeggiano ambra→rosso e, con più guai,
   l'ala e la mensola delle spie si scaldano di rosso. Spia nuova della turbina sulla mensola sinistra. Dalla v0.293 le
   lancette fanno il giro di prova all'accensione e i cambi di grandezza spengono e riaccendono piano lo schermino (`tachManoPasso`).
+- **Temperature vere** (`SIM_TH` in `sim.js`, v0.300): acqua e olio con un bilancio di calore (potenza di adesso contro radiatore,
+  aria della corsa, ventola, termostato 88-96 °C): crociera sui 90, motori spinti che scaldano solo tirando. Kit raffreddamento completo.
 - **Raffreddamento e pezzi da drag** (`SAL_PEZZI` in `salute.js`, v0.299): da Luca Tuning radiatore dell'acqua e dell'olio
   (gruppo Raffreddamento), differenziale saldato, frizione da drag; l'intercooler rinfresca collettori e turbina. Gruppo «Kit drag»
   (barre di reazione, wheelie bar). Da fare: wheelie bar vera disegnata e anti-wheelie (`SOSPESI.md`, 52).

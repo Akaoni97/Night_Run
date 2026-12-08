@@ -27,23 +27,24 @@ test('salute: stress, gravità, danno solo oltre soglia e problemi dal peggiore'
   assert.equal(salProblemi({ waterT: 90, oilT: 100, egt: 600, testata: 0.2 })[0].id, 'acqua');   // guarnizione andata: l'acqua resta in allarme anche fredda
 });
 
-function guida(stress, sec) {
+// fatt = quante volte i CV di serie fa il motore (il radiatore di serie è fatto per P0 = potenza di serie)
+function guida(fatt, sec, coolW = 1, coolO = 1) {
   const s = new E.SupraSim(), c = E.CARS.e36;
   const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
-  s.setCar(Object.assign({}, c.P)); s.P.fwd = !!c.fwd; s.P.rearW = c.driveW; s.setTune(c.params(sel).sim);
-  s.saluteStress = stress; s.setIgnition(true);
+  s.setCar(Object.assign({}, c.P)); s.P.fwd = !!c.fwd; s.P.rearW = c.driveW; s.setTune(Object.assign(c.params(sel).sim, { coolW, coolO }));
+  s.saluteP0 = s.estimatePeak().cv * 0.7355 / fatt; s.saluteStress = fatt > 1 ? 2 : 0; s.setIgnition(true);
   for (let t = 0; t < 3; t += H) { s.setStarter(t < 1.2); s.update(H); s.events.length = 0; }
-  s.shift(1); let max = 0;
+  s.waterT = 90; s.oilT = 95; s.shift(1); let max = 0;
   for (let t = 0; t < sec; t += H) {
-    s.in.thr = 1; const P = s.P, g = s.gear;
-    if (g >= 1 && g < 3 && !s.shiftSeq && s.rpm > P.limiter * 0.92) s.shift(g + 1);
+    const P = s.P, g = s.gear, kmh = s.v * 3.6; s.in.thr = 1; s.in.brake = kmh > 200 ? 0.5 : 0;   // tavoletta, frenando per restare in tiro
+    if (g >= 1 && g < 5 && !s.shiftSeq && s.rpm > P.limiter * 0.92) s.shift(g + 1);
     s.update(H); s.events.length = 0; max = Math.max(max, s.waterT);
   }
-  return { acqua: max, olio: s.oilT, egt: s.egt };
+  return { acqua: max, olio: s.oilT, egt: s.egt, s };
 }
 
 test('salute: di serie a gas pieno resta tranquilla, un motore tirato oltre il doppio scalda in un paio di minuti', () => {
-  const a = guida(0, 120), b = guida(2, 120);
+  const a = guida(1, 120), b = guida(2.5, 120);
   assert.ok(a.acqua < SAL.acqua.avviso, `di serie acqua ${a.acqua.toFixed(1)}`);
   assert.ok(b.acqua > SAL.acqua.avviso, `tirato acqua ${b.acqua.toFixed(1)}`);
   assert.ok(b.egt > a.egt + 200, `scarico ${a.egt.toFixed(0)} → ${b.egt.toFixed(0)}`);
@@ -130,28 +131,45 @@ test('pezzi nuovi da Luca (v0.299): radiatori acqua e olio, differenziale saldat
   const E2 = new Function(src2 + ';return { CARS, SupraSim }')();
   for (const [id, c] of Object.entries(E2.CARS)) {
     if (!c.tuning || typeof c.params !== 'function') continue;
-    assert.ok(c.tuning.radiatore && c.tuning.radiatore.items.length === 3, `${id}: radiatore`);
+    assert.ok(c.tuning.radiatore && c.tuning.radiatore.items.length === 4, `${id}: radiatore`);
     assert.ok(c.tuning.radolio && c.tuning.radolio.items.length === 3, `${id}: radiatore dell'olio`);
     if (c.tuning.final) assert.ok(c.tuning.final.items.some((x) => x.sim.diff === 'saldato'), `${id}: saldato`);
     if (c.tuning.clutch) { const d = c.tuning.clutch.items.find((x) => x.id === 'drag'), o = c.tuning.clutch.items[0]; assert.ok(d && d.sim.clutch >= o.sim.clutch * 6, `${id}: frizione da drag`); }
     const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
     const p = c.params(sel).sim; assert.equal(p.coolW, 1); assert.equal(p.coolO, 1);
-    assert.equal(c.params(Object.assign({}, sel, { radiatore: 'gara', radolio: 'olio2' })).sim.coolW, 1.6);
+    assert.equal(c.params(Object.assign({}, sel, { radiatore: 'gara', radolio: 'olio2' })).sim.coolW, 1.7);
+    assert.equal(c.params(Object.assign({}, sel, { radiatore: 'kit' })).sim.fanSempre, true);
   }
-  // il radiatore da gara tiene l'acqua di un motore tirato fuori dalla protezione
-  const giro = (coolW, coolO) => {
-    const s = new E2.SupraSim(), c = E2.CARS.e36;
-    const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
-    s.setCar(Object.assign({}, c.P)); s.P.fwd = !!c.fwd; s.P.rearW = c.driveW; s.setTune(Object.assign(c.params(sel).sim, { coolW, coolO }));
-    s.saluteStress = 2; s.setIgnition(true);
-    for (let t = 0; t < 3; t += H) { s.setStarter(t < 1.2); s.update(H); s.events.length = 0; }
-    s.shift(1); let w = 0, o = 0;
-    for (let t = 0; t < 150; t += H) { s.in.thr = 1; if (s.gear >= 1 && s.gear < 3 && !s.shiftSeq && s.rpm > s.P.limiter * 0.92) s.shift(s.gear + 1); s.update(H); s.events.length = 0; w = Math.max(w, s.waterT); o = Math.max(o, s.oilT); }
-    return { w, o };
-  };
-  const a = giro(1, 1), b = giro(1.6, 1.75);
-  assert.ok(a.w > SAL.protezione.acqua && b.w < SAL.protezione.acqua, `acqua ${a.w.toFixed(1)} → ${b.w.toFixed(1)}`);
-  assert.ok(b.o < a.o - 5, `olio ${a.o.toFixed(1)} → ${b.o.toFixed(1)}`);
+  // il kit di raffreddamento tiene l'acqua di un motore da due volte e mezza fuori dalla protezione, quello di serie no
+  const x = guida(2.5, 120), y = guida(2.5, 120, 2.1, 1.9);
+  assert.ok(x.acqua > SAL.protezione.acqua && y.acqua < SAL.protezione.acqua, `acqua ${x.acqua.toFixed(1)} → ${y.acqua.toFixed(1)}`);
+  assert.ok(y.olio < x.olio - 10, `olio ${x.olio.toFixed(1)} → ${y.olio.toFixed(1)}`);
   const off = readFileSync(new URL('../officina.js', import.meta.url), 'utf8');
   assert.ok(off.includes("nome: 'Raffreddamento', cats: ['radiatore', 'radolio']") && off.includes("nome: 'Kit drag'"));
+});
+
+test('temperature come in un\'auto vera (v0.300): acqua sui 90 in crociera, calda che scende a 100 all\'ora, olio che segue', () => {
+  // di serie, in 4ª a 100 all'ora per due minuti: acqua tra 86 e 95 (termostato), olio poco sopra
+  const crociera = (fatt, coolW, w0) => {
+    const s = new E.SupraSim(), c = E.CARS.e36;
+    const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
+    s.setCar(Object.assign({}, c.P)); s.P.fwd = !!c.fwd; s.P.rearW = c.driveW; s.setTune(Object.assign(c.params(sel).sim, { coolW }));
+    s.saluteP0 = s.estimatePeak().cv * 0.7355 / fatt; s.setIgnition(true);
+    for (let t = 0; t < 3; t += H) { s.setStarter(t < 1.2); s.update(H); s.events.length = 0; }
+    s.waterT = w0; s.oilT = w0 + 15; s.shift(1); const w = [];
+    for (let t = 0; t < 150; t += H) {
+      const kmh = s.v * 3.6; s.in.thr = kmh < 100 ? (t < 20 ? 0.6 : 0.3) : 0.1;
+      if (s.gear >= 1 && s.gear < 4 && !s.shiftSeq && s.rpm > 4500) s.shift(s.gear + 1);
+      s.update(H); s.events.length = 0; if (Math.abs(t % 30) < H) w.push(s.waterT);
+    }
+    return { w, fine: s.waterT, olio: s.oilT };
+  };
+  const a = crociera(1, 1, 75);
+  assert.ok(a.fine > 83 && a.fine < 95, `di serie da fredda: ${a.fine.toFixed(1)}`);
+  assert.ok(a.olio > a.fine && a.olio < a.fine + 20, `olio ${a.olio.toFixed(1)}`);
+  const b = crociera(2.5, 1.7, 112);   // motore spinto, radiatore da gara, acqua calda: in crociera deve scendere
+  assert.ok(b.w[1] < b.w[0] && b.w[2] < b.w[1] && b.fine < 95, `scende: ${b.w.map((x) => x.toFixed(1)).join(' → ')}`);
+  // i manometrini: 90 °C a metà scala, azzurro fino a 104
+  const { tachManoFraz, TACH_MANO } = require('../tachimetro.js');
+  assert.ok(Math.abs(tachManoFraz('acqua', 90) - 0.5) < 0.02 && TACH_MANO.acqua.caldo === 104);
 });

@@ -33,7 +33,6 @@ const SAL = {
   fumoUsura: 3,                                            // usura × finché esce fumo
   olioConsumo: 1 / 1500,                                   // olio consumato al secondo con l'olio bollente al massimo
   battito: 1 / 400,                                        // salute del blocco persa al secondo col battito pieno
-  ventola: { on: 99, off: 95, dopo: 20 },                  // °C accensione / spegnimento, s che gira ancora a motore spento
   turboTimer: { egt: 620, danno: 0.04 },                   // spegnere con la turbina oltre questi °C: salute persa (× quanto oltre / 300)
   avvio: { blocco: 0.6, s: 2.5 },                          // sbuffata azzurrina all'avvio con le fasce segnate
   clima: { pioggia: 0.3, galleria: 0.25 },                 // raffreddamento in più col bagnato, in meno in galleria
@@ -81,13 +80,14 @@ function salSintomi(d) {
 const SAL_PEZZI = {
   radiatore: { label: 'Radiatore dell\'acqua', items: [
     { id: 'oem', price: 0, km: 0, brand: '—', name: 'Originale', coolW: 1, note: 'Fatto per il motore di serie. Se il motore fa molti più cavalli, tirando a lungo l\'acqua sale fino a farlo bollire.' },
-    { id: 'alu', price: 700, km: 15, brand: 'Mishimoto', name: 'Radiatore maggiorato in alluminio', coolW: 1.3, note: 'Più grande e tutto in alluminio: l\'acqua resta più bassa di una decina di gradi a gas pieno. Ci vuole molto di più per farla bollire (vapore dal cofano, motore che singhiozza) o per far intervenire la protezione.' },
-    { id: 'gara', price: 1600, km: 35, brand: 'Setrab', name: 'Radiatore da gara con ventole elettriche', coolW: 1.6, note: 'Doppio passaggio e due ventole che tirano sempre: anche un motore molto spinto resta fuori dalla zona critica nei tiri lunghi. È il pezzo da avere se togli la protezione motore.' },
+    { id: 'alu', price: 700, km: 15, brand: 'Mishimoto', name: 'Radiatore maggiorato in alluminio', coolW: 1.35, note: 'Più grande e tutto in alluminio: l\'acqua resta più bassa di una decina di gradi a gas pieno. Ci vuole molto di più per farla bollire (vapore dal cofano, motore che singhiozza) o per far intervenire la protezione.' },
+    { id: 'gara', price: 1600, km: 35, brand: 'Setrab', name: 'Radiatore da gara a doppio passaggio', coolW: 1.7, note: 'Più spesso, a doppio passaggio: smaltisce il 70 % di calore in più. Un motore che fa una volta e mezza i cavalli di serie a tavoletta resta sotto i 100 °C; in crociera l\'acqua torna giù in fretta.' },
+    { id: 'kit', price: 2900, km: 50, brand: 'Setrab', name: 'Kit raffreddamento completo', coolW: 2.1, fan: true, note: 'Radiatore da gara, radiatore ausiliario davanti alla ruota, pompa dell\'acqua elettrica e due ventole elettriche sempre accese: raffredda anche da fermo e nel traffico. Per i motori che fanno il doppio di serie e oltre, e per chi toglie la protezione.' },
   ] },
   radolio: { label: 'Radiatore dell\'olio', items: [
     { id: 'no', price: 0, km: 0, brand: '—', name: 'Niente radiatore dell\'olio', coolO: 1, note: 'L\'olio si raffredda solo nella coppa. Con tanti cavalli in più, tirando a lungo scalda: perde pressione, le punterie ticchettano e si consuma.' },
-    { id: 'olio', price: 550, km: 12, brand: 'Setrab', name: 'Radiatore dell\'olio', coolO: 1.4, note: 'Un radiatorino davanti con il suo filtro: l\'olio resta più basso di una ventina di gradi. Pressione stabile, niente ticchettio, l\'olio dura.' },
-    { id: 'olio2', price: 1100, km: 30, brand: 'Mocal', name: 'Radiatore dell\'olio maggiorato con termostato', coolO: 1.75, note: 'Più grande, con il termostato che lo apre solo a motore caldo: l\'olio non arriva più a scaldare neanche con i motori più spinti, e il blocco si consuma meno.' },
+    { id: 'olio', price: 550, km: 12, brand: 'Setrab', name: 'Radiatore dell\'olio', coolO: 1.5, note: 'Un radiatorino davanti con il suo filtro: l\'olio resta più basso di una ventina di gradi. Pressione stabile, niente ticchettio, l\'olio dura.' },
+    { id: 'olio2', price: 1100, km: 30, brand: 'Mocal', name: 'Radiatore dell\'olio maggiorato con termostato', coolO: 1.9, note: 'Più grande, con il termostato che lo apre solo a motore caldo: l\'olio non arriva più a scaldare neanche con i motori più spinti, e il blocco si consuma meno.' },
   ] },
   saldato: { id: 'saldato', price: 300, km: 8, brand: 'Officina', name: 'Differenziale saldato', note: 'I satelliti saldati: le due ruote girano sempre insieme, in partenza non ne pattina mai una sola e tutta la coppia va a terra. Costa poco, ma saltella di più (wheel hop) e consuma le gomme.' },
   drag: { id: 'drag', price: 3800, km: 45, brand: 'Tilton', name: 'Frizione da drag a tre dischi', note: 'Tre dischi sinterizzati: non slitta mai, a nessuna coppia. Attacca come un interruttore: partenze secche, cambiate che non perdono niente. Pedale durissimo.' },
@@ -98,7 +98,7 @@ const SAL_PEZZI = {
     const c = CARS[id];
     if (!c || !c.tuning || typeof c.params !== 'function' || c.tuning.radiatore) continue;
     const $ = (p) => Math.round(p * (c.priceK || 1) / 10) * 10, T = c.tuning;
-    const cat = (k) => ({ label: SAL_PEZZI[k].label, items: SAL_PEZZI[k].items.map((x) => ({ id: x.id, price: $(x.price), km: x.km, brand: x.brand, name: x.name, note: x.note, sim: { coolW: x.coolW, coolO: x.coolO }, dsp: {} })) });
+    const cat = (k) => ({ label: SAL_PEZZI[k].label, items: SAL_PEZZI[k].items.map((x) => ({ id: x.id, price: $(x.price), km: x.km, brand: x.brand, name: x.name, note: x.note, sim: { coolW: x.coolW, coolO: x.coolO, fanSempre: !!x.fan }, dsp: {} })) });
     T.radiatore = cat('radiatore'); T.radolio = cat('radolio');
     if (T.final && T.final.items && T.final.items[0] && !T.final.items.some((x) => x.id === 'saldato')) {
       const o = T.final.items[0], S = SAL_PEZZI.saldato;
@@ -114,7 +114,7 @@ const SAL_PEZZI = {
       const r = p0(sel, adj), s = sel || {};
       const w = SAL_PEZZI.radiatore.items.find((x) => x.id === s.radiatore) || SAL_PEZZI.radiatore.items[0];
       const o = SAL_PEZZI.radolio.items.find((x) => x.id === s.radolio) || SAL_PEZZI.radolio.items[0];
-      r.sim.coolW = w.coolW; r.sim.coolO = o.coolO;
+      r.sim.coolW = w.coolW; r.sim.coolO = o.coolO; r.sim.fanSempre = !!w.fan;
       return r;
     };
   }
@@ -161,8 +161,8 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     // clima: la pioggia raffredda, la galleria scalda
     sim.saluteRaff = 1 + SAL.clima.pioggia * Math.min(1, sim.wet || 0) - (tunnel() ? SAL.clima.galleria : 0);
     // ventola: parte con l'acqua calda, a motore spento gira ancora un po'
-    if (sim.waterT > SAL.ventola.on) ventolaT = SAL.ventola.dopo; else if (sim.running && sim.waterT < SAL.ventola.off) ventolaT = 0; else if (!sim.running) ventolaT = Math.max(0, ventolaT - dt);
-    ventola = ventolaT > 0 ? 1 : 0;
+    ventola = sim.fan ? 1 : 0;   // la ventola la decide sim.js (SIM_TH: 99/95 °C, col kit sempre accesa, 20 s dopo lo spegnimento)
+    sim.saluteP0 = cvSerie(game.car) * 0.7355 || undefined;   // kW di serie: dimensiona il radiatore di serie (sim.js)
     // spegnendo con la turbina rovente (turbo timer) e accendendo con le fasce segnate (sbuffata azzurrina)
     if (giravaPrima && !sim.running && turbo && egtV > SAL.turboTimer.egt) {
       m.turbina = Math.max(0, m.turbina - SAL.turboTimer.danno * Math.min(2, (egtV - SAL.turboTimer.egt) / 300));
@@ -184,7 +184,7 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
       if (caldo) prot = 1; else if (fresco) prot = 0;
       sint = { acqua: 0, egt: 0, olio: 0, pw: 1 };
     } else { prot = 0; sint = salSintomi({ waterT: sim.waterT, oilT: sim.oilT, egt: egtV, turbo }); }
-    sim.saluteStress = stress * (prot ? P.stress : 1);
+    sim.saluteStress = stress * (prot ? P.stress : 1); sim.saluteProt = !!prot;
     const fuma = sint.acqua > 0.15 || sint.egt > 0.15;
     // singhiozzi con l'acqua bollente: vuoti brevi sempre più fitti
     const SG = SAL.singhiozzi;
