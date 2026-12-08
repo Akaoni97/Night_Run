@@ -341,7 +341,7 @@ const telThreads = (km) => {
 
   window.telefono = {
     install: (app) => { const t = T(); t.apps[app] = { st: 'ok' }; render(); },      // per provare o per la storia: l'app c'è subito, senza cartellone
-    open: () => setOpen(true), close: () => setOpen(false), get isOpen() { return ST.on; }, ring,
+    open: () => setOpen(true), apri: (id) => { setOpen(true); open(id); }, close: () => setOpen(false), get isOpen() { return ST.on; }, ring,
     setAtto: (n) => { ST.atto = n === null || n === undefined ? null : n; render(); },   // per provare: 0, 1, 2; senza argomento torna ai km
     sms: (from, text, o = {}) => { TEL_SMS.push(Object.assign({ from, text, km: km() }, o)); toast(from, text, o.bad); refreshBtn(); },
     // app di altri file: icona (svg a tratto 24×24), colore, numerino, schermata (render → html), after(schermo), click(dataset)

@@ -175,6 +175,7 @@ function nosTempo(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60)
   window.NightNos = {
     NOS,
     get montato() { const n = stato(); return !!(n && n.cap > 0); },
+    stato,   // per l'app OBD (obd.js, v0.313)
     tasto(on) { premuto = !!on; },
     get fiamma() { return fiamma; },
     get spurgo() { return spurgo; },

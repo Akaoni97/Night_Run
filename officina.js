@@ -310,7 +310,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(); return; }
       const g = e.target.closest('[data-grp]'); if (g) { grp = g.dataset.grp; render(); return; }
       const i = e.target.closest('[data-i]'); if (i) { open[i.dataset.i] = !open[i.dataset.i]; render(); return; }
-      const ec = e.target.closest('[data-ecu-buy], [data-lim-buy], [data-ecu-mappa], [data-ecu-k], [data-ecu-rit], [data-ecu-step], [data-ecu-clear], [data-ecu-play], [data-ecu-prot]');
+      const ec = e.target.closest('[data-ecu-buy], [data-lim-buy], [data-ecu-mappa], [data-ecu-k], [data-ecu-rit], [data-ecu-step], [data-ecu-clear], [data-ecu-play], [data-ecu-prot], [data-ecu-obd]');
       const nb = e.target.closest('[data-nos-colpo], [data-nos-ricarica]');   // riquadro del NOS (nos.js)
       if (nb && window.NightNos) { if (!nb.disabled && NightNos.click(nb, ctx)) render(); return; }   // scheda Centralina (centralina.js)
       if (ec && window.NightCentralina) { if (!ec.disabled && NightCentralina.click(ec, ctx)) render(); return; }

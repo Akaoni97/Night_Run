@@ -651,7 +651,7 @@
     const sync = nuovo && s.fpop !== undefined, chiedi = (style) => { if (!evMode && sync && window.nightRun && nightRun.askPop) nightRun.askPop(style !== 'burble' && style !== 'tuner' && style !== 'mitraglia' && style !== 'super'); };
     const spawn = (style, forza, daBotto, kind) => {
       if (nuovo && style !== 'torch' && FIAMME_TIPI.includes(style)) {
-        if (this.scenaNuova(st, style, { R, tier, pal: this.flamePal || fiammaPalTipo(style, kit, R(), s.fcol), forza, scala: (kit && kit.scala || 1) * (st.evK ?? (0.72 + 0.5 * Math.min(1, s.frpm === undefined ? 0.6 : s.frpm))), kind: kind || s.fkind, pref: typeof fiammaPref === 'function' ? fiammaPref(kit, style, kind || s.fkind) : null })) { st.fstyle = 'scena'; if (!daBotto) chiedi(style); }
+        if (this.scenaNuova(st, style, { R, tier, pal: this.flamePal || fiammaPalTipo(style, kit, R(), s.fcol), forza, scala: (s.fLen || 1) * (kit && kit.scala || 1) * (st.evK ?? (0.72 + 0.5 * Math.min(1, s.frpm === undefined ? 0.6 : s.frpm))), kind: kind || s.fkind, pref: typeof fiammaPref === 'function' ? fiammaPref(kit, style, kind || s.fkind) : null })) { st.fstyle = 'scena'; if (!daBotto) chiedi(style); }
         return;
       }
       if (style === 'torch' || (style === 'big' && (kit ? kit.id === 'ossidrica' : tier >= 2))) {                    // ossidrica: breve, rapida, con scintille incandescenti

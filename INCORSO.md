@@ -10,4 +10,3 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
-| cognato (Claude) | Diagnosi al posto di MAPPA nel cruscotto, presa OBD da Luca e app OBD (melodia del limitatore, lunghezza della fiammata) | `diagnosi.js`, `obd.js` (nuovi), `index.html`, `centralina.js`, `effetti2d.js` | 08/12/2026 |

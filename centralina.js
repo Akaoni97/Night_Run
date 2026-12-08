@@ -346,6 +346,8 @@ const NightCentralina = (() => {
         + `<div class="ecu-row"><button type="button" class="ecu-go${pr.attiva ? '' : ' sec'}" data-ecu-prot>${pr.comprata ? (pr.attiva ? 'Togli la protezione' : 'Rimetti la protezione') : 'Togli la protezione · € ' + fmt(pr.prezzo)}</button>`
         + `<small style="opacity:.75">${pr.comprata ? 'Già sbloccata su questa auto: la cambi gratis quando vuoi.' : 'Si paga una volta per auto, poi si toglie e si rimette gratis.'}</small></div></div>`;
     }
+    // ---- presa OBD (obd.js, v0.313): sblocca l'app OBD nel telefono
+    if (window.NightObd) h += NightObd.carta(ctx);
     h += '</div>';
     return h;
   }
@@ -373,6 +375,11 @@ const NightCentralina = (() => {
   function click(el, ctx) {
     const g = ctx.game, car = g.car, s = st(g, car);
     if (el.dataset.ecuBuy) { ctx.mount('ecu', el.dataset.ecuBuy); return true; }
+    if (el.dataset.ecuObd !== undefined && window.NightObd) {
+      const r = NightObd.compra(ctx);
+      if (!r.ok) { ctx.flash && ctx.flash(r.why || 'Non si può', 2); return false; }
+      salva(ctx); ctx.flash && ctx.flash('Presa OBD montata: nel telefono c\'è l\'app OBD', 2.4); return true;
+    }
     if (el.dataset.ecuProt !== undefined && window.NightSalute) {
       const r = NightSalute.protCambia();
       if (!r.ok) { ctx.flash && ctx.flash(r.why || 'Non si può', 2); return false; }
