@@ -10,3 +10,4 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
+| cognato (Claude) | AUTO 1 che segue i limiti (e libero a 200-220) e traffico senza zig-zag | `autoguida.js` (nuovo), `index.html`, `strada.js`, `game.js` | 08/12/2026 |
