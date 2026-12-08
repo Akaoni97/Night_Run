@@ -258,6 +258,7 @@ if (typeof VG_PLACE !== 'undefined') {
   const fmt = (n) => Number(n || 0).toLocaleString('it-IT', { maximumFractionDigits: 0 });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const UI = { tab: 0, sel: null };
+  const kmSalone = (g) => (g.s.vg && g.s.vg.dlTutte ? Infinity : (g.s.dist || 0) / 1000);   // come nella logica (v0.312: qui mancava, il pannello del salone si piantava)
 
   // ---------------------------------------------------------------- foto delle auto (il disegno con le ruote)
   const pics = {}, waiting = {};
