@@ -25,3 +25,4 @@ diario (`diaAdd`) e un tasto in Sviluppatori per provarlo; consigliato partire d
 5. **Olio vecchio che peggiora tutto**: con l'olio quasi finito la zona rossa rovina il motore più in fretta (il tagliando da Nico conta).
 6. **Cambio e trasmissione che cedono**: tanta coppia col cambio di serie gratta le marce; launch con gomme da drag può rompere un semiasse.
 7. **Fuorigiri nelle scalate sbagliate** (manuale): oltre il limitatore danno o valvole; prima controllare come si comporta oggi `sim.js`.
+8. **La protezione motore come scelta, non come pulsante facile/difficile**: quando taglia, la differenza si deve sentire subito (potenza che cala, suono, spia); quando la togli, il gioco deve farti capire cosa rischi. La barra del rischio di rottura serve proprio a farti alzare il piede *prima* che sia troppo tardi (da collegare bene: avvisi chiari quando sale, anche senza aprire la DIAGNOSI).
