@@ -28,7 +28,7 @@ test('rottura: maltrattandolo prima o poi si rompe, mai subito, e non sempre all
   assert.ok(tempi.every((t) => t !== null), 'prima o poi si rompe');
   assert.ok(Math.min(...tempi) >= ROT.minimo[0], 'mai prima del minimo: ' + Math.min(...tempi).toFixed(1));
   const media = tempi.reduce((a, b) => a + b, 0) / tempi.length;
-  assert.ok(media > 70 && media < 220, 'in media un paio di minuti di abuso pieno: ' + media.toFixed(0));
+  assert.ok(media > 120 && media < 320, 'in media tre-quattro minuti di abuso pieno (v0.304): ' + media.toFixed(0));
   assert.ok(Math.max(...tempi) - Math.min(...tempi) > 40, 'una sorpresa: i tempi cambiano tanto');
   // col motore già malandato arriva prima, in media
   const mal = []; for (let s = 1; s <= 40; s++) mal.push(quanto({ ...caldo, motore: 0.1 }, seme(s * 977)));

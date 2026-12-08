@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.303**
+**Versione attuale: v0.304**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -332,3 +332,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.301 · 08/12/2026 · cognato · **Turbina e bendaggi veri, consigli di Luca sulle temperature**: allarmi solo quando è caldo davvero (prima i pezzi rovinati tenevano l'allarme acceso anche a 60 °C o a 281 °C); turbina in allarme da 950 °C e rovinata sopra i 1000; acqua blu da fredda e ferma sui 90 anche tirando; calore del vano motore che sale nei tiri lunghi; quattro bendaggi (base, medio, racing, drag) nel reparto Turbo; radiatori ritarati; da Luca un avviso dice cosa scalda e dove rimediare. Con tutte le precauzioni un motore spinto regge ~5 minuti a tavoletta, senza si cuoce in uno
 - v0.302 · 08/12/2026 · cognato · **Temperature controllate su tutte le auto**: tutte le 38 auto di serie a tavoletta restano sui 90 di acqua, sotto i 112 di olio e sotto gli 840 di scarico (test fisso); con uno swap il motore arriva col suo raffreddamento e non sembra più un motore tirato
 - v0.303 · 08/12/2026 · cognato · **Il motore si rompe davvero**: senza protezione motore, tenendo a lungo acqua, olio o turbina nella zona rossa, prima o poi (a sorpresa, di rado) il motore si rompe in quattro modi: botto con silenzio e chiazza d'olio, bielle che battono, grippato, turbina che esplode; il pilota lo dice, non riparte più, carro attrezzi di Nico e Cambio motore in officina (costa tanto)
+- v0.304 · 08/12/2026 · cognato · **Il motore spinto scalda anche al limitatore**: in alto di giri a gas aperto il calore conta la potenza del motore preparato, non quella poca che esce al limitatore: V40 al massimo senza raffreddamento sui 120 °C in tre minuti e senza protezione si rompe tra 4 e 6 minuti; col raffreddamento giusto, a metà o di serie resta sui 90-100

@@ -18,10 +18,10 @@
 // ============================================================================
 const ROT = {
   // la zona rossa vera: da «da» (nessun rischio) a «pieno» (rischio pieno) per grandezza; l'abuso è il massimo dei tre
-  zona: { acqua: { da: 113, pieno: 122 }, olio: { da: 132, pieno: 145 }, egt: { da: 1000, pieno: 1080 } },   // egt dalla soglia di danno di salute.js (v0.301)
+  zona: { acqua: { da: 115, pieno: 126 }, olio: { da: 140, pieno: 156 }, egt: { da: 1030, pieno: 1100 } },   // egt dalla soglia di danno di salute.js (v0.301)
   gas: 0.5,                      // con meno gas di così (o motore al minimo) l'abuso non si accumula
-  minimo: [28, 55],              // s di abuso pieno prima che possa succedere (a caso tra i due, ogni volta diverso)
-  rate: 1 / 75,                  // dopo il minimo: probabilità al secondo ad abuso pieno (in media ~75 s in più)
+  minimo: [45, 75],              // s di abuso pieno prima che possa succedere (a caso tra i due, ogni volta diverso)
+  rate: 1 / 80,                  // dopo il minimo: probabilità al secondo ad abuso pieno (in media ~80 s in più). v0.304: V40 al massimo senza raffreddamento al limitatore si rompe tra 4 e 6,5 min (mediana 4,7)
   salute: 2,                     // col motore già malandato (game.maint().motore → 0) il rischio fino a ×(1 + salute)
   calo: 0.35,                    // s di abuso persi al secondo fuori dalla zona rossa (raffreddandosi si torna indietro piano)
   // le sequenze: t = secondi dall'inizio; muore = quando si spegne; pw = potenza che resta prima di morire (da 1 a pw)
