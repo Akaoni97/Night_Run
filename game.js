@@ -157,6 +157,8 @@ const INV = {
 // limite dell'autostrada e multe per eccesso di velocità (tolleranza del 5 %, almeno 5 km/h: la multa scatta da 137 km/h).
 // Scaglioni come il codice della strada: fino a 10 km/h oltre, da 10 a 40, da 40 a 60, oltre 60. null = niente multa.
 // v0.273: il limite cambia a tratti (limiti.js, `game.speedLimit()`); `lim` null = tratto libero, niente multa.
+// pausa del traffico dopo un cambio di corsia (v0.317, chiesto da Luca: niente auto che fanno destra-sinistra-destra): secondi
+const TRAF_PAUSA = { dopo: [5, 9], rinuncia: 2.5 };
 const GAME_SPEED_LIMIT = 130;
 function speedFine(kmh, lim = GAME_SPEED_LIMIT) {
   if (lim === null || !(lim > 0)) return null;
@@ -850,12 +852,13 @@ class StreetGame {
                 const dx = o.x - e.x, need = ((o.len || 4.6) + (e.len || 4.6)) / 2 + 3;
                 return dx > -(need + Math.max(0, (o.v || 0) - e.v) * 1.8) && dx < need + Math.max(0, e.v - (o.v || 0)) * 1.2;
               })());
-            if (ok) e.lane = e.to;
+            if (ok) { e.lane = e.to; e.yield = TRAF_PAUSA.dopo[0] + Math.random() * (TRAF_PAUSA.dopo[1] - TRAF_PAUSA.dopo[0]); }   // v0.317: poi resta lì un po'
+            else e.yield = Math.max(e.yield || 0, TRAF_PAUSA.rinuncia);
             e.to = 0;
           }
         }
-        else if (!(this.s.vg || (this.loc && this.loc.bg === 'highway')) && (rel > 30 || rel < -15) && Math.random() < dt * (lead || meAhead ? 0.5 : 0.05)) {
-          const to = e.lane + (e.lane === 1 ? 1 : e.lane === 3 ? -1 : Math.random() < 0.5 ? 1 : -1);
+        else if (!(this.s.vg || (this.loc && this.loc.bg === 'highway')) && (lead || meAhead) && !(e.yield > 0) && (rel > 30 || rel < -15) && Math.random() < dt * 0.5) {   // v0.317: in città cambia corsia solo se qualcuno lo rallenta
+          const to = e.lane + (e.lane === 1 ? 1 : e.lane === 3 ? -1 : (this.ents.some((o) => o !== e && o.kind === 'traffic' && o.lane === e.lane + 1 && Math.abs(o.x - e.x) < 25) ? -1 : 1));
           if (!this.ents.some((o) => o !== e && o.kind === 'traffic' && (o.lane === to || o.to === to) && Math.abs(o.x - e.x) < 14 + Math.abs(o.v - e.v) * 2)
             && !(Math.abs(this.laneZ - GAME_LANE_Z[to]) < 1.7 && Math.abs(d - e.x) < 22 + Math.abs(sim.v - e.v) * 2.5)) { e.to = to; e.sig = 1.6; }   // non ci taglia la strada
         }
@@ -902,7 +905,7 @@ class StreetGame {
       const lead = this.ents.filter((e) => moving(e) && e.lane === L && e.x - d > -2 && e.x - d < look && e.v < sim.v - 0.2).sort((a, b) => a.x - b.x)[0];
       if (lead && this.laneT === 0) {
         if (L < 3 && laneFree(L + 1, 6, 10)) { this.lane = L + 1; this.laneT = 1.4; }
-        else if (L > 1 && laneFree(L - 1, 6, 10)) { this.lane = L - 1; this.laneT = 1.4; }
+        else if (L > 1 && (lead.still || lead.v < 12) && laneFree(L - 1, 6, 10)) { this.lane = L - 1; this.laneT = 1.4; }   // a destra solo per un ostacolo fermo o lentissimo (v0.317)
       } else if (!lead && L > 1 && this.laneT === 0 && laneFree(L - 1, 10, 25 + sim.v * 1.2)) { this.lane = L - 1; this.laneT = 2.2; }
       // nessuno spazio: si accoda dietro a chi è più lento (frenata dolce, più decisa se si è vicini)
       this.blockBrake = 0;

@@ -140,11 +140,11 @@ function stCat(id) { for (const k in ST_CAT) if (ST_CAT[k].includes(id)) return 
       if (!this.inside && d > e.x && Math.abs(this.laneZ - GAME_LANE_Z[e.lane]) < 1.7 && !(D.t === 'distratto' && !(e.alertT > 0))) {   // il distratto non ti vede
         const g = d - e.x - ((e.len || 4.6) + 4.5) / 2; if (g < lgap) { lgap = g; lead = null; leadV = sim.v; meLead = true; }
       }
-      const want = e.vT || e.vBase || e.v, close = lgap < 60 + e.v * 1.5, slower = close && leadV < want - (heavy ? 0.4 : 1.5);
+      const want = e.vT || e.vBase || e.v, close = lgap < 60 + e.v * 1.5, slower = close && leadV < want - (heavy ? 0.4 : 2.5);   // v0.317: sorpassa per almeno 9 km/h di differenza (i pesanti anche per poco)
       // ostacolo fermo davanti (incidente, controllo): si sposta per tempo
       if (lead && lead.still && close && e.lane < (heavy ? 2 : 3) && free(e, e.lane + 1, 15, 35)) { e.to = e.lane + 1; e.sig = 0.8; continue; }
       // più lento davanti: sorpasso a sinistra, mai a destra
-      if (slower && e.lane < (heavy ? 2 : 3) && Math.random() < dt * (D.t === 'aggressivo' ? 2 : D.t === 'prudente' ? 0.5 : 0.9) && free(e, e.lane + 1, 20 + e.v * 0.3, 25)) {   // i pesanti non vanno in terza
+      if (slower && !(e.yield > 0) && e.lane < (heavy ? 2 : 3) && Math.random() < dt * (D.t === 'aggressivo' ? 2 : D.t === 'prudente' ? 0.5 : 0.9) && free(e, e.lane + 1, 20 + e.v * 0.3, 25)) {   // i pesanti non vanno in terza
         e.to = e.lane + 1; e.sig = D.t === 'aggressivo' ? 0.7 : 1.3; continue;
       }
       // aggressivo bloccato in corsia di sorpasso: si attacca, sfanala, e se dura ti supera a destra
@@ -154,10 +154,10 @@ function stCat(id) { for (const k in ST_CAT) if (ST_CAT[k].includes(id)) return 
           e.flashT = 0.9;
           if (meLead && !e.flashedMe) { e.flashedMe = true; this.fx.push({ k: 'flashed', id: e.id }); this.say('Uno attaccato dietro ti sfanala: in corsia di sorpasso si sorpassa', 'info'); }
         }
-        if (e.blockT > 7 && Math.random() < dt * 0.3 && free(e, 2, 12, 40)) { e.to = 2; e.sig = 0.5; e.blockT = 0; continue; }
+        if (e.blockT > 7 && !(e.yield > 0) && Math.random() < dt * 0.3 && free(e, 2, 12, 40)) { e.to = 2; e.sig = 0.5; e.blockT = 0; continue; }
       } else e.blockT = 0;
       // centralista: va in seconda corsia e ci resta
-      if (D.t === 'centralista') { if (e.lane === 1 && !slower && Math.random() < dt * 0.3 && free(e, 2, 15, 40)) { e.to = 2; e.sig = 1.6; } continue; }
+      if (D.t === 'centralista') { if (e.lane === 1 && !slower && !(e.yield > 0) && Math.random() < dt * 0.3 && free(e, 2, 15, 40)) { e.to = 2; e.sig = 1.6; } continue; }
       // tiene la destra: rientra quando a destra c'è spazio per un buon tratto e nessuno più lento da ripassare subito
       if (e.lane > 1 && !e.yield && Math.random() < dt * (D.t === 'prudente' ? 0.4 : 0.25) && free(e, e.lane - 1, 18, 50 + e.v)) {
         const r = this.ents.some((o) => mov(o) && o.lane === e.lane - 1 && o.x > e.x && o.x - e.x < 90 && o.v < want - 2);
