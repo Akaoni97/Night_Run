@@ -165,6 +165,12 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
       return (cv0Cache[car] = s.estimatePeak().cv || 0);
     } catch (e) { return 0; }
   }
+  // CV di serie del motore montato: con uno swap il motore arriva col suo raffreddamento, quindi vale quello del donatore
+  // se è più potente (v0.302: altrimenti un motore di serie da un'altra auto sembrava un motore tirato e scaldava sempre)
+  function cv0Di(car) {
+    const g = window.nightRun && window.nightRun.game, d = typeof offSwapOf === 'function' && g ? offSwapOf(g, car) : null;
+    return Math.max(cvSerie(car), d ? cvSerie(d) : 0);
+  }
   const avvisa = (id, testo, ogni = 60) => {
     const t = performance.now() / 1000; if (t - (msgT[id] || -1e9) < ogni) return;
     msgT[id] = t; const g = window.nightRun && window.nightRun.game; if (g && g.say) g.say(testo, 'info');
@@ -183,12 +189,12 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     const tn = sim.tune || {}, tc = tn.turbo || {};
     const key = [game.car, tn.pw, tc.max, sim.P && sim.P.limiter, sim.extraPw, tn.boostK].join('|');
     if (key !== cvKey) { cvKey = key; try { cvNow = sim.estimatePeak().cv; } catch (e) { cvNow = 0; } }
-    const stress = salStress(cvNow, cvSerie(game.car)), turbo = !!(tc.max > 0.05), egtV = sim.egt || 0;
+    const stress = salStress(cvNow, cv0Di(game.car)), turbo = !!(tc.max > 0.05), egtV = sim.egt || 0;
     // clima: la pioggia raffredda, la galleria scalda
     sim.saluteRaff = 1 + SAL.clima.pioggia * Math.min(1, sim.wet || 0) - (tunnel() ? SAL.clima.galleria : 0);
     // ventola: parte con l'acqua calda, a motore spento gira ancora un po'
     ventola = sim.fan ? 1 : 0;   // la ventola la decide sim.js (SIM_TH: 99/95 °C, col kit sempre accesa, 20 s dopo lo spegnimento)
-    sim.saluteP0 = cvSerie(game.car) * 0.7355 || undefined;   // kW di serie: dimensiona il radiatore di serie (sim.js)
+    sim.saluteP0 = cv0Di(game.car) * 0.7355 || undefined;   // kW di serie: dimensiona il radiatore di serie (sim.js)
     // spegnendo con la turbina rovente (turbo timer) e accendendo con le fasce segnate (sbuffata azzurrina)
     if (giravaPrima && !sim.running && turbo && egtV > SAL.turboTimer.egt) {
       m.turbina = Math.max(0, m.turbina - SAL.turboTimer.danno * Math.min(2, (egtV - SAL.turboTimer.egt) / 300));
@@ -320,7 +326,7 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     // il riquadro dei consigli in officina (officina.js): '' se il motore regge, altrimenti dove scalda e cosa montare
     consiglio(sim, car) {
       try {
-        const cv0 = cvSerie(car), cv = sim.estimatePeak().cv; if (!(cv0 > 0)) return '';
+        const cv0 = cv0Di(car), cv = sim.estimatePeak().cv; if (!(cv0 > 0)) return '';
         const tn = sim.tune || {}, turbo = !!(tn.turbo && tn.turbo.max > 0.05), icH = tn.ic ? tn.ic.heat : 1.5;
         const c = salConsiglio({ r: cv / cv0, coolW: tn.coolW || 1, coolO: tn.coolO || 1, bendSoak: tn.bendSoak || 0, bendEgt: tn.bendEgt || 0, icF: turbo ? Math.max(0, Math.min(1, 1 - icH / 1.5)) : 0, turbo });
         if (!c.subito.length && !c.dopo.length) return '';

@@ -192,3 +192,24 @@ test('consigli di Luca sulle temperature (v0.301): di serie niente, motore spint
   assert.equal(typeof salConsiglio, 'function');
   const { tachManoFraz } = require('../tachimetro.js'); assert.ok(tachManoFraz('egt', 281) < 0.2);
 });
+
+test('tutte le auto di serie (v0.302): a tavoletta per un minuto e mezzo acqua, olio e scarico restano fuori dagli allarmi', () => {
+  const src4 = src + '\n' + readFileSync(new URL('salute.js', dir), 'utf8');
+  const E4 = new Function(src4 + ';return { CARS, SupraSim }')();
+  const fuori = [];
+  for (const [id, c] of Object.entries(E4.CARS)) {
+    if (!c.tuning || typeof c.params !== 'function') continue;
+    const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
+    const s = new E4.SupraSim(); if (c.P) s.setCar(Object.assign({}, c.P)); s.P.fwd = !!c.fwd; s.P.rearW = c.driveW; s.setTune(c.params(sel).sim);
+    s.saluteP0 = s.estimatePeak().cv * 0.7355; s.setIgnition(true);
+    for (let t = 0; t < 2; t += 1 / 30) { s.setStarter(t < 1.2); s.update(1 / 30); s.events.length = 0; }
+    s.waterT = 88; s.oilT = 95; s.shift(1); const top = s.P.gears.length - 1; let w = 0, o = 0, e = 0;
+    for (let t = 0; t < 90; t += 1 / 30) {
+      s.in.thr = 1; s.in.brake = s.v * 3.6 > 170 ? 0.6 : 0;
+      if (s.gear >= 1 && s.gear < top && !s.shiftSeq && s.rpm > s.P.limiter * 0.92) s.shift(s.gear + 1);
+      s.update(1 / 30); s.events.length = 0; w = Math.max(w, s.waterT); o = Math.max(o, s.oilT); e = Math.max(e, s.egt);
+    }
+    if (w > SAL.acqua.avviso || o > SAL.olio.avviso || e > SAL.egt.avviso || w < 85) fuori.push(`${id}: acqua ${w.toFixed(0)}, olio ${o.toFixed(0)}, scarico ${e.toFixed(0)}`);
+  }
+  assert.deepEqual(fuori, []);
+});
