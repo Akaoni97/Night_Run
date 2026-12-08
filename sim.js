@@ -269,12 +269,12 @@ class SupraSim {
     this.oilT += ((this.running ? 90 + load * (14 + 12 * stress) / raff : 60) - this.oilT) * dt * 0.006;
     // collettore e turbina (gas di scarico): veloci a scaldare, di serie restano sotto i 900 °C anche tirati
     const turbo = !!(this.tune.turbo && this.tune.turbo.max > 0.05);
-    // v0.295: scalda in fretta, raffredda più piano (al minimo ci vogliono ~15-20 s per scendere: turbo timer di salute.js)
+    // v0.296: scalda in fretta, raffredda più piano (al minimo ci vogliono ~15-20 s per scendere: turbo timer di salute.js)
     const egtT = Math.min(1050, this.running ? 250 + loadN * (330 + (turbo ? 150 : 0) + 220 * stress) : 40);
     this.egt = (this.egt ?? 40) + (egtT - (this.egt ?? 40)) * dt * (this.running ? (egtT > (this.egt ?? 40) ? 0.12 : 0.05) : 0.03);
     const mt = this.tune.maint || {}, oilK = 0.35 + 0.65 * Math.min(1, (mt.oil ?? 1) / 0.25);
     const oilTarget = (this.running ? (this.oilT > 85 ? 0.9 : 1.4) + 4.0 * Math.min(1, this.rpm / 5500) : (this.starter ? 0.35 : 0)) * oilK;
-    this.oilP += (oilTarget * (this.saluteOilP ?? 1) - this.oilP) * Math.min(1, dt * 4);   // saluteOilP: olio bollente (salute.js, v0.295)
+    this.oilP += (oilTarget * (this.saluteOilP ?? 1) - this.oilP) * Math.min(1, dt * 4);   // saluteOilP: olio bollente (salute.js, v0.296)
     // temperatura delle gomme: scaldano con lo slittamento e con la frenata, raffreddano con l'aria
     // dischi: ricevono quasi tutta l'energia della frenata (capacità termica ~7 J/K per kg d'auto), l'aria li raffredda
     const BKt = this.tune.brakes || {};                                    // dischi più grossi: scaldano più piano e si raffreddano prima

@@ -86,7 +86,7 @@ test('manometrini: accensione 0 → massimo → 0 → valore e cambio di grandez
   assert.equal(tachManoFraz('acqua', 40), 0); assert.equal(tachManoFraz('acqua', 130), 1);
 });
 
-test('sintomi senza protezione (v0.295): acqua −10 %, turbina −20 % (aspirato −10 %), insieme −30 %, olio −5 %', () => {
+test('sintomi senza protezione (v0.296): acqua −10 %, turbina −20 % (aspirato −10 %), insieme −30 %, olio −5 %', () => {
   const { salSintomi } = require('../salute.js');
   const ok = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} invece di ${b}`);
   ok(salSintomi({ waterT: 95, oilT: 110, egt: 700, turbo: true }).pw, 1);

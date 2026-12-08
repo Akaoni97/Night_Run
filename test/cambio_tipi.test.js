@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 const dir = new URL('../', import.meta.url);
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'cars.js', 'samples.js'].map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const E = new Function(src + ';return { CARS, CAR_IDS, SupraSim, SIM_GB, TUNING, tuningParams, GB_TEMPI }')();
+const E = new Function(src + ';return { CARS, CAR_IDS, SupraSim, SIM_GB, TUNING, tuningParams, GB_TEMPI, gbState, gbGears, gbVtop }')();
 const H = 1 / 240;
 const drive = (s, sec, each) => { for (let t = 0; t < sec; t += H) { each?.(s, t); s.update(H); } };
 const serie = (c) => Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
@@ -66,4 +66,19 @@ test('cambi: con la frizione a pedale la cambiata la fai tu; la doppia frizione 
   const d = crea('v40', 'dct'); d.shift(1);
   drive(d, 3, (x) => { x.in.thr = 1; });
   assert.ok(d.running, 'motore acceso'); assert.ok(d.v * 3.6 > 30, 'parte: ' + (d.v * 3.6).toFixed(0) + ' km/h');
+});
+
+test('cambi: da corsa e doppia frizione si regolano marcia per marcia e l\'ultima arriva a 400 km/h al limitatore (v0.295)', () => {
+  for (const id of ['golf', 'e30', 'v40', 'panda141']) {
+    const c = E.CARS[id]; if (!c) continue;
+    for (const gb of ['race', 'dct']) {
+      const it = c.tuning.gearbox.items.find((x) => x.id === gb), st = E.gbState(it, null), n = it.gb.base.length - 1;
+      assert.equal(st.mode, 'each', `${id} ${gb}: regolabile marcia per marcia`);
+      assert.equal(n, gb === 'race' ? 6 : 7);
+      const gr = st.mul.map((m, i) => (i === n ? st.min : m)), g = E.gbGears(it, { gr }), sel = Object.assign(serie(c), { gearbox: gb });
+      assert.deepEqual(c.params(sel, { gr }).sim.gears, g, `${id} ${gb}: i rapporti arrivano alla fisica`);
+      const v = E.gbVtop(c.P, g); assert.ok(v >= 395 && v <= 410, `${id} ${gb}: ultima al limitatore ${v.toFixed(0)} km/h`);
+      assert.deepEqual(c.params(sel, { gr }).sim.gears.slice(1, n), c.params(sel, null).sim.gears.slice(1, n), `${id} ${gb}: le altre marce non si muovono`);
+    }
+  }
 });

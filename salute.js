@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================================
-//  Night Run · La salute del motore (v0.292, sintomi e protezione v0.295; dopo game.js e prima di tachimetro.js)
+//  Night Run · La salute del motore (v0.292, sintomi e protezione v0.296; dopo game.js e prima di tachimetro.js)
 //  Il calore lo fa sim.js (acqua, olio, collettore/turbina: waterT, oilT, egt); qui si decide quanto è spinto il motore
 //  e cosa succede se lo tieni troppo caldo. Leggero, alla BeamNG ma in piccolo, il motore non muore mai.
 //  - stress (sim.saluteStress): 0 sulle auto di serie o quasi, cresce coi CV in più rispetto a quelli di serie.

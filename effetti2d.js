@@ -704,7 +704,7 @@
     if (s.running) emit('ePuff', s.rpm < 1500 ? 2.5 : 0.7, () => this.parts.push({ k: 'puff', m: mOf(rx), y: exY, vy: -5, r: 1.5 + R(), life: 1, dx: v * PPM * 0.3 - 12, v: (R() * 3) | 0 }));
     // motore rovinato (salute.js, v0.292): vapore bianco (guarnizione), fumo azzurrino (fasce) o scuro (turbina) dallo scarico
     if (s.running && s.fumo) emit('eFumo', s.fumo.n * (low ? 5 : 11), () => this.parts.push({ k: s.fumo.tipo, m: mOf(rx - 2), y: exY, vy: -6 - R() * 4, dx: v * PPM * 0.3 - 14, r: 2 + R() * 1.5, gr: 10, a: 0.38, life: 1, v: (R() * 3) | 0 }));
-    // acqua bollente (salute.js, v0.295): vapore bianco dal cofano, anche un po' dopo aver spento
+    // acqua bollente (salute.js, v0.296): vapore bianco dal cofano, anche un po' dopo aver spento
     if ((s.fumoCofano || 0) > 0.05 && GE && GE.head) emit('eCofano', s.fumoCofano * (low ? 7 : 15), () => this.parts.push({ k: 'steam', m: mOf(left + (GE.head[0] - 10 - R() * 18) * k), y: top + (GE.head[1] - 6) * k, vy: -14 - R() * 10, dx: v * PPM * 0.12, r: 2 + R() * 2, gr: 13, a: 0.4, life: 1, v: (R() * 3) | 0 }));
     // auto molto danneggiata: vapore dal cofano, fumo nero quando è quasi distrutta
     const dmg = s.damage || 0;

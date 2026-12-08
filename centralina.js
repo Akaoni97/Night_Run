@@ -337,7 +337,7 @@ const NightCentralina = (() => {
     h += '</div>';
     // ---- limitatore e launch: giri, discesa, durata, launch (il riquadro della pagina che index.html presta, v0.256 di Nico)
     if (extra) h += `<div class="ecu-card" style="--c:#9fb4ff"><div class="ecu-t"><i>04</i>Giri del limitatore e launch</div><p class="ecu-p">A che giri taglia, di quanto scende, quanto dura il taglio e a che giri tiene il launch. Gratis: sono solo numeri.</p>${extra}</div>`;
-    // ---- protezione motore (salute.js, v0.295): di serie accesa; la disattivazione si compra una volta, poi si cambia gratis
+    // ---- protezione motore (salute.js, v0.296): di serie accesa; la disattivazione si compra una volta, poi si cambia gratis
     if (window.NightSalute && NightSalute.prot) {
       const pr = NightSalute.prot();
       h += `<div class="ecu-card" style="--c:#ff7a45"><div class="ecu-t"><i>05</i>Protezione motore<em>${pr.attiva ? 'attiva' : 'tolta'}</em></div>`

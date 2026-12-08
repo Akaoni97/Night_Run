@@ -281,7 +281,7 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
   le auto di serie restano tranquille, un motore tirato oltre il doppio a gas pieno scalda in 1-2 minuti. Oltre le soglie (`SAL`)
   si rovinano piano testata, turbina e blocco (`maint.testata/turbina/blocco`): poca potenza in meno, vapore o fumo, battito in
   testa, spie. Il motore non muore mai. Di serie la **protezione motore** toglie il 25 % un filo prima delle zone critiche (niente fumo né usura);
-  da Luca Tuning, carta 05 della Centralina, si toglie (400 € una volta per auto, v0.295): allora acqua bollente = vapore dal cofano,
+  da Luca Tuning, carta 05 della Centralina, si toglie (400 € una volta per auto, v0.296): allora acqua bollente = vapore dal cofano,
   singhiozzi, −10 %; turbina rovente = fumata, collettori incandescenti, pressione che va e viene, −20 % (si sommano); olio bollente =
   pressione giù, ticchettio; battito in testa; usura ×3 col fumo. Per tutti: ventola, turbo timer, sbuffata azzurrina all'avvio.
   Si ripara con la **Revisione motore** da Nico (650 €). Nel contachilometri l'ala destra ha **due manometrini** (`TACH_MANO`,
