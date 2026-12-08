@@ -609,6 +609,7 @@ class SupraSim {
       this.pipeP += (cap - this.pipeP) * Math.min(1, h / TB.fill);
       // tremolio: la capsula della wastegate «cerca» il target, un paio di centesimi di bar
       if (this.wg > 0.05 && B > 0) { this.tbRip = (this.tbRip || 0) * (1 - h * 9) + (Math.random() - 0.5) * h * 9; this.pipeP += this.tbRip * B * TB.rip * this.wg * h * 60; }
+      if (tc.picco > 0 && this.pipeP > tc.picco) this.pipeP = tc.picco;   // Drag Competition: i picchi non passano i 5,2 bar (v0.307)
     }
     else this.pipeP += (0 - this.pipeP) * Math.min(1, h / (cfg.valve === 'flutter' ? 0.45 : 0.07));
     if (this.pipeP < 0) this.pipeP = 0;

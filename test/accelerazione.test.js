@@ -68,6 +68,7 @@ function e36forte(tc, wet, soloMotore) {
   const s = new E.SupraSim(), c = E.CARS.e36, cat = c.tuning, sel = {};
   for (const k of Object.keys(cat)) sel[k] = cat[k].items[cat[k].items.length - 1].id;
   if (soloMotore) for (const k of ['tires', 'suspension', 'final']) sel[k] = cat[k].items[0].id;
+  if (sel.turbo === 'tb_dragc') sel.turbo = 'tb_drag';   // v0.307: la «600 CV» resta col Drag Monster da 2 bar; il Drag Competition da 4-5 bar è un pezzo a parte
   sel.gearbox = 'race';   // v0.280: qui si prova il controllo di trazione; l'ultimo cambio ora è la doppia frizione, che ha i suoi test (cambio_tipi.test.js)
   s.setCar(Object.assign({}, c.P)); s.P.fwd = !!c.fwd; s.P.rearW = c.driveW; s.setTune(c.params(sel).sim);
   s.cfg.tc = tc; s.wet = wet; s.setIgnition(true); drive(s, 4, (x, t) => x.setStarter(t < 1.2)); s.shift(1);

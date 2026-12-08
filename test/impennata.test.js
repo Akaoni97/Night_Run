@@ -17,6 +17,7 @@ function sel(c, max, extra) {
     const it = c.tuning[k].items;
     s[k] = !max || k === 'limiter' || k === 'reazione' || k === 'wheeliebar' ? it[0].id : k === 'flywheel' ? (it.find((x) => /pesante/i.test(x.id + x.name)) || it[0]).id : it[it.length - 1].id;
   }
+  if (max && s.turbo === 'tb_dragc') s.turbo = 'tb_drag';   // v0.307: la preparazione «da drag» delle prove resta col Drag Monster da 2 bar (il Drag Competition da 4-5 bar è un pezzo a parte)
   return Object.assign(s, extra);
 }
 // frizione lasciata a 3/4 del limitatore, gomme in temperatura, gas a fondo per 2 s

@@ -159,7 +159,7 @@ function cmpAuto(slot, x) {
       if (x.turboLv === 0) return null;
       if (x.turboId === 't51r') return 'turbo/sirena';
       if (x.turboId === 'efr9180') return 'turbo/fischio';
-      { const N = { tb_basso: 'turbo/fischio', tb_vgt: 'turbo/sibilo', tb_twin: 'turbo/ululato', tb_alto: 'turbo/ululato', tb_drag: 'turbo/sirena' }[x.turboId]; if (N) return N; }   // turbo comuni (v0.91)
+      { const N = { tb_basso: 'turbo/fischio', tb_vgt: 'turbo/sibilo', tb_twin: 'turbo/ululato', tb_alto: 'turbo/ululato', tb_drag: 'turbo/sirena', tb_dragc: 'turbo/sirena' }[x.turboId]; if (N) return N; }   // turbo comuni (v0.91)
       return x.bar <= 0.8 ? 'turbo/fischio' : x.bar <= 1.3 ? 'turbo/sibilo' : 'turbo/ululato';
     case 'compressore': return x.scVol ? 'compressore/volumetrico' : 'compressore/centrifugo';
     case 'wastegate': return x.wgLibera ? 'wastegate/screamer' : null;

@@ -150,7 +150,7 @@ function v40Params(sel, adj) {
 function v40ParamsBase(sel, adj) {
   const g = (k) => tuningItemOf(TUNING_V40, k, (sel || {})[k]);
   const ex = g('exhaust'), ct = g('cat'), cm = g('cams'), gb = g('gearbox'), ecu = g('ecu'), tb = g('turbo'), ic = g('intercooler'), ty = g('tires'), su = suspResolve(g('suspension'), adj), fin = g('final'), cl = g('clutch'), wt = g('weight');
-  const inn = g('intake'), dp = g('displacement'), fu = g('fuel'), cap = Math.min(ecu.sim.maxBoost, (fu.sim && fu.sim.cap) || 99);   // reparti di Luca Tuning (v0.91)
+  const inn = g('intake'), dp = g('displacement'), fu = g('fuel'), cap = dragCap(tb.sim, ecu.sim, fu.sim, Math.min(ecu.sim.maxBoost, (fu.sim && fu.sim.cap) || 99));   // reparti di Luca Tuning (v0.91)
   const turbo = tb.sim.turbo ? Object.assign({}, tb.sim.turbo, { max: Math.min(tb.sim.turbo.max, cap), cap }) : { max: 0, a: 9000, b: 9900, up: 1, down: 1, twin: false };
   if (tb.sim.turbo && ex.sim.spool) { turbo.up *= ex.sim.spool; turbo.a *= 0.97; }
   const hasT = !!tb.sim.turbo;
@@ -219,8 +219,17 @@ function GEN_TURBO_PIU(c, dz) {
     T('tb_alto', 'Precision', 'PT6266 Top End (1,6 bar)', 1.6, r(0.56), r(0.82), 0.62, 0.95, 3900, 30, `Il grosso che tira in alto. Sotto i ${r(0.55).toLocaleString('it-IT')} giri dorme, poi arriva tutto insieme e ti stacca la schiena dal sedile. Lag vero, da anni 90.`, { f0: 1700, f1: 6800, w: 0.07, wh: 0.1, damp: 2100 }, 'TURBO'),
     T('tb_twin', 'IHI', 'Twin RHF5 Sequential (1,7 bar)', 1.7, r(0.27), r(0.46), 0.34, 0.85, 5600, 45, 'Biturbo sequenziale: il piccolo spinge subito, il grande entra verso i 4.000 giri: coppia piena dal basso fino in cima, con lo scalino del secondo turbo che si sente.', { f0: 2100, f1: 7800, w: 0.06, wh: 0.09, twin: 1 }, 'TWIN TURBO', true),
     T('tb_vgt', 'BorgWarner', 'VNT Rally Spec (1,8 bar)', 1.8, r(0.3), r(0.56), 0.3, 0.8, 6400, 55, 'Geometria variabile da corsa: le palette mobili chiudono ai bassi e aprono in alto: risposta da turbo piccolo e fiato da turbo grosso. Quello che usano i rally.', { f0: 2300, f1: 8400, w: 0.075, wh: 0.09, damp: 2400 }, 'VGT'),
+    // Drag Competition (v0.307, Luca): 4 bar di suo, FORTE 4,8, e solo lui ha la mappa DRAG (comandi.js): 5 bar con picchi fino
+    // a 5,2 (TURBO_DRAG). Oltre i 2,2-2,4 bar lo lasciano andare solo centralina stand-alone e iniettori grossi (dragCap).
+    Object.assign(T('tb_dragc', 'Precision', 'Pro Mod 98 Drag Competition (4,0 bar · DRAG 5,2)', 4.0, r(0.6), r(0.86), 0.95, 1.05, 15500, 110, 'Il turbo delle gare di drag vere: una chiocciola da 98 mm che sotto i due terzi del contagiri non fa niente e poi ti spacca in due. 4 bar di suo, 4,8 in FORTE e, solo lui, la mappa DRAG: 5 bar con picchi a 5,2. Senza centralina stand-alone e iniettori da 1000 cc la centralina lo tiene basso (da 1 a 2,4 bar, secondo quello che hai). Il motore di serie non lo regge a lungo: fai attenzione ai manometri.', { f0: 1250, f1: 5600, w: 0.1, wh: 0.15, damp: 1700 }, 'DRAG COMP'), { dragc: true }),
     T('tb_drag', 'Garrett', 'GTX4294R Drag Monster (2,0 bar)', 2.0, r(0.6), r(0.9), 0.8, 1.0, 8200, 70, 'Il turbo da drag. Chiocciola enorme: sotto metà contagiri non c\'è niente, poi è un muro. Vuole la centralina stand-alone e gli iniettori grossi, se no non arriva a 2 bar.', { f0: 1450, f1: 6200, w: 0.09, wh: 0.13, damp: 1900 }, 'DRAG'),
-  ];
+  ].map((u) => (u.dragc ? (delete u.dragc, Object.assign(u, { sim: { turbo: Object.assign({}, u.sim.turbo, { drag: true, picco: TURBO_DRAG.picco }) } })) : u));
+}
+// Drag Competition: bar della mappa DRAG e tetto dei picchi; dragCap = pressione che lasciano centralina e benzina con lui
+// montato (stand-alone, cioè col taglio d'accensione, e iniettori da 2,4 bar in su: allora fino al tetto dei picchi)
+const TURBO_DRAG = { bar: 5.2, picco: 5.2 };   // la mappa DRAG punta a 5,2: con la wastegate che cerca il target balla tra 5 e 5,2, mai sopra
+function dragCap(tbSim, ecuSim, fuSim, cap) {
+  return tbSim && tbSim.turbo && tbSim.turbo.drag && ecuSim && ecuSim.spark && (!fuSim || (fuSim.cap || 0) >= 2.4) ? TURBO_DRAG.picco : cap;
 }
 // benzina: quanta pressione regge il motore prima che la centralina smagrisca e tagli. Quella di serie regge già i turbo che l'auto aveva.
 function genFuel(c, $, kk, dz, bar0, capFisso) {
@@ -298,9 +307,11 @@ function genGearbox(c, $, kk) {
   const [pan, con, cor] = pick(I, ['pannello', 'cono', 'cornetti']);
   T.intake.items.splice(1, 0, pan, con); T.intake.items.push(cor);
   T.displacement = genCilindrata(c, 1948, id, id, false);
-  T.turbo.items.push(...pick(GEN_TURBO_PIU(c, false), ['tb_twin', 'tb_vgt', 'tb_drag']));
+  T.turbo.items.push(...pick(GEN_TURBO_PIU(c, false), ['tb_twin', 'tb_vgt', 'tb_drag', 'tb_dragc']));
   { const L = T.turbo.items, first = L.shift(); L.sort((x, y) => x.price - y.price); L.unshift(first); }
   T.fuel = genFuel(c, id, id, false, 1.5, 1.5);
+  // il bidisco da corsa deve reggere anche il Drag Competition a 4 bar (~970 Nm) con margine, come le altre auto (genCar)
+  { const fr = T.clutch.items[T.clutch.items.length - 1]; fr.sim.clutch = Math.max(fr.sim.clutch, 1300); fr.note = fr.note.replace('920 Nm', fr.sim.clutch.toLocaleString('it-IT') + ' Nm'); }
   T.gearbox.items.push(...pick(genGearbox(c, id, id).items, ['lungo', 'sport', 'race', 'dct']));
   for (const it of T.gearbox.items) it.sim.tipo = it.sim.tipo || { oem: 'serie', close: 'sport', drag: 'race' }[it.id] || 'serie';   // v0.280: la cambiata di ogni cambio
   for (const p of V40_PRESETS) Object.assign(p.sel, { displacement: 'oem', fuel: 'oem' });
@@ -433,7 +444,7 @@ function genParamsBase(c) {
     const ex = g('exhaust'), ecu = g('ecu'), tb = g('turbo'), ic = g('intercooler'), ty = g('tires'), su = suspResolve(g('suspension'), adj), fin = g('final'), cl = g('clutch'), wt = g('weight');
     const ct = c.tuning.cat ? g('cat') : null, cm = c.tuning.cams ? g('cams') : null, sp = c.tuning.special ? g('special') : null;   // reparti dell'auto (schede.js)
     const inn = g('intake'), dp = c.tuning.displacement ? g('displacement') : null, fu = c.tuning.fuel ? g('fuel') : null, gb = c.tuning.gearbox ? g('gearbox') : null;
-    const hasT = !!tb.sim.turbo, cap = Math.min(ecu.sim.maxBoost, fu ? fu.sim.cap : 99);      // la pressione la limitano la centralina e la benzina
+    const hasT = !!tb.sim.turbo, cap = dragCap(tb.sim, ecu.sim, fu && fu.sim, Math.min(ecu.sim.maxBoost, fu ? fu.sim.cap : 99));      // la pressione la limitano la centralina e la benzina (il Drag Competition va oltre, dragCap)
     const turbo = hasT ? Object.assign({}, tb.sim.turbo, { max: Math.min(tb.sim.turbo.max, cap), cap }) : { max: 0, a: 9000, b: 9900, up: 1, down: 1, twin: false };
     if (hasT && ex.sim.spool) { turbo.up *= ex.sim.spool; turbo.a *= 0.97; }
     const pw = (hasT ? (ex.sim.pwTurbo || ex.sim.pw) : ex.sim.pw) * (ct ? (hasT ? (ct.pwTurbo || ct.pw || 1) : (ct.pw || 1)) : 1) * (sp ? sp.pw || 1 : 1) * inn.sim.pw * ecu.sim.pw * (dp ? dp.sim.pw : 1) * (fu ? fu.sim.pw : 1);

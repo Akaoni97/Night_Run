@@ -92,7 +92,7 @@ const COMP_OFF = [
   'cambio-drag', 'interni-nudi', 'cilindri', 'doppia-pompa', 'iniezione-rivista', 'testata-condotti',
   'doppio-carburatore', 'kit-motore',
   'scarico-sei', 'cat-sei', 'cat-421', 'collettore-421', 'collettore-41', 'terminale-rotondo', 'scarico-campanelli',
-  'cambio-lungo', 'cambio-dct',
+  'cambio-lungo', 'cambio-dct', 'turbo-dragc',
 ];
 const COMP_OFF_COLS = 6;
 
@@ -141,6 +141,7 @@ function compOffNome(cat, it, stock) {
       if (/aspirato/.test(n)) return 'aspirato';
       if (/geometria variabile|\bvnt\b/.test(n) || id === 'tb_vgt') return stock ? 'vgt' : 'turbo-vnt';
       if (['ct12b', 'gtx3582', 'pte6466', 'efr9180', 't51r'].includes(id)) return null;
+      if (id === 'tb_dragc') return 'turbo-dragc';
       if (id === 'tb_drag') return 'turbo-drag';
       if (id === 'tb_alto' || id === 'big15') return 'turbo-grande';
       if (id === 'tb_basso' || id === 'mini05') return 'turbo-piccolo';
