@@ -92,3 +92,15 @@ test('rottura: la partita (servizio da Nico, revisione rifiutata, traino col mot
   assert.equal(g.service('oil').rev, true, 'gli altri servizi come prima');
   delete global.StreetGame; delete global.GAME_SERVICES;
 });
+
+test('rottura (v0.306): di serie non si rompe mai, senza raffreddamento si scassa presto, con tutto regge molto di più', () => {
+  const { rotRaff } = require('../rottura.js');
+  const rosso = { waterT: 125, oilT: 150, egt: 1090, turbo: true, gas: 1, rpm: 6000, minimo: 800, protezione: false, motore: 1 };
+  for (const s0 of [1, 7, 42]) {
+    assert.strictEqual(quanto(Object.assign({}, rosso, { stress: 0, raff: 0 }), seme(s0), 900), null, 'di serie');
+    const nudo = quanto(Object.assign({}, rosso, { stress: 1.5, raff: 0 }), seme(s0), 900), pieno = quanto(Object.assign({}, rosso, { stress: 1.5, raff: 1 }), seme(s0), 900);
+    assert.ok(nudo !== null && nudo < 40 && (pieno === null || pieno > nudo * 1.8), `seme ${s0}: senza raffreddamento ${nudo} s, con tutto ${pieno} s`);
+  }
+  assert.strictEqual(rotRaff({}, true), 0);
+  assert.strictEqual(rotRaff({ coolW: 2.8, coolO: 4.5, bendSoak: 0.65, ic: { heat: 0 } }, true), 1);
+});

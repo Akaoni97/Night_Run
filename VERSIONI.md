@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.304**
+**Versione attuale: v0.306**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -333,3 +333,5 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.302 · 08/12/2026 · cognato · **Temperature controllate su tutte le auto**: tutte le 38 auto di serie a tavoletta restano sui 90 di acqua, sotto i 112 di olio e sotto gli 840 di scarico (test fisso); con uno swap il motore arriva col suo raffreddamento e non sembra più un motore tirato
 - v0.303 · 08/12/2026 · cognato · **Il motore si rompe davvero**: senza protezione motore, tenendo a lungo acqua, olio o turbina nella zona rossa, prima o poi (a sorpresa, di rado) il motore si rompe in quattro modi: botto con silenzio e chiazza d'olio, bielle che battono, grippato, turbina che esplode; il pilota lo dice, non riparte più, carro attrezzi di Nico e Cambio motore in officina (costa tanto)
 - v0.304 · 08/12/2026 · cognato · **Il motore spinto scalda anche al limitatore**: in alto di giri a gas aperto il calore conta la potenza del motore preparato, non quella poca che esce al limitatore: V40 al massimo senza raffreddamento sui 120 °C in tre minuti e senza protezione si rompe tra 4 e 6 minuti; col raffreddamento giusto, a metà o di serie resta sui 90-100
+- v0.305 · 08/12/2026 · cognato · **NOS**: da Luca Tuning il gruppo NOS (kit bagnato con una o due bombole da 5 kg, valvola di spurgo) e il riquadro dell'erogazione da durata a potenza (da +40 a +300 CV, coi secondi accanto) con la ricarica a 14 €/kg; in strada SPAZIO a gas aperto (la frizione a pedale passa a MAIUSC) dà i cavalli veri con la sua fiamma blu da ossidrica, da fermo con lo spurgo la nuvola dal cofano; indicatore della bombola a sinistra, soffio e sbuffo fatti a codice
+- v0.306 · 08/12/2026 · cognato · **Motore che si rompe: tempi giusti e il boom della turbina**: senza raffreddamento montato il motore spinto si scassa quasi subito in zona rossa, con tutto il raffreddamento regge come prima, di serie non si rompe mai; la turbina che esplode fa BOOM e poi ronza e sferraglia finché il motore muore

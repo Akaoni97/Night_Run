@@ -48,6 +48,7 @@
     exhaust: [[40, 43, 58], [62, 66, 84], [88, 93, 112]],
     steam: [[104, 114, 150], [134, 144, 178], [160, 168, 198]],
     soot: [[18, 19, 28], [32, 34, 46], [50, 53, 66]],
+    nos: [[176, 198, 236], [214, 228, 252], [246, 250, 255]],          // nuvola dello spurgo del NOS (v0.305)
     mist: [[80, 96, 134], [108, 124, 160], [138, 152, 186]],
     lit_warm: [[150, 110, 70], [210, 160, 100], [250, 206, 140]],
     lit_fire: [[170, 60, 16], [240, 120, 28], [255, 190, 80]],
@@ -61,6 +62,7 @@
     steam: { rate: 0.6, gr: 6, a: 0.3, rise: -16, drag: 0, tone: 'steam' },
     soot: { rate: 1.0, gr: 10, a: 0.5, rise: -12, drag: 1.4, tone: 'soot' },
     mist: { rate: 1.7, gr: 20, a: 0.2, rise: -5, drag: 2.6, tone: 'mist' },
+    nos: { rate: 1.5, gr: 26, a: 0.6, rise: -14, drag: 3.4, tone: 'nos' },
   };
   S.puffSprite = function (tone, r, v) {
     const SS = this.SS || 1, rq = Math.max(1, Math.min(34, r < 8 ? Math.round(r) : Math.round(r / 2) * 2)), key = tone + rq + '_' + v + '_' + SS;
@@ -310,6 +312,38 @@
     const a = Math.min(1, f);
     flameLight(this, g, rx - L * 0.45, exY - 1, L, th * 5 + 3, '#7aa8ff', 0.17 * a, 3);
     flameLight(this, g, rx - L * 0.4, y0 + 1, L * 1.1 + 12, 5, '#6aa0ff', 0.18 * a, 3);
+    return L;
+  };
+  // FIAMMA DEL NOS (v0.305, Luca: «una fiamma a sé, blu NOS, diretta, da fiamma ossidrica»): non è una delle fiamme dello
+  // scarico (non passa da fiamme.js né dalle scene): getto lungo e teso, quasi fermo, blu NOS col cuore bianco che pulsa,
+  // i «diamanti» d'urto come anelli chiari lungo il getto e la punta che sfuma nel violetto. f = 0-1 dal NOS (nos.js)
+  const NOS_FX = { len: 40, lenK: 36, th: 2.6, diam: 5, col: ['rgba(8,18,120,.6)', '#0a3cff', '#1f8bff', '#6fe6ff', '#f2fdff'], punta: '#7a5cff' };
+  S.fxNos = function (g, rx, exY, k, f, y0, gola = Infinity) {
+    const t = this.st.t, SS = this.SS || 1, u1 = 1 / SS, rq = (v) => Math.round(v * SS) / SS, fr = Math.floor(t * 60), F = NOS_FX;
+    const ff = Math.min(1, f), L = Math.round((F.len + F.lenK * ff) * k * (0.96 + 0.06 * Math.sin(t * 47))), th = F.th * k * (0.7 + 0.3 * ff);
+    const rows = (x, yc, half, col) => { const y1 = rq(yc - half), y2 = rq(yc + half); g.fillStyle = col; g.fillRect(x, y1, u1, Math.max(u1, y2 - y1)); };
+    for (let i = 0; i < L; i += u1) {
+      const u = i / L, x = rx - u1 - i;
+      const env = (u < 0.05 ? 0.6 + u / 0.05 * 0.4 : 1) * (u < 0.7 ? 1 + 0.25 * u : (1 + 0.25 * 0.7) * Math.pow((1 - u) / 0.3, 0.7));
+      const half = Math.min(gola + i * 0.6, th * env * (0.92 + 0.12 * rnd(i * 2.3 + fr)));
+      const yc = exY + Math.sin(i * 0.6 - t * 90) * 0.15 * u * k;
+      rows(x, yc, half + u1, F.col[0]);
+      rows(x, yc, half, u > 0.86 && rnd(i * 1.7 + fr) < 0.55 ? F.punta : F.col[1]);
+      rows(x, yc, half * 0.7, F.col[2]);
+      rows(x, yc, half * 0.42, F.col[3]);
+      if (u < 0.8) rows(x, yc, half * (0.16 + 0.08 * Math.sin(t * 38 + i * 0.4)), F.col[4]);
+    }
+    // diamanti d'urto: anelli chiari a passo regolare che si accorciano verso la punta
+    for (let n = 1; n <= F.diam; n++) {
+      const i = n * L / (F.diam + 1.4), x = rq(rx - 1 - i), hh = th * (1.15 - n * 0.13) * (0.9 + 0.1 * Math.sin(t * 30 + n));
+      if (hh < 0.35) continue;
+      g.fillStyle = '#e6fbff'; g.fillRect(x - u1, rq(exY - hh), u1 * 2, Math.max(u1, rq(hh * 2)));
+      g.fillStyle = 'rgba(160,230,255,.55)'; g.fillRect(x - u1 * 3, rq(exY - hh * 0.6), u1 * 2, Math.max(u1, rq(hh * 1.2))); g.fillRect(x + u1, rq(exY - hh * 0.6), u1 * 2, Math.max(u1, rq(hh * 1.2)));
+    }
+    const radice = Math.min(gola, th * 1.3);
+    g.fillStyle = '#ffffff'; g.fillRect(rx - u1, rq(exY - radice), u1, Math.max(u1, rq(radice * 2)));
+    flameLight(this, g, rx - L * 0.45, exY - 1, L * 1.1, th * 6 + 4, '#3f8cff', 0.22 * ff, 3);   // alone blu
+    flameLight(this, g, rx - L * 0.4, y0 + 1, L * 1.3 + 14, 6, '#4a90ff', 0.26 * ff, 4);          // luce blu sull'asfalto
     return L;
   };
   // Semialtezza interna della bocca visibile, alla stessa scala del terminale.
@@ -696,6 +730,8 @@
       this.fxFlame(g, rx, exY, k * 0.85, fl, y0, st.susPal, { gola });
       if (scalata) g.restore();
     }
+    // NOS (v0.305): la sua fiamma, sopra le altre e indipendente da loro
+    if ((s.nos || 0) > 0.03) this.fxNos(g, rx, exY, k, s.nos, y0, this.golaScarico(k, altezza));
     // anello d'urto alla bocca negli scoppi grossi
     if (st.ring > 0.02) { const rr = (1 - st.ring) * 14 * k + 2; g.strokeStyle = `rgba(255,240,200,${st.ring * 0.8})`; g.lineWidth = 1; g.beginPath(); g.ellipse(rx - 2, exY, rr * 0.6, rr, 0, 0, Math.PI * 2); g.stroke(); }
     if (!low) this.fxHaze(g, rx, exY, s, st, k);
@@ -704,6 +740,12 @@
     if (s.running) emit('ePuff', s.rpm < 1500 ? 2.5 : 0.7, () => this.parts.push({ k: 'puff', m: mOf(rx), y: exY, vy: -5, r: 1.5 + R(), life: 1, dx: v * PPM * 0.3 - 12, v: (R() * 3) | 0 }));
     // motore rovinato (salute.js, v0.292): vapore bianco (guarnizione), fumo azzurrino (fasce) o scuro (turbina) dallo scarico
     if (s.running && s.fumo) emit('eFumo', s.fumo.n * (low ? 5 : 11), () => this.parts.push({ k: s.fumo.tipo, m: mOf(rx - 2), y: exY, vy: -6 - R() * 4, dx: v * PPM * 0.3 - 14, r: 2 + R() * 1.5, gr: 10, a: 0.38, life: 1, v: (R() * 3) | 0 }));
+    // spurgo del NOS (v0.305): getto di gas bianco dal cofano, in su e un po' in avanti, con la nuvola che si allarga
+    if ((s.nosSpurgo || 0) > 0.05 && GE && GE.head) {
+      const sx = left + (GE.head[0] - 30) * k, sy = top + (GE.head[1] - 14) * k;
+      emit('eNos', s.nosSpurgo * (low ? 30 : 70), () => this.parts.push({ k: 'nos', m: mOf(sx + R() * 8 * k), y: sy, vy: -140 - R() * 70, dx: v * PPM * 0.1 + 20 + R() * 50, r: 2 + R() * 2, gr: 24 + R() * 10, a: 0.65, life: 1, v: (R() * 3) | 0 }));
+      g.fillStyle = `rgba(240,250,255,${0.7 * s.nosSpurgo})`; g.fillRect(Math.round(sx), Math.round(sy - 26 * k * s.nosSpurgo), Math.max(1, Math.round(2 * k)), Math.round(26 * k * s.nosSpurgo));
+    }
     // acqua bollente (salute.js, v0.296): vapore bianco dal cofano, anche un po' dopo aver spento
     if ((s.fumoCofano || 0) > 0.05 && GE && GE.head) emit('eCofano', s.fumoCofano * (low ? 7 : 15), () => this.parts.push({ k: 'steam', m: mOf(left + (GE.head[0] - 10 - R() * 18) * k), y: top + (GE.head[1] - 6) * k, vy: -14 - R() * 10, dx: v * PPM * 0.12, r: 2 + R() * 2, gr: 13, a: 0.4, life: 1, v: (R() * 3) | 0 }));
     // auto molto danneggiata: vapore dal cofano, fumo nero quando è quasi distrutta

@@ -294,6 +294,8 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
 - **Raffreddamento e pezzi da drag** (`SAL_PEZZI` in `salute.js`, v0.299): da Luca Tuning radiatore dell'acqua e dell'olio
   (gruppo Raffreddamento), differenziale saldato, frizione da drag; l'intercooler rinfresca collettori e turbina. Gruppo «Kit drag»
   (barre di reazione, wheelie bar). Da fare: wheelie bar vera disegnata e anti-wheelie (`SOSPESI.md`, 52).
+- **NOS** (`nos.js`, v0.305): da Luca Tuning una o due bombole da 5 kg, erogazione da +40 a +300 CV (più cavalli, meno secondi),
+  spurgo da fermo; in strada SPAZIO (frizione a pedale su MAIUSC), fiamma blu dedicata `fxNos`. Da fare (Nico): bombole visibili dietro.
 - **Mini acceleratore** (`gaspedale.js`, v0.292): barretta trasparente a sinistra, decide quanto gas dà W (5-100 %, rotella o
   trascina, doppio clic = 100 %, salvato in `nr_gas`). Pedali, joystick e tocco restano analogici.
 

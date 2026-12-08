@@ -21,6 +21,7 @@ const OFF_GRUPPI = [
   { id: 'trasm', nome: 'Trasmissione', cats: ['gearbox', 'final', 'clutch', 'flywheel'], hint: 'Cambio, differenziale, frizione e volano: come la potenza arriva alle ruote.' },
   { id: 'telaio', nome: 'Ruote e telaio', cats: ['tires', 'brakes', 'suspension', 'weight'], hint: 'Gomme, freni, assetto e peso: aderenza e frenata.' },
   { id: 'freddo', nome: 'Raffreddamento', cats: ['radiatore', 'radolio'], hint: 'Radiatore dell\'acqua e dell\'olio: tengono basse le temperature quando il motore fa molti più cavalli di serie. Meno protezione che interviene, niente vapore dal cofano, olio che non ticchetta.' },
+  { id: 'nos', nome: 'NOS', cats: ['nos', 'nosspurgo'], hint: 'Protossido d\'azoto: bombole, erogazione (cavalli o secondi) e valvola di spurgo. In strada tieni SPAZIO a gas aperto.' },
   { id: 'drag', nome: 'Kit drag', cats: ['reazione', 'wheeliebar'], hint: 'Barre di reazione, 4-link e wheelie bar: quanta spinta alza il muso in partenza, e dove si ferma.' },
 ];
 // i reparti che appartengono al MOTORE (con lo swap diventano quelli del donatore); il limitatore è comune a tutte le auto
@@ -309,7 +310,9 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
       const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; render(); return; }
       const g = e.target.closest('[data-grp]'); if (g) { grp = g.dataset.grp; render(); return; }
       const i = e.target.closest('[data-i]'); if (i) { open[i.dataset.i] = !open[i.dataset.i]; render(); return; }
-      const ec = e.target.closest('[data-ecu-buy], [data-lim-buy], [data-ecu-mappa], [data-ecu-k], [data-ecu-rit], [data-ecu-step], [data-ecu-clear], [data-ecu-play], [data-ecu-prot]');   // scheda Centralina (centralina.js)
+      const ec = e.target.closest('[data-ecu-buy], [data-lim-buy], [data-ecu-mappa], [data-ecu-k], [data-ecu-rit], [data-ecu-step], [data-ecu-clear], [data-ecu-play], [data-ecu-prot]');
+      const nb = e.target.closest('[data-nos-colpo], [data-nos-ricarica]');   // riquadro del NOS (nos.js)
+      if (nb && window.NightNos) { if (!nb.disabled && NightNos.click(nb, ctx)) render(); return; }   // scheda Centralina (centralina.js)
       if (ec && window.NightCentralina) { if (!ec.disabled && NightCentralina.click(ec, ctx)) render(); return; }
       const cp = e.target.closest('[data-cmp], [data-cmp-play], [data-cmp-i], [data-cmp-buy], [data-cmp-x], [data-cmp-v1]');            // scheda Suoni (campioni.js)
       if (cp && window.NightCampioni) { if (NightCampioni.click(cp, ctx)) render(); return; }
@@ -589,7 +592,7 @@ if (typeof window !== 'undefined') Object.assign(window, { OFF, OFF_GRUPPI, offC
     let h = '<div class="of-grp" role="tablist">' + shown.map((G) => { const up = G.cats.filter((k) => cur(k) > 0).length; return `<button type="button" role="tab" data-grp="${G.id}" aria-selected="${G.id === grp}">${E(G.nome)}${up ? `<small>${up}</small>` : ''}</button>`; }).join('') + '</div>';
     const G = shown.find((x) => x.id === grp); if (!G) return h + '<p class="of-hint">Niente da modificare su questa auto.</p>';
     h += `<p class="of-hint">${E(G.id === 'motore' && ctx.ecu ? G.hint.replace(', centralina e limitatore', '').replace('benzina:', 'benzina (centralina e limitatore sono nella scheda Centralina):') : G.hint)}</p>`;
-    return h + rows(ctx, G.cats, career, money) + OF_LEGENDA;
+    return h + rows(ctx, G.cats, career, money) + (G.id === 'nos' && window.NightNos ? NightNos.html(ctx) : '') + OF_LEGENDA;
   }
   // v0.257 (Nico): i pezzi della centralina (reparti ecu e limiter) stanno nella scheda Centralina, non in Motore
   const OF_ECU = ['ecu', 'limiter'];

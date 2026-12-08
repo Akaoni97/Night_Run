@@ -24,6 +24,10 @@ const ROT = {
   rate: 1 / 80,                  // dopo il minimo: probabilità al secondo ad abuso pieno (in media ~80 s in più). v0.304: V40 al massimo senza raffreddamento al limitatore si rompe tra 4 e 6,5 min (mediana 4,7)
   salute: 2,                     // col motore già malandato (game.maint().motore → 0) il rischio fino a ×(1 + salute)
   calo: 0.35,                    // s di abuso persi al secondo fuori dalla zona rossa (raffreddandosi si torna indietro piano)
+  // v0.306 (Luca): quanto aiuta il raffreddamento montato (rotRaff: radiatori, radiatore dell'olio, bendaggi, intercooler).
+  // Senza niente il minimo scende al 12 % e il rischio dopo il minimo ×7: si scassa quasi subito; con tutto, i tempi di prima.
+  // Un motore di serie (stress di salute.js sotto «serie») non si rompe mai: scalda, ma non esplode
+  fresco: { minimo: 0.12, rate: 6 }, serie: 0.05,
   // le sequenze: t = secondi dall'inizio; muore = quando si spegne; pw = potenza che resta prima di morire (da 1 a pw)
   copioni: {
     botto: { muore: 0, pw: 1, chiazza: 1.7, spande: 22 },
@@ -61,14 +65,20 @@ function rotTipo(ab, turbo, r) {
 }
 // un passo del rischio. st = { t, soglia } (t = secondi di abuso accumulati, soglia = minimo di questa volta);
 // d = { waterT, oilT, egt, turbo, gas, rpm, minimo, protezione, motore }; rnd = funzione 0-1. Torna { st, rompe, ab }
+// 0-1: quanto raffreddamento c'è montato (tune di sim.js): radiatore dell'acqua, dell'olio, bendaggi e, col turbo, intercooler
+function rotRaff(tn, turbo) {
+  tn = tn || {}; const cl = (x) => Math.max(0, Math.min(1, x));
+  const ic = turbo ? cl(1 - (tn.ic ? tn.ic.heat : 1.5) / 1.5) : 1;
+  return (cl(((tn.coolW || 1) - 1) / 1.8) + cl(((tn.coolO || 1) - 1) / 3.5) + cl((tn.bendSoak || 0) / 0.65) + ic) / 4;
+}
 function rotPasso(st, dt, d, rnd) {
   const s = { t: (st && st.t) || 0, soglia: st && st.soglia ? st.soglia : ROT.minimo[0] + (ROT.minimo[1] - ROT.minimo[0]) * rnd() };
-  const ab = rotAbuso(d);
-  const tira = !d.protezione && (d.gas || 0) >= ROT.gas && (d.rpm || 0) > (d.minimo || 900) * 1.4;
+  const ab = rotAbuso(d), raff = d.raff ?? 1, F = ROT.fresco;
+  const tira = (d.stress ?? 1) >= ROT.serie && !d.protezione && (d.gas || 0) >= ROT.gas && (d.rpm || 0) > (d.minimo || 900) * 1.4;
   if (tira && ab.a > 0) s.t += dt * ab.a; else s.t = Math.max(0, s.t - dt * ROT.calo);
   let rompe = false;
-  if (tira && ab.a > 0 && s.t >= s.soglia) {
-    const p = ROT.rate * ab.a * (1 + ROT.salute * (1 - Math.max(0, Math.min(1, d.motore ?? 1)))) * dt;
+  if (tira && ab.a > 0 && s.t >= s.soglia * (F.minimo + (1 - F.minimo) * raff)) {
+    const p = ROT.rate * (1 + F.rate * (1 - raff)) * ab.a * (1 + ROT.salute * (1 - Math.max(0, Math.min(1, d.motore ?? 1)))) * dt;
     if (rnd() < p) rompe = true;
   }
   return { st: s, rompe, ab };
@@ -199,7 +209,7 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     // il rischio: solo nel Viaggio, in strada, motore acceso, senza protezione
     if (!ev && !rottoOra && sim.running && game.mode === 'career' && game.s.vg && !game.inside && !game.soc && !game.rulli && window.NightSalute) {
       const tc = (sim.tune && sim.tune.turbo) || {}, prot = NightSalute.prot ? NightSalute.prot().attiva : true;
-      const o = rotPasso(rischio, dt, { waterT: sim.waterT, oilT: sim.oilT, egt: sim.egt || 0, turbo: tc.max > 0.05, gas: sim.thr ?? (sim.in && sim.in.thr), rpm: sim.rpm, minimo: sim.P && sim.P.idle, protezione: prot, motore: m.motore }, rnd);
+      const o = rotPasso(rischio, dt, { waterT: sim.waterT, oilT: sim.oilT, egt: sim.egt || 0, turbo: tc.max > 0.05, gas: sim.thr ?? (sim.in && sim.in.thr), rpm: sim.rpm, minimo: sim.P && sim.P.idle, protezione: prot, motore: m.motore, stress: sim.saluteStress || 0, raff: rotRaff(sim.tune, tc.max > 0.05) }, rnd);
       rischio = o.st;
       if (o.rompe) inizia(rotTipo(o.ab, tc.max > 0.05, rnd()), game, sim);
     }
@@ -329,6 +339,9 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
     blocca(c, out, t, v) { tono(c, out, t, { f0: 110, f1: 40, dur: 0.5, vol: 0.8 * v }); burst(c, out, t, { dur: 0.35, vol: 0.7 * v, f0: 3000, f1: 300 }); anello(c, out, t, 520, 0.1 * v, 0.9); SUONI.cola(c, out, t + 0.3, v); },
     // la turbina che va in pezzi: schianto acuto e frammenti che tintinnano
     turbinaRotta(c, out, t, v) {
+      // v0.306 (Luca: «manca il boom»): il BOOM della chiocciola che si apre, poi le schegge
+      tono(c, out, t, { f0: 95, f1: 30, dur: 0.9, vol: 0.85 * v });
+      burst(c, out, t, { dur: 0.55, vol: 1.0 * v, f0: 7000, f1: 500 });
       burst(c, out, t, { dur: 0.3, vol: 0.9 * v, type: 'highpass', f0: 2500 });
       tono(c, out, t, { f0: 140, f1: 60, dur: 0.35, vol: 0.5 * v });
       for (let i = 0; i < 26; i++) tono(c, out, t + 0.03 + Math.random() * 0.9, { f0: 3000 + Math.random() * 6000, dur: 0.04 + Math.random() * 0.1, vol: (0.03 + Math.random() * 0.07) * v });
@@ -373,6 +386,21 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
       o.connect(g); o2.connect(g2); g2.connect(g); g.connect(out); o.start(); o2.start();
       return { g, o, o2, stop() { o.stop(); o2.stop(); } };
     }, (n) => { const q = Math.min(1, ev.t / ROT.copioni.turbina.rompe); const f = 2600 + 6400 * q * q + 120 * Math.sin(t * 31); n.o.frequency.setTargetAtTime(f, t, 0.02); n.o2.frequency.setTargetAtTime(f * 1.5, t, 0.02); n.g.gain.setTargetAtTime((0.04 + 0.14 * q) * v, t, 0.05); });
+    // v0.306 (Luca): dopo il boom la turbina mezza esplosa ronza e sferraglia («bzz»): girante storta che striscia
+    voce('bzz', vivo && ev.tipo === 'turbina' && ev.rotta && v > 0, () => {
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 110;
+      const lfo = c.createOscillator(); lfo.frequency.value = 23; const lg = c.createGain(); lg.gain.value = 0.5;
+      const am = c.createGain(); am.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain);
+      const ws = c.createWaveShaper(); const cu = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; cu[i] = Math.tanh(x * 6); } ws.curve = cu;
+      const s2 = c.createBufferSource(); s2.buffer = noise(c); s2.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 4;
+      const g = c.createGain(); g.gain.value = 0.0001;
+      o.connect(ws); ws.connect(am); am.connect(g); s2.connect(bp); bp.connect(g); g.connect(out); o.start(); lfo.start(); s2.start();
+      return { g, o, lfo, bp, stop() { o.stop(); lfo.stop(); s2.stop(); } };
+    }, (n) => {
+      const rpm = Math.max(700, sim.rpm || 800), q = Math.max(0, 1 - (ev.t - ROT.copioni.turbina.rompe) / (ROT.copioni.turbina.muore - ROT.copioni.turbina.rompe));
+      n.o.frequency.setTargetAtTime(70 + rpm / 40 + 15 * Math.sin(t * 7), t, 0.03); n.lfo.frequency.setTargetAtTime(14 + rpm / 300, t, 0.05);
+      n.bp.frequency.setTargetAtTime(700 + rpm / 6, t, 0.05); n.g.gain.setTargetAtTime((0.12 + 0.18 * q) * v, t, 0.06);
+    });
   }
 
   window.NightRottura = {
@@ -386,4 +414,4 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
   requestAnimationFrame(passo);
 })();
 
-if (typeof module !== 'undefined') module.exports = { ROT, ROT_SERVIZIO, rotAbuso, rotTipo, rotPasso, rotCopione, rotCambioPrezzo };
+if (typeof module !== 'undefined') module.exports = { ROT, ROT_SERVIZIO, rotAbuso, rotTipo, rotPasso, rotRaff, rotCopione, rotCambioPrezzo };

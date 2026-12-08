@@ -641,8 +641,10 @@ class SupraSim {
     let Tcomp = 0;
     if (!this.running && rpm > 0.5) Tcomp = -38 * Math.sin(3 * this.theta) * SIM_CLAMP(1 - rpm / 700, 0, 1);
     const Tst = this.starter && !this.running ? 150 * Math.max(0, 1 - rpm / 320) : 0;
-    const Te = Tcomb + Tst + Tcomp - Tfric * Math.min(1, rpm / 30);
-    this.Tnet = Tcomb - Tfric;
+    // NOS (nos.js, v0.305): kW in più a gas aperto, con la combustione (niente durante i tagli del limitatore)
+    const Tnos = burning && (this.nosKW || 0) > 0 && rpm > 800 ? this.nosKW * 30000 / (Math.PI * rpm) : 0;
+    const Te = Tcomb + Tnos + Tst + Tcomp - Tfric * Math.min(1, rpm / 30);
+    this.Tnet = Tcomb + Tnos - Tfric;
 
     // ---- gomme posteriori ------------------------------------------------------------------
     const vw = this.ww * P.r;
