@@ -50,3 +50,11 @@ test('OBD: presa da 250 €, fiammata solo di lunghezza', () => {
   assert.match(leggi('officina.js'), /\[data-ecu-obd\]/);
   assert.match(leggi('centralina.js'), /NightObd\.carta\(ctx\)/);
 });
+
+test('diagnosi (v0.318): frizione che slitta e cambio finito in ultima', () => {
+  const c = diagCodici({ friz: true, frizNm: 410, finito: false });
+  assert.equal(c[0].cod, 'P0811'); assert.equal(c[0].sev, 2); assert.match(c[0].txt, /410 Nm/);
+  const f = diagCodici({ finito: true, finitoKmh: 258 });
+  assert.equal(f[0].cod, 'P0219'); assert.match(f[0].txt, /258 km\/h/);
+  assert.match(leggi('index.html'), /const rg = Math\.min\(sim\.rpm, rpmAt\(g\) \+ 150\)/, 'il cambio automatico decide sui giri della marcia');
+});

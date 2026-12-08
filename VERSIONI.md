@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.317**
+**Versione attuale: v0.318**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -346,3 +346,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.315 · 08/12/2026 · cognato · **Le stelle scendono scappando e la tenaglia a 4-5 stelle**: scappando si parte da 3 stelle; ogni blocco sventato, quando ti perdono di vista e ogni 15 s che ti cercano senza trovarti una stella in meno; salgono solo bruciando volanti o posti di blocco; a zero non sei più ricercato e le volanti spengono la sirena. Dalle 4 stelle con due volanti la seconda si affianca alla prima e frenano insieme (resta libera una corsia), a 5 stelle fino a 4 volanti e più attaccate dietro.
 - v0.316 · 08/12/2026 · cognato · **Serbatoio maggiorato da Luca**: in Modifiche → Motore il reparto Serbatoio su tutte le auto (originale, maggiorato +35 %, da rally +70 %, cella endurance doppio): più litri, i litri che hai restano quelli quando lo cambi, il pieno grande pesa di più. Consumo controllato e lasciato com'è
 - v0.317 · 08/12/2026 · cognato · **AUTO 1 segue i limiti e traffico più tranquillo**: nel Viaggio AUTO 1 va tra il limite e 5 km/h sotto (160 → 155-160, 130 → 125-130, 80 → 75-80), nei tratti liberi a 200-220 (o al massimo dell'auto), rallenta per tempo prima dei lavori, non supera più a destra e, bloccato da qualcuno, lampeggia perché si sposti. Il traffico dopo un cambio di corsia ci resta qualche secondo, sorpassa solo chi va davvero più piano e in città non cambia più corsia a caso: niente più destra-sinistra-destra
+- v0.318 · 08/12/2026 · cognato · **Velocità di punta: il cambio automatico non va più in ultima con la frizione che slitta**: con tanta coppia e la frizione di serie il motore saliva al limitatore anche a 100 km/h e il cambio automatico, che guardava i giri del motore, metteva l'ultima: la macchina si trascinava (V40 da 467 CV: 0-200 in 22 s). Ora decide sui giri della marcia: 0-200 in 17 s e punta 277 come con la frizione da corsa. In DIAGNOSI due codici nuovi: P0811 frizione che slitta (rosso) e P0219 limitatore in ultima (il cambio è finito); l'avviso della frizione torna ogni 45 s

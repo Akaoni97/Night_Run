@@ -57,6 +57,8 @@ function diagCodici(d) {
   if (dmg >= 0.6) add('B1001', 2, `Carrozzeria al ${DIAG_PCT(dmg)} % di danni`, 'Il muso è un origami: da qui il fumo dal cofano e la spia del motore.', 'Nico · Carrozzeria');
   else if (dmg >= 0.35) add('B1001', 1, `Carrozzeria al ${DIAG_PCT(dmg)} % di danni`, 'Botta seria: un faro è andato.', 'Nico · Carrozzeria');
   else if (dmg >= 0.1) add('B1001', 0, `Carrozzeria al ${DIAG_PCT(dmg)} % di danni`, 'Qualche bozzo. Niente che una pacca non sistemi.', 'Nico · Carrozzeria');
+  if (d.friz) add('P0811', 2, 'Frizione che slitta', `Il motore dà più coppia di quella che la frizione regge${d.frizNm ? ' (' + Math.round(d.frizNm) + ' Nm)' : ''}: i giri salgono ma la macchina non spinge, e in alto non passa i 200. Da Luca, Trasmissione: rinforzata o da corsa.`, 'Luca');   // v0.318
+  if (d.finito) add('P0219', 1, 'Limitatore in ultima', `In ultima sei al limitatore${d.finitoKmh ? ' a ' + Math.round(d.finitoKmh) + ' km/h' : ''}: il motore ce la farebbe, è il cambio che è finito. Da Luca, Trasmissione: marce lunghe, da corsa o doppia frizione.`, 'Luca');   // v0.318
   if ((d.fuel ?? 1) < 0.12) add('P0460', 1, 'Riserva', 'Benzina agli sgoccioli: il prossimo benzinaio è tuo amico.', 'Benzinaio');
   return out.sort((a, b) => b.sev - a.sev);
 }
@@ -95,6 +97,16 @@ function diagSalute(d) {
   const COL = ['#5fd4ff', '#ffb000', '#ff4a3a'];
   const E = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  // frizione che slitta (v0.318): giri del motore ben sopra quelli della marcia, a gas aperto e in movimento; si ricorda per 40 s
+  let frizT = 0;
+  function frizione(sim, dt) {
+    const g = sim.gear, ra = g >= 1 && sim.ratio ? Math.abs(sim.wo * sim.ratio(g)) * 9.5493 : 0;
+    const slitta = g >= 1 && !sim.shiftSeq && (sim.in ? sim.in.thr : 0) > 0.7 && Math.abs(sim.v) > 8 && (sim.clutch ?? 0) < 0.1 && sim.rpm - ra > 450;
+    frizT = slitta ? 40 : Math.max(0, frizT - dt);
+    const top = sim.P && sim.P.gears ? sim.P.gears.length - 1 : 0, alto = g === top && top > 0 && !slitta && (sim.in ? sim.in.thr : 0) > 0.8 && sim.P.limiter && sim.rpm > sim.P.limiter * 0.97;
+    if (alto) { finT = 30; finKmh = Math.abs(sim.v) * 3.6; } else finT = Math.max(0, finT - dt);
+  }
+  let finT = 0, finKmh = 0;
   function dati() {
     const r = R(), sim = r && r.sim, g = r && r.game; if (!sim || !g) return null;
     const m = g.maint ? g.maint() : {}, cs = g.carState ? g.carState() : {}, T = g.tyres ? g.tyres() : { p: [2.3, 2.3, 2.3, 2.3] };
@@ -102,6 +114,7 @@ function diagSalute(d) {
       running: !!sim.running, waterT: sim.waterT, oilT: sim.oilT, egt: sim.egt || 0, turbo: !!(sim.tune && sim.tune.turbo && sim.tune.turbo.max > 0.05),
       m, dmg: sim.damage || 0, tyres: T.p.slice(), fuel: sim.fuel, brakeT: sim.brakeT || 0, stanco: !!cs.tired,
       prot: !!(window.NightSalute && NightSalute.protezione), kmh: Math.abs(sim.v || 0) * 3.6,
+      friz: frizT > 0, frizNm: sim.P && sim.P.clutchMax, finito: finT > 0, finitoKmh: finKmh,
     };
   }
   function fatto(testo) {
@@ -130,6 +143,7 @@ function diagSalute(d) {
   }
   function metti() {
     if (!btn) return;
+    { const r = R(); if (r && r.sim) frizione(r.sim, DIAG.aggiorna); }
     const d = dati(); if (!d) return;
     osserva(d);
     const cod = diagCodici(d), rossi = cod.filter((c) => c.sev === 2).length, liv = cod.length ? Math.max(...cod.map((c) => c.sev)) : -1;

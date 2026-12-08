@@ -1928,8 +1928,11 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     const rpmAt = (n) => Math.abs(sim.wo * sim.ratio(n)) * 9.5493;
     const sp = leva === 'S';                                    // sport: tiene le marce più a lungo, i giri restano alti
     const up = idle + (lim - idle) * (sp ? 0.6 + 0.34 * thr : 0.36 + 0.55 * thr), down = idle + (lim - idle) * (sp ? 0.34 + 0.3 * thr : 0.12 + 0.3 * thr);
-    if (g < top && sim.rpm > up && sim.in.brake < 0.1 && rpmAt(g + 1) > idle + 350) { if (sim.shift(g + 1)) boxT = 0.7; }
-    else if (g > 1 && sim.rpm < down && rpmAt(g - 1) < lim * 0.88) { if (sim.shift(g - 1)) boxT = 0.6; }
+    // v0.318: decide sui giri della marcia (velocità delle ruote), non su quelli del motore: con la frizione che slitta il motore
+    // va al limitatore anche a 100 km/h e il cambio saliva fino all'ultima, così la macchina non andava più avanti
+    const rg = Math.min(sim.rpm, rpmAt(g) + 150);
+    if (g < top && rg > up && sim.in.brake < 0.1 && rpmAt(g + 1) > idle + 350) { if (sim.shift(g + 1)) boxT = 0.7; }
+    else if (g > 1 && rg < down && rpmAt(g - 1) < lim * 0.88) { if (sim.shift(g - 1)) boxT = 0.6; }
   }
 
   // ---------------------------------------------------------------- quadro strumenti (canvas)
@@ -3591,7 +3594,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     // frizione che non regge la coppia: se slitta a gas pieno per più di 1,5 s lo dice (al massimo una volta al minuto e mezzo)
     if (sim.running && sim.gear > 0 && sim.clutch < 0.1 && sim.in.thr > 0.8 && Math.abs(sim.Tc) >= sim.P.clutchMax * 0.97 && sim.rpm - Math.abs(sim.wo * sim.ratio(sim.gear)) * 9.5493 > 150) {
       slipFrizT += dt;
-      if (slipFrizT > 1.5 && performance.now() - slipFrizMsg > 90000) { slipFrizMsg = performance.now(); flash(`La frizione slitta: regge ${Math.round(sim.P.clutchMax)} Nm e il motore ne dà di più. Da Luca, in Trasmissione, ce n'è una più forte.`, 4); }
+      if (slipFrizT > 1.5 && performance.now() - slipFrizMsg > 45000) { slipFrizMsg = performance.now(); flash(`La frizione slitta: regge ${Math.round(sim.P.clutchMax)} Nm e il motore ne dà di più. Da Luca, in Trasmissione, ce n'è una più forte.`, 4); }
     } else slipFrizT = 0;
     autoDrive(dt);
     const ctl = game.control({ thr: sim.in.thr, brake: sim.in.brake }, dt);
