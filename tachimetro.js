@@ -9,9 +9,10 @@
 //  - luci della cambiata: nella zona della cambiata perfetta (come shiftZone di index.html) l'arco lampeggia verde, al
 //    limitatore rosso e blu;
 //  - velocità grande in corsivo con le cifre spente dietro (come un display vero), KM/H, contachilometri totale dell'auto;
-//  - ala sinistra: cartello del limite (arancio oltre il limite, rosso quando scatterebbe la multa: legLimite) e benzina a
-//    tacche coi litri; ala destra: la marcia grande (leva P R N D S col cambio automatico) e la pressione del turbo
-//    (o la temperatura dell'acqua senza turbo);
+//  - ali (v0.298, Luca: niente più manometrino che cambia grandezza, tutto fisso e in vista): a sinistra il cartello del
+//    limite (arancio oltre il limite, rosso quando scatterebbe la multa: legLimite), la benzina tonda che si riempie dal
+//    basso, acqua e olio; a destra pressione dell'olio, scarico (turbina col turbo) e, col turbo, la pressione; in fondo a
+//    destra la marcia nel suo riquadro (leva P R N D S col cambio automatico). Posti in TACH_POSTI, scelta in tachManoPosti;
 //  - spie (v0.277): due mensole di vetro sopra le ali. A sinistra freccia, motore, olio, temperatura, batteria, freni,
 //    gomme (stesse regole delle spie del quadro: spie() di index.html, via nightRun.tachSpie); a destra TRC, ABS, launch
 //    armato, anabbaglianti, abbaglianti, freccia. Autonomia accanto ai litri, ora del gioco accanto al contachilometri;
@@ -86,16 +87,13 @@ function tachSpie(d) {
   on.frecciaS = d.freccia === 'L' && !!d.frecciaOn; on.frecciaD = d.freccia === 'R' && !!d.frecciaOn;
   return on;
 }
-// i due manometrini dell'ala destra (v0.292, salute.js): il primo fisso (turbo, o acqua senza turbo), il secondo che
-// gira tra le altre grandezze; coi guai mostrano i problemi (il peggiore nel secondo, due problemi = tutti e due).
-// p = problemi [{ id, sev }] dal peggiore, turbo = c'è il turbo, giro = indice della rotazione. Torna [id1, id2]
+// i manometrini delle ali (v0.292, salute.js; fissi dalla v0.298): scale e nomi
 const TACH_MANO = {
   boost: { nome: 'TURBO', unita: 'BAR', min: -1, max: 2.4, rosso: null, dec: 2 },
   acqua: { nome: 'ACQUA', unita: '°C', min: 40, max: 130, rosso: 112, dec: 0 },
   olioT: { nome: 'OLIO', unita: '°C', min: 40, max: 150, rosso: 130, dec: 0 },
   oilP: { nome: 'P. OLIO', unita: 'BAR', min: 0, max: 6, rosso: null, basso: 0.8, dec: 1 },
   egt: { nome: 'SCARICO', nomeTurbo: 'TURBINA', unita: '°C', min: 200, max: 1100, rosso: 950, dec: 0 },
-  giro: 4.5,                          // s tra una grandezza e l'altra nel secondo manometrino
   spegni: 0.38, accendi: 0.55,        // s del cambio di grandezza: lo schermino si spegne piano e si riaccende con quella nuova (v0.293)
   lancetta: 3.2,                      // quanto in fretta la lancetta raggiunge il valore (più basso = più morbida)
 };
@@ -127,13 +125,13 @@ function tachManoPasso(slot, voluto, t, dt, fraz, prova) {
   else if (slot.t0 < 0 || t - slot.t0 >= TACH_MANO.spegni) slot.f += (fraz - slot.f) * Math.min(1, dt * TACH_MANO.lancetta);
   return { id: slot.id, luce, f: slot.f };
 }
-function tachMano(p, turbo, giro) {
-  const fisso = turbo ? 'boost' : 'acqua';
-  const altri = turbo ? ['acqua', 'olioT', 'egt', 'oilP'] : ['olioT', 'egt', 'oilP'];
-  const rot = altri[((giro % altri.length) + altri.length) % altri.length];
-  if (!p || !p.length) return [fisso, rot];
-  if (p.length === 1) return p[0].id === fisso ? [fisso, rot] : [fisso, p[0].id];
-  return [p[1].id, p[0].id];
+// v0.298 (Luca): i manometrini sono tutti fissi e sempre in vista, ognuno al suo posto (niente più rotazione):
+// a sinistra acqua e olio accanto alla benzina, a destra pressione dell'olio, scarico/turbina e, col turbo, la pressione.
+// Coi guai lampeggia il manometrino della grandezza che sta andando storta. Torna { sx: [{ id, x }], dx: [{ id, x }] }
+const TACH_POSTI = { y: 129, limite: 58, benzina: 108, sx: [160, 207], dx: [536, 587, 638], dxSenzaTurbo: [556, 616], marcia: { x: 700, y0: 100, w: 56, h: 52 } };
+function tachManoPosti(turbo) {
+  const P = TACH_POSTI, dxId = turbo ? ['oilP', 'egt', 'boost'] : ['oilP', 'egt'], dxX = turbo ? P.dx : P.dxSenzaTurbo;
+  return { sx: ['acqua', 'olioT'].map((id, i) => ({ id, x: P.sx[i] })), dx: dxId.map((id, i) => ({ id, x: dxX[i] })) };
 }
 // la riga sotto la benzina: litri e, se si sa, quanti km ci fai
 function tachAutonomia(litri, riserva, km) {
@@ -156,7 +154,7 @@ function tachAutonomia(litri, riserva, km) {
   document.head.appendChild(css);
 
   let W = 0, Hh = 0, k = 1, dpr = 1, base = null, baseKey = '', misT = 0, strada = 0, ultimo = 0;
-  let manoT = 0, manoGiro = 0, panico = 0; const sevS = {}, slotM = [{}, {}];
+  let panico = 0, benzinaV = 0; const sevS = {}, slotM = {};
   let accT = -9, accPrima = false, picco = 0, piccoT = 0, rpmV = 0, vV = 0, boostV = 0, marciaPrima = '', marciaT = -9, limPrima, limCambioT = -9;
 
   // la strada si sta disegnando? lo dice il radar, chiamato a ogni fotogramma (come in leggibilita.js)
@@ -283,17 +281,24 @@ function tachAutonomia(litri, riserva, km) {
     gr = g.createLinearGradient(G.cx - 70, 0, G.cx + 70, 0);
     gr.addColorStop(0, 'rgba(255,176,60,0)'); gr.addColorStop(0.5, 'rgba(255,176,60,.5)'); gr.addColorStop(1, 'rgba(255,176,60,0)');
     g.fillStyle = gr; g.fillRect(G.cx - 70, 124, 140, 1);
-    // ali: riquadri
-    const box = (x, y, w, h) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 5) : g.rect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,.35)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; g.stroke(); };
-    box(98, 103, 132, 48); box(530, 103, 132, 48);
-    const filo = (x, col) => { const f = g.createLinearGradient(x, 0, x + 132, 0); f.addColorStop(0, col + '00'); f.addColorStop(0.5, col + 'aa'); f.addColorStop(1, col + '00'); g.fillStyle = f; g.fillRect(x + 6, 103, 120, 1.5); };
-    filo(98, '#7dffb0'); filo(530, '#8f9bff');
-    // icone: pompa della benzina e lancetta (turbo o acqua)
-    g.strokeStyle = 'rgba(210,200,225,.7)'; g.fillStyle = 'rgba(210,200,225,.7)'; g.lineWidth = 1.2;
-    g.strokeRect(209.5, 108.5, 7, 9); g.fillRect(211, 110, 4, 3); g.beginPath(); g.moveTo(216.5, 110); g.lineTo(220, 112); g.lineTo(220, 116); g.stroke();
-    g.beginPath(); g.arc(648, 115, 5, Math.PI, 0); g.stroke(); g.beginPath(); g.moveTo(648, 115); g.lineTo(651, 111.5); g.stroke();
-    g.font = `700 10px ${F.lab()}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(210,200,225,.7)';
-    g.fillText('BENZINA', 106, 113);
+    // ali (v0.298): un filo sottile sotto i manometrini e il riquadro della marcia
+    const filo = (x0, x1, col) => { const f = g.createLinearGradient(x0, 0, x1, 0); f.addColorStop(0, col + '00'); f.addColorStop(0.5, col + '88'); f.addColorStop(1, col + '00'); g.fillStyle = f; g.fillRect(x0, 103, x1 - x0, 1.2); };
+    filo(86, 232, '#7dffb0'); filo(526, 664, '#8f9bff');
+    const M = TACH_POSTI.marcia, mx0 = M.x - M.w / 2;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
+    g.beginPath(); g.roundRect ? g.roundRect(mx0, M.y0, M.w, M.h, 7) : g.rect(mx0, M.y0, M.w, M.h);
+    const gm = g.createLinearGradient(0, M.y0, 0, M.y0 + M.h); gm.addColorStop(0, 'rgba(2,2,6,.92)'); gm.addColorStop(1, 'rgba(14,14,22,.92)');
+    g.fillStyle = gm; g.fill(); g.restore();
+    g.beginPath(); g.roundRect ? g.roundRect(mx0 + 0.5, M.y0 + 0.5, M.w - 1, M.h - 1, 7) : g.rect(mx0, M.y0, M.w, M.h);
+    g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.1)'; g.stroke();
+    // cifra spenta dietro e righe di scansione, come un display
+    g.font = `400 38px ${F.num()}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(255,255,255,.045)'; g.fillText('8', M.x, M.y0 + M.h - 7);
+    g.fillStyle = 'rgba(255,255,255,.025)'; for (let y = M.y0 + 15; y < M.y0 + M.h - 3; y += 2) g.fillRect(mx0 + 4, y, M.w - 8, 0.7);
+    // tacche agli angoli
+    g.strokeStyle = accento + 'aa'; g.lineWidth = 1.4; g.lineCap = 'round';
+    for (const [cx0, cy0, sx, sy] of [[mx0 + 3, M.y0 + 3, 1, 1], [mx0 + M.w - 3, M.y0 + 3, -1, 1], [mx0 + 3, M.y0 + M.h - 3, 1, -1], [mx0 + M.w - 3, M.y0 + M.h - 3, -1, -1]]) {
+      g.beginPath(); g.moveTo(cx0 + 6 * sx, cy0); g.lineTo(cx0, cy0); g.lineTo(cx0, cy0 + 6 * sy); g.stroke();
+    }
     return c;
   }
   // un LED dell'arco: trapezio sottile
@@ -375,8 +380,47 @@ function tachAutonomia(litri, riserva, km) {
     cx.fillStyle = sev > 0.02 ? `rgba(${allC[0]},${allC[1]},${allC[2]},${0.6 + 0.4 * lamp})` : 'rgba(200,190,215,.62)';
     cx.fillText(turbo && M.nomeTurbo ? M.nomeTurbo : M.nome, x, y - 21);
     const vt = acceso ? (id === 'boost' && v >= 0 ? '+' : '') + v.toFixed(M.dec).replace('.', ',') : '--';
-    cx.font = `400 10.5px ${F.mono()}`; cx.fillStyle = sev > 0.5 ? (lamp > 0.5 ? '#ff5a4a' : '#ffd0a0') : 'rgba(225,220,236,.88)';
+    cx.font = `400 ${(vt + M.unita).length > 7 ? 9.5 : 10.5}px ${F.mono()}`; cx.fillStyle = sev > 0.5 ? (lamp > 0.5 ? '#ff5a4a' : '#ffd0a0') : 'rgba(225,220,236,.88)';
     cx.fillText(vt + ' ' + M.unita, x, y + 22);
+    cx.restore();
+  }
+
+  // la benzina tonda (v0.298, Luca): un oblò che si riempie dal basso, col pelo della benzina che ondeggia appena; verde,
+  // ambra sotto un quinto, in riserva rosso che lampeggia. Nome sopra, litri sotto (l'autonomia sta nella riga dell'ODO)
+  function benzinaTonda(x, y, B, f, acceso, t, blink) {
+    const r = 15;
+    const col = B.riserva ? (blink ? '#ff4d4d' : '#ff9a3c') : f < 0.2 ? '#ffb43c' : '#5dffa0';
+    cx.save();
+    cx.beginPath(); cx.arc(x, y, r + 3, 0, Math.PI * 2); cx.fillStyle = 'rgba(4,5,10,.55)'; cx.fill();
+    cx.beginPath(); cx.arc(x, y, r - 1.2, 0, Math.PI * 2); cx.save(); cx.clip();
+    cx.fillStyle = 'rgba(255,255,255,.035)'; cx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    if (f > 0.003) {
+      const top = y + r - 2 * r * f, onda = calmo ? 0 : 0.9 * Math.min(1, f * 8) * Math.min(1, (1 - f) * 8);
+      const gl = cx.createLinearGradient(0, top, 0, y + r); gl.addColorStop(0, col + 'e6'); gl.addColorStop(1, col + '40');
+      cx.beginPath(); cx.moveTo(x - r, y + r);
+      for (let q = 0; q <= 12; q++) { const xx = x - r + (2 * r * q) / 12; cx.lineTo(xx, top + Math.sin(t * 2.4 + q * 0.7) * onda); }
+      cx.lineTo(x + r, y + r); cx.closePath(); cx.fillStyle = gl; cx.fill();
+      cx.globalAlpha *= 0.85; cx.strokeStyle = '#ffffff'; cx.lineWidth = 0.8; cx.beginPath();   // il pelo della benzina
+      for (let q = 0; q <= 12; q++) { const xx = x - r + (2 * r * q) / 12, yy = top + Math.sin(t * 2.4 + q * 0.7) * onda; q ? cx.lineTo(xx, yy) : cx.moveTo(xx, yy); }
+      cx.stroke();
+    }
+    cx.restore();
+    // anello con le tacche dei quarti a destra, come sulla scala di un serbatoio
+    cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.lineWidth = 1.6; cx.strokeStyle = acceso ? col + '88' : 'rgba(255,255,255,.12)';
+    if (acceso && B.riserva) { cx.shadowColor = col; cx.shadowBlur = 8; }
+    cx.stroke(); cx.shadowBlur = 0;
+    cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 1;
+    for (const q of [0.25, 0.5, 0.75]) { const yy = y + r - 2 * r * q, dx = Math.sqrt(Math.max(0, r * r - (yy - y) * (yy - y))); cx.beginPath(); cx.moveTo(x + dx - 3.5, yy); cx.lineTo(x + dx - 0.5, yy); cx.stroke(); }
+    // la pompa in mezzo
+    cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.fillStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 1.1;
+    cx.strokeRect(x - 4.5, y - 5, 6, 9); cx.fillRect(x - 3.3, y - 3.8, 3.6, 2.6);
+    cx.beginPath(); cx.moveTo(x + 1.5, y - 3.5); cx.lineTo(x + 4.5, y - 1.5); cx.lineTo(x + 4.5, y + 2.5); cx.stroke();
+    cx.restore();
+    cx.save();
+    cx.font = `700 8.5px ${F.lab()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillStyle = B.riserva ? (blink ? '#ff6b5a' : '#ffb43c') : 'rgba(200,190,215,.62)'; cx.fillText(B.riserva ? 'RISERVA' : 'BENZINA', x, y - 21);
+    cx.font = `400 10.5px ${F.mono()}`; cx.fillStyle = B.riserva ? '#ffb43c' : 'rgba(225,220,236,.88)';
+    cx.fillText(acceso ? Math.round(B.litri) + ' L' : '--', x, y + 22);
     cx.restore();
   }
 
@@ -475,7 +519,9 @@ function tachAutonomia(litri, riserva, km) {
     cx.font = `400 10px ${F.mono()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = 'rgba(205,198,220,.7)';
     const h = typeof game.hour === 'number' && isFinite(game.hour) ? ((game.hour % 24) + 24) % 24 : null;
     const ora = h === null ? '' : String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor((h % 1) * 60)).padStart(2, '0') + '  ·  ';
-    cx.fillText(ora + 'ODO ' + odo.toFixed(1).padStart(7, '0').replace('.', ',') + ' KM', G.cx, 137);
+    const aut = autKm !== null && autKm !== undefined && isFinite(autKm) ? '  ·  AUT ' + Math.round(Math.max(0, autKm)) + ' KM' : '';   // v0.298: l'autonomia sta qui
+    cx.font = `400 ${aut ? 9 : 10}px ${F.mono()}`;
+    cx.fillText(ora + 'ODO ' + odo.toFixed(1).padStart(7, '0').replace('.', ',') + ' KM' + aut, G.cx, 137);
 
     // ---- ala sinistra: limite e benzina
     const lx = 58, ly = 126, lr = 22 + (L === 2 ? Math.sin(t * 20) * 1.2 : 0) + limPop * limPop * 9;
@@ -496,56 +542,55 @@ function tachAutonomia(litri, riserva, km) {
       cx.fillText(String(lim0), lx, ly + 1);
     }
     const B = tachBenzina(sim.fuel, sim.P && sim.P.tank);
-    for (let i = 0; i < 10; i++) {
-      const on = i < B.on, c = B.riserva ? (blink && i < B.on ? '#ff4d4d' : '#ffb43c') : i < 2 ? '#ffb43c' : '#7dffb0';
-      cx.globalAlpha = (acceso ? 1 : 0.72) * (on ? 1 : 0.14);
-      cx.fillStyle = c; cx.fillRect(106 + i * 11.6, 121, 9, 11);
-    }
-    cx.globalAlpha = acceso ? 1 : 0.72;
+    benzinaV += (Math.max(0, Math.min(1, sim.fuel || 0)) - benzinaV) * Math.min(1, dt * 3);
+    benzinaTonda(TACH_POSTI.benzina, TACH_POSTI.y, B, pr >= 0 ? Math.sin(Math.PI * Math.min(1, pr)) : acceso ? benzinaV : 0, acceso, t, blink);
     if (now - autT > 500) { autT = now; try { const c = game.consumption ? game.consumption() : null; autKm = c ? c.range : null; } catch (e) { autKm = null; } }
-    const aTxt = tachAutonomia(B.litri, B.riserva, autKm);
-    cx.font = `400 ${aTxt.length > 15 ? 12 : 13}px ${F.mono()}`; cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.fillStyle = B.riserva ? '#ffb43c' : 'rgba(235,230,245,.92)';
-    cx.fillText(aTxt, 222, 142);
 
     // ---- ala destra: marcia e turbo (o acqua)
     const gear = R.gearLabel ? String(R.gearLabel(true)) : String(sim.gear);
     const auto = typeof R.levaNow !== 'undefined' && R.levaNow !== null && R.levaNow !== undefined && /^[PRNDS]/.test(gear);
     const gc = taglio ? '#ff5a4a' : cambia ? '#7dff5a' : '#ffb347';
     if (gear !== marciaPrima) { if (marciaPrima) marciaT = t; marciaPrima = gear; }
-    const salto = Math.max(0, 1 - (t - marciaT) / 0.28), sg = 1 + 0.3 * salto * salto;
-    cx.save(); cx.shadowColor = gc; cx.shadowBlur = 12 + 18 * salto;
-    cx.translate(708, 134); cx.scale(sg, sg);
-    cx.font = `400 44px ${F.num()}`; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = salto > 0.6 ? '#fff' : gc;
-    cx.fillText(gear.length > 2 ? gear.slice(0, 2) : gear, 0, 16);
+    const salto = Math.max(0, 1 - (t - marciaT) / 0.28), sg = 1 + 0.22 * salto * salto;
+    // il riquadro della marcia (v0.298): bordo che si accende del colore della marcia, verde alla cambiata, rosso e blu al taglio
+    const MQ = TACH_POSTI.marcia, mq0 = MQ.x - MQ.w / 2;
+    cx.save(); cx.shadowColor = gc; cx.shadowBlur = (cambia || taglio ? 14 : 6) + 14 * salto;
+    cx.beginPath(); cx.roundRect ? cx.roundRect(mq0 + 0.8, MQ.y0 + 0.8, MQ.w - 1.6, MQ.h - 1.6, 7) : cx.rect(mq0, MQ.y0, MQ.w, MQ.h);
+    cx.lineWidth = cambia || taglio ? 1.8 : 1.2; cx.strokeStyle = acceso ? gc + (cambia || taglio ? 'ff' : '99') : 'rgba(255,255,255,.12)'; cx.stroke();
     cx.restore();
-    cx.font = `700 10px ${F.lab()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = 'rgba(210,200,225,.7)'; cx.fillText(auto ? 'P R N D S' : 'MARCIA', 708, 107);
+    cx.save(); cx.shadowColor = gc; cx.shadowBlur = 12 + 18 * salto;
+    cx.translate(MQ.x, MQ.y0 + MQ.h - 7); cx.scale(sg, sg);
+    cx.font = `400 ${gear.length > 1 ? 30 : 38}px ${F.num()}`; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.fillStyle = salto > 0.6 ? '#fff' : gc;
+    cx.fillText(gear.length > 2 ? gear.slice(0, 2) : gear, 0, 0);
+    cx.restore();
+    cx.font = `700 ${auto ? 8 : 8.5}px ${F.lab()}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = 'rgba(210,200,225,.7)'; cx.fillText(auto ? 'P R N D S' : 'MARCIA', MQ.x, MQ.y0 + 9);
     if (auto) {   // la lettera della leva accesa
       const idx = 'PRNDS'.indexOf(gear[0]);
-      if (idx >= 0) { const wl = cx.measureText('P R N D S').width, x0 = 708 - wl / 2, step = wl / 4.6; cx.fillStyle = gc; cx.fillRect(x0 + idx * step * 1.0 + 0.5, 113, step * 0.55, 2); }
+      if (idx >= 0) { const wl = cx.measureText('P R N D S').width, x0 = MQ.x - wl / 2, step = wl / 4.6; cx.fillStyle = gc; cx.fillRect(x0 + idx * step + 0.5, MQ.y0 + 14, step * 0.55, 1.6); }
     }
-    // ---- i due manometrini (v0.292): normale = turbo (o acqua) fisso + uno che gira; coi guai lampeggiano
+    // ---- i manometrini (v0.292; fissi dalla v0.298): coi guai lampeggia quello della grandezza che va storta
     const tune = sim.tune && sim.tune.turbo, turbo = !!(tune && tune.max > 0.05);
     const b = Math.max(-0.9, sim.mapB ?? sim.pipeP ?? 0); boostV += (b - boostV) * Math.min(1, dt * 10);
     const val = { boost: boostV, acqua: sim.waterT || 0, olioT: sim.oilT || 0, oilP: sim.oilP || 0, egt: sim.egt || 0 };
     const prob = acceso && window.NightSalute ? NightSalute.problemi() : [];
-    if (pr < 0 && t - manoT > TACH_MANO.giro) { manoT = t; manoGiro++; }
-    const ids = tachMano(prob, turbo, manoGiro);
     // il «panico»: somma delle gravità, addolcita (sale in fretta, scende piano): fa la transizione calma → allarme
     const somma = prob.reduce((a, q) => a + q.sev, 0) + (prob.length >= 3 ? 0.6 : 0);
     panico += (somma - panico) * Math.min(1, dt * (somma > panico ? 2.2 : 0.6));
     for (const q of prob) sevS[q.id] = sevS[q.id] ?? 0;
     for (const id in sevS) { const q = prob.find((x) => x.id === id); sevS[id] += ((q ? q.sev : 0) - sevS[id]) * Math.min(1, dt * 2.5); }
-    if (panico > 0.05) {   // l'ala destra si scalda di rosso, a ondate sempre più strette
-      const pulsa = 0.5 + 0.5 * Math.sin(t * (3 + 6 * Math.min(1.5, panico)));
-      const a = Math.min(0.32, 0.1 * panico + 0.1 * panico * pulsa);
-      const gw = cx.createRadialGradient(596, 128, 4, 596, 128, 110); gw.addColorStop(0, `rgba(255,40,30,${a})`); gw.addColorStop(1, 'rgba(255,40,30,0)');
-      cx.fillStyle = gw; cx.fillRect(486, 96, 240, 60);
+    const posti = tachManoPosti(turbo);
+    for (const m of posti.sx.concat(posti.dx)) {
+      const sv = sevS[m.id] || 0;
+      if (sv > 0.05) {   // il vetro dietro il manometrino che va storto si scalda di rosso, a ondate
+        const pulsa = 0.5 + 0.5 * Math.sin(t * (3 + 6 * sv)), a = Math.min(0.34, 0.12 * sv + 0.18 * sv * pulsa);
+        const gw = cx.createRadialGradient(m.x, TACH_POSTI.y, 3, m.x, TACH_POSTI.y, 40); gw.addColorStop(0, `rgba(255,40,30,${a})`); gw.addColorStop(1, 'rgba(255,40,30,0)');
+        cx.fillStyle = gw; cx.fillRect(m.x - 40, 96, 80, 60);
+      }
+      const sl = slotM[m.id] || (slotM[m.id] = {});
+      const fz = acceso ? tachManoFraz(m.id, val[m.id], tune) : 0;
+      const P = tachManoPasso(sl, m.id, t, dt, fz, acceso ? pr : -1);
+      manometro(m.x, TACH_POSTI.y, m.id, val[m.id], sv, turbo, tune, t, acceso, P.f, P.luce);
     }
-    [562, 630].forEach((mx, i) => {
-      const fz = acceso ? tachManoFraz(slotM[i].id ?? ids[i], val[slotM[i].id ?? ids[i]], tune) : 0;
-      const P = tachManoPasso(slotM[i], ids[i], t, dt, fz, acceso ? pr : -1);
-      manometro(mx, 129, P.id, val[P.id], sevS[P.id] || 0, turbo, tune, t, acceso, P.f, P.luce);
-    });
     if (panico > 0.05) {   // anche la mensola delle spie partecipa: il bordo prende il rosso
       const pulsa = 0.5 + 0.5 * Math.sin(t * (3 + 6 * Math.min(1.5, panico)));
       cx.save(); mensola(cx, 36, 238); cx.lineWidth = 1.6; cx.strokeStyle = `rgba(255,60,40,${Math.min(0.9, 0.25 * panico + 0.35 * panico * pulsa)})`;
@@ -584,4 +629,4 @@ function tachAutonomia(litri, riserva, km) {
   requestAnimationFrame(passo);
 })();
 
-if (typeof module !== 'undefined') module.exports = { TACH, TACH_SPIE, TACH_MANO, tachMano, tachManoFraz, tachManoPasso, tachScala, tachLed, tachColore, tachBenzina, tachSpie, tachAutonomia };
+if (typeof module !== 'undefined') module.exports = { TACH, TACH_SPIE, TACH_MANO, TACH_POSTI, tachManoPosti, tachManoFraz, tachManoPasso, tachScala, tachLed, tachColore, tachBenzina, tachSpie, tachAutonomia };

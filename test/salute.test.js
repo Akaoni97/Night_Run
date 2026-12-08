@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { SAL, salStress, salSev, salDanno, salProblemi } = require('../salute.js');
-const { TACH_SPIE, TACH_MANO, tachMano, tachSpie } = require('../tachimetro.js');
+const { TACH_SPIE, TACH_MANO, TACH_POSTI, tachManoPosti, tachSpie } = require('../tachimetro.js');
 const { gasPasso } = require('../gaspedale.js');
 
 const dir = new URL('../', import.meta.url);
@@ -49,13 +49,18 @@ test('salute: di serie a gas pieno resta tranquilla, un motore tirato oltre il d
   assert.ok(b.egt > a.egt + 200, `scarico ${a.egt.toFixed(0)} → ${b.egt.toFixed(0)}`);
 });
 
-test('manometrini: tranquillo = turbo fisso + uno che gira; coi guai i problemi, due guai = tutti e due', () => {
-  assert.deepEqual(tachMano([], true, 0), ['boost', 'acqua']);
-  assert.deepEqual(tachMano([], true, 1), ['boost', 'olioT']);
-  assert.deepEqual(tachMano([], false, 0), ['acqua', 'olioT']);
-  assert.deepEqual(tachMano([{ id: 'egt', sev: 0.5 }], true, 0), ['boost', 'egt']);
-  assert.deepEqual(tachMano([{ id: 'acqua', sev: 0.5 }], false, 2), ['acqua', 'oilP']);
-  assert.deepEqual(tachMano([{ id: 'acqua', sev: 0.9 }, { id: 'olioT', sev: 0.4 }, { id: 'egt', sev: 0.2 }], true, 0), ['olioT', 'acqua']);
+test('manometrini (v0.298): tutti fissi e in vista, acqua e olio a sinistra, pressione olio, scarico e turbo a destra', () => {
+  const t = tachManoPosti(true), a = tachManoPosti(false);
+  assert.deepEqual(t.sx.map((m) => m.id), ['acqua', 'olioT']);
+  assert.deepEqual(t.dx.map((m) => m.id), ['oilP', 'egt', 'boost']);
+  assert.deepEqual(a.dx.map((m) => m.id), ['oilP', 'egt'], 'senza turbo niente pressione');
+  // niente si accavalla: manometrini (raggio 18), benzina, limite e riquadro della marcia ben distanziati
+  const xs = [TACH_POSTI.limite, TACH_POSTI.benzina, ...t.sx.map((m) => m.x)];
+  for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= 40, 'sinistra ' + xs);
+  const dx = t.dx.map((m) => m.x); for (let i = 1; i < dx.length; i++) assert.ok(dx[i] - dx[i - 1] >= 40, 'destra ' + dx);
+  assert.ok(dx[dx.length - 1] + 18 < TACH_POSTI.marcia.x - TACH_POSTI.marcia.w / 2, 'la marcia ha il suo posto');
+  // le posizioni sono sempre le stesse (niente rotazione)
+  assert.deepEqual(tachManoPosti(true), t);
   for (const id of ['boost', 'acqua', 'olioT', 'oilP', 'egt']) assert.ok(TACH_MANO[id]);
   // la spia della turbina sulla mensola di sinistra
   assert.ok(TACH_SPIE.some((x) => x.id === 'turbo'));
@@ -86,7 +91,7 @@ test('manometrini: accensione 0 → massimo → 0 → valore e cambio di grandez
   assert.equal(tachManoFraz('acqua', 40), 0); assert.equal(tachManoFraz('acqua', 130), 1);
 });
 
-test('sintomi senza protezione (v0.296): acqua −10 %, turbina −20 % (aspirato −10 %), insieme −30 %, olio −5 %', () => {
+test('sintomi senza protezione (v0.298): acqua −10 %, turbina −20 % (aspirato −10 %), insieme −30 %, olio −5 %', () => {
   const { salSintomi } = require('../salute.js');
   const ok = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} invece di ${b}`);
   ok(salSintomi({ waterT: 95, oilT: 110, egt: 700, turbo: true }).pw, 1);
