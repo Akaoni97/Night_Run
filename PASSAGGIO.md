@@ -288,6 +288,9 @@ stessi del sito aperto in quel browser. L'exe vero (Electron, per Steam) è per 
   `tachMano`): turbo fisso (o acqua) + uno che gira; coi guai mostrano i problemi, lampeggiano ambra→rosso e, con più guai,
   l'ala e la mensola delle spie si scaldano di rosso. Spia nuova della turbina sulla mensola sinistra. Dalla v0.293 le
   lancette fanno il giro di prova all'accensione e i cambi di grandezza spengono e riaccendono piano lo schermino (`tachManoPasso`).
+- **Raffreddamento e pezzi da drag** (`SAL_PEZZI` in `salute.js`, v0.299): da Luca Tuning radiatore dell'acqua e dell'olio
+  (gruppo Raffreddamento), differenziale saldato, frizione da drag; l'intercooler rinfresca collettori e turbina. Gruppo «Kit drag»
+  (barre di reazione, wheelie bar). Da fare: wheelie bar vera disegnata e anti-wheelie (`SOSPESI.md`, 52).
 - **Mini acceleratore** (`gaspedale.js`, v0.292): barretta trasparente a sinistra, decide quanto gas dà W (5-100 %, rotella o
   trascina, doppio clic = 100 %, salvato in `nr_gas`). Pedali, joystick e tocco restano analogici.
 

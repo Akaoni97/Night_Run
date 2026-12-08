@@ -124,3 +124,34 @@ test('turbo timer: dopo una tirata il collettore al minimo scende piano (serve u
   assert.ok(t5 > SAL.turboTimer.egt, `dopo 5 s ${t5.toFixed(0)}`);
   assert.ok(s.egt < SAL.turboTimer.egt, `dopo 30 s ${s.egt.toFixed(0)}`);
 });
+
+test('pezzi nuovi da Luca (v0.299): radiatori acqua e olio, differenziale saldato e frizione da drag su tutte le auto', () => {
+  const src2 = src + '\n' + readFileSync(new URL('salute.js', dir), 'utf8');
+  const E2 = new Function(src2 + ';return { CARS, SupraSim }')();
+  for (const [id, c] of Object.entries(E2.CARS)) {
+    if (!c.tuning || typeof c.params !== 'function') continue;
+    assert.ok(c.tuning.radiatore && c.tuning.radiatore.items.length === 3, `${id}: radiatore`);
+    assert.ok(c.tuning.radolio && c.tuning.radolio.items.length === 3, `${id}: radiatore dell'olio`);
+    if (c.tuning.final) assert.ok(c.tuning.final.items.some((x) => x.sim.diff === 'saldato'), `${id}: saldato`);
+    if (c.tuning.clutch) { const d = c.tuning.clutch.items.find((x) => x.id === 'drag'), o = c.tuning.clutch.items[0]; assert.ok(d && d.sim.clutch >= o.sim.clutch * 6, `${id}: frizione da drag`); }
+    const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
+    const p = c.params(sel).sim; assert.equal(p.coolW, 1); assert.equal(p.coolO, 1);
+    assert.equal(c.params(Object.assign({}, sel, { radiatore: 'gara', radolio: 'olio2' })).sim.coolW, 1.6);
+  }
+  // il radiatore da gara tiene l'acqua di un motore tirato fuori dalla protezione
+  const giro = (coolW, coolO) => {
+    const s = new E2.SupraSim(), c = E2.CARS.e36;
+    const sel = Object.fromEntries(Object.keys(c.tuning).map((k) => [k, c.tuning[k].items[0].id]));
+    s.setCar(Object.assign({}, c.P)); s.P.fwd = !!c.fwd; s.P.rearW = c.driveW; s.setTune(Object.assign(c.params(sel).sim, { coolW, coolO }));
+    s.saluteStress = 2; s.setIgnition(true);
+    for (let t = 0; t < 3; t += H) { s.setStarter(t < 1.2); s.update(H); s.events.length = 0; }
+    s.shift(1); let w = 0, o = 0;
+    for (let t = 0; t < 150; t += H) { s.in.thr = 1; if (s.gear >= 1 && s.gear < 3 && !s.shiftSeq && s.rpm > s.P.limiter * 0.92) s.shift(s.gear + 1); s.update(H); s.events.length = 0; w = Math.max(w, s.waterT); o = Math.max(o, s.oilT); }
+    return { w, o };
+  };
+  const a = giro(1, 1), b = giro(1.6, 1.75);
+  assert.ok(a.w > SAL.protezione.acqua && b.w < SAL.protezione.acqua, `acqua ${a.w.toFixed(1)} → ${b.w.toFixed(1)}`);
+  assert.ok(b.o < a.o - 5, `olio ${a.o.toFixed(1)} → ${b.o.toFixed(1)}`);
+  const off = readFileSync(new URL('../officina.js', import.meta.url), 'utf8');
+  assert.ok(off.includes("nome: 'Raffreddamento', cats: ['radiatore', 'radolio']") && off.includes("nome: 'Kit drag'"));
+});

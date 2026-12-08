@@ -20,6 +20,8 @@ const OFF_GRUPPI = [
   { id: 'scarico', nome: 'Scarico', cats: ['exhaust', 'cat'], hint: 'Scarico e catalizzatore: voce, fiamme e qualche cavallo.' },
   { id: 'trasm', nome: 'Trasmissione', cats: ['gearbox', 'final', 'clutch', 'flywheel'], hint: 'Cambio, differenziale, frizione e volano: come la potenza arriva alle ruote.' },
   { id: 'telaio', nome: 'Ruote e telaio', cats: ['tires', 'brakes', 'suspension', 'weight'], hint: 'Gomme, freni, assetto e peso: aderenza e frenata.' },
+  { id: 'freddo', nome: 'Raffreddamento', cats: ['radiatore', 'radolio'], hint: 'Radiatore dell\'acqua e dell\'olio: tengono basse le temperature quando il motore fa molti più cavalli di serie. Meno protezione che interviene, niente vapore dal cofano, olio che non ticchetta.' },
+  { id: 'drag', nome: 'Kit drag', cats: ['reazione', 'wheeliebar'], hint: 'Barre di reazione, 4-link e wheelie bar: quanta spinta alza il muso in partenza, e dove si ferma.' },
 ];
 // i reparti che appartengono al MOTORE (con lo swap diventano quelli del donatore); il limitatore è comune a tutte le auto
 const OFF_MOTORE = ['exhaust', 'cat', 'intake', 'displacement', 'cams', 'special', 'fuel', 'ecu', 'turbo', 'intercooler', 'wastegate', 'bov'];

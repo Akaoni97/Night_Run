@@ -75,6 +75,51 @@ function salSintomi(d) {
   return { acqua, egt, olio, pw: 1 - S.acqua.pw * acqua - (d.turbo ? S.egt.pw : S.egt.pwAsp) * egt - S.olio.pw * olio };
 }
 
+// ---- pezzi nuovi da Luca Tuning (v0.299, Luca): radiatore dell'acqua e dell'olio (gruppo Raffreddamento di officina.js),
+// differenziale saldato, frizione da drag. Si aggiungono a tutte le auto come fa impennata.js; la fisica li legge in sim.js
+// (tune.coolW, tune.coolO, diff 'saldato'). Prezzi in euro × c.priceK, km per sbloccarli in carriera
+const SAL_PEZZI = {
+  radiatore: { label: 'Radiatore dell\'acqua', items: [
+    { id: 'oem', price: 0, km: 0, brand: '—', name: 'Originale', coolW: 1, note: 'Fatto per il motore di serie. Se il motore fa molti più cavalli, tirando a lungo l\'acqua sale fino a farlo bollire.' },
+    { id: 'alu', price: 700, km: 15, brand: 'Mishimoto', name: 'Radiatore maggiorato in alluminio', coolW: 1.3, note: 'Più grande e tutto in alluminio: l\'acqua resta più bassa di una decina di gradi a gas pieno. Ci vuole molto di più per farla bollire (vapore dal cofano, motore che singhiozza) o per far intervenire la protezione.' },
+    { id: 'gara', price: 1600, km: 35, brand: 'Setrab', name: 'Radiatore da gara con ventole elettriche', coolW: 1.6, note: 'Doppio passaggio e due ventole che tirano sempre: anche un motore molto spinto resta fuori dalla zona critica nei tiri lunghi. È il pezzo da avere se togli la protezione motore.' },
+  ] },
+  radolio: { label: 'Radiatore dell\'olio', items: [
+    { id: 'no', price: 0, km: 0, brand: '—', name: 'Niente radiatore dell\'olio', coolO: 1, note: 'L\'olio si raffredda solo nella coppa. Con tanti cavalli in più, tirando a lungo scalda: perde pressione, le punterie ticchettano e si consuma.' },
+    { id: 'olio', price: 550, km: 12, brand: 'Setrab', name: 'Radiatore dell\'olio', coolO: 1.4, note: 'Un radiatorino davanti con il suo filtro: l\'olio resta più basso di una ventina di gradi. Pressione stabile, niente ticchettio, l\'olio dura.' },
+    { id: 'olio2', price: 1100, km: 30, brand: 'Mocal', name: 'Radiatore dell\'olio maggiorato con termostato', coolO: 1.75, note: 'Più grande, con il termostato che lo apre solo a motore caldo: l\'olio non arriva più a scaldare neanche con i motori più spinti, e il blocco si consuma meno.' },
+  ] },
+  saldato: { id: 'saldato', price: 300, km: 8, brand: 'Officina', name: 'Differenziale saldato', note: 'I satelliti saldati: le due ruote girano sempre insieme, in partenza non ne pattina mai una sola e tutta la coppia va a terra. Costa poco, ma saltella di più (wheel hop) e consuma le gomme.' },
+  drag: { id: 'drag', price: 3800, km: 45, brand: 'Tilton', name: 'Frizione da drag a tre dischi', note: 'Tre dischi sinterizzati: non slitta mai, a nessuna coppia. Attacca come un interruttore: partenze secche, cambiate che non perdono niente. Pedale durissimo.' },
+};
+(function salutePezzi() {
+  if (typeof CARS === 'undefined') return;
+  for (const id of Object.keys(CARS)) {
+    const c = CARS[id];
+    if (!c || !c.tuning || typeof c.params !== 'function' || c.tuning.radiatore) continue;
+    const $ = (p) => Math.round(p * (c.priceK || 1) / 10) * 10, T = c.tuning;
+    const cat = (k) => ({ label: SAL_PEZZI[k].label, items: SAL_PEZZI[k].items.map((x) => ({ id: x.id, price: $(x.price), km: x.km, brand: x.brand, name: x.name, note: x.note, sim: { coolW: x.coolW, coolO: x.coolO }, dsp: {} })) });
+    T.radiatore = cat('radiatore'); T.radolio = cat('radolio');
+    if (T.final && T.final.items && T.final.items[0] && !T.final.items.some((x) => x.id === 'saldato')) {
+      const o = T.final.items[0], S = SAL_PEZZI.saldato;
+      T.final.items.push({ id: S.id, price: $(S.price), km: S.km, brand: S.brand, name: `${S.name}, finale ${String(o.sim.fd).replace('.', ',')}`, note: S.note, sim: Object.assign({}, o.sim, { diff: 'saldato' }), dsp: Object.assign({}, o.dsp || {}) });
+    }
+    if (T.clutch && T.clutch.items && T.clutch.items.length && !T.clutch.items.some((x) => x.id === 'drag')) {
+      const o = T.clutch.items[0], u = T.clutch.items[T.clutch.items.length - 1], D = SAL_PEZZI.drag;
+      const cap = Math.max((u.sim.clutch || 0) * 2, (o.sim.clutch || 400) * 6);
+      T.clutch.items.push({ id: D.id, price: $(D.price), km: D.km, brand: D.brand, name: D.name, note: D.note, sim: Object.assign({}, u.sim, { clutch: cap }), dsp: Object.assign({}, u.dsp || {}, { rattle: 0.6 }) });
+    }
+    const p0 = c.params;
+    c.params = (sel, adj) => {
+      const r = p0(sel, adj), s = sel || {};
+      const w = SAL_PEZZI.radiatore.items.find((x) => x.id === s.radiatore) || SAL_PEZZI.radiatore.items[0];
+      const o = SAL_PEZZI.radolio.items.find((x) => x.id === s.radolio) || SAL_PEZZI.radolio.items[0];
+      r.sim.coolW = w.coolW; r.sim.coolO = o.coolO;
+      return r;
+    };
+  }
+})();
+
 // il servizio «Revisione motore» da Nico (game.service lo gestisce: maint.motore = la salute peggiore)
 if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === SAL.servizio.id)) GAME_SERVICES.push(SAL.servizio);
 
@@ -251,4 +296,4 @@ if (typeof GAME_SERVICES !== 'undefined' && !GAME_SERVICES.some((s) => s.id === 
   requestAnimationFrame(passo);
 })();
 
-if (typeof module !== 'undefined') module.exports = { SAL, salStress, salSev, salDanno, salProblemi, salSintomi };
+if (typeof module !== 'undefined') module.exports = { SAL, SAL_PEZZI, salStress, salSev, salDanno, salProblemi, salSintomi };

@@ -265,12 +265,16 @@ class SupraSim {
     // raff = radiatore (1 di serie). Di serie l'acqua sta sui 90 °C; un motore tirato a manetta va oltre il rosso in 1-2 minuti.
     // L'aria della corsa aiuta un po' quando non si spinge. acquaExtra = guarnizione della testa rovinata
     const stress = this.saluteStress || 0, raff = this.saluteRaff || 1, aria = Math.min(1, Math.abs(this.v) / 30), loadN = Math.min(1.3, load);
-    this.waterT += ((this.running ? 86 + load * (5 + 9 * (this.tune.heat || 0) + 16 * stress) / raff - 4 * aria * Math.max(0, 1 - load) + (this.saluteAcqua || 0) : this.waterT > 40 ? 60 : this.waterT) - this.waterT) * dt * 0.012;   // heat: mappa spinta della centralina (v0.260)
-    this.oilT += ((this.running ? 90 + load * (14 + 12 * stress) / raff : 60) - this.oilT) * dt * 0.006;
+    // v0.299: radiatore dell'acqua (tune.coolW) e dell'olio (tune.coolO); l'intercooler (ic.heat basso = aria fresca) toglie
+    // calore alla combustione: collettore/turbina più freschi e un filo meno calore all'acqua
+    const icH = this.tune.ic ? this.tune.ic.heat : 1.5, icF = this.tune.turbo && this.tune.turbo.max > 0.05 ? Math.max(0, Math.min(1, 1 - icH / 1.5)) : 0;
+    const raffW = raff * (this.tune.coolW || 1), raffO = raff * (this.tune.coolO || 1);
+    this.waterT += ((this.running ? 86 + load * (5 + 9 * (this.tune.heat || 0) + 16 * stress * (1 - 0.15 * icF)) / raffW - 4 * aria * Math.max(0, 1 - load) + (this.saluteAcqua || 0) : this.waterT > 40 ? 60 : this.waterT) - this.waterT) * dt * 0.012;   // heat: mappa spinta della centralina (v0.260)
+    this.oilT += ((this.running ? 90 + load * (14 + 12 * stress) / raffO : 60) - this.oilT) * dt * 0.006;
     // collettore e turbina (gas di scarico): veloci a scaldare, di serie restano sotto i 900 °C anche tirati
     const turbo = !!(this.tune.turbo && this.tune.turbo.max > 0.05);
     // v0.296: scalda in fretta, raffredda più piano (al minimo ci vogliono ~15-20 s per scendere: turbo timer di salute.js)
-    const egtT = Math.min(1050, this.running ? 250 + loadN * (330 + (turbo ? 150 : 0) + 220 * stress) : 40);
+    const egtT = Math.min(1050, this.running ? 250 + loadN * (330 + (turbo ? 150 : 0) + 220 * stress) * (1 - 0.18 * icF) : 40);
     this.egt = (this.egt ?? 40) + (egtT - (this.egt ?? 40)) * dt * (this.running ? (egtT > (this.egt ?? 40) ? 0.12 : 0.05) : 0.03);
     const mt = this.tune.maint || {}, oilK = 0.35 + 0.65 * Math.min(1, (mt.oil ?? 1) / 0.25);
     const oilTarget = (this.running ? (this.oilT > 85 ? 0.9 : 1.4) + 4.0 * Math.min(1, this.rpm / 5500) : (this.starter ? 0.35 : 0)) * oilK;
@@ -599,7 +603,7 @@ class SupraSim {
     this.pz = (this.pz || 0) + h * this.pzV;
     // saltellamento dell'assale (wheel hop): gomma che aggrappa e molla oltre il picco, a bassa velocità e con tanta coppia
     const hopOn = this.gear > 0 && Math.abs(this.v) < 16 && Math.abs(this.kap || 0) > 0.08 && Math.abs(this.kap || 0) < 0.3 && this.Tc > 150;
-    const hopK = (((tn.tyre || {}).C || 1.42) > 1.5 ? 1.4 : 1) * (tn.diff === 'open' ? 0.8 : 1.1) * (((tn.susp || {}).launch || 1) > 1.06 ? 0.3 : 1);
+    const hopK = (((tn.tyre || {}).C || 1.42) > 1.5 ? 1.4 : 1) * (tn.diff === 'open' ? 0.8 : tn.diff === 'saldato' ? 1.45 : 1.1) * (((tn.susp || {}).launch || 1) > 1.06 ? 0.3 : 1);
     this.hopE = SIM_CLAMP((this.hopE || 0) + h * (hopOn ? 1.1 * hopK : -4), 0, 0.8);
     this.hopPh = ((this.hopPh || 0) + h * 10.5) % 1;
     const hopF = 1 + 0.26 * this.hopE * Math.sin(this.hopPh * 6.2832);
@@ -611,7 +615,7 @@ class SupraSim {
     // [IMPENNATA] progetto in prova (impennata.js): solo trazione posteriore e solo se l'auto ha tn.wheelie. Senza, tutto come sopra
     if (tn.wheelie && !P.fwd) Nr = this.impennata(h, m, lift, Nr0, cgE, hopF, tn.wheelie);
     // differenziale: aperto (la ruota scarica gira a vuoto), Torsen (ripartisce), autobloccante (blocca)
-    const dk = tn.diff === 'lsd' ? 1 : tn.diff === 'torsen' ? 0.96 : 0.87;
+    const dk = tn.diff === 'saldato' ? 1.03 : tn.diff === 'lsd' ? 1 : tn.diff === 'torsen' ? 0.96 : 0.87;   // saldato (v0.299): bloccato al 100 %
     // assetto: in partenza un posteriore che si "siede" (o un anteriore che non si alza) carica le ruote motrici
     const launchK = 1 + (((tn.susp || {}).launch || 1) - 1) * (1 - SIM_SS(4, 22, Math.abs(this.v)));
     this.bumpU = Math.max(0, (this.bumpU || 0) - h * 3.2);          // assetto duro o radente: dopo una buca la gomma molla per un attimo

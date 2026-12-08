@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.298**
+**Versione attuale: v0.299**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -327,3 +327,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.296 · 08/12/2026 · cognato · **Protezione motore e sintomi del calore**: di serie la centralina protegge (−25 % prima delle zone critiche, niente fumo né usura); da Luca Tuning, in Centralina, si toglie (400 € una volta, poi gratis): acqua bollente = vapore dal cofano, singhiozzi, −10 %; turbina rovente = fumata da dietro, collettori incandescenti, pressione che va e viene, −20 %; olio bollente = pressione giù, ticchettio, olio che cala; battito in testa, ventola, turbo timer, sbuffata azzurrina all'avvio, pioggia che raffredda e galleria che scalda; col fumo l'usura corre tre volte più in fretta
 - v0.297 · 08/12/2026 · cognato · **Quantità di traffico in Sviluppatori**: nel riquadro «Traffico e polizia» un cursore 0-100 % (e pulsanti 0, 1, 10, 50, 100): 100 % il traffico normale del gioco, 0 % strada vuota, mai più del normale; si ricorda nel browser.
 - v0.298 · 08/12/2026 · cognato · **Contachilometri: manometrini fissi e la marcia in vetrina**: niente più manometrino che cambia grandezza, tutti in vista e fissi (a sinistra benzina tonda che si riempie dal basso, acqua e olio; a destra pressione dell'olio, scarico/turbina e turbo), la marcia nel suo riquadro col bordo che si accende; l'autonomia nella riga dell'ODO; arco dei giri e velocità come prima
+- v0.299 · 08/12/2026 · cognato · **Raffreddamento, differenziale saldato e frizione da drag**: da Luca Tuning il gruppo Raffreddamento (radiatore dell'acqua maggiorato o da gara, radiatore dell'olio normale o maggiorato) che tiene basse le temperature dei motori spinti; l'intercooler ora rinfresca davvero collettori e turbina (e un filo l'acqua) e lo dice; differenziale saldato e frizione da drag che non slitta mai per tutte le auto; il gruppo Altro si chiama Kit drag. In sospeso (52): wheelie bar vera

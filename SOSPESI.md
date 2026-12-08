@@ -53,6 +53,7 @@ Quando una voce cambia numero, si dice nel rapporto («il 7 ora è il 5»).
 
 ### Gomme e impennate
 49. [gomme] **Grip e larghezza delle gomme, impennate col turbo** (v0.287): provare sul PC se le slick larghe tengono abbastanza (o troppo), se la larghezza si sente e se le impennate in 3ª-4ª col 4-link da drag sono belle o esagerate. Le trazioni anteriori molto potenti sgommano ancora un po': va bene così? · (Luca)
+52. [impennate] **Wheelie bar vera, da fare** (chiesta da Luca l'08/12, non ancora fatta): una wheelie bar che si veda agganciata dietro a ogni auto che impenna (disegno adattato a ogni carrozzeria, rotelline sull'asfalto) e che funzioni da anti-wheelie: con la barra montata la macchina non si alza, oppure (più difficile) si alza solo finché le rotelline non toccano terra e lì si ferma. Oggi `impennata.js` ha solo il reparto «Wheelie bar» del Kit drag, che ferma il muso a 3° (`IMP.barDeg`) senza disegno. · (Luca)
 
 ### Polizia
 50. [polizia] **Stelline del ricercato e aggressività** (v0.289, `POL.stelle` in `polizia.js`): provare sul PC una fuga lunga fino a 4-5 stelle con 2 volanti: se sale troppo in fretta (una stella ogni 35 s, una per volante o blocco bruciato), se a 5 stelle il ciclo davanti/frena/dietro/supera è assillante ma non impossibile, se il cambio corsia unico in frenata (da 4 stelle) si vede arrivare. Al fermo, la volante a 4-5 m e sempre in quadro anche quando ti taglia la strada. · (Luca)
