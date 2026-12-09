@@ -676,11 +676,13 @@ class SupraSim {
     const hopF = 1 + 0.26 * this.hopE * Math.sin(this.hopPh * 6.2832);
     if (this.hopE > 0.3 && this.hopPh < h * 10.5) this.events.push({ type: 'bump', I: 0.25 * this.hopE });
     const m = this.massNow(), lift = 0.5 * 1.2 * (P.cl ?? 0.1) * P.A * this.v * this.v;   // portanza: metà per asse
-    const Nr0 = m * 9.81 * P.rearW - lift * 0.5;
+    // trazione integrale (P.awd, v0.321: Delta, Escort Cosworth, Impreza): spingono tutte e quattro, quindi conta tutto il peso
+    // e il trasferimento di carico in accelerazione non toglie né aggiunge niente. Di serie spento: tutto come prima
+    const Nr0 = P.awd ? m * 9.81 - lift : m * 9.81 * P.rearW - lift * 0.5;
     const cgE = P.cgH + ((tn.susp || {}).dcg || 0);                  // baricentro: scende con l'altezza da terra
-    let Nr = SIM_CLAMP((Nr0 + (P.fwd ? -1 : 1) * m * this.pz * cgE / P.wb) * hopF, Nr0 * 0.3, Nr0 * 1.9);
+    let Nr = P.awd ? Nr0 * hopF : SIM_CLAMP((Nr0 + (P.fwd ? -1 : 1) * m * this.pz * cgE / P.wb) * hopF, Nr0 * 0.3, Nr0 * 1.9);
     // [IMPENNATA] progetto in prova (impennata.js): solo trazione posteriore e solo se l'auto ha tn.wheelie. Senza, tutto come sopra
-    if (tn.wheelie && !P.fwd) Nr = this.impennata(h, m, lift, Nr0, cgE, hopF, tn.wheelie);
+    if (tn.wheelie && !P.fwd && !P.awd) Nr = this.impennata(h, m, lift, Nr0, cgE, hopF, tn.wheelie);
     // differenziale: aperto (la ruota scarica gira a vuoto), Torsen (ripartisce), autobloccante (blocca)
     const dk = tn.diff === 'saldato' ? 1.03 : tn.diff === 'lsd' ? 1 : tn.diff === 'torsen' ? 0.96 : 0.87;   // saldato (v0.299): bloccato al 100 %
     // assetto: in partenza un posteriore che si "siede" (o un anteriore che non si alza) carica le ruote motrici

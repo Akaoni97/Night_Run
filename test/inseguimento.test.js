@@ -9,7 +9,10 @@ import { readFileSync } from 'node:fs';
 const dir = new URL('../', import.meta.url);
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'cars.js', 'samples.js', 'game.js', 'viaggio.js', 'strada.js', 'missioni.js', 'valigette.js', 'traguardi.js', 'ruota.js', 'concessionario.js', 'usato.js', 'sfascio.js', 'garage.js', 'documenti.js', 'polizia.js']
   .map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
-const E = new Function(src + ';return { SupraSim, StreetGame, CARS, TUNING_PRESETS, tuningParams, POL, DOC, GAME_LANE_Z };')();
+const E = new Function(src + ';return { SupraSim, StreetGame, CARS, TUNING_PRESETS, tuningParams, POL, DOC, GAME_LANE_Z, GAME_TRAFFIC };')();
+// il collaudo misura le volanti, non il parco auto: le partite col seme sono tarate sul traffico di prima delle sei auto della v0.321
+// (con altre auto in strada il caso pesca macchine diverse e un esito al limite cambia). Le togliamo solo qui
+for (let i = E.GAME_TRAFFIC.length - 1; i >= 0; i--) if (['delta', 'escort', 'escortrs', 'fabiars', 'impreza', 'octaviars'].includes(E.GAME_TRAFFIC[i].vt)) E.GAME_TRAFFIC.splice(i, 1);
 const { SupraSim, StreetGame, POL, DOC, CARS } = E;
 
 // caso con seme: stesse partite a ogni prova (il traffico e le volanti usano Math.random)

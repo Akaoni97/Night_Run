@@ -7,10 +7,10 @@
 
 // categorie delle auto (le usano il Garage e i documenti: una Panda e una M5 non sono nella stessa classe)
 const ST_CAT = {
-  utilitaria: ['panda', 'punto', 'punto1', 'polo', 'corsa', 'clio', 'a112', 'panda141', 'ax', 'twingo', 'sandero', 'aygo'],
+  utilitaria: ['panda', 'punto', 'punto1', 'polo', 'corsa', 'clio', 'a112', 'panda141', 'ax', 'twingo', 'sandero', 'aygo', 'escort'],
   familiare: ['v40', 'a80', 'a3', 'p308', 'v850', 'taxi', 'slitta'],
-  hot: ['cinquecento', 'golf', 'uno', 'puntobr', 'p106', 'p205', 'p206', 'williams', 'r5'],
-  sportiva: ['e30', 'e36', 'e34', 'b2002', 'supra'],
+  hot: ['cinquecento', 'golf', 'uno', 'puntobr', 'p106', 'p205', 'p206', 'williams', 'r5', 'fabiars', 'octaviars'],
+  sportiva: ['e30', 'e36', 'e34', 'b2002', 'supra', 'delta', 'escortrs', 'impreza'],
   lavoro: ['bus', 'van', 'doblo', 'ambulanza', 'polizia'],
 };
 const ST_CAT_NAME = { utilitaria: 'utilitarie', familiare: 'familiari', hot: 'piccole sportive', sportiva: 'sportive', lavoro: 'mezzi da lavoro' };

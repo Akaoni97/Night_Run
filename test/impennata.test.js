@@ -55,7 +55,7 @@ test('spento: niente pezzi nuovi e parametri identici a prima', () => {
 test('acceso: i pezzi ci sono solo sulle trazioni posteriori', () => {
   for (const [id, c] of Object.entries(ON.CARS)) {
     if (!c.tuning) continue;
-    if (c.fwd) assert.ok(!c.tuning.reazione, `${id}: trazione anteriore con il 4-link`);
+    if (c.fwd || c.awd) assert.ok(!c.tuning.reazione, `${id}: trazione anteriore o integrale con il 4-link`);
     else { assert.ok(c.tuning.reazione && c.tuning.wheeliebar, `${id}: mancano i pezzi`); assert.equal(c.params(sel(c, false)).sim.wheelie.G, 1); }
   }
 });

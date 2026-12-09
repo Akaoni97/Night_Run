@@ -21,6 +21,9 @@ const GAME_TRAFFIC = [   // solo le auto disegnate dal giocatore; w = quanto spe
   { vt: 'sandero', len: 4.06, kmh: [100, 125], w: 7 }, { vt: 'aygo', len: 3.46, kmh: [100, 125], w: 6 },
   { vt: 'uno', len: 3.64, kmh: [105, 140], w: 2 }, { vt: 'punto1', len: 3.76, kmh: [95, 125], w: 5 },
   { vt: 'puntobr', len: 3.8, kmh: [105, 135], w: 0.01 },   // la Punto brasiliana: quasi solo a Rio (mix del luogo)
+  // (09/12, v0.321) dagli sprite di Codex: le rally si vedono poco, l'Escort e l'Octavia spesso
+  { vt: 'escort', len: 4.04, kmh: [100, 125], w: 5 }, { vt: 'fabiars', len: 3.96, kmh: [110, 135], w: 3 }, { vt: 'octaviars', len: 4.51, kmh: [115, 140], w: 4 },
+  { vt: 'delta', len: 3.9, kmh: [110, 140], w: 1.2 }, { vt: 'escortrs', len: 4.21, kmh: [115, 145], w: 1 }, { vt: 'impreza', len: 4.34, kmh: [115, 145], w: 0.8 },
   // mezzi pesanti (CAMION in cars.js): cls = classe per la miscela dei luoghi (mix.truck); a 80-90 km/h in autostrada, sempre a destra
   { vt: 'tir', cls: 'truck', len: 16, kmh: [82, 90], w: 1.6 }, { vt: 'tir_furgone', cls: 'truck', len: 16, kmh: [82, 90], w: 1.4 },
   { vt: 'tir_cisterna', cls: 'truck', len: 14.5, kmh: [80, 88], w: 0.9 }, { vt: 'tir_bisarca', cls: 'truck', len: 18.5, kmh: [80, 88], w: 0.7 },
@@ -474,7 +477,7 @@ class StreetGame {
     if (dm !== undefined) { this.massDelta = dm; this.massRear = rearOff ?? 0.6; }
     const kg = this.trunkKg(), P = this.sim.P, car = CARS[this.car] || CARS.supra, d = this.massDelta || 0, ro = this.massRear ?? 0.6;
     const m = car.mass + d, driveKg = car.driveW * car.mass + d * (car.fwd ? 1 - ro : ro);
-    P.mass = m + kg; P.fwd = car.fwd; this.sim.trailerKg = 0;
+    P.mass = m + kg; P.fwd = car.fwd; P.awd = !!car.awd; this.sim.trailerKg = 0;
     P.rearW = (driveKg + kg * (car.fwd ? 0.05 : 0.95)) / (m + kg);
   }
   // ------------------------------------------------------------ garage: più auto, ognuna con i suoi chilometri e potenziamenti

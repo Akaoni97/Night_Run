@@ -40,7 +40,7 @@ const IMP = {
   if (!IMP.on || typeof CARS === 'undefined') return;
   for (const id of Object.keys(CARS)) {
     const c = CARS[id];
-    if (!c || c.fwd || !c.tuning || typeof c.params !== 'function') continue;
+    if (!c || c.fwd || c.awd || !c.tuning || typeof c.params !== 'function') continue;
     const $ = (p) => Math.round(p * (c.priceK || 1) / 10) * 10, it = (x, extra) => Object.assign({ price: $(x.price), km: x.km, brand: x.brand, name: x.name, note: x.note, dsp: {} }, extra);
     c.tuning.reazione = { label: 'Barre di reazione', items: IMP.REAZ.map((x) => it(x, { id: x.id, sim: { G: x.G } })) };
     c.tuning.wheeliebar = { label: 'Wheelie bar', items: IMP.BAR.map((x) => it(x, { id: x.id, sim: { bar: x.bar } })) };

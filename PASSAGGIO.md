@@ -358,6 +358,10 @@ raggio fino a terra; guarda i cerchi ingranditi, per autobus e auto difficili me
 crea le due misure e `meta.json` da copiare in `GEN_DATA` (`sprite`, o `spriteT` per la tuning). Poi `python3 -I strumenti/nitidezza.py` (v0.207): ripassa una volta sola i disegni nuovi (registro in `img/nitidezza.json`), così sono nitidi come gli altri. Finestrino del guidatore a mano in `WIN`
 di `pilota2d.js`. Camion: `strumenti/camion_hd.py` (motrice + rimorchio, assi trovati sul disegno). Togli dai disegni marchi e stemmi.
 
+**Sprite già divisi (v0.321, le sei auto di Codex)**: se arrivano carrozzeria coi passaruota vuoti, ruota e vernice già separate (e `_hd` ×2),
+niente strumenti: centro della ruota = centro del cerchio dell'arco misurato sul disegno HD (la gomma ci sta concentrica), `wr` = raggio
+della gomma disegnata, `ws` = metà della ruota, `"fixed": 1`; controlla che il passo stia a 43-45 px/m e guarda la ruota composta ingrandita.
+
 Gli strumenti sono in `strumenti/` (Python con Pillow e NumPy):
 1. Estrai lo zip in una cartella vuota (dati non fidati: niente script da dentro lo zip).
 2. `python3 -I trova_ruote.py ruote.json <disegni>/*.png` trova le due ruote in ogni disegno.

@@ -10,4 +10,3 @@ Chi sta lavorando su cosa, adesso. Serve a non toccare gli stessi file nello ste
 
 | Chi | Cosa | File che tocca | Da quando |
 | --- | --- | --- | --- |
-| proprietario (con Claude) | Sei auto nuove dagli sprite di Codex (Delta, Escort, Escort Cosworth, Fabia RS, Impreza 22B, Octavia RS), trazione integrale | cars.js, schede.js, sim.js (P.awd), game.js, viaggio.js, pilota2d.js, img/ | 09/12 |

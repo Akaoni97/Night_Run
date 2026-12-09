@@ -12,7 +12,7 @@ const VG_STOP0 = 1800, VG_STEP = 3200;                     // prima tappa al km 
 // l'auto ereditata dallo zio (scelta nel prologo) nei testi della storia: {Auto} e {auto} diventano «La Panda» / «la Panda»,
 // {tipo} «un'utilitaria» / «una station wagon». Si ricorda in game.s.vg.eredita (senza: la Volvo).
 const VG_AUTO_NOME = { v40: ['la', 'Volvo', 'una station wagon'], a80: ["l'", 'Audi', 'una station wagon'], panda: ['la', 'Panda', "un'utilitaria"],
-  punto: ['la', 'Punto', "un'utilitaria"], punto1: ['la', 'Punto', "un'utilitaria"], puntobr: ['la', 'Punto', 'una piccola sportiva'], corsa: ['la', 'Corsa', "un'utilitaria"], polo: ['la', 'Polo', "un'utilitaria"], panda141: ['la', 'Panda', "un'utilitaria"], ax: ["l'", 'AX', "un'utilitaria"], twingo: ['la', 'Twingo', "un'utilitaria"], sandero: ['la', 'Sandero', "un'utilitaria"], aygo: ["l'", 'Aygo', "un'utilitaria"] };
+  punto: ['la', 'Punto', "un'utilitaria"], punto1: ['la', 'Punto', "un'utilitaria"], puntobr: ['la', 'Punto', 'una piccola sportiva'], delta: ['la', 'Delta', "un'auto da rally"], escort: ['la', 'Escort', "un'utilitaria"], escortrs: ['la', 'Cosworth', "un'auto da rally"], fabiars: ['la', 'Fabia', 'una piccola sportiva'], impreza: ['la', 'Impreza', "un'auto da rally"], octaviars: ['la', 'Octavia', 'una berlina sportiva'], corsa: ['la', 'Corsa', "un'utilitaria"], polo: ['la', 'Polo', "un'utilitaria"], panda141: ['la', 'Panda', "un'utilitaria"], ax: ["l'", 'AX', "un'utilitaria"], twingo: ['la', 'Twingo', "un'utilitaria"], sandero: ['la', 'Sandero', "un'utilitaria"], aygo: ["l'", 'Aygo', "un'utilitaria"] };
 function vgTesto(game, text) {
   if (typeof text !== 'string' || text.indexOf('{') < 0) return text;
   const id = (game && game.s && game.s.vg && game.s.vg.eredita) || 'v40', c = typeof CARS !== 'undefined' && CARS[id];
@@ -88,7 +88,7 @@ const VG_SHOP = [
 
 // le auto del pacchetto del giocatore si comprano alla concessionaria del motel; posti a sedere secondo la carrozzeria
 for (const c of GEN_CARS) if (c.buy && !VG_SHOP.some((q) => q.id === c.id)) VG_SHOP.push({ id: c.id, name: c.name, price: c.buy.price, km: c.buy.km, car: true, note: c.tag });
-Object.assign(VG_SEATS, { a80: 4, a3: 4, a112: 3, panda: 4, punto: 4, golf: 4, corsa: 4, cinquecento: 4, p106: 4, p205: 4, p206: 4, p308: 4, clio: 4, williams: 4, taxi: 4, v850: 4, polo: 4, panda141: 4, uno: 4, punto1: 4, puntobr: 2, ax: 4, twingo: 4, sandero: 5, aygo: 4, doblo: 4, ambulanza: 2, polizia: 4, slitta: 4 });
+Object.assign(VG_SEATS, { a80: 4, a3: 4, a112: 3, panda: 4, punto: 4, golf: 4, corsa: 4, cinquecento: 4, p106: 4, p205: 4, p206: 4, p308: 4, clio: 4, williams: 4, taxi: 4, v850: 4, polo: 4, panda141: 4, uno: 4, punto1: 4, puntobr: 2, ax: 4, twingo: 4, sandero: 5, aygo: 4, doblo: 4, ambulanza: 2, polizia: 4, slitta: 4, delta: 4, escort: 4, escortrs: 4, fabiars: 4, impreza: 4, octaviars: 4 });
 
 // ---------------------------------------------------------------- persone: autostoppisti normali e quelli che ricorderai
 const VG_NAMES = ['Marco', 'Giulia', 'Sergio', 'Elena', 'Tommaso', 'Rita', 'Kenji', 'Aiko', 'Bruno', 'Lucia', 'Dario', 'Nadia', 'Hiro', 'Ada', 'Walter', 'Sofia'];

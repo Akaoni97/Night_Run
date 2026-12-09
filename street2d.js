@@ -307,6 +307,8 @@ class Street2D {
     van: ['curvo', 'curvo', .94], ambulanza: ['curvo', 'curvo', 1.05],
     polizia: ['piatto', 'doppio', .96], panda141: ['curvo', 'tondo', .69],
     ax: ['tondo', 'tondo', .72], twingo: ['curvo', 'ovale', .76],
+    delta: ['tondo', 'tondo', .88], escort: ['tondo', 'tondo', .8], escortrs: ['tondo', 'doppio', .95],
+    fabiars: ['ovale', 'doppio', .86], impreza: ['tondo', 'tondo', 1.0], octaviars: ['ovale', 'doppio', .92],
     sandero: ['ovale', 'piatto', .84], aygo: ['curvo', 'tondo', .7],
   };
   // Lunghezza del collo, altezza e larghezza proiettata della bocca vista di lato.
@@ -2462,7 +2464,7 @@ class Street2D {
     if (game && game.rulli) {                                                // sui rulli del banco (banco.js): pedana e due rulli sotto ogni ruota, girano sotto le motrici
       const GR = this.geo(), nA = GR.ax.length, fw = !!s.fwd, wrr = GR.wr * k, an = st.spin || 0;
       GR.ax.forEach((ax, q) => {
-        const cx = left + ax * k, mot = fw ? q === nA - 1 : q !== nA - 1, rr = Math.max(3, wrr * 0.42);
+        const cx = left + ax * k, mot = s.awd || (fw ? q === nA - 1 : q !== nA - 1), rr = Math.max(3, wrr * 0.42);
         g.fillStyle = '#07070a'; g.fillRect(Math.round(cx - wrr * 1.25), y0 - 1, Math.round(wrr * 2.5), Math.round(rr * 1.1) + 2);   // la buca
         g.fillStyle = '#ffb000'; g.fillRect(Math.round(cx - wrr * 1.4), y0 - 1, Math.max(2, Math.round(wrr * 0.15)), 2); g.fillRect(Math.round(cx + wrr * 1.25), y0 - 1, Math.max(2, Math.round(wrr * 0.15)), 2);
         for (const dx of [-0.55, 0.55]) {
@@ -2581,7 +2583,7 @@ class Street2D {
       // trazione posteriore (Supra, BMW...) dietro, trazione anteriore (V40, Panda, Golf...) davanti
       const fwd = !!s.fwd, spinV = Math.abs(s.ww * rotR), rollV = frenoLibera ? 0 : Math.abs(s.v);
       for (let q = 0; q < 2; q++) {
-        const motrice = fwd ? q === 1 : q === 0;
+        const motrice = s.awd || (fwd ? q === 1 : q === 0);            // integrale: girano con la fisica tutte e due
         const x = left + GE.ax[q] * k, y = y0 - wr - Math.max(0, (q === 1 ? bF : bR) * 0.4) - (q === 1 ? whF + towF : 0) - (q === asse ? lift : 0);
         if (q === asse && cambio?.lato === 'vicino' && cambio.smontata) {
           const hardware = this.genDef()?.brakes;

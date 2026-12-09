@@ -590,6 +590,19 @@ GEN_DATA.p106 = { tq: [], sprite: {
 // Sporting: sprite HD originale, passo di 2,20 m e ruote separate.
 GEN_DATA.cinquecento = { tq: [], sprite: {"w": 144, "h": 74, "wy": 61.2, "wr": 12.8, "ax": [21.8, 118.6], "head": [137.6, 42.6], "tail": [1.5, 42.5, 4, 3], "ex": [5.0, 62.0], "hx": 69, "hy": 5, "refL": 68.8, "slots": {"st_door": [72, 42, 18, 8], "st_rear": [18, 39, 12, 7], "st_glass": [30, 15, 12, 4]}, "ws": 14, "fixed": 1, "hd": 2, "brakes": {"front": 240, "rearDrum": 185}} };
 
+// (09/12, v0.321) sei auto dagli sprite fatti da Codex per il proprietario (ramo sprite-6-auto): carrozzeria coi passaruota vuoti,
+// ruota a parte e maschera della vernice, normale e a densità doppia. Ruote misurate sui passaruota del disegno HD: centro del
+// cerchio dell'arco (le ruote ci stanno concentriche, gioco uguale tutto intorno) e raggio della gomma disegnata; passo a 43,5-44 px/m
+// come le altre auto del gioco.
+Object.assign(GEN_DATA, {
+  delta: { tq: [], sprite: {"w": 176, "h": 75, "wy": 56.0, "wr": 15.75, "ax": [33.25, 141.25], "head": [167, 38], "tail": [4, 28, 5, 12], "ex": [6, 58], "hx": 92, "hy": 2, "refL": 45, "slots": {"st_door": [88, 40, 24, 8], "st_rear": [28, 34, 16, 7], "st_glass": [60, 13, 14, 4]}, "ws": 17, "fixed": 1, "hd": 2} },
+  escort: { tq: [], sprite: {"w": 180, "h": 76, "wy": 57.1, "wr": 15.25, "ax": [35.2, 145.55], "head": [169, 38], "tail": [6, 26, 5, 9], "ex": [8, 58], "hx": 89, "hy": 1, "refL": 125, "slots": {"st_door": [86, 40, 24, 8], "st_rear": [30, 34, 14, 6], "st_glass": [48, 15, 14, 4]}, "ws": 17, "fixed": 1, "hd": 2} },
+  escortrs: { tq: [], sprite: {"w": 185, "h": 76, "wy": 57.25, "wr": 15.5, "ax": [38.95, 151.3], "head": [174, 40], "tail": [6, 26, 5, 10], "ex": [6, 60], "hx": 91, "hy": 2, "refL": 58, "slots": {"st_door": [90, 42, 24, 8], "st_rear": [30, 36, 14, 6], "st_glass": [56, 15, 12, 4]}, "ws": 17, "fixed": 1, "hd": 2} },
+  fabiars: { tq: [], sprite: {"w": 174, "h": 87, "wy": 68.9, "wr": 15.75, "ax": [31.05, 138.65], "head": [163, 48], "tail": [7, 38, 5, 13], "ex": [8, 72], "hx": 96, "hy": 12, "refL": 60, "slots": {"st_door": [90, 54, 24, 8], "st_rear": [26, 46, 14, 6], "st_glass": [48, 26, 12, 4]}, "ws": 17, "fixed": 1, "hd": 2} },
+  impreza: { tq: [], sprite: {"w": 193, "h": 76, "wy": 55.65, "wr": 16.25, "ax": [43.3, 153.3], "head": [180, 38], "tail": [6, 28, 9, 9], "ex": [6, 60], "hx": 96, "hy": 0, "refL": 55, "slots": {"st_door": [92, 42, 24, 8], "st_rear": [32, 36, 14, 6], "st_glass": [60, 14, 14, 4]}, "ws": 18, "fixed": 1, "hd": 2} },
+  octaviars: { tq: [], sprite: {"w": 196, "h": 80, "wy": 62.0, "wr": 15.0, "ax": [47.45, 158.7], "head": [186, 45], "tail": [6, 32, 5, 12], "ex": [8, 64], "hx": 113, "hy": 8, "refL": 52, "slots": {"st_door": [110, 48, 24, 8], "st_rear": [34, 40, 14, 6], "st_glass": [74, 20, 14, 4]}, "ws": 17, "fixed": 1, "hd": 2} },
+});
+
 // coppia indicata da potenza e coppia vere (le perdite interne del modello si aggiungono, così i numeri netti tornano)
 function genTq(hp, rpmHp, nm, rpmNm, lim) {
   const fr = (r) => 16 + 0.0035 * r + 0.9e-6 * r * r, nHp = hp * 7023 / rpmHp, out = [];
@@ -643,6 +656,14 @@ const GEN_NEW = [
   // (29/11, v0.205) l'auto di Babbo Natale: Datsun 510 station (Bluebird 1600 Estate) col L16 a due carburatori, 96 CV SAE a 5600 e
   // 136 Nm a 3600, 4 marce, trazione dietro, ~1000 kg. Non si vende da nessuna parte: esce solo dalle valigette (CASE_SLITTA in valigette.js)
   ['slitta', 'Datsun 510 Station di Babbo Natale', 'Datsun 510', 'Datsun', '1.6 L16 monoalbero', 1000, false, 4, 96, 5600, 136, 3600, 6200, 800, [0, 3.382, 2.013, 1.312, 1.0], 3.889, 0.288, 0.43, 1.85, 40000, 0],
+  // (09/12, v0.321) dagli sprite di Codex. Le turbo hanno la spinta dentro la curva (turboSerie in schede.js), come la 850 R.
+  // Integrali (Delta, Escort Cosworth, Impreza 22B): qui «false» = non anteriore; la trazione integrale la mette c.awd più sotto
+  ['delta', 'Lancia Delta HF Integrale Evoluzione', 'Delta Integrale', 'Lancia', '2.0 16V turbo', 1340, false, 4, 210, 5750, 300, 3500, 6500, 900, G5, 3.111, 0.29, 0.37, 1.95, 32000, 160],
+  ['escort', 'Ford Escort 1.6i', 'Escort', 'Ford', '1.6 CVH EFi', 1000, true, 4, 105, 6000, 138, 4000, 6500, 850, G5, 4.06, 0.28, 0.35, 1.9, 5500, 5],
+  ['escortrs', 'Ford Escort RS Cosworth', 'Escort Cosworth', 'Ford', '2.0 YBT 16V turbo', 1275, false, 4, 227, 6250, 304, 3500, 6800, 900, G5, 3.62, 0.3, 0.38, 1.95, 38000, 180],
+  ['fabiars', 'Škoda Fabia RS 1.9 TDI', 'Fabia RS', 'Škoda', '1.9 TDI PD', 1240, true, 4, 130, 4000, 310, 1900, 4800, 800, G6, 3.39, 0.287, 0.31, 2.0, 9000, 40, 1],
+  ['impreza', 'Subaru Impreza 22B STi', 'Impreza 22B', 'Subaru', '2.2 boxer turbo', 1270, false, 4, 280, 6000, 363, 3200, 8000, 850, G5, 4.444, 0.3, 0.36, 1.95, 60000, 250],
+  ['octaviars', 'Škoda Octavia RS 1.8T', 'Octavia RS', 'Škoda', '1.8 20V turbo', 1290, true, 4, 180, 5500, 235, 1950, 6800, 800, G5, 3.94, 0.3, 0.30, 2.0, 14000, 70],
   ['polizia', 'Auto della polizia (dismessa)', 'Ex polizia', 'Polizia', '2.0 TDI', 1450, true, 4, 150, 4000, 340, 1750, 4800, 780, G6, 3.4, 0.31, 0.31, 2.2, 11000, 150, 1],
 ];
 // (22/11) telaio vero di ogni auto: passo (wb, m), baricentro (cgH, m), quota del peso sull'asse motore a vuoto (dw: davanti per
@@ -668,7 +689,10 @@ const GEN_TELAIO = {
   polizia: { wb: 2.68, cgH: 0.56, dw: 0.61, mu: 0.98, mw: 17 },
   slitta: { wb: 2.42, cgH: 0.52, dw: 0.47, mu: 0.9, mw: 11 },
   uno: { wb: 2.362, cgH: 0.52, dw: 0.63, mu: 0.98, mw: 11.5 }, punto1: { wb: 2.45, cgH: 0.54, dw: 0.62, mu: 0.93, mw: 12 },
-  puntobr: { wb: 2.45, cgH: 0.50, dw: 0.62, mu: 1.0, mw: 14 },
+  puntobr: { wb: 2.45, cgH: 0.50, dw: 0.62, mu: 1.0, mw: 14 },  // (09/12) dw: delle integrali la quota DIETRO (fwd falso); Delta 60/40, Cosworth 59/41, Impreza 56/44
+  delta: { wb: 2.48, cgH: 0.53, dw: 0.40, mu: 1.02, mw: 17 }, escort: { wb: 2.525, cgH: 0.53, dw: 0.62, mu: 0.95, mw: 13 },
+  escortrs: { wb: 2.551, cgH: 0.50, dw: 0.41, mu: 1.05, mw: 19 }, fabiars: { wb: 2.462, cgH: 0.54, dw: 0.63, mu: 1.02, mw: 16 },
+  impreza: { wb: 2.52, cgH: 0.50, dw: 0.44, mu: 1.05, mw: 19 }, octaviars: { wb: 2.512, cgH: 0.54, dw: 0.62, mu: 1.03, mw: 17 },
 };
 // (22/11) rapporti veri del cambio, del finale e misura delle gomme di serie (da cui il raggio di rotolamento: 97 % di
 // quello geometrico). Fonti in docs/fisica/RAPPORTO_CODEX_CAMBI.md (ricerca di Codex) e, per golf, p205, williams, aygo,
@@ -698,6 +722,13 @@ const GEN_CAMBI = {
   uno: { g: [3.909, 2.267, 1.44, 1.029, 0.875], fd: 3.353, gomma: '175/60 R13' },              // C510 della Uno Turbo i.e. (media: le fonti danno terza 1,44-1,47)
   punto1: { g: [3.909, 2.158, 1.48, 1.121, 0.897], fd: 3.733, gomma: '165/65 R14' },
   puntobr: { g: [3.909, 2.158, 1.48, 1.121, 0.897], fd: 3.733, gomma: '195/50 R15' },
+  // (09/12, v0.321) Delta Evoluzione (gomme 205/50 R15), Escort Mk5 1.6i (IB5, 185/60 R14), Escort RS Cosworth (MT75, 225/45 R16),
+  // Impreza 22B (235/40 R17), Octavia RS (02J come la Golf GTI 1.8T, 205/55 R16). Fabia RS: rapporti non sicuri, restano in GEN_NEW (205/45 R16)
+  delta: { g: [3.5, 2.176, 1.523, 1.156, 0.916], fd: 3.111, gomma: '205/50 R15' },
+  escort: { g: [3.15, 1.91, 1.28, 0.95, 0.76], fd: 4.06, gomma: '185/60 R14' },
+  escortrs: { g: [3.61, 2.08, 1.36, 1.0, 0.83], fd: 3.62, gomma: '225/45 R16' },
+  impreza: { g: [3.083, 2.062, 1.545, 1.151, 0.825], fd: 4.444, gomma: '235/40 R17' },
+  octaviars: { g: [3.3, 1.944, 1.308, 1.034, 0.838], fd: 3.938, gomma: '205/55 R16' },
   slitta: { g: [3.382, 2.013, 1.312, 1.0], fd: 3.889, gomma: '165/80 R13' },                    // Datsun 510 station, cambio F4W63 a 4 marce (media)           // Punto 75 prima serie, finale 3,733 (media)
 };
 // raggio di rotolamento (m) da una misura come «185/65 R15»
@@ -781,6 +812,15 @@ for (const q of GEN_NEW) {
 {
   const sl = GEN_CARS.find((c) => c.id === 'slitta');
   if (sl) Object.assign(sl, { buy: null, soloValigette: true, valore: 40000, tag: 'Datsun 510 Station di Babbo Natale · 1.6 L16 · trazione posteriore · 4 marce · solo nelle valigette' });
+}
+
+// (09/12, v0.321) le tre integrali: spingono tutte e quattro le ruote (P.awd in sim.js: tutto il peso è motore)
+for (const id of ['delta', 'escortrs', 'impreza']) {
+  const c = GEN_CARS.find((x) => x.id === id);
+  if (!c) continue;
+  c.awd = true; c.P.awd = true;
+  c.tag = c.tag.replace('trazione posteriore', 'trazione integrale');
+  c.diff0 = { name: 'Integrale permanente, tre differenziali', note: 'Coppia su tutte e quattro le ruote: parte senza pattinare.', diff: 'torsen' };
 }
 
 const CARS = {
@@ -881,7 +921,8 @@ const CAR_BRAKES = {
   p205: { abs: false, bk: 1.0, bf: 0.7, cl: 0.15 }, p206: { abs: true, bk: 1.08, bf: 0.7 }, p308: { abs: true, bk: 1.12, bf: 0.7 },
   clio: { abs: true, bk: 1.08, bf: 0.7 }, williams: { abs: false, bk: 1.04, bf: 0.7 }, taxi: { abs: true, bk: 1.05, bf: 0.68 },
   v850: { abs: true, bk: 1.1, bf: 0.68 }, polo: { abs: true, bk: 1.02, bf: 0.7 }, van: { abs: true, bk: 0.95, bf: 0.66 },
-  ambulanza: { abs: true, bk: 0.85, bf: 0.6 }, polizia: { abs: true, bk: 1.05, bf: 0.68 },
+  ambulanza: { abs: true, bk: 0.85, bf: 0.6 }, polizia: { abs: true, bk: 1.05, bf: 0.68 },  delta: { abs: true, bk: 1.1, bf: 0.68 }, escort: { abs: false, bk: 0.98, bf: 0.7, cl: 0.16 }, escortrs: { abs: true, bk: 1.15, bf: 0.66 },
+  fabiars: { abs: true, bk: 1.1, bf: 0.7 }, impreza: { abs: true, bk: 1.18, bf: 0.65 }, octaviars: { abs: true, bk: 1.1, bf: 0.68 },
 };
 for (const id of CAR_IDS) if (id !== 'supra' && CARS[id].P) Object.assign(CARS[id].P, { abs: true, bk: 1.05, bf: 0.68 }, CAR_BRAKES[id] || {});
 // quadro strumenti originale di ogni auto (banner in alto e strumenti in gioco)
@@ -889,6 +930,12 @@ for (const id of CAR_IDS) if (id !== 'supra' && CARS[id].P) Object.assign(CARS[i
 // glow: luce notturna dei numeri · lcd: colore dei display · tachMid: contagiri al centro (Toyota) · m: strisce M · varRed: zona rossa che segue l'olio (E36)
 const CLUSTERS = {
   supra: { hud: 'supra', brand: 'TOYOTA', model: '2JZ-GTE · 24V DOHC TWIN TURBO', speed: 180, tach: 9, red: 7, tachMid: true, face: ['#101114', '#050506'], num: '#f2f2ee', needle: '#ff5a1e', glow: 'rgba(255,255,255,.18)', lcd: '#ff7a3a', bez: ['#3a3b40', '#121316', '#26272c'], aux: 'BOOST', font: '"Russo One", "Arial Black", sans-serif' },
+  delta: { brand: 'LANCIA', model: 'DELTA HF INTEGRALE · 16V TURBO', speed: 240, tach: 8, red: 6.5, face: ['#141416', '#060607'], num: '#f2efe6', needle: '#ff6a1a', glow: 'rgba(255,200,120,.18)', lcd: '#ffc070', bez: ['#2e2e31', '#0b0b0c', '#1c1c1e'], aux: 'TURBO' },
+  escort: { brand: 'FORD', model: 'ESCORT · 1.6 CVH EFI', speed: 200, tach: 7, red: 6.5, face: ['#1a1b1e', '#0a0b0d'], num: '#e9eef4', needle: '#ff5a2a', glow: 'rgba(140,200,255,.16)', lcd: '#9fd0ff', bez: ['#303135', '#0c0c0e', '#1e1f22'] },
+  escortrs: { brand: 'FORD', model: 'ESCORT RS COSWORTH · YBT', speed: 260, tach: 8, red: 6.8, face: ['#111215', '#050506'], num: '#f0f2f5', needle: '#ff4a1a', glow: 'rgba(140,200,255,.2)', lcd: '#9fd0ff', bez: ['#2c2d31', '#0a0a0c', '#1c1d20'], aux: 'BOOST' },
+  fabiars: { brand: 'ŠKODA', model: 'FABIA RS · 1.9 TDI PD', speed: 240, tach: 6, red: 4.8, face: ['#121416', '#060708'], num: '#e8f4ea', needle: '#ff3a2a', glow: 'rgba(120,255,150,.16)', lcd: '#8fe8a0', bez: ['#2c2e30', '#0a0b0c', '#1c1d1f'], aux: 'TURBO' },
+  impreza: { brand: 'SUBARU', model: '22B STI · EJ22 BOXER TURBO', speed: 260, tach: 9, red: 8, face: ['#0e1016', '#040508'], num: '#f2f4f8', needle: '#ff3020', glow: 'rgba(255,90,60,.2)', lcd: '#ff7a5a', bez: ['#2a2c34', '#0a0b0e', '#1a1c22'], aux: 'BOOST' },
+  octaviars: { brand: 'ŠKODA', model: 'OCTAVIA RS · 1.8 20V T', speed: 260, tach: 8, red: 6.8, face: ['#121416', '#060708'], num: '#e8f4ea', needle: '#ff3a2a', glow: 'rgba(120,255,150,.16)', lcd: '#8fe8a0', bez: ['#2c2e30', '#0a0b0c', '#1c1d1f'], aux: 'TURBO' },
   cinquecento: { brand: 'FIAT', model: 'CINQUECENTO SPORTING · FIRE 1.1', speed: 180, tach: 8, red: 6.2, face: ['#202122', '#101113'], num: '#e5ecd9', needle: '#f36942', glow: 'rgba(170,220,146,.18)', lcd: '#c4e7a3', bez: ['#303032', '#0a0a0c', '#1d1d1f'] },
   p106: { brand: 'PEUGEOT', model: '106 RALLYE · TU2J2', speed: 220, tach: 8, red: 7.2, face: ['#161719', '#08090b'], num: '#f0eee7', needle: '#e65e35', glow: 'rgba(255,154,90,.18)', lcd: '#ffb476', bez: ['#303032', '#0a0a0c', '#1d1d1f'] },
   v40: { hud: 'v40', brand: 'VOLVO', model: 'B4204S · 16V', speed: 240, tach: 7, red: 6.5, face: ['#121417', '#07080a'], num: '#eef3f0', needle: '#ff3b1f', glow: 'rgba(160,255,200,.12)', lcd: '#9fffc8', bez: ['#4a4c52', '#16171a', '#2c2e33'], aux: 'TEMP', font: '"Barlow Semi Condensed", "Arial Narrow", sans-serif' },

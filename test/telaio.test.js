@@ -34,7 +34,9 @@ test('ogni auto da disegno ha il suo telaio, non quello comune', () => {
     assert.ok(T, id + ' senza telaio');
     assert.equal(P.wb, T.wb, id + ' passo'); assert.equal(P.cgH, T.cgH, id + ' baricentro');
     assert.equal(E.CARS[id].driveW, T.dw, id + ' peso sull\'asse motore'); assert.equal(E.CARS[id].mu, T.mu, id + ' gomme');
-    assert.ok(T.dw > 0.45 && T.dw < 0.7 && T.cgH > 0.45 && T.wb > 2 && T.mu >= 0.88 && T.mu <= 1.05, id + ' valori fuori misura');
+    // le integrali (awd, v0.321) hanno in dw la quota dietro: 40-45 %
+    const dwOk = E.CARS[id].awd ? T.dw > 0.35 && T.dw < 0.5 : T.dw > 0.45 && T.dw < 0.7;
+    assert.ok(dwOk && T.cgH > 0.45 && T.wb > 2 && T.mu >= 0.88 && T.mu <= 1.05, id + ' valori fuori misura');
   }
   // le ruote seguono la misura: una Panda 141 non gira con le ruote della Supra
   assert.ok(E.CARS.panda141.P.Iw < 2 && E.CARS.panda141.P.Iwf < 1.4, 'ruote della Panda 141 leggere');
