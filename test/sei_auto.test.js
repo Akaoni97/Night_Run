@@ -39,6 +39,12 @@ test('ruote: stanno nei passaruota, toccano terra dentro il disegno e il passo Ã
   }
 });
 
+test('niente pinze dei freni sulle sei auto (v0.322): il disegno le toglie e le altre auto non cambiano', () => {
+  for (const id of SEI) assert.equal(CARS[id].sprite.noPinza, 1, id);
+  for (const id of ['golf', 'panda141', 'cinquecento']) assert.ok(!CARS[id].sprite.noPinza, id);
+  assert.match(readFileSync(new URL('street2d.js', root), 'utf8'), /Dp\.noPinza && !pz/);
+});
+
 test('gomme vere: raggio di rotolamento dalla misura di serie', () => {
   const r = { delta: 0.284, escort: 0.28, escortrs: 0.296, impreza: 0.301, octaviars: 0.306, fabiars: 0.287 };
   for (const [id, v] of Object.entries(r)) assert.ok(Math.abs(CARS[id].P.r - v) < 0.003, `${id}: r ${CARS[id].P.r}`);

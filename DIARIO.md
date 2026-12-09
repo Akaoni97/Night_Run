@@ -1,3 +1,9 @@
+## 09/12/2026 · proprietario (Nico) · v0.322 (**Sei auto: niente pinze, fanale della Escort**)
+- Nico: togliere le pinze, controllare le proporzioni (la Subaru gli sembrava corta) e il fanale dietro della Escort.
+- Pinze: `noPinza: 1` negli sprite delle sei auto, `brake()` in `street2d.js` salta la pinza (resta se Russian Kùstòm la colora); ridipinto di scuro il rosso dentro `img/fabiars_wheel*.png` e `img/octaviars_wheel*.png` (girava con la ruota).
+- Proporzioni: lunghezza/passo di tutte e sei entro il 3 % delle vere (Impreza 1,736 contro 1,732: è lunga giusta, 4,37 m); l'altezza è «gonfiata» ×1,16-1,17 come Cinquecento e le altre, Octavia ×1,24 e Fabia ×1,35 (antenna e tetto alto). Nessun disegno allungato.
+- Escort 1.6i: il fanale era una pillola alta arancio e rossa; ora parte più in basso, squadrato, ambra sopra e rosso sotto (la parte alta è carrozzeria, anche nella maschera della vernice). La Cosworth non toccata.
+
 ## 09/12/2026 · proprietario (Nico) · v0.321 (**Sei auto nuove e la trazione integrale**)
 - Nico: aggiungere le sei auto degli sprite fatti da Codex (ramo `sprite-6-auto`), con le ruote e le gomme giuste («importantissimo»).
 - Sprite in `img/` come `delta`, `escort`, `escortrs`, `fabiars`, `impreza`, `octaviars` (sei file ciascuna, `hd: 2`). Ruote: centro e raggio dell'arco misurati sul disegno HD, gomma concentrica (gioco uguale tutto intorno), raggio = gomma disegnata; passo a 43,5-44 px/m come le altre. Gomme vere in `GEN_CAMBI` (raggio di rotolamento dalla misura). `GEN_DATA`, `GEN_NEW`, `GEN_TELAIO`, `GEN_CAMBI`, `CAR_BRAKES`, `CLUSTERS` (`cars.js`), `SCHEDE` coi pezzi di Luca (`schede.js`), traffico (`game.js`), categorie (`strada.js`), salone sportive (`concessionario.js`), posti e nomi (`viaggio.js`), finestrino del pilota (`pilota2d.js`), scarichi (`street2d.js`), traduzioni.

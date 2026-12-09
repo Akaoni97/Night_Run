@@ -781,7 +781,9 @@ class Street2D {
       g.fillStyle = `rgba(${r},${gg},20,${a * 0.45})`; g.beginPath(); g.arc(0, 0, R * 0.5, 0, Math.PI * 2); g.arc(0, 0, R * 0.42, 0, Math.PI * 2, true); g.fill();
     }
     g.fillStyle = '#1a1c22'; g.beginPath(); g.arc(0, 0, R * 0.4, 0, Math.PI * 2); g.fill();
-    // pinza: settore curvo fermo in alto, dalla parte interna della ruota
+    // pinza: settore curvo fermo in alto, dalla parte interna della ruota (niente pinza sulle auto col disegno `noPinza`, salvo quelle colorate da Russian Kùstòm)
+    const pz = this.cos && this.cos.caliper && this.cos.caliper !== 'none', Dp = this.genDef && this.genDef();
+    if (Dp && Dp.noPinza && !pz) { g.restore(); return; }
     const col = this.cos && this.cos.caliper && this.cos.caliper !== 'none' ? this.cos.caliper : hardware ? '#687078' : this.carId === 'supra' ? '#d9a82e' : '#d0141e';
     const mid = rear ? -Math.PI * 0.72 : -Math.PI * 0.28, span = 0.95, r0 = R * 0.42, r1 = R * 1.02;
     const sector = (ra, rb, a0, a1) => { g.beginPath(); g.arc(0, 0, rb, a0, a1); g.arc(0, 0, ra, a1, a0, true); g.closePath(); };
