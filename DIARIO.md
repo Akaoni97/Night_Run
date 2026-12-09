@@ -1,3 +1,8 @@
+## 09/12/2026 · proprietario (Nico) · v0.323 (**Fabia e Octavia più basse**)
+- Nico: abbassare un pochino Fabia e Octavia; ridisegnare la Escort da una foto vera di lato.
+- Misurato: senza l'antenna l'altezza delle Skoda è giusta; quello che le alzava era la luce tra gomma e passaruota (1,2 e 2 px contro 0,2-0,9 delle altre). `wy` in `GEN_DATA` 68,9 → 67,9 (Fabia) e 62 → 60,6 (Octavia): la carrozzeria scende sulle ruote, la fisica non cambia.
+- Aperto: Escort ridisegnata da una foto vera. Da qui le foto di Wikimedia non si scaricano (permesso negato); serve che Nico mandi una foto di lato della Escort Mk5 vera, o che dia il permesso di scaricarla.
+
 ## 09/12/2026 · proprietario (Nico) · v0.322 (**Sei auto: niente pinze, fanale della Escort**)
 - Nico: togliere le pinze, controllare le proporzioni (la Subaru gli sembrava corta) e il fanale dietro della Escort.
 - Pinze: `noPinza: 1` negli sprite delle sei auto, `brake()` in `street2d.js` salta la pinza (resta se Russian Kùstòm la colora); ridipinto di scuro il rosso dentro `img/fabiars_wheel*.png` e `img/octaviars_wheel*.png` (girava con la ruota).
