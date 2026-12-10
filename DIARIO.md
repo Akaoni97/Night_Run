@@ -1,3 +1,8 @@
+## 10/12/2026 · proprietario (Nico) · v0.329 (**Bombole del NOS che si vedono**)
+- Avviso di Luca (08/12): col NOS montato le bombole devono vedersi dietro, appena, «una cunetta blu», su tutte le auto. Fatto e tolto da `AVVISI.md`.
+- `nos.js` (`NOS_VISTA`, `nosBombole`, `nosPosti`): con `sim.tune.nosKg` 5 una bombola, 10 due; misura vera (~0,55 m × 0,18 m), se ne vede un quarto: la cima blu col rubinetto, appoggiata sul fondo del vetro dietro il pilota (cercato colonna per colonna: vetro chiaro, interno, vetro blu notte), coperta da montanti e sedili scuri. Si aggancia a `drawDriver` (solo l'auto del giocatore). Provata su Escort, V40, Punto, E30, Golf, Impreza; senza NOS niente. Test in `test/nos.test.js`.
+- Per Luca: se le vuole più grandi, più piccole o più spostate, sono i numeri di `NOS_VISTA` in testa al blocco.
+
 ## 10/12/2026 · proprietario (Nico) · v0.328 (**Vetri fumé: solo l'ombra del pilota**)
 - Nico: col pilota in chiaro i vetri neri sembravano finestrini aperti, effetto bruttissimo; coi vetri scuri basta un po' d'ombra del personaggio.
 - `rectMasks` di `pilota2d.js`: la maschera del finestrino ora ha una trasparenza per pixel: vetro con luminosità ≥ 90 pieno come prima (auto disegnate da Nico, V40 provata), più scuro = figura più leggera (dal 15 % al vetro quasi nero). Sei auto di Codex: si intravede la sagoma col cappellino.

@@ -186,4 +186,81 @@ function nosTempo(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60)
   requestAnimationFrame(passo);
 })();
 
-if (typeof module !== 'undefined') module.exports = { NOS, nosDurata, nosColpo, nosFinestra, nosTempo };
+// Le bombole che si vedono (v0.329, chiesto da Luca): stanno nel bagagliaio e dal vetro dietro se ne vede solo la cima,
+// un quarto o un quinto, come uno stencil: una cunetta blu per bombola, appoggiata sul fondo del vetro.
+// Misure in pixel del disegno (~43 px al metro): bombola da 5 kg alta ~0,55 m e larga ~0,18 m.
+const NOS_VISTA = { alt: 0.25, h: 24, w: 7.5, passo: 9, dove: 0.55, col: '#2a6dff', chiaro: '#9cc2ff', scuro: '#103a9c', a: 0.95 };
+function nosBombole(kg) { return kg >= 10 ? 2 : kg > 0 ? 1 : 0; }
+// centri delle bombole (in pixel del disegno) nel tratto di vetro dietro il pilota [x0, x1]
+function nosPosti(x0, x1, n) {
+  if (!(n > 0) || !(x1 - x0 >= NOS_VISTA.w)) return [];
+  const c = x0 + (x1 - x0) * NOS_VISTA.dove, out = [];
+  for (let i = 0; i < n; i++) out.push(Math.max(x0 + NOS_VISTA.w / 2, Math.min(x1 - NOS_VISTA.w / 2, c + (i - (n - 1) / 2) * NOS_VISTA.passo)));
+  return out;
+}
+(function nosVista() {
+  if (typeof Street2D === 'undefined' || typeof document === 'undefined') return;
+  const S = Street2D.prototype, d0 = S.drawDriver; if (!d0) return;
+  const F = 4;
+  // vetro dietro il pilota (nella fascia del suo finestrino): vetro chiaro azzurrino (anche se la maschera
+  // della vernice lo copre), interno visto dal vetro, vetro blu notte; montanti e guarnizioni scure coprono
+  function bombole(self, hd, G, n) {
+    const key = 'nos' + n; if (hd._nosV && hd._nosV.key === key) return hd._nosV.c;
+    const M = self.glassMasks(hd, G), B = M && M.band; let c = null;
+    if (B && B.x0 != null) {
+      const w = hd.width, h = hd.height, d = hd.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+      const gen = Street2D.gen && Street2D.gen[self.genKey ? self.genKey() : self.carId], pi = gen && gen.paint;
+      let pm = null;
+      if (pi && pi.width === w && pi.height === h) { const q = document.createElement('canvas'); q.width = w; q.height = h; const qx = q.getContext('2d', { willReadFrequently: true }); qx.drawImage(pi, 0, 0); pm = qx.getImageData(0, 0, w, h).data; }
+      const m = new Uint8Array(w * h), y0 = Math.max(0, B.top), y1 = Math.min(h - 1, B.bot), xs = Math.max(0, B.x0 - 2);
+      const fondo = new Int16Array(xs).fill(-1), conta = new Uint8Array(xs);
+      for (let y = y0; y <= y1; y++) for (let x = 0; x < xs; x++) {
+        const i = (y * w + x) * 4, r = d[i], gg = d[i + 1], b = d[i + 2], L = (r + gg + b) / 3, mx = Math.max(r, gg, b), sat = (mx - Math.min(r, gg, b)) / Math.max(1, mx);
+        if (d[i + 3] < 200 || L > 238) continue;
+        const chiaro = b >= r + 4 && L > 60 && sat < 0.385, dentro = !(pm && pm[i + 3] > 127) && (L >= 30 || (b >= r + 8 && L >= 10));
+        if (!chiaro && !dentro) continue;
+        m[y * w + x] = 1; conta[x]++; fondo[x] = y;
+      }
+      // colonne di vetro che arrivano in basso (finestrino dietro, non il lunotto in alto): il tratto più lungo
+      let xa = -1, xb = -2, a = -1;
+      for (let x = 0; x <= xs; x++) {
+        const ok = x < xs && conta[x] >= 3 && fondo[x] >= B.bot - 6;
+        if (ok && a < 0) a = x;
+        if (!ok && a >= 0) { if (x - 1 - a > xb - xa) { xa = a; xb = x - 1; } a = -1; }
+      }
+      const P = nosPosti(xa, xb, n);
+      if (P.length) {
+        c = document.createElement('canvas'); c.width = w * F; c.height = h * F;
+        const x = c.getContext('2d'); x.setTransform(F, 0, 0, F, 0, 0);
+        const V = NOS_VISTA;
+        for (const cx of P) {
+          const l = cx - V.w / 2; let base = 1e9;
+          for (let q = Math.floor(l); q <= Math.ceil(l + V.w); q++) if (q >= 0 && q < xs && fondo[q] >= 0) base = Math.min(base, fondo[q] + 1);
+          if (base > 1e8) continue;
+          const top = base - V.h * V.alt;                              // se ne vede la cima: il resto è sotto la portiera
+          x.fillStyle = V.col; x.beginPath(); x.roundRect(l, top, V.w, V.h, [V.w / 2, V.w / 2, 0, 0]); x.fill();
+          x.fillStyle = V.scuro; x.fillRect(l + V.w - 1.6, top + 1.4, 1.6, V.h);                // ombra sul lato davanti
+          x.fillStyle = V.chiaro; x.fillRect(l + 1.2, top + 1.6, 1.1, V.h);                      // riflesso
+          x.fillStyle = '#c3cad6'; x.fillRect(cx - 1.1, top - 1.4, 2.2, 1.6);                  // rubinetto
+          x.fillStyle = '#5b6474'; x.fillRect(cx - 1.1, top - 0.4, 2.2, 0.5);
+        }
+        x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in';
+        const mk = document.createElement('canvas'); mk.width = w * F; mk.height = h * F; const mx = mk.getContext('2d'); mx.fillStyle = '#fff';
+        for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) if (m[y * w + xx]) mx.fillRect(xx * F, y * F, F, F);
+        x.drawImage(mk, 0, 0);
+      }
+    }
+    hd._nosV = { key, c }; return c;
+  }
+  S.drawDriver = function (g, spr, G, st, s, k) {
+    d0.call(this, g, spr, G, st, s, k);
+    const sim = window.nightRun && window.nightRun.sim, n = nosBombole((sim && sim.tune && sim.tune.nosKg) || 0);
+    if (!n || this.senzaAuto) return;
+    const hd = spr.hd || spr; if (!hd.getContext) return;
+    const c = bombole(this, hd, G, n); if (!c) return;
+    g.save(); g.globalAlpha *= NOS_VISTA.a * (1 - 0.2 * (1 - (this.day || 0))); g.imageSmoothingEnabled = true;
+    g.drawImage(c, 0, 0, spr.width, spr.height); g.restore();
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = { NOS, nosDurata, nosColpo, nosFinestra, nosTempo, nosBombole, nosPosti, NOS_VISTA };

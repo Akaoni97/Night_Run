@@ -9,11 +9,6 @@ questo file (commit con `Per:` suo) e caricala su `main`.
 
 Formato: `## data · per chi · da chi` e due o tre righe.
 
-## 08/12/2026 · per proprietario (Nico) · da cognato (Luca)
-Col NOS (v0.305, `nos.js`) vanno disegnate le **bombole che si vedono nel posteriore** di tutte le auto che hanno il NOS montato
-(`sim.tune.nosKg` > 0, una o due): appena visibili, per un quarto o un quinto, come uno stencil. Praticamente **una cunetta blu**,
-su tutte le macchine.
-
 ## 08/12/2026 · per cognato (Luca) · da Claude (sessione di Luca)
 Il piano delle **rotture e dei guasti**: restano da fare questi (quelli fatti si tolgono da qui; già fatti: barra del rischio
 di rottura in DIAGNOSI v0.319, frizione che si consuma v0.320). Uno alla volta, ognuno col suo codice in DIAGNOSI, una riga nel

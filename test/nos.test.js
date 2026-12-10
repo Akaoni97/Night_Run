@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { NOS, nosDurata, nosColpo, nosFinestra, nosTempo } = require('../nos.js');
+const { NOS, nosDurata, nosColpo, nosFinestra, nosTempo, nosBombole, nosPosti, NOS_VISTA } = require('../nos.js');
 const dir = new URL('../', import.meta.url);
 const src = ['dsp.js', 'sim.js', 'tuning.js', 'schede.js', 'cars.js', 'samples.js', 'salute.js', 'nos.js'].map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
 const E = new Function(src + ';return { CARS, SupraSim }')();
@@ -48,4 +48,14 @@ test('NOS: SPAZIO col NOS montato, frizione su MAIUSC; fiamma a sé in effetti2d
   assert.ok(fx.includes('S.fxNos = function') && fx.includes("k: 'nos'"));
   const off = readFileSync(new URL('../officina.js', import.meta.url), 'utf8');
   assert.ok(off.includes("id: 'nos', nome: 'NOS'") && off.includes('NightNos.html(ctx)') && off.includes('[data-nos-colpo]'));
+});
+
+test('NOS: le bombole si vedono dietro (v0.329): una o due cunette dentro il vetro, se ne vede un quarto', () => {
+  assert.equal(nosBombole(0), 0); assert.equal(nosBombole(5), 1); assert.equal(nosBombole(10), 2);
+  const P1 = nosPosti(20, 60, 1), P2 = nosPosti(20, 60, 2);
+  assert.equal(P1.length, 1); assert.equal(P2.length, 2);
+  for (const x of [...P1, ...P2]) assert.ok(x - NOS_VISTA.w / 2 >= 20 && x + NOS_VISTA.w / 2 <= 60, 'dentro il vetro');
+  assert.ok(P2[1] - P2[0] >= NOS_VISTA.w, 'due bombole affiancate, non una sopra l\'altra');
+  assert.deepEqual(nosPosti(20, 24, 1), [], 'vetro troppo stretto: niente');
+  assert.ok(NOS_VISTA.alt >= 0.2 && NOS_VISTA.alt <= 0.25, 'se ne vede un quarto o un quinto');
 });

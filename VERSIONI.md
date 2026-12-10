@@ -357,3 +357,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.326 · 10/12/2026 · proprietario · **Alettone della Escort**: lama sottile staccata dal portellone con la luce sotto; niente vernice sui vetri e sulle guarnizioni scure
 - v0.327 · 10/12/2026 · proprietario · **Pilota visibile nei vetri scuri e fanale vero della Escort**: il vetro blu notte dei disegni di Codex conta come vetro (prima metà finestrino copriva il pilota); fanale della Mk5 dalla foto, arancio-rosso sopra e rosso scuro sotto
 - v0.328 · 10/12/2026 · proprietario · **Vetri fumé**: dietro un vetro scuro si vede solo l'ombra del pilota (più scuro il vetro, più leggera la figura); dai vetri chiari come prima
+- v0.329 · 10/12/2026 · proprietario · **Bombole del NOS che si vedono**: dal vetro dietro spunta la cima blu di una o due bombole, su tutte le auto col NOS (chiesto da Luca)
