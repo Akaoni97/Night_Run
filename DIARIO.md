@@ -1,3 +1,7 @@
+## 10/12/2026 · proprietario (Nico) · v0.328 (**Vetri fumé: solo l'ombra del pilota**)
+- Nico: col pilota in chiaro i vetri neri sembravano finestrini aperti, effetto bruttissimo; coi vetri scuri basta un po' d'ombra del personaggio.
+- `rectMasks` di `pilota2d.js`: la maschera del finestrino ora ha una trasparenza per pixel: vetro con luminosità ≥ 90 pieno come prima (auto disegnate da Nico, V40 provata), più scuro = figura più leggera (dal 15 % al vetro quasi nero). Sei auto di Codex: si intravede la sagoma col cappellino.
+
 ## 10/12/2026 · proprietario (Nico) · v0.327 (**Pilota nei vetri scuri, fanale vero della Escort**)
 - Nico: nel vetro della Escort c'era del nero e il personaggio non si vedeva; il fanale dietro non era ancora quello della Escort.
 - Causa: `rectMasks` di `pilota2d.js` fa vedere il pilota solo dove il vetro ha luminosità ≥ 30; i vetri dei sei disegni di Codex sono blu notte (metà finestrino sotto 30). Ora conta come vetro anche il pixel scuro ma azzurro (blu ≥ rosso + 8 e ≥ verde, luminosità ≥ 10); montanti e guarnizioni grigio-neri restano fuori. Vale per Escort, Cosworth, Delta, Impreza, Fabia, Octavia; sulle auto disegnate da Nico cambia poco o niente (Golf uguale, E36 pochi pixel di vetro scuro in più).

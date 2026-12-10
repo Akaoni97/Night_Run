@@ -47,11 +47,13 @@
       // vetro blu notte (disegni di Codex, v0.327): scuro ma azzurro, è vetro; montanti e guarnizioni restano fuori (grigio-neri)
       const blu = d[i + 2] >= d[i] + 8 && d[i + 2] >= d[i + 1] && L >= 10;
       if (d[i + 3] < 200 || (L < 30 && !blu) || L > 238 || (pm && pm[i + 3] > 127)) continue;
-      m[y * w + x] = 1; n++;
+      // vetro scuro (v0.328, chiesto da Nico): dietro un vetro fumé si vede solo l'ombra del pilota, non lui in chiaro come a
+      // finestrino aperto; dal vetro chiaro (luminosità ≥ 90, le auto disegnate da Nico) si vede tutto come prima
+      m[y * w + x] = L >= 90 ? 20 : Math.max(3, Math.min(20, Math.round(3 + (L - 10) * 0.1))); n++;
     }
     const c = document.createElement('canvas'); c.width = w * F; c.height = h * F;
-    const x = c.getContext('2d'); x.fillStyle = '#fff';
-    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) if (m[y * w + xx]) x.fillRect(xx * F, y * F, F, F);
+    const x = c.getContext('2d');
+    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { const v = m[y * w + xx]; if (v) { x.fillStyle = `rgba(255,255,255,${v / 20})`; x.fillRect(xx * F, y * F, F, F); } }
     return { glass: c, win: c, n, band: { top: R[2], bot: R[3], x0: R[0], x1: R[1] } };
   };
 
