@@ -1,3 +1,8 @@
+## 10/12/2026 · proprietario (Nico) · v0.326 (**Alettone della Escort**)
+- Nico: la coda ora va molto meglio; occhio al colore della carrozzeria (non deve prendere lo scuro e i vetri) e migliorare l'alettone.
+- Alettone rifatto: lama sottile con la punta arrotondata, più spessa dietro, staccata dal portellone da una fessura vuota (come sulla foto); i dettagli piccoli (foro, terzo stop) tolti perché a grandezza di gioco facevano solo rumore.
+- Maschera della vernice: tolti i pixel azzurri dei vetri e quelli quasi neri; controllata a colori sopra il disegno, i vetri restano fuori.
+
 ## 10/12/2026 · proprietario (Nico) · v0.325 (**Coda della Escort rifatta a mano sulla foto**)
 - Nico: la v0.324 non andava, il retro era sbagliato. Il disegno di Codex aveva la coda di un'altra auto (lunotto lungo che si vedeva di lato, portellone basso): deformarlo non bastava.
 - Ridisegnata a mano la parte dietro sopra la fiancata, sulle misure della foto: montante largo dal tetto al vetro laterale, tetto che scende piano fino allo spoiler sottile, retro verticale fino al fanale. Fascia bassa (paraurti e sottoporta) non più grigia: prende il colore dell'auto come sulla vera, resta nera la modanatura.

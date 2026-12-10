@@ -354,3 +354,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.323 · 09/12/2026 · proprietario · **Fabia e Octavia più basse**: la gomma riempie di più il passaruota (centro della ruota più in alto di 1 e 1,4 px nel disegno), come le altre auto
 - v0.324 · 10/12/2026 · proprietario · **Escort ridisegnata sulla foto vera**: tetto più basso, ruote e passaruota più piccoli, fanale rosso stretto e verticale come sulle Mk5
 - v0.325 · 10/12/2026 · proprietario · **Coda della Escort rifatta a mano sulla foto**: montante largo, tetto che scende piano, spoiler, retro dritto; paraurti e sottoporta del colore dell'auto
+- v0.326 · 10/12/2026 · proprietario · **Alettone della Escort**: lama sottile staccata dal portellone con la luce sotto; niente vernice sui vetri e sulle guarnizioni scure
