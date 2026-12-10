@@ -47,7 +47,9 @@ function obdFiamma(s, car) {
 
   // ---- l'app nel telefono
   const CSS = `
-  .obd{padding:44px 12px 18px;color:#dff6ff;font:13px/1.3 system-ui,sans-serif}.obd h2{margin:0 0 8px;font-size:17px;letter-spacing:.06em;color:#4fd1ff}
+  .obd{padding:2px 2px 12px;color:#dff6ff;font:13px/1.3 system-ui,sans-serif}.obd h2{margin:0 0 8px;font-size:12px;letter-spacing:.1em;color:#4fd1ff;font-weight:700;text-transform:uppercase}
+  .obd-card{margin:6px 0;padding:16px 14px;border-radius:16px;background:linear-gradient(160deg,rgba(79,209,255,.16),rgba(11,58,102,.35));box-shadow:inset 0 0 0 1px rgba(79,209,255,.25);text-align:center;display:grid;gap:8px;justify-items:center}
+  .obd-card svg{width:44px;height:44px;fill:none;stroke:#4fd1ff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.obd-card b{font-size:15px;color:#fff}.obd-card p{margin:0;color:#9fb9c6;font-size:12.5px}.obd-card .tag{background:rgba(79,209,255,.18);color:#bfefff}
   .obd-live{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:10px}.obd-live div{background:rgba(79,209,255,.08);border-radius:7px;padding:5px 2px;text-align:center}
   .obd-live b{display:block;font:700 14px "Share Tech Mono",monospace;color:#fff}.obd-live small{font-size:9px;color:#8fb8c9;letter-spacing:.05em}
   .obd-s{margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center}.obd-s b{font-size:12px;letter-spacing:.1em;color:#9fdcff}
@@ -60,11 +62,11 @@ function obdFiamma(s, car) {
   .obd-row span{flex:1;text-align:center;font:700 13px "Share Tech Mono",monospace}
   .obd-p{font-size:11.5px;color:#9fb9c6;margin:4px 0 0}.obd-lock{padding:18px 6px;text-align:center;color:#9fb9c6}`;
   function render() {
-    const g = G(), r = R(); if (!g || !r) return '<div class="obd">…</div>';
+    const g = G(), r = R(); if (!g || !r) return '<div class="view app"><div class="nav"><h3>OBD</h3></div><div class="body"><div class="obd">…</div></div></div>';
     const o = stato(g), sim = r.sim, car = g.car;
-    if (!o.on) return '<div class="obd"><h2>OBD</h2><div class="obd-lock">Serve la presa OBD: la vende Luca, nella scheda Centralina.</div></div>';
+    if (!o.on) return `<div class="view app"><div class="nav"><h3>OBD</h3></div><div class="body"><div class="obd"><div class="obd-card"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h.01M10 11h.01M13 11h.01M16 11h.01M8 14h8"/></svg><b>Manca la presa OBD</b><p>La monta Luca, nella scheda Centralina di Da Luca Tuning. Poi da qui vedi i dati dal vivo e regoli limitatore, fiammata, turbo e NOS.</p><span class="tag">€ ${OBD.prezzo}</span></div></div></div></div>`;
     const tc = sim.tune && sim.tune.turbo, turbo = !!(tc && tc.max > 0.05);
-    let h = '<div class="obd"><h2>OBD · ' + E((typeof CARS !== 'undefined' && CARS[car] && (CARS[car].short || CARS[car].name)) || car) + '</h2>';
+    let h = '<div class="view app"><div class="nav"><h3>OBD</h3></div><div class="body"><div class="obd"><h2>' + E((typeof CARS !== 'undefined' && CARS[car] && (CARS[car].short || CARS[car].name)) || car) + '</h2>';
     const live = [[sim.running ? Math.round(sim.rpm / 10) * 10 : 0, 'GIRI'], [turbo ? (Math.max(0, sim.mapB ?? sim.pipeP ?? 0)).toFixed(1).replace('.', ',') : '—', 'BAR'], [Math.round(sim.waterT), 'ACQUA'], [Math.round(sim.oilT), 'OLIO'], [Math.round(sim.egt || 0), turbo ? 'TURBINA' : 'SCARICO']];
     h += `<div class="obd-live">${live.map(([v, n]) => `<div><b>${E(v)}</b><small>${n}</small></div>`).join('')}</div>`;
     // limitatore
@@ -94,7 +96,7 @@ function obdFiamma(s, car) {
       const n = NightNos.stato();
       h += `<div class="obd-s"><b>NOS · ${n.kg.toFixed(1).replace('.', ',')} kg</b></div><div class="obd-ch">${NOS.colpi.map((cv, i) => `<button class="${n.colpo === i ? 'on' : ''}" data-x="nos" data-i="${i}">+${cv}</button>`).join('')}</div>`;
     }
-    h += '<div class="obd-ch" style="margin-top:12px"><button data-x="agg">↻ Aggiorna i dati</button></div></div>';
+    h += '<div class="obd-ch" style="margin-top:12px"><button data-x="agg">↻ Aggiorna i dati</button></div></div></div></div>';
     return h;
   }
   function click(D) {

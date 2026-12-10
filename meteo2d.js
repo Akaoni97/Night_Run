@@ -155,18 +155,19 @@
     const lowQ = this.quality === 'bassa';
     g.save();
     if (kind === 'nebbia') {
-      const col = day > 0.5 ? '205,210,218' : '120,132,156';
+      // v0.331: di notte (fuori dall'horror) un velo più scuro: prima era un lavanda chiaro che spianava tutto
+      const col = day > 0.5 ? '205,210,218' : M.horror ? '120,132,156' : '84,92,114';
       // velo verticale: fitto sull'orizzonte e sulla strada lontana, più leggero vicino
       const gr = g.createLinearGradient(0, 40, 0, 360);
       // v0.197: di giorno (fuori dall'horror) il velo mangia il fondo ma lascia vedere strada vicina e auto: prima copriva
       // tutto di bianco, anche la tua auto. Di notte e nella nebbia horror resta fitta come prima.
-      const fitta = night > 0.5 || M.horror, A = fitta ? [0.35, 0.72, 0.5, 0.33, 0.16] : [0.2, 0.44, 0.24, 0.08, 0.03];
+      const fitta = night > 0.5 || M.horror, A = M.horror ? [0.35, 0.72, 0.5, 0.33, 0.16] : fitta ? [0.34, 0.7, 0.36, 0.14, 0.06] : [0.2, 0.44, 0.24, 0.08, 0.03];   // v0.331: di notte la strada vicina e la tua auto si leggono
       gr.addColorStop(0, `rgba(${col},${A[0] * k})`); gr.addColorStop(0.45, `rgba(${col},${A[1] * k})`); gr.addColorStop(0.62, `rgba(${col},${A[2] * k})`); gr.addColorStop(0.8, `rgba(${col},${A[3] * k})`); gr.addColorStop(1, `rgba(${col},${A[4] * k})`);
       g.fillStyle = gr; g.fillRect(0, 0, W, 360);
       // banchi che scorrono (più lenti in alto, più veloci in basso: sono più vicini)
       if (!lowQ) for (let i = 0; i < 7; i++) {
         const y = 120 + i * 32, sp = 6 + i * 3 + v * (0.3 + i * 0.25), w = 260 + rnd(i * 3.3) * 220, x = ((rnd(i * 7.1) * (W + w) - t * sp) % (W + w) + W + w) % (W + w) - w / 2;
-        const bk = fitta || y < 230 ? 0.22 : 0.09;                         // di giorno i banchi vicini (sulla strada) più leggeri
+        const bk = y < 230 ? 0.22 : M.horror ? 0.22 : fitta ? 0.12 : 0.09;                         // di giorno i banchi vicini (sulla strada) più leggeri
         const bg = g.createRadialGradient(x, y, 4, x, y, w / 2); bg.addColorStop(0, `rgba(${col},${bk * k})`); bg.addColorStop(1, `rgba(${col},0)`);
         g.fillStyle = bg; g.save(); g.translate(x, y); g.scale(1, 0.22); g.translate(-x, -y); g.beginPath(); g.arc(x, y, w / 2, 0, 7); g.fill(); g.restore();
       }

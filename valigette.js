@@ -654,8 +654,10 @@ let CASE_GIVE = null;                                 // i premi, riusati dalla 
   };
   window.valigette = {
     play, openCase, drawCase, drawPrize, carPic, SND, ac,
-    notify(type) {
+    notify(type, why) {
       const nuova = offerApp();
+      // premio di un traguardo con l'app già installata: l'avviso del traguardo dice già la valigetta, niente doppione (v0.331)
+      if (!nuova && /^traguardo/.test(why || '')) { if (window.telefono && window.telefono.render) window.telefono.render(); return; }
       if (window.telefono && window.telefono.toast) window.telefono.toast('Valigette', nuova ? `${CASE_TYPES[type].name}! Scarica l'app Valigette dal telefono per aprirla.` : `${CASE_TYPES[type].name}: aprila dal telefono`, false, nuova ? null : () => window.telefono.show('vgl'), true);
       if (window.telefono && window.telefono.render) window.telefono.render();
     },

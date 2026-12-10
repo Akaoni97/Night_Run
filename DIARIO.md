@@ -1,3 +1,8 @@
+## 10/12/2026 · proprietario (Nico) · v0.331 (**Nebbia di notte e telefono**)
+- Nico, dal controllo del gioco: sistemare la nebbia, il telefono e il layout dentro le app.
+- Nebbia (`meteo2d.js`): di notte, fuori dalla nebbia horror, velo più scuro (`84,92,114` invece del lavanda chiaro) e più leggero sulla strada vicina e sui banchi bassi: auto e corsie si leggono. La nebbia horror resta com'era.
+- Telefono (`telefono.js`): col telefono aperto l'avviso arriva come banner in cima allo schermo del telefono (prima copriva l'app a metà); in un locale l'avviso è piccolo in basso a sinistra (prima copriva la bacheca); la valigetta di un traguardo non fa più un secondo avviso (`valigette.js`, `notify(type, why)`). Ogni app ha il tasto ‹ per tornare alla schermata principale; i riquadri in cima (Libretto, Garage, Soccorso, Luca Garage, Annunci, Diario) mostrano le prime righe e sfumano, un tocco li apre. App OBD (`obd.js`) col titolo e lo scorrimento come le altre, e senza presa un riquadro che spiega cosa serve e quanto costa. Frasi nuove in `lingue/`.
+
 ## 10/12/2026 · proprietario (Nico) · v0.330 (**Bombole del NOS a posto sulla V40**)
 - Nico: sulla V40 le bombole finivano sul montante scuro tra la portiera dietro e il vano di carico, mezze coperte.
 - `nos.js`: le bombole cercano il finestrino più indietro dove ci stanno tutte; dove la ricerca non distingue il montante dal vetro c'è il tratto misurato a mano (`NOS_VISTA.posti`, V40: px 26-44 del disegno, vetro del vano di carico). Escort, E30 e Punto come prima.

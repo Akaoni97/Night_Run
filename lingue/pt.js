@@ -6029,4 +6029,7 @@ Object.assign(window.NR_LINGUA_DATI.pt, {
   "Škoda Fabia RS {0} TDI · {1} TDI PD · trazione anteriore · {2} marce": "Škoda Fabia RS {0} TDI · {1} TDI PD · tração dianteira · {2} marchas",
   "Subaru Impreza {0}B STi · {1} boxer turbo · trazione integrale · {2} marce": "Subaru Impreza {0}B STi · {1} boxer turbo · tração integral · {2} marchas",
   "Škoda Octavia RS {0}T · {1} {2}V turbo · trazione anteriore · {3} marce": "Škoda Octavia RS {0}T · {1} {2}V turbo · tração dianteira · {3} marchas",
+  "Schermata principale": "Tela inicial",
+  "Manca la presa OBD": "Falta a tomada OBD",
+  "La monta Luca, nella scheda Centralina di Da Luca Tuning. Poi da qui vedi i dati dal vivo e regoli limitatore, fiammata, turbo e NOS.": "O Luca instala, na aba Central da Da Luca Tuning. Depois daqui você vê os dados ao vivo e ajusta limitador, labareda, turbo e NOS.",
 });

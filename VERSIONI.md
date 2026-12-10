@@ -359,3 +359,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.328 · 10/12/2026 · proprietario · **Vetri fumé**: dietro un vetro scuro si vede solo l'ombra del pilota (più scuro il vetro, più leggera la figura); dai vetri chiari come prima
 - v0.329 · 10/12/2026 · proprietario · **Bombole del NOS che si vedono**: dal vetro dietro spunta la cima blu di una o due bombole, su tutte le auto col NOS (chiesto da Luca)
 - v0.330 · 10/12/2026 · proprietario · **Bombole del NOS a posto sulla V40**: nel vetro del vano di carico, non più sul montante della portiera dietro
+- v0.331 · 10/12/2026 · proprietario · **Nebbia di notte e telefono**: nebbia notturna più scura e leggibile vicino all'auto; avvisi del telefono come banner dentro il telefono quando è aperto e piccoli in basso nei locali, niente doppione della valigetta dei traguardi; app con il tasto ‹ per tornare alla schermata principale, riquadri in cima che sfumano (un tocco li apre), OBD rifatta

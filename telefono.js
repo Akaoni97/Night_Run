@@ -120,9 +120,19 @@ const telThreads = (km) => {
 .call .act{margin-top:auto;display:flex;gap:70px}.call .act button{width:68px;height:68px;border-radius:50%;border:0;color:#fff;font-size:26px;cursor:pointer}
 .ring{animation:rg 1s ease-in-out infinite}@keyframes rg{50%{box-shadow:0 0 0 14px #ffffff12}}
 .toast{position:fixed;right:0;bottom:0;width:0;height:0}
+.view.app .body>div[class$="-hd"]{cursor:pointer;font-size:11.5px;line-height:1.35}
+.view.app .body>div[class$="-hd"]:not(.aperto){max-height:82px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 96%);mask-image:linear-gradient(180deg,#000 62%,transparent 96%)}
+.nav .hm{border:0;background:#ffffff14;color:#fff;width:28px;height:28px;border-radius:50%;font:600 17px/26px system-ui;cursor:pointer;flex:none;padding:0;margin-right:2px}.nav .hm:hover{background:#ffffff26}
+.ban{position:absolute;top:42px;left:10px;right:10px;z-index:35;padding:9px 12px;border-radius:16px;background:rgba(44,46,58,.94);box-shadow:0 8px 20px #0009,inset 0 0 0 1px #ffffff1a;font:12.5px/1.3 system-ui;cursor:pointer;opacity:0;transform:translateY(-12px);transition:opacity .25s,transform .25s;pointer-events:none;display:flex;gap:9px;align-items:center}
+.ban.on{opacity:1;transform:none;pointer-events:auto}.ban .bi{width:26px;height:26px;border-radius:7px;flex:none;display:grid;place-items:center;background:var(--blue)}.ban .bi svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ban b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase}.ban span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style><div class="ph"><div class="scr" id="scr"></div></div>`;
   document.body.appendChild(host);
+  // avviso del telefono dentro un locale: piccolo, in basso a sinistra, sopra il bordo della scena (v0.331)
+  const stDentro = document.createElement('style');
+  stDentro.textContent = 'html:not(.tdash) body .tel-toast.dentro{top:auto!important;bottom:18px!important;left:18px!important;right:auto!important;transform:none!important;max-width:min(300px,40vw)!important;font-size:12px!important}';
+  document.head.appendChild(stDentro);
 
   // ------------------------------------------------------------ icone e stato
   const IC = {
@@ -226,6 +236,7 @@ const telThreads = (km) => {
     const s = root.getElementById('scr'); if (!s) return; s.classList.toggle('quiet', !!quiet);
     const v = ST.view; s.innerHTML = status() + (v === 'lock' ? lock() : v === 'home' ? home() : APPS[v] ? APPS[v]() : home()) + callScreen();
     const ex = EXT.find((e) => e.id === v); if (ex && ex.after) ex.after(s);
+    if (v !== 'lock' && v !== 'home') { const nv = s.querySelector('.view .nav'); if (nv && !nv.querySelector('.bk,.hm')) nv.insertAdjacentHTML('afterbegin', '<button class="hm" data-home aria-label="Schermata principale">‹</button>'); }
     if (MSG && (v === 'msg' || v === 'con')) MSG.after(s, H());
     refreshBtn();
   }
@@ -234,6 +245,8 @@ const telThreads = (km) => {
   const H = () => ({ ST, esc, av, nav, atto, telThreads, unreadOf, rubrica: TEL_RUBRICA, toast, render, refreshBtn });
 
   // ------------------------------------------------------------ tocchi
+  // i riquadri in cima alle app (Libretto, Garage, Soccorso...) mostrano le prime righe e sfumano: un tocco li apre tutti (v0.331)
+  root.addEventListener('click', (e) => { const hd = e.target.closest && e.target.closest('.body>div[class$="-hd"]'); if (hd && !e.target.closest('button,[data-x]')) hd.classList.toggle('aperto'); });
   root.addEventListener('click', (e) => {
     const t = e.target.closest('[data-ch],[data-get],[data-open],[data-home],[data-back],[data-push],[data-tab],[data-take],[data-call],[data-decl],[data-acc],[data-x]'); if (!t) return;
     const D = t.dataset;
@@ -259,7 +272,7 @@ const telThreads = (km) => {
   function refreshBtn() { if (!btn) return; const u = unread(); btn.classList.toggle('has', u > 0); const b = btn.querySelector('b'); if (b) { b.textContent = u; b.hidden = !u; } }
   function fit() { const k = Math.max(0.45, Math.min(1, (innerHeight - 32) / 620, (innerWidth - 32) / 300)); host.style.transform = `scale(${k})`; }
   function setOpen(on) {
-    ST.on = on; host.hidden = !on; if (on) { fit(); if (ST.view === 'lock' || !ST.view) ST.view = 'lock'; render(); }
+    ST.on = on; host.hidden = !on; if (!on && banEl) banEl.classList.remove('on'); if (on) { fit(); if (ST.view === 'lock' || !ST.view) ST.view = 'lock'; render(); }
     if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
   const top = document.querySelector('header.top');
@@ -276,9 +289,23 @@ const telThreads = (km) => {
   }, true);
 
   // avviso di messaggio nuovo: una striscia sopra la strada
+  // col telefono aperto l'avviso arriva come banner in cima allo schermo del telefono, non sopra le app (v0.331)
+  let banEl = null;
+  function bannerShow(from, text, bad, go, gold) {
+    const scr = root.getElementById('scr'); if (!scr) return false;
+    if (!banEl) { banEl = document.createElement('div'); banEl.className = 'ban'; banEl.addEventListener('click', () => { banEl.classList.remove('on'); if (banEl._go) banEl._go(); else { ST.view = 'msg'; ST.stack = ['msg']; render(); } }); }
+    if (banEl.parentNode !== scr.parentNode) scr.parentNode.appendChild(banEl);
+    const col = bad ? '#ff453a' : gold ? '#ffb020' : '#3b82f6';
+    banEl._go = go || null;
+    banEl.innerHTML = `<span class="bi" style="background:${col}"><svg viewBox="0 0 24 24">${IC.msg}</svg></span><span><b style="color:${bad ? '#ff8a80' : gold ? '#ffc63a' : '#8fb4ff'}">${esc(from)}</b>${esc(text)}</span>`;
+    banEl.classList.add('on'); clearTimeout(bannerShow.t); bannerShow.t = setTimeout(() => banEl.classList.remove('on'), 4200);
+    return true;
+  }
   function toastShow(from, text, bad, go, gold) {
+    if (ST.on && bannerShow(from, text, bad, go, gold)) { toast.busy = true; clearTimeout(toast.q); toast.q = setTimeout(() => { toast.busy = false; const n = toast.fila.shift(); if (n) toastShow(...n); }, 4700); return; }
     if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'tel-toast'; toastEl.style.cssText = 'position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:62;max-width:min(340px,92vw);padding:10px 14px;border-radius:16px;background:rgba(18,20,28,.92);color:#eceef5;font:13px/1.3 system-ui;box-shadow:0 8px 24px #000a;cursor:pointer;transition:opacity .3s;opacity:0;pointer-events:none'; toastEl.addEventListener('click', () => { if (toastEl._go) { toastEl._go(); return; } setOpen(true); ST.view = 'msg'; ST.stack = ['msg']; render(); }); document.body.appendChild(toastEl); }
     toastEl._go = go || null;
+    const g0 = G(); toastEl.classList.toggle('dentro', !!(g0 && g0.inside));   // in un locale: piccolo, in basso a sinistra, non sopra la scena (v0.331)
     toastEl.innerHTML = `<b style="display:block;font-size:12px;color:${bad ? '#ff8a80' : gold ? '#ffc63a' : '#8fb4ff'}">${esc(from)}</b>${esc(text)}`;
     toastEl.style.opacity = '1'; toastEl.style.pointerEvents = 'auto'; clearTimeout(toast.t); toast.t = setTimeout(() => { toastEl.style.opacity = '0'; toastEl.style.pointerEvents = 'none'; }, 4200); toast.busy = true; clearTimeout(toast.q); toast.q = setTimeout(() => { toast.busy = false; const n = toast.fila.shift(); if (n) toastShow(...n); }, 4700);
   }

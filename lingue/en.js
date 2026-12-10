@@ -6035,4 +6035,7 @@ Object.assign(window.NR_LINGUA_DATI.en, {
   "Škoda Fabia RS {0} TDI · {1} TDI PD · trazione anteriore · {2} marce": "Škoda Fabia RS {0} TDI · {1} TDI PD · front-wheel drive · {2}-speed",
   "Subaru Impreza {0}B STi · {1} boxer turbo · trazione integrale · {2} marce": "Subaru Impreza {0}B STi · {1} boxer turbo · all-wheel drive · {2}-speed",
   "Škoda Octavia RS {0}T · {1} {2}V turbo · trazione anteriore · {3} marce": "Škoda Octavia RS {0}T · {1} {2}V turbo · front-wheel drive · {3}-speed",
+  "Schermata principale": "Home screen",
+  "Manca la presa OBD": "No OBD port",
+  "La monta Luca, nella scheda Centralina di Da Luca Tuning. Poi da qui vedi i dati dal vivo e regoli limitatore, fiammata, turbo e NOS.": "Luca fits it, in the ECU tab at Da Luca Tuning. Then from here you see live data and set limiter, flames, turbo and NOS.",
 });
