@@ -1,3 +1,8 @@
+## 10/12/2026 · proprietario (Nico) · v0.324 (**Escort ridisegnata sulla foto vera**)
+- Nico: la Escort non convinceva; rifarla con le proporzioni e i fari di una foto vera di lato (mandata da lui: Escort Mk5 XR3i bianca, usata solo come misura, non entra nel gioco).
+- Il disegno di Codex era alto circa il 20 % di troppo e con le ruote grandi: deformato sulle misure della foto (fasce in altezza: tetto, vetri, piega, modanatura, sottoporta; passaruota stretti e abbassati sulle ruote; tetto un po' più corto dietro). Ruota da 34 a 29 px (`wr` 15,25 → 13), `h` 76 → 67, `wy` 51; fari, scarico, adesivi e finestrino del pilota (`WIN`) rimisurati.
+- Fanale dietro: quello squadrato della v0.322 era sbagliato; ora è stretto, verticale e rosso sul bordo della coda come sulle Mk5. Sportello della benzina rimesso tondo. La Cosworth non toccata.
+
 ## 09/12/2026 · proprietario (Nico) · v0.323 (**Fabia e Octavia più basse**)
 - Nico: abbassare un pochino Fabia e Octavia; ridisegnare la Escort da una foto vera di lato.
 - Misurato: senza l'antenna l'altezza delle Skoda è giusta; quello che le alzava era la luce tra gomma e passaruota (1,2 e 2 px contro 0,2-0,9 delle altre). `wy` in `GEN_DATA` 68,9 → 67,9 (Fabia) e 62 → 60,6 (Octavia): la carrozzeria scende sulle ruote, la fisica non cambia.
