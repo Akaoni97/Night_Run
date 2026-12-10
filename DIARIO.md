@@ -1,3 +1,8 @@
+## 10/12/2026 · proprietario (Nico) · v0.327 (**Pilota nei vetri scuri, fanale vero della Escort**)
+- Nico: nel vetro della Escort c'era del nero e il personaggio non si vedeva; il fanale dietro non era ancora quello della Escort.
+- Causa: `rectMasks` di `pilota2d.js` fa vedere il pilota solo dove il vetro ha luminosità ≥ 30; i vetri dei sei disegni di Codex sono blu notte (metà finestrino sotto 30). Ora conta come vetro anche il pixel scuro ma azzurro (blu ≥ rosso + 8 e ≥ verde, luminosità ≥ 10); montanti e guarnizioni grigio-neri restano fuori. Vale per Escort, Cosworth, Delta, Impreza, Fabia, Octavia; sulle auto disegnate da Nico cambia poco o niente (Golf uguale, E36 pochi pixel di vetro scuro in più).
+- Fanale Escort rifatto guardando la foto da vicino: fetta alta e stretta sul bordo della coda, angolo davanti in alto arrotondato, parte alta arancio-rossa, filo chiaro della piega, parte bassa rosso scuro.
+
 ## 10/12/2026 · proprietario (Nico) · v0.326 (**Alettone della Escort**)
 - Nico: la coda ora va molto meglio; occhio al colore della carrozzeria (non deve prendere lo scuro e i vetri) e migliorare l'alettone.
 - Alettone rifatto: lama sottile con la punta arrotondata, più spessa dietro, staccata dal portellone da una fessura vuota (come sulla foto); i dettagli piccoli (foro, terzo stop) tolti perché a grandezza di gioco facevano solo rumore.

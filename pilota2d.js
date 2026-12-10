@@ -44,7 +44,9 @@
     const m = new Uint8Array(w * h); let n = 0;
     for (let y = Math.max(0, R[2]); y <= Math.min(h - 1, R[3]); y++) for (let x = Math.max(0, R[0]); x <= Math.min(w - 1, R[1]); x++) {
       const i = (y * w + x) * 4, L = (d[i] + d[i + 1] + d[i + 2]) / 3;
-      if (d[i + 3] < 200 || L < 30 || L > 238 || (pm && pm[i + 3] > 127)) continue;
+      // vetro blu notte (disegni di Codex, v0.327): scuro ma azzurro, è vetro; montanti e guarnizioni restano fuori (grigio-neri)
+      const blu = d[i + 2] >= d[i] + 8 && d[i + 2] >= d[i + 1] && L >= 10;
+      if (d[i + 3] < 200 || (L < 30 && !blu) || L > 238 || (pm && pm[i + 3] > 127)) continue;
       m[y * w + x] = 1; n++;
     }
     const c = document.createElement('canvas'); c.width = w * F; c.height = h * F;
