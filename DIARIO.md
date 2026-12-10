@@ -1,3 +1,7 @@
+## 10/12/2026 · proprietario (Nico) · v0.325 (**Coda della Escort rifatta a mano sulla foto**)
+- Nico: la v0.324 non andava, il retro era sbagliato. Il disegno di Codex aveva la coda di un'altra auto (lunotto lungo che si vedeva di lato, portellone basso): deformarlo non bastava.
+- Ridisegnata a mano la parte dietro sopra la fiancata, sulle misure della foto: montante largo dal tetto al vetro laterale, tetto che scende piano fino allo spoiler sottile, retro verticale fino al fanale. Fascia bassa (paraurti e sottoporta) non più grigia: prende il colore dell'auto come sulla vera, resta nera la modanatura.
+
 ## 10/12/2026 · proprietario (Nico) · v0.324 (**Escort ridisegnata sulla foto vera**)
 - Nico: la Escort non convinceva; rifarla con le proporzioni e i fari di una foto vera di lato (mandata da lui: Escort Mk5 XR3i bianca, usata solo come misura, non entra nel gioco).
 - Il disegno di Codex era alto circa il 20 % di troppo e con le ruote grandi: deformato sulle misure della foto (fasce in altezza: tetto, vetri, piega, modanatura, sottoporta; passaruota stretti e abbassati sulle ruote; tetto un po' più corto dietro). Ruota da 34 a 29 px (`wr` 15,25 → 13), `h` 76 → 67, `wy` 51; fari, scarico, adesivi e finestrino del pilota (`WIN`) rimisurati.
