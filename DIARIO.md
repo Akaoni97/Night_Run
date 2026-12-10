@@ -1,3 +1,7 @@
+## 10/12/2026 · proprietario (Nico) · v0.330 (**Bombole del NOS a posto sulla V40**)
+- Nico: sulla V40 le bombole finivano sul montante scuro tra la portiera dietro e il vano di carico, mezze coperte.
+- `nos.js`: le bombole cercano il finestrino più indietro dove ci stanno tutte; dove la ricerca non distingue il montante dal vetro c'è il tratto misurato a mano (`NOS_VISTA.posti`, V40: px 26-44 del disegno, vetro del vano di carico). Escort, E30 e Punto come prima.
+
 ## 10/12/2026 · proprietario (Nico) · v0.329 (**Bombole del NOS che si vedono**)
 - Avviso di Luca (08/12): col NOS montato le bombole devono vedersi dietro, appena, «una cunetta blu», su tutte le auto. Fatto e tolto da `AVVISI.md`.
 - `nos.js` (`NOS_VISTA`, `nosBombole`, `nosPosti`): con `sim.tune.nosKg` 5 una bombola, 10 due; misura vera (~0,55 m × 0,18 m), se ne vede un quarto: la cima blu col rubinetto, appoggiata sul fondo del vetro dietro il pilota (cercato colonna per colonna: vetro chiaro, interno, vetro blu notte), coperta da montanti e sedili scuri. Si aggancia a `drawDriver` (solo l'auto del giocatore). Provata su Escort, V40, Punto, E30, Golf, Impreza; senza NOS niente. Test in `test/nos.test.js`.

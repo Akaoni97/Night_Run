@@ -189,7 +189,8 @@ function nosTempo(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60)
 // Le bombole che si vedono (v0.329, chiesto da Luca): stanno nel bagagliaio e dal vetro dietro se ne vede solo la cima,
 // un quarto o un quinto, come uno stencil: una cunetta blu per bombola, appoggiata sul fondo del vetro.
 // Misure in pixel del disegno (~43 px al metro): bombola da 5 kg alta ~0,55 m e larga ~0,18 m.
-const NOS_VISTA = { alt: 0.25, h: 24, w: 7.5, passo: 9, dove: 0.55, col: '#2a6dff', chiaro: '#9cc2ff', scuro: '#103a9c', a: 0.95 };
+const NOS_VISTA = { alt: 0.25, h: 24, w: 7.5, passo: 9, dove: 0.55, col: '#2a6dff', chiaro: '#9cc2ff', scuro: '#103a9c', a: 0.95,
+  posti: { v40: [26, 44] } };                                     // vetro del vano di carico, in pixel del disegno
 function nosBombole(kg) { return kg >= 10 ? 2 : kg > 0 ? 1 : 0; }
 // centri delle bombole (in pixel del disegno) nel tratto di vetro dietro il pilota [x0, x1]
 function nosPosti(x0, x1, n) {
@@ -221,13 +222,19 @@ function nosPosti(x0, x1, n) {
         if (!chiaro && !dentro) continue;
         m[y * w + x] = 1; conta[x]++; fondo[x] = y;
       }
-      // colonne di vetro che arrivano in basso (finestrino dietro, non il lunotto in alto): il tratto più lungo
-      let xa = -1, xb = -2, a = -1;
+      // colonne di vetro che arrivano in basso (finestrino dietro, non il lunotto in alto). Le bombole stanno nel bagagliaio:
+      // il finestrino più indietro dove ci stanno tutte (sulle familiari come la V40 il vetro del vano di carico, non quello
+      // della portiera dietro); se nessuno basta, il più largo
+      const tratti = []; let a = -1;
       for (let x = 0; x <= xs; x++) {
         const ok = x < xs && conta[x] >= 3 && fondo[x] >= B.bot - 6;
         if (ok && a < 0) a = x;
-        if (!ok && a >= 0) { if (x - 1 - a > xb - xa) { xa = a; xb = x - 1; } a = -1; }
+        if (!ok && a >= 0) { tratti.push([a, x - 1]); a = -1; }
       }
+      const serve = NOS_VISTA.w + (n - 1) * NOS_VISTA.passo + 2;
+      // dove la ricerca non distingue il montante scuro dal vetro (V40: grigio azzurro come l'interno) il tratto è misurato a mano
+      const fisso = NOS_VISTA.posti[self.carId];
+      const [xa, xb] = fisso || tratti.find((r) => r[1] - r[0] >= serve) || tratti.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]))[0] || [-1, -2];
       const P = nosPosti(xa, xb, n);
       if (P.length) {
         c = document.createElement('canvas'); c.width = w * F; c.height = h * F;
