@@ -596,6 +596,10 @@ const vgKm = (game) => (game.s.dist || 0) / 1000;
     const r = this.vgPay(60, 'Notte al Motel 4Ever'); if (!r.ok) return r;
     v.needs.sleep = 1; v.needs.wash = Math.min(1, v.needs.wash + 0.2); v.needs.food = Math.max(0, v.needs.food - 0.15); v.needs.water = Math.max(0, v.needs.water - 0.2);
     v.lastMotel = n; v.sleepAt = km;
+    this.sim.raffredda();
+    this.sim.soak = 0;
+    this.sim.iat = 0;
+    if (typeof window !== 'undefined' && window.NightSalute) NightSalute.raffredda();
     return r;
   };
   P.vgBuy = function (id) {

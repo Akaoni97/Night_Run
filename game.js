@@ -78,6 +78,7 @@ const GAME_LANE_Z = { 0: 6.1, 1: 3.5, 2: 0, 3: -3.5 };
 
 // luoghi fissi lungo la strada di città (vista 2D): si ripetono ogni GAME_PLACE_CYCLE metri
 const GAME_PLACE_CYCLE = 2400;
+const GAME_ACCOSTO = 60;                // tolleranza di ingresso oltre la porta
 const GAME_BACK_MAX = 60;                // metri che si possono fare in retromarcia dal punto più lontano raggiunto (per tornare davanti a un locale)
 // entrata in un locale: l'auto svolta nel piazzale fino al suo posto auto, il protagonista scende, va a piedi alla porta
 // ed entra, lo schermo si scurisce; uscendo il contrario (disegno in entrata2d.js). Tempi in secondi.
@@ -338,14 +339,21 @@ class StreetGame {
       for (const p of GAME_PLACES) { const x = c * GAME_PLACE_CYCLE + p.at; if (x >= a && x <= b && x > 60) out.push(Object.assign({ x, kind: 'place' }, p)); }
     return out;
   }
-  // il luogo davanti a cui ci si può fermare adesso (null se troppo lontano, o se a questa velocità non si riesce a frenare)
+  // L'accosto può iniziare anche oltre la porta, a passo di manovra.
   nearPlace() {
     if (!this.placesOn || this.ap || this.inside) return null;
     const d = this.s.dist, v = Math.max(0, this.sim.v);
-    const p = this.placesBetween(d - 12, d + 160)[0];
+    const posti = this.placesBetween(d - GAME_ACCOSTO, d + 160);
+    const p = posti.reduce((vicino, posto) => !vicino || Math.abs(posto.x - d) < Math.abs(vicino.x - d) ? posto : vicino, null);
     if (!p) return null;
     const rel = p.x - d, stop = v * v / (2 * 4.5);
-    return Object.assign(p, { rel, ok: rel > -12 && stop < rel + 8 });
+    return Object.assign(p, { rel, ok: rel < 0 ? Math.abs(this.sim.v) < 3 : stop < rel + 8 });
+  }
+  passedPlace() {
+    if (!this.placesOn || this.ap || this.inside) return null;
+    const d = this.s.dist, limiteRetro = Math.max(d, this.s.far || 0) - GAME_BACK_MAX;
+    return this.placesBetween(Math.max(d - GAME_ACCOSTO - GAME_BACK_MAX, limiteRetro - GAME_ACCOSTO), d - GAME_ACCOSTO)
+      .reduce((vicino, posto) => !vicino || posto.x > vicino.x ? posto : vicino, null);
   }
   // entra: accosta sul lato dei negozi, si ferma davanti all'ingresso e ci entra
   enterPlace(p) {
@@ -695,6 +703,7 @@ class StreetGame {
   control(inp, dt) {
     const out = { thr: inp.thr, brake: inp.brake, auto: false };
     const ap = this.ap;
+    this.sim.frizioneAccosto = false;
     // mai bloccati per sempre: se per 8 secondi l'auto non si avvicina al punto dove fermarsi, il controllo torna a te
     if (ap && !ap.stopped && ap.atX !== null) {
       const rel = ap.atX - this.s.dist;
@@ -733,6 +742,8 @@ class StreetGame {
         }
       }
     }
+    // A passo di manovra, il gioco tiene premuta la frizione come farebbe un guidatore.
+    this.sim.frizioneAccosto = !this.rulli && !!(this.inside || (ap && ap.enter && (ap.stopped || (out.thr === 0 && Math.abs(this.sim.v) < 3))));
     return out;
   }
 
@@ -775,7 +786,25 @@ class StreetGame {
     if (I) {
       I.t += dt;
       if (I.phase === 'in' && I.t > (I.dur || GAME_ENT_IN)) { I.phase = 'shop'; I.t = 0; }
-      if (I.phase === 'out' && I.t > (I.durOut || GAME_ENT_OUT)) { this.inside = null; this.ap = null; this.lane = 3; this.laneZ = GAME_LANE_Z[3]; this.manualT = 4; }
+      if (I.phase === 'out') {
+        // Il personaggio gira la chiave appena risale. Il riavvio deve concludersi anche se si salta l’animazione.
+        const avviaDa = I.garage ? 0 : 0.45 + (I.walk || 0);
+        if (!I.avvioUscita && I.t >= avviaDa && I.id !== 'shop' && !sim.running && !sim.starter && sim.fuel > 0 && !sim.rotto) {
+          if (sim.gear !== 0 && !sim.shiftSeq) sim.shift(0);
+          sim.setStarter(true);
+          I.avvioUscita = { t: I.t, ok: 0 };
+        }
+        const avvio = I.avvioUscita;
+        if (avvio && !avvio.fine) {
+          avvio.ok = sim.running && sim.rpm >= 500 ? avvio.ok + dt : 0;
+          if (avvio.ok >= 0.3 || I.t - avvio.t >= 2.5) {
+            sim.setStarter(false); avvio.fine = true;
+          }
+        }
+        if (I.t > (I.durOut || GAME_ENT_OUT) && (!avvio || avvio.fine)) {
+          this.inside = null; this.ap = null; this.lane = 3; this.laneZ = GAME_LANE_Z[3]; this.manualT = 4;
+        }
+      }
       if (I.fill && !I.fill.manual) {                     // la pistola in mano (pompa.js) va da sé
         const F = I.fill, step = Math.min(F.liters - F.got, dt * 8);
         F.got += step; sim.fuel = Math.min(1, sim.fuel + step / sim.P.tank); sim.dry = false;

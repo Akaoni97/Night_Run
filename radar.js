@@ -39,6 +39,18 @@ function radProssimi(voci, d, n = 3) {
   return out.slice(0, n);
 }
 
+// Entro 300 m dai precedenza alla tappa della missione, poi alla prima uscita.
+function radUscita(voci, d) {
+  const mete = new Set(voci.filter((v) => v.t === 'meta').map((v) => v.x));
+  let prossima = null;
+  for (const v of voci) {
+    if (v.t !== 'posto' || v.x < d || v.x - d > 300) continue;
+    if (mete.has(v.x)) return v;
+    if (!prossima || v.x < prossima.x) prossima = v;
+  }
+  return prossima;
+}
+
 // quanto vede il radar alla velocità v (m/s): { da, a } in metri (da è negativo, dietro di noi)
 function radPortata(v) {
   const P = RAD.portata, s = Math.abs(v || 0);
@@ -130,7 +142,7 @@ function radColore(rel, ev, myV) {
   // tutto quello che c'era sulla mappa in basso: locali, consegne, carichi, meta del lavoro, polizia
   function raccogli(game, d) {
     const S = RAD.strada, a = d - S.dietro, b = d + S.avanti, out = [];
-    if (game.placesOn && game.placesBetween) for (const p of game.placesBetween(a, b)) out.push({ x: p.x, t: 'posto', id: p.id, nome: p.what || p.name, col: p.col, txt: RAD_POSTI[p.id] || '•' });
+    if (game.placesOn && game.placesBetween) for (const p of game.placesBetween(a, b)) out.push({ x: p.x, t: 'posto', id: p.id, nome: p.what || p.name, nomeUscita: p.name, col: p.col, txt: RAD_POSTI[p.id] || '•' });
     for (const e of game.ents || []) if (e.kind === 'drop' && e.x > a) out.push({ x: e.x, t: 'consegna', id: 'drop', nome: 'consegna', col: '#b8ff3a', txt: 'C' });
     if (game.polMap) for (const q of game.polMap(a, b)) out.push(q.t === 'span' ? { x: q.x, x2: q.x2, t: 'span', id: 'span' } : { x: q.x, t: 'pol', id: q.t, nome: RAD_POL[q.t] || 'POLIZIA' });
     const GR = game.garaRadar && game.garaRadar();                  // gare.js: il traguardo dello sprint è la meta
@@ -177,6 +189,7 @@ function radColore(rel, ev, myV) {
     }
     // segni: locali e consegne a etichetta, polizia a icona; i lontani più tenui
     cx.font = fnt(700, Math.max(8, fs - 2)); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    const uscita = radUscita(voci, d);
     const ord = voci.filter((q) => q.t !== 'span' && q.t !== 'meta').sort((a, b) => (a.t === 'pol') - (b.t === 'pol'));
     for (const q of ord) {
       const rel = q.x - d; if (rel < -S.dietro || rel > S.avanti) continue;
@@ -191,6 +204,16 @@ function radColore(rel, ev, myV) {
       cx.fillStyle = '#000'; cx.fillRect(Math.round(x - ww / 2) - 1, Math.round(yy) - 1, Math.round(ww) + 2, Math.round(hh) + 2);
       cx.fillStyle = q.col || '#ffb347'; cx.fillRect(Math.round(x - ww / 2), Math.round(yy), Math.round(ww), Math.round(hh));
       cx.fillStyle = '#0a0d18'; cx.fillText(q.txt, x, yy + hh / 2 + 0.5);
+    }
+    if (uscita) {
+      const x = Math.round(sx(uscita.x - d)), yy = y0 + 1;
+      const r = Math.max(6, Math.ceil((cx.measureText(uscita.txt).width + 6) / 2));
+      const k = 0.65 + 0.35 * Math.sin(t * 5);
+      cx.save();
+      cx.globalAlpha = ga * k;
+      cx.strokeStyle = '#ffe4a3'; cx.lineWidth = 2;
+      cx.strokeRect(x - r - 3, yy + 1, (r + 3) * 2, th - 4);
+      cx.restore();
     }
     cx.globalAlpha = ga;
     // tu
@@ -217,8 +240,15 @@ function radColore(rel, ev, myV) {
     let x = x0;
     const low = game.sim && game.sim.P && game.sim.fuel * game.sim.P.tank < 15;
     const pezzi = [];
+    if (uscita) {
+      const dist = fmtD(uscita.x - d);
+      const nome = String(uscita.nomeUscita || uscita.nome).toUpperCase();
+      const dettagli = cx.measureText('USCITA ' + nome + ' ' + dist).width < x1 - x0 ? [[nome, '#fff3d4']] : [];
+      pezzi.push([['USCITA', '#ffcf76'], ...dettagli, [dist, '#fff3d4']]);
+    }
     if (low) pezzi.push([['RISERVA', Math.floor(t * 3) % 2 ? '#ffb43c' : '#ff4d4d']]);
     for (const v of lista) {
+      if (v === uscita) continue;
       const dist = fmtD(v.x - d);
       if (v.t === 'meta') pezzi.push([['⚑', '#b8ff3a'], [dist, '#e9dccb']]);
       else if (v.t === 'pol') pezzi.push([[v.nome, v.id === 'velox' ? '#ff9a2e' : /tutor/.test(v.id) ? '#6c9bff' : '#ff6a7a'], [dist, '#e9dccb']]);

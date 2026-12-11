@@ -150,8 +150,6 @@
         if (una(IN, 'spento', t >= T.end - 0.25) && sim && sim.running && IN.id !== 'shop' && NR && NR.engineTap) { IN._spento = true; NR.engineTap(); }
       } else if (IN.phase === 'out') {
         if (una(IN, 'apriP', true)) { IN.chiudi = false; suono('porta', IN); }
-        if (una(IN, 'avvia', true) && sim && !sim.running && (sim.fuel ?? 1) > 0 && IN.id !== 'shop') { IN._avvio = { t: 0, ok: 0 }; if (sim.gear !== 0) sim.shift(0); sim.setIgnition(true); sim.setStarter(true); }
-        const A = IN._avvio; if (A && !A.fine) { A.t += dt; A.ok = sim.running ? A.ok + dt : 0; if (A.ok > 0.3 || A.t > 2.5) { A.fine = true; sim.setStarter(false); } }
         segnale = t > T.d - 0.2 && t < T.end - 0.3;
       }
     } else if (IN.phase === 'in') {
@@ -173,10 +171,6 @@
       if (t >= tk && t < tk + 0.2) lampo = true;                               // un lampo: aperta
       if (una(IN, 'apriO', t >= T.c)) suono('apri');
       if (una(IN, 'chiudiO', t >= T.d - 0.08)) suono('chiudi');
-      // risale e mette in moto: chiave e motorino veri della fisica, in folle; il motorino resta finché il motore gira da 0,3 s
-      // (poi la leva o il cambio rimettono la marcia da soli). Durante la manovra la leva è tenuta in D: engineTap rifiuterebbe
-      if (una(IN, 'avvia', t >= T.c + 0.1) && sim && !sim.running && (sim.fuel ?? 1) > 0 && IN.id !== 'shop') { IN._avvio = { t: 0, ok: 0, g: sim.gear }; if (sim.gear !== 0) sim.shift(0); sim.setIgnition(true); sim.setStarter(true); }
-      const A = IN._avvio;
       if (A && !A.fine) { A.t += dt; A.ok = sim.running ? A.ok + dt : 0; if (A.ok > 0.3 || A.t > 2.5) { A.fine = true; sim.setStarter(false); } }
       segnale = t > T.d - 0.2 && t < T.end - 0.3;                             // freccia per rientrare in corsia
     }

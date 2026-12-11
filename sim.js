@@ -475,6 +475,11 @@ class SupraSim {
       clutchPos = I.clutch;
       this.clutch = clutchPos;
     }
+    if (this.frizioneAccosto) {
+      this.clutch = clutchPos = 1;
+      this.lock = false;
+    }
+
 
     // ---- controllo di trazione (TRC): oltre il picco della gomma toglie gas finché le ruote riprendono ----
     // vicino al minimo il TC non taglia: col gas tolto e la frizione chiusa trascinerebbe giù il motore fino a spegnerlo
@@ -653,7 +658,7 @@ class SupraSim {
     const Tfric = rpm > 0 ? 16 + 0.0035 * rpm + 0.9e-6 * rpm * rpm + 9 * (1 - this.air) * (rpm / 3000) : 0;
     let Tcomp = 0;
     if (!this.running && rpm > 0.5) Tcomp = -38 * Math.sin(3 * this.theta) * SIM_CLAMP(1 - rpm / 700, 0, 1);
-    const Tst = this.starter && !this.running ? 150 * Math.max(0, 1 - rpm / 320) : 0;
+    const Tst = this.starter ? 150 * Math.max(0, 1 - rpm / 320) : 0;
     // NOS (nos.js, v0.305): kW in più a gas aperto, con la combustione (niente durante i tagli del limitatore)
     const Tnos = burning && (this.nosKW || 0) > 0 && rpm > 800 ? this.nosKW * 30000 / (Math.PI * rpm) : 0;
     const Te = Tcomb + Tnos + Tst + Tcomp - Tfric * Math.min(1, rpm / 30);
@@ -789,7 +794,8 @@ class SupraSim {
     if (this.running) this.runT += h;
     if (this.ign && this.starter && !this.running) {
       this.crankT += h;
-      if (this.crankT > this.catchAt && rpm > 110 && this.fuel > 0 && !this.rotto) { this.running = true; this.runT = 0; this.iacI = 0.05; }
+      const assist = SIM_SS(0.03, 0.25, I.thr);
+      if (this.crankT > this.catchAt * (1 - 0.25 * assist) && rpm > 110 && this.fuel > 0 && !this.rotto) { this.running = true; this.runT = 0; this.iacI = 0.05; }
     }
     if (this.running && this.starter && rpm > 500) this.starter = false;
     if (this.running && rpm < 300 && !this.starter) { this.running = false; this.stalled = true; }
