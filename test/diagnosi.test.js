@@ -30,6 +30,13 @@ test('diagnosi: temperature e motore fuso', () => {
   assert.equal(s.motore, 0); assert.ok(Math.abs(s.carrozzeria - 0.75) < 1e-9); assert.ok(s.gomme > 0.999);
 });
 
+test('diagnosi: segnala le candele usurate quando il minimo è basso', () => {
+  const d = { running: true, waterT: 90, m: { plugs: 0.35 } };
+  assert.ok(!diagCodici(d).some((c) => c.cod === 'P0301'));
+  const candele = diagCodici({ ...d, minimoBasso: true }).find((c) => c.cod === 'P0301');
+  assert.match(candele.txt, /Minimo irregolare/);
+});
+
 test('diagnosi: il tasto ha preso il posto di MAPPA (la mappa resta sul T)', () => {
   const h = leggi('index.html');
   assert.match(h, /id="dbDiag"[^>]*>DIAGNOSI</);
