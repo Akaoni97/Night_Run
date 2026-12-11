@@ -361,3 +361,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.330 · 10/12/2026 · proprietario · **Bombole del NOS a posto sulla V40**: nel vetro del vano di carico, non più sul montante della portiera dietro
 - v0.331 · 10/12/2026 · proprietario · **Nebbia di notte e telefono**: nebbia notturna più scura e leggibile vicino all'auto; avvisi del telefono come banner dentro il telefono quando è aperto e piccoli in basso nei locali, niente doppione della valigetta dei traguardi; app con il tasto ‹ per tornare alla schermata principale, riquadri in cima che sfumano (un tocco li apre), OBD rifatta
 - v0.332 · 11/12/2026 · Codex · **Riavvio e tappe del Viaggio**: ripartenza assistita dopo uno stallo, accosto fino a 60 m dopo l’uscita e tappa evidenziata sul radar entro 300 m.
+- v0.333 · 11/12/2026 · proprietario · **Reel della Delta**: `strumenti/reel/delta.py`, come il reel della Panda ma con la Lancia Delta HF Integrale col passo giusto

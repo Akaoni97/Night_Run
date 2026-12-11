@@ -104,3 +104,9 @@ python3 strumenti/reel/panda.py OUT                                             
 `trailer03.js` ha preso `--marce` (copione `secondo:marcia:gas`), `--fps`, `--jpg 1` e in `meta.json` marcia, `marm` (terminale
 0-1) e `sotto` (calore sotto l'auto). `panda.py` vuole i caratteri del gioco in TTF in `OUT/font` (`russo`, `silkb`, `vt`,
 `barlow`: `TTFont(woff2).flavor = None` di fontTools); scaletta in `SEG`, `SOLO=12.3` fa un fotogramma PNG.
+
+## Reel «Delta Stage 1» (11/12/2026, v0.333)
+Come quello della Panda, con la Lancia Delta HF Integrale col passo giusto della v0.321: primo livello di pezzi (turbo e integrale),
+3ª, 4ª a fondo fino al limitatore (6.800 giri) finché il calore corre sotto e lo scarico si arroventa, poi la 5ª e si raffredda. ~30 s.
+I comandi (ripresa con `trailer03.js --car delta`, suono con `centralina_audio.mjs`, montaggio con `delta.py`) sono in testa a
+`strumenti/reel/delta.py`. Dove sta l'auto nell'inquadratura (`car_left`) è misurato sui fotogrammi della Delta: per un'altra auto va rimisurato.

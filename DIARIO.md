@@ -1,3 +1,7 @@
+## 11/12/2026 · proprietario (Nico) · v0.333 (**Reel della Delta**)
+- Nico: serviva un reel della Delta col passo giusto (un'altra chat l'aveva fatto col passo vecchio). Rifatto dal gioco di adesso, come il reel «Panda Stage 1»: Delta HF Integrale rossa a Tokyo di notte, pezzi di primo livello, 3ª e 4ª fino al limitatore, scarico rovente, 5ª che raffredda, ~30 s verticale col motore vero.
+- Script in `strumenti/reel/delta.py` (comandi in testa, riga in `strumenti/reel/LEGGIMI.md`). Il video non va nel repository.
+
 ## 11/12/2026 · Codex · v0.332 (**Riavvio e tappe del Viaggio**)
 - Il sonno raffredda la Panda e le altre auto. Il gas leggero aiuta l’aggancio; diagnosi del minimo irregolare con candele usurate e richiamo al Soccorso dopo due tentativi falliti.
 - La manovra dei locali apre la frizione a passo d’uomo. A motore spento, l’automatico esce in P e torna in D dopo il riavvio a gas rilasciato.
