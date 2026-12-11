@@ -1,6 +1,6 @@
 # Versioni di Night Run
 
-**Versione attuale: v0.320**
+**Versione attuale: v0.332**
 
 ## Come si conta
 Ogni **intervento** (una sessione con Claude, Codex, Kimi o chiunque, oppure un pacchetto di modifiche fatte insieme) fa salire la
@@ -360,3 +360,4 @@ non ha lasciato una voce. Dalla v0.51 il conto è esatto.
 - v0.329 · 10/12/2026 · proprietario · **Bombole del NOS che si vedono**: dal vetro dietro spunta la cima blu di una o due bombole, su tutte le auto col NOS (chiesto da Luca)
 - v0.330 · 10/12/2026 · proprietario · **Bombole del NOS a posto sulla V40**: nel vetro del vano di carico, non più sul montante della portiera dietro
 - v0.331 · 10/12/2026 · proprietario · **Nebbia di notte e telefono**: nebbia notturna più scura e leggibile vicino all'auto; avvisi del telefono come banner dentro il telefono quando è aperto e piccoli in basso nei locali, niente doppione della valigetta dei traguardi; app con il tasto ‹ per tornare alla schermata principale, riquadri in cima che sfumano (un tocco li apre), OBD rifatta
+- v0.332 · 11/12/2026 · Codex · **Riavvio e tappe del Viaggio**: ripartenza assistita dopo uno stallo, accosto fino a 60 m dopo l’uscita e tappa evidenziata sul radar entro 300 m.

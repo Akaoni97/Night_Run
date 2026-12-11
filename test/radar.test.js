@@ -50,3 +50,12 @@ test('radar: la strada avanti scrive prima la meta, poi la polizia vicina, poi i
   assert.deepEqual(L.map((v) => v.t + ':' + v.x), ['meta:3200', 'pol:1200', 'posto:1400', 'posto:1800']);
   assert.equal(radProssimi([{ x: d + RAD.strada.lontano + 100, t: 'pol', id: 'velox' }], d).length, 0, 'polizia troppo lontana');
 });
+
+test('radar: entro 300 m evidenzia l’uscita della missione, altrimenti quella più vicina', () => {
+  const { radUscita } = new Function(src + ';return { radUscita };')();
+  const bar = { x: 1100, t: 'posto' }, fuel = { x: 1300, t: 'posto' }, meta = { x: 1300, t: 'meta' };
+  const voci = [fuel, bar, meta, { x: 900, t: 'posto' }];
+  assert.equal(radUscita(voci, 1000), fuel);
+  assert.equal(radUscita(voci, 999), bar);
+  assert.equal(radUscita(voci, 1301), null);
+});

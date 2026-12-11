@@ -5,6 +5,15 @@
 //  scritte a pixel gli accenti si tolgono da soli). Quello che manca resta in italiano. Lo usa lingua.js.
 // ============================================================================
 (window.NR_LINGUA_DATI = window.NR_LINGUA_DATI || {}).pt = {
+  "Per avviare metti la leva in P o N ({folle})": "Selecione P ou N ({folle}) para dar partida",
+  "Prova ad avviare con un po’ di gas, oppure apri Soccorso nel telefono.": "Tente dar partida acelerando de leve ou abra o Socorro no telefone.",
+  "Prova ad avviare con un po’ di gas ({gas}), oppure apri Soccorso nel telefono ({telefono}).": "Tente dar partida acelerando de leve ({gas}) ou abra o Socorro no telefone ({telefono}).",
+  "Motore spento. Tocca Avvia e dai un po’ di gas.": "Motor desligado. Toque em Ligar e acelere de leve.",
+  "Motore spento. Tieni {avvio} per riavviare.": "Motor desligado. Segure {avvio} para dar partida.",
+  "Motore spento. Metti in folle ({folle}), dai un po’ di gas ({gas}) e tieni {avvio}.": "Motor desligado. Coloque em ponto morto ({folle}), acelere de leve ({gas}) e segure {avvio}.",
+  "Minimo irregolare. Fai controllare le candele da Nico.": "Marcha lenta irregular. Peça ao Nico para verificar as velas.",
+  "Hai superato la tappa. Fermati, metti la retro ({retro}) e torna verso l’ingresso.": "Você passou da saída. Pare, engate a ré ({retro}) e volte até a entrada.",
+  "Hai superato la tappa. Rallenta a passo d’uomo e premi {entra} per accostare.": "Você passou da saída. Diminua até a velocidade de caminhada e aperte {entra} para entrar.",
   // Gare in strada (gare.js, v0.284)
   "Sfida!": "Desafio!",
   "Lascia perdere": "Deixa pra lá",

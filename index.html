@@ -131,6 +131,15 @@ h1 small { font-size: .46em; letter-spacing: .14em; font-style: normal; color: v
   padding: 7px 14px; text-align: center; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 3;
 }
 .msg.show { opacity: 1; }
+.avvio-hint {
+  position: absolute; z-index: 7; left: 50%; top: 28%; transform: translateX(-50%);
+  width: max-content; max-width: min(440px, calc(100% - 24px)); box-sizing: border-box;
+  padding: 8px 12px; border-left: 3px solid var(--amber); border-radius: 6px;
+  background: #17151e; color: #fff3dc; font: 500 14px/1.35 var(--f-display);
+  text-align: center; pointer-events: none;
+}
+@media (pointer: coarse) { .avvio-hint { top: 49%; } }
+
 @media (min-width: 601px) { html:not(.tdash) .msg { left: calc(50% - 20px); max-width: calc(100% - 700px); min-width: min(360px, 100%); } }   /* tra il riquadro dell'ora a sinistra e l'autoradio a destra */
 @media (min-width: 601px) {
   html:not(.tdash) body .trg-pop { top: 26vh; }   /* il traguardo in mezzo, non sopra i pulsanti in alto */
@@ -995,6 +1004,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
 
   <section class="road cutbox" aria-label="Strada">
     <div class="stage" id="roadStage">
+    <div class="avvio-hint" id="avvioHint" role="status" hidden></div>
     <aside class="prima-guida" id="primaGuida" aria-label="Prima guida" hidden>
       <div class="prima-guida-head"><span id="primaGuidaPasso"></span><button type="button" id="primaGuidaSalta">Salta guida</button></div>
       <div role="status" aria-atomic="true"><b id="primaGuidaTitolo"></b><p id="primaGuidaTesto"></p></div>
@@ -1686,21 +1696,74 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     if (!S.launch && !launchOk()) { flash('Launch control: la centralina non lo ha. Da Luca Tuning serve una centralina col launch (o lo stutter box)', 3); return; }
     S.launch = !S.launch; applySettings(); flash(S.launch ? 'Launch control inserito' : 'Launch control disinserito', 1.2);
   }
+  let tentativoAvvio = null, avviiFalliti = 0, avvisoStallo = false, ripartiDalLocale = false, minimoBassoT = 0;
+  function testoAvvio(testo) {
+    return (window.NightLingua?.tr(testo) || testo).replace(/\{(\w+)\}/g, (_, id) => guidaTasto(id));
+  }
   function startOn() {
-    ensureAudio(); if (sim.running) return;
-    if (S.gearbox === 'auto' && leva !== 'P' && leva !== 'N' && !(game.inShop() && Math.abs(sim.v) < 0.5)) { flash('Per avviare metti la leva in P o in N (Q)', 1.8); return; }
+    ensureAudio(); if (sim.running || sim.starter || tentativoAvvio) return false;
+    if (S.gearbox === 'auto' && leva !== 'P' && leva !== 'N' && !(game.inShop() && Math.abs(sim.v) < 0.5)) {
+      flash(testoAvvio('Per avviare metti la leva in P o N ({folle})'), 2.4); return false;
+    }
     if (game.inShop() && !game.rulli && sim.gear !== 0 && !sim.shiftSeq) { game.gasMarcia = sim.gear; sim.shift(0); }   // da Luca si avvia in folle (la marcia torna uscendo)
+    tentativoAvvio = { t: 0, stabile: 0 };
     sim.setStarter(true); $('btnStart').classList.add('on');
+    return true;
   }
   function startOff() { sim.setStarter(false); $('btnStart').classList.remove('on'); }
-  function engineOff() { sim.setIgnition(false); startOff(); if (S.gearbox === 'auto' && Math.abs(sim.v) < 1) setLeva('P', true); }
-  // accensione con un tocco (pulsante AVVIA sulla strada e sul telefono): quadro e avviamento finché il motore non gira; da fermo lo stesso tasto spegne
+  function engineOff() {
+    tentativoAvvio = null; avviiFalliti = 0; avvisoStallo = false; ripartiDalLocale = false;
+    sim.setIgnition(false); startOff();
+    if (S.gearbox === 'auto' && Math.abs(sim.v) < 1) setLeva('P', true);
+  }
+  // Il pulsante sulla strada e sul telefono aziona il motorino con un tocco.
   function engineTap() {
     ensureAudio();
     if (sim.running) { if (Math.abs(sim.v) > 1) { flash('Fermati prima di spegnere il motore', 1.6); return; } engineOff(); return; }
-    sim.setIgnition(true); startOn();
-    // si molla l'avviamento solo quando il motore gira da 0,4 s di fila: un primo colpo da freddo può spegnersi subito
-    let n = 0, ok = 0; const iv = setInterval(() => { ok = sim.running ? ok + 1 : 0; if (ok >= 4 || ++n > 60) { clearInterval(iv); startOff(); } }, 100);
+    startOn();
+  }
+  function avvioTick(dt, uscito) {
+    if (uscito && !sim.running && Math.abs(sim.v) < 1.2) {
+      ripartiDalLocale = S.gearbox === 'auto' && setLeva('P', true);
+      if (S.gearbox !== 'auto' && sim.gear !== 0 && !sim.shiftSeq) sim.shift(0);
+      avvisoStallo = true;
+    }
+    if (wasRunning && !sim.running && sim.stalled && !sim.rotto) avvisoStallo = true;
+    if (tentativoAvvio) {
+      const a = tentativoAvvio;
+      a.t += dt;
+      a.stabile = sim.running && sim.rpm >= 500 ? a.stabile + dt : 0;
+      if (a.stabile >= 0.4) {
+        tentativoAvvio = null; avviiFalliti = 0; avvisoStallo = false; startOff();
+      } else if (a.t >= 4 || (!sim.running && !sim.starter)) {
+        tentativoAvvio = null; avviiFalliti++; startOff();
+      }
+    }
+    if (ripartiDalLocale && (leva !== 'P' || S.gearbox !== 'auto')) ripartiDalLocale = false;
+    if (ripartiDalLocale && sim.running && !tentativoAvvio && sim.rpm >= 500 && inp.thr < 0.03) {
+      setLeva('D', true); ripartiDalLocale = false;
+    }
+    const minimoBasso = sim.running && !sim.starter && (sim.tune.maint?.plugs ?? 1) < 0.4
+      && sim.rpm < sim.P.idle * 0.75 && Math.abs(sim.v) < 1.2 && inp.thr < 0.03;
+    minimoBassoT = minimoBasso ? minimoBassoT + dt : 0;
+    const touch = coarsePtr();
+    let testo = '';
+    if (avviiFalliti >= 2 && !sim.running) {
+      testo = touch ? 'Prova ad avviare con un po’ di gas, oppure apri Soccorso nel telefono.'
+        : 'Prova ad avviare con un po’ di gas ({gas}), oppure apri Soccorso nel telefono ({telefono}).';
+    } else if (avvisoStallo && !sim.running && !sim.rotto) {
+      if (touch) testo = 'Motore spento. Tocca Avvia e dai un po’ di gas.';
+      else if (ripartiDalLocale) testo = 'Motore spento. Tieni {avvio} per riavviare.';
+      else testo = 'Motore spento. Metti in folle ({folle}), dai un po’ di gas ({gas}) e tieni {avvio}.';
+    } else if (minimoBassoT >= 0.8) {
+      testo = 'Minimo irregolare. Fai controllare le candele da Nico.';
+    }
+    const el = $('avvioHint');
+    el.hidden = !testo || !!game.inside || !$('gate').hidden || !$('worldMap').hidden || !!window.telefono?.isOpen;
+    if (!el.hidden) {
+      const label = testoAvvio(testo);
+      if (el.dataset.testo !== label) { el.dataset.testo = label; el.textContent = label; }
+    }
   }
 
   $('btnIgn').addEventListener('click', ignToggle);
@@ -2800,8 +2863,18 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   function placeKey() {
     if (game.inside) { if (game.inside.phase === 'shop') game.exitPlace(); else if (game.entSkip) game.entSkip(); return; }   // U mentre cammina: salta la camminata
     const p = game.placesOn ? game.nearPlace() : null;
+    if (!p || (p.rel > 0 && !p.ok)) {
+      if (game.passedPlace()) {
+        flash(testoAvvio('Hai superato la tappa. Fermati, metti la retro ({retro}) e torna verso l’ingresso.'), 3.5);
+        return;
+      }
+    }
     if (!p) { if (game.placesOn) flash('Nessun ingresso qui: guarda la strada avanti nel radar', 1.6); return; }
-    if (!p.ok) { flash('Troppo veloce: rallenta per entrare', 1.6); return; }
+    if (!p.ok) {
+      flash(p.rel < 0 ? testoAvvio('Hai superato la tappa. Rallenta a passo d’uomo e premi {entra} per accostare.')
+        : 'Troppo veloce: rallenta per entrare', 3);
+      return;
+    }
     if (p.twin && window.NightPiazza) { NightPiazza.choose(game, p); return; }   // piazzetta (piazzetta.js): due negozi, si sceglie dove entrare
     game.enterPlace(p);
   }
@@ -3518,7 +3591,7 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
   let suggPadT = 0, suggPadV = false;
   const suggPad = () => { if (performance.now() - suggPadT < 1000) return suggPadV; suggPadT = performance.now(); try { suggPadV = !localStorage.getItem('nr_pad') && Array.from(navigator.getGamepads ? navigator.getGamepads() : []).some((p) => p && p.connected && p.mapping !== 'standard'); } catch (e) { suggPadV = false; } return suggPadV; };
   const guidaBox = $('primaGuida');
-  const guidaTasti = { avvio: 'Invio', su: 'E', gas: 'W', freno: 'S', entra: 'U' };
+  const guidaTasti = { avvio: 'Invio', su: 'E', gas: 'W', freno: 'S', entra: 'U', folle: 'N', retro: 'R', telefono: '0' };
   const guidaTasto = (id) => window.nightTasti?.label?.(id) || guidaTasti[id];
   let guidaViaggio = null, guidaHaMosso = false;
   const guidaSalta = $('primaGuidaSalta');
@@ -3618,7 +3691,9 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
     keyAxis += (keyT - keyAxis) * Math.min(1, dt * (keyT === 0 ? 18 : Math.sign(keyT) !== Math.sign(keyAxis) ? 16 : 7.5));
     if (Math.abs(keyAxis) < 0.01 && keyT === 0) keyAxis = 0;
     game.steerHold(clamp(keyAxis + (inp.pad.steer || 0), -1, 1));
+    const inUscita = game.inside?.phase === 'out';
     game.update(dt);
+    avvioTick(dt, inUscita && !game.inside);
     suggTick(dt);
     placesTick(dt);
     drawHudG(dt);
@@ -3635,7 +3710,6 @@ html.game .road { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px
       joints[k] = j;
     }
     for (const e of ev) if (e.type === 'grind' && S.autoClutch && Math.abs(sim.v) > 1.2) flash('Retromarcia solo da fermo');
-    if (wasRunning && !sim.running && sim.stalled && !sim.rotto) flash('Motore spento: stallo. Folle e riavvia', 3);   // col motore fuso lo dice rottura.js
     wasRunning = sim.running;
     if (audio.ready) audio.send({ p: sim.audioParams(), ev });
     if (audio.ready && window.NightCampioni) NightCampioni.tick(sim, ev, dt, { view: viewNow(), env: envNow(), vol: S.muted ? 0 : S.vol / 100, exh: exhVol(), silenzio: exhClosed() });

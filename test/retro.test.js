@@ -19,15 +19,28 @@ const setup = () => {
 // gira il ciclo vero del gioco con l'auto a velocità fissa (negativa = in retro)
 const vai = (game, v, secs) => { for (let i = 0; i < secs * 60; i++) { game.sim.v = v; game.update(1 / 60); } };
 
-test('retro: fermo 20 m oltre il locale del primo lavoro, torno indietro in retro e posso entrare', () => {
+test('accosto: 50 m oltre la tappa, a 60 km/h serve frenare prima di entrare', () => {
   const { sim, game, T } = setup();
-  game.s.dist = T.x - 100; vai(game, 10, 12);                       // arrivo e lo supero di 20 m
-  assert.ok(Math.abs(game.s.dist - (T.x + 20)) < 1, `sono a ${(game.s.dist - T.x).toFixed(1)} m dal locale`);
-  const p0 = game.nearPlace(); assert.ok(!p0 || !p0.ok || p0.x !== T.x, 'da lì non si entra');
-  vai(game, -2, 7);                                                 // retro a 7 km/h per 7 s: 14 m indietro
-  assert.ok(game.s.dist < T.x + 8, `tornato a ${(game.s.dist - T.x).toFixed(1)} m dal locale`);
-  sim.v = 0; const p = game.nearPlace();
-  assert.ok(p && p.ok && p.x === T.x, 'adesso il locale è lì e ci si può fermare');
+  game.s.dist = T.x + 50;
+  sim.v = 60 / 3.6;
+  assert.equal(game.nearPlace().ok, false);
+  assert.equal(game.enterPlace(game.nearPlace()), false);
+  sim.ferma();
+  assert.equal(game.nearPlace().x, T.x);
+  assert.equal(game.enterPlace(game.nearPlace()), true);
+  game.control({ thr: 0, brake: 0 }, 1 / 60);
+  assert.equal(game.inside.id, T.id);
+});
+
+test('retro: oltre la finestra d’ingresso il gioco indica la tappa da recuperare', () => {
+  const { sim, game, T } = setup();
+  game.s.dist = game.s.far = T.x + 80;
+  assert.equal(game.nearPlace(), null);
+  assert.equal(game.passedPlace().x, T.x);
+  vai(game, -2, 11);
+  sim.ferma();
+  const p = game.nearPlace();
+  assert.ok(p && p.ok && p.x === T.x);
 });
 
 test(`retro: più di ${60} m indietro non si va, e il contachilometri non conta la retro`, () => {

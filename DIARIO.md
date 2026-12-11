@@ -1,3 +1,8 @@
+## 11/12/2026 · Codex · v0.332 (**Riavvio e tappe del Viaggio**)
+- Il sonno raffredda la Panda e le altre auto. Il gas leggero aiuta l’aggancio; diagnosi del minimo irregolare con candele usurate e richiamo al Soccorso dopo due tentativi falliti.
+- La manovra dei locali apre la frizione a passo d’uomo. A motore spento, l’automatico esce in P e torna in D dopo il riavvio a gas rilasciato.
+- Accosto assistito fino a 60 m oltre la porta, indicazione quando serve la retro e uscita evidenziata entro 300 m sul radar.
+
 ## 10/12/2026 · proprietario (Nico) · v0.331 (**Nebbia di notte e telefono**)
 - Nico, dal controllo del gioco: sistemare la nebbia, il telefono e il layout dentro le app.
 - Nebbia (`meteo2d.js`): di notte, fuori dalla nebbia horror, velo più scuro (`84,92,114` invece del lavanda chiaro) e più leggero sulla strada vicina e sui banchi bassi: auto e corsie si leggono. La nebbia horror resta com'era.

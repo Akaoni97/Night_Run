@@ -43,7 +43,9 @@ function diagCodici(d) {
   // manutenzione
   if ((m.oil ?? 1) < 0.12) add('P0520', 2, `Olio al ${DIAG_PCT(m.oil)} %`, 'Il motore sta bevendo aria. Cambialo adesso.', 'Nico · Cambio olio');
   else if ((m.oil ?? 1) < 0.3) add('P0520', 1, `Olio al ${DIAG_PCT(m.oil)} %`, 'È ora di cambiarlo, prima che diventi catrame.', 'Nico · Cambio olio');
-  if ((m.plugs ?? 1) < 0.2) add('P0301', 1, `Candele al ${DIAG_PCT(m.plugs)} %`, 'Scintilla debole: il motore tossisce.', 'Nico · Candele');
+  if ((m.plugs ?? 1) < 0.2 || ((m.plugs ?? 1) < 0.4 && d.minimoBasso)) {
+    add('P0301', 1, `Candele al ${DIAG_PCT(m.plugs)} %`, d.minimoBasso ? 'Minimo irregolare. Fai controllare le candele da Nico.' : 'Scintilla debole: il motore tossisce.', 'Nico · Candele');
+  }
   if ((m.pads ?? 1) < 0.15) add('C1214', (m.pads ?? 1) < 0.06 ? 2 : 1, `Pastiglie al ${DIAG_PCT(m.pads)} %`, (m.pads ?? 1) < 0.06 ? 'Ferro su ferro. Frena come una speranza.' : 'Quasi finite: frenano sempre meno.', 'Nico · Freni');
   if ((d.brakeT || 0) > 480) add('C0040', 1, `Dischi a ${Math.round(d.brakeT)} °C`, 'Freni bollenti: la frenata si allunga.');
   // gomme
@@ -124,6 +126,7 @@ function diagSalute(d) {
     const m = g.maint ? g.maint() : {}, cs = g.carState ? g.carState() : {}, T = g.tyres ? g.tyres() : { p: [2.3, 2.3, 2.3, 2.3] };
     return {
       running: !!sim.running, waterT: sim.waterT, oilT: sim.oilT, egt: sim.egt || 0, turbo: !!(sim.tune && sim.tune.turbo && sim.tune.turbo.max > 0.05),
+      minimoBasso: sim.running && sim.rpm < sim.P.idle * 0.75 && Math.abs(sim.v) < 1.2 && sim.in.thr < 0.03,
       m, dmg: sim.damage || 0, tyres: T.p.slice(), fuel: sim.fuel, brakeT: sim.brakeT || 0, stanco: !!cs.tired,
       prot: !!(window.NightSalute && NightSalute.protezione), kmh: Math.abs(sim.v || 0) * 3.6,
       rischio: diagRischio(window.NightRottura && NightRottura.stato && NightRottura.stato.rischio, !!(window.NightSalute && NightSalute.prot && NightSalute.prot().attiva), typeof ROT !== 'undefined' ? ROT.minimo[0] : 45),
