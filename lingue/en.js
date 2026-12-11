@@ -5,6 +5,15 @@
 //  Quello che manca resta in italiano: si aggiunge una riga qui (e in pt.js). Lo usa lingua.js.
 // ============================================================================
 (window.NR_LINGUA_DATI = window.NR_LINGUA_DATI || {}).en = {
+  "Per avviare metti la leva in P o N ({folle})": "Shift to P or N ({folle}) to start the engine",
+  "Prova ad avviare con un po’ di gas, oppure apri Soccorso nel telefono.": "Try starting with a little throttle, or open Roadside Assistance on your phone.",
+  "Prova ad avviare con un po’ di gas ({gas}), oppure apri Soccorso nel telefono ({telefono}).": "Try starting with a little throttle ({gas}), or open Roadside Assistance on your phone ({telefono}).",
+  "Motore spento. Tocca Avvia e dai un po’ di gas.": "Engine stopped. Tap Start and give it a little throttle.",
+  "Motore spento. Tieni {avvio} per riavviare.": "Engine stopped. Hold {avvio} to restart.",
+  "Motore spento. Metti in folle ({folle}), dai un po’ di gas ({gas}) e tieni {avvio}.": "Engine stopped. Shift to neutral ({folle}), give it a little throttle ({gas}) and hold {avvio}.",
+  "Minimo irregolare. Fai controllare le candele da Nico.": "Rough idle. Have Nico check the spark plugs.",
+  "Hai superato la tappa. Fermati, metti la retro ({retro}) e torna verso l’ingresso.": "You passed the exit. Stop, shift to reverse ({retro}) and back up towards the entrance.",
+  "Hai superato la tappa. Rallenta a passo d’uomo e premi {entra} per accostare.": "You passed the exit. Slow to walking speed and press {entra} to pull in.",
   // Gare in strada (gare.js, v0.284)
   "Sfida!": "Challenge!",
   "Lascia perdere": "Forget it",
